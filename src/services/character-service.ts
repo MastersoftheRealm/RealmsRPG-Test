@@ -9,6 +9,7 @@ import type { UserCreature, UserItem, UserPower, UserTechnique } from '@/hooks/u
 import type { CharacterViewEnrichment } from '@/lib/character-view-enrichment';
 import { apiFetch, apiFetchOrNull, isConflictError } from '@/lib/api-client';
 import { characterLockToken } from '@/lib/character/dirty-patch';
+import { attachRelationalInventoryPatchToDirty } from '@/lib/character/inventory-patch';
 import {
   enqueueCharacterSave,
   rememberCharacterLockToken,
@@ -98,8 +99,16 @@ export async function saveCharacter(
     updatedAt?: string | Date | null | undefined;
     skipLock?: boolean | undefined;
     enqueue?: boolean | undefined;
+    /** Autosave baseline for item-level inventory CAS. Required when dirty includes equipment. */
+    inventorySaveBaseline?: Record<string, unknown> | null | undefined;
   } = {},
-): Promise<{ ok: true; updatedAt?: string | undefined }> {
+): Promise<{
+  ok: true;
+  updatedAt?: string | undefined;
+  inventoryPatchResult?: {
+    createdRows?: Array<{ inventoryRowId: string; bucket: string; position: number }>;
+  };
+}> {
   if (!characterId?.trim()) {
     throw new Error('Invalid character ID');
   }
@@ -114,19 +123,23 @@ export async function saveCharacter(
 
   const run = async () => {
     const body: Record<string, unknown> = { ...data };
+    attachRelationalInventoryPatchToDirty(body, options.inventorySaveBaseline ?? {});
     const lock = options.skipLock
       ? undefined
       : resolveCharacterLockToken(id, options.updatedAt ?? data.updatedAt);
     if (lock) body.updatedAt = lock;
     else delete body.updatedAt;
 
-    const result = await apiFetch<{ ok: true; updatedAt?: string | undefined }>(
-      `${API_BASE}/${encodeURIComponent(id)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify(body),
-      },
-    );
+    const result = await apiFetch<{
+      ok: true;
+      updatedAt?: string | undefined;
+      inventoryPatchResult?: {
+        createdRows?: Array<{ inventoryRowId: string; bucket: string; position: number }>;
+      };
+    }>(`${API_BASE}/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    });
     if (result.updatedAt) rememberCharacterLockToken(id, result.updatedAt);
     return result;
   };
@@ -143,26 +156,56 @@ export async function saveCharacterWithConflictRetry(
   dirty: Partial<Character>,
   options: {
     updatedAt?: string | Date | null | undefined;
+    inventorySaveBaseline?: Record<string, unknown> | null | undefined;
     mergeOnConflict: (remote: Character) => {
       dirty: Partial<Character>;
       updatedAt?: string | Date | null | undefined;
+      inventorySaveBaseline?: Record<string, unknown> | null | undefined;
     };
   },
-): Promise<{ updatedAt?: string | undefined; applied: Partial<Character> }> {
+): Promise<{
+  updatedAt?: string | undefined;
+  applied: Partial<Character>;
+  conflictRetried?: boolean | undefined;
+  inventoryPatchResult?: {
+    createdRows?: Array<{ inventoryRowId: string; bucket: string; position: number }>;
+  };
+}> {
   const id = characterId.trim();
   if (isGuestCharacterId(id)) {
     saveGuestCharacter(id, dirty);
     const updatedAt = new Date().toISOString();
     rememberCharacterLockToken(id, updatedAt);
-    return { updatedAt, applied: dirty };
+    return { updatedAt, applied: dirty, conflictRetried: false };
   }
   return enqueueCharacterSave(id, async () => {
+    const buildPersistedApplied = (
+      payload: Record<string, unknown>,
+      inventorySaveBaseline?: Record<string, unknown> | null,
+    ): Partial<Character> => {
+      const body: Record<string, unknown> = { ...payload };
+      attachRelationalInventoryPatchToDirty(body, inventorySaveBaseline ?? {});
+      return body as Partial<Character>;
+    };
+
     try {
-      const result = await saveCharacter(id, dirty, {
+      const applied = buildPersistedApplied(
+        dirty as Record<string, unknown>,
+        options.inventorySaveBaseline,
+      );
+      const result = await saveCharacter(id, applied, {
         updatedAt: options.updatedAt,
         enqueue: false,
+        inventorySaveBaseline: options.inventorySaveBaseline,
       });
-      return { updatedAt: result.updatedAt, applied: dirty };
+      return {
+        updatedAt: result.updatedAt,
+        applied,
+        conflictRetried: false,
+        ...(result.inventoryPatchResult
+          ? { inventoryPatchResult: result.inventoryPatchResult }
+          : {}),
+      };
     } catch (err) {
       if (!isConflictError(err)) throw err;
       const { character: remote } = await getCharacter(id);
@@ -171,11 +214,24 @@ export async function saveCharacterWithConflictRetry(
       if (Object.keys(next.dirty).length === 0) {
         return { updatedAt: characterLockToken(remote.updatedAt), applied: {} };
       }
-      const retried = await saveCharacter(id, next.dirty, {
+      const applied = buildPersistedApplied(
+        next.dirty as Record<string, unknown>,
+        next.inventorySaveBaseline ?? (remote as unknown as Record<string, unknown>),
+      );
+      const retried = await saveCharacter(id, applied, {
         updatedAt: next.updatedAt,
         enqueue: false,
+        inventorySaveBaseline:
+          next.inventorySaveBaseline ?? (remote as unknown as Record<string, unknown>),
       });
-      return { updatedAt: retried.updatedAt, applied: next.dirty };
+      return {
+        updatedAt: retried.updatedAt,
+        applied,
+        conflictRetried: true,
+        ...(retried.inventoryPatchResult
+          ? { inventoryPatchResult: retried.inventoryPatchResult }
+          : {}),
+      };
     }
   });
 }

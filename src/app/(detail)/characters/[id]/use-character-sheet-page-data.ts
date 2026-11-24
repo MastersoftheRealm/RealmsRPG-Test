@@ -36,6 +36,15 @@ import {
 } from '@/hooks';
 import { useGameRules } from '@/hooks/use-game-rules';
 import { sheetCatalogFromEnrichment } from '@/lib/character-view-enrichment';
+import { advanceAutosaveBaselineFromSaveResult } from '@/lib/character/autosave-baseline';
+import { useRegisterCharacterAutosaveBaseline } from '@/lib/character/character-autosave-baseline-context';
+import {
+  coerceInventoryPatchCreatedRows,
+  mergeInventoryCreatedRows,
+  mirrorInventoryRowIdsOntoSheetEquipment,
+  normalizeEquipmentForInventoryRelational,
+  prepareInventoryPatchForAutosave,
+} from '@/lib/character/inventory-patch';
 import { cleanForSave } from '@/lib/data-enrichment';
 import { getErrorMessage } from '@/lib/api-client';
 import {
@@ -43,10 +52,12 @@ import {
   characterSaveWithoutOverlongName,
 } from '@/lib/character/character-name-limit';
 import {
-  applyCharacterDirtyPatch,
   applySheetAutosaveConflictFields,
   characterLockToken,
+  formatInventoryConflictOverwriteToast,
+  listEquipmentConflictRemoteOverwrites,
   mergeRemotePreservingDirty,
+  mergeSheetAutosaveBaseline,
   pickDirtyCharacterFields,
   withDirtyClears,
 } from '@/lib/character/dirty-patch';
@@ -60,10 +71,7 @@ import {
 import { useCharacterSheetDerived } from '@/components/character-sheet';
 import { useToast } from '@/components/ui';
 import { createClient } from '@/lib/supabase/client';
-import {
-  changedPoolAllocation,
-  shouldSuppressRemoteResourceMerge,
-} from '@/lib/encounter/character-resource-sync';
+import { shouldSuppressRemoteResourceMerge } from '@/lib/encounter/character-resource-sync';
 import { isGuestCharacterId } from '@/lib/guest-character-storage';
 import type { Character } from '@/types';
 
@@ -95,6 +103,7 @@ export function useCharacterSheetPageData(id: string) {
   const error = actionError ?? loadError;
 
   const savedCleanRef = useRef<Record<string, unknown> | null>(null);
+  const conflictOverwriteFieldsRef = useRef<string[]>([]);
   const savedSnapshotIdRef = useRef<string | null>(null);
   const realtimeRefetchGenerationRef = useRef(0);
 
@@ -118,6 +127,8 @@ export function useCharacterSheetPageData(id: string) {
       savedCleanRef.current = null;
     }
   }, [character, id, rules]);
+
+  useRegisterCharacterAutosaveBaseline(id, savedCleanRef);
 
   const { data: userPowers = [] } = useUserPowers({ enabled: loadCatalog });
   const { data: userTechniques = [] } = useUserTechniques({ enabled: loadCatalog });
@@ -328,7 +339,7 @@ export function useCharacterSheetPageData(id: string) {
 
   const isOwner = Boolean(character && (isGuestSheet || (user && character.userId === user.uid)));
 
-  useCharacterResourceSync(character, isOwner && !isGuestSheet, savedCleanRef);
+  useCharacterResourceSync(character, isOwner && !isGuestSheet);
 
   const pathProfAppliedKeyRef = useRef<string | null>(null);
   useEffect(() => {
@@ -365,6 +376,16 @@ export function useCharacterSheetPageData(id: string) {
     onSave: async (data) => {
       if (!data) return;
       const rawCleaned = cleanForSave(data, rules) as Record<string, unknown>;
+      prepareInventoryPatchForAutosave(savedCleanRef.current, rawCleaned);
+      const mirroredEquipment = mirrorInventoryRowIdsOntoSheetEquipment(
+        data.equipment,
+        rawCleaned.equipment,
+      );
+      if (mirroredEquipment !== data.equipment) {
+        setCharacter((prev) =>
+          prev ? { ...prev, equipment: mirroredEquipment as Character['equipment'] } : prev,
+        );
+      }
       const prepared = characterSaveWithoutOverlongName(rawCleaned, savedCleanRef.current);
       if (prepared.rejected) {
         showToast(CHARACTER_NAME_TOO_LONG_MESSAGE, 'error');
@@ -376,27 +397,40 @@ export function useCharacterSheetPageData(id: string) {
         }
       }
       const cleaned = prepared.cleaned;
-      const dirty: Record<string, unknown> = {
-        ...prepared.dirty,
-        ...changedPoolAllocation(cleaned, savedCleanRef.current),
-      };
+      const dirty = prepared.dirty;
       if (Object.keys(dirty).length === 0) {
         return;
       }
+      const inventoryBaselineAtSave = savedCleanRef.current;
       const mergedCleanRef: { current: Record<string, unknown> | null } = { current: null };
       const result = await saveCharacterWithConflictRetry(id, dirty as Partial<Character>, {
         updatedAt: characterLockToken(data.updatedAt),
+        inventorySaveBaseline: inventoryBaselineAtSave,
         mergeOnConflict: (remote) => {
           const remoteClean = cleanForSave(remote, rules) as Record<string, unknown>;
           const localClean = withDirtyClears(cleaned, dirty);
+          if (Object.prototype.hasOwnProperty.call(dirty, 'equipment')) {
+            conflictOverwriteFieldsRef.current = listEquipmentConflictRemoteOverwrites(
+              inventoryBaselineAtSave?.equipment,
+              localClean.equipment,
+              remoteClean.equipment,
+            );
+          } else {
+            conflictOverwriteFieldsRef.current = [];
+          }
           const mergedClean = mergeRemotePreservingDirty(
             remoteClean,
             localClean,
             Object.keys(dirty),
-            savedCleanRef.current,
+            inventoryBaselineAtSave,
           );
           mergedCleanRef.current = mergedClean;
-          savedCleanRef.current = remoteClean;
+          savedCleanRef.current = mergeSheetAutosaveBaseline(
+            remoteClean,
+            savedCleanRef.current ?? {},
+            Object.keys(dirty),
+            cleaned,
+          );
           setCharacter((prev) => {
             if (!prev || prev.id !== remote.id) return prev;
             return applySheetAutosaveConflictFields(
@@ -409,16 +443,64 @@ export function useCharacterSheetPageData(id: string) {
           return {
             dirty: pickDirtyCharacterFields(mergedClean, remoteClean) as Partial<Character>,
             updatedAt: remote.updatedAt,
+            inventorySaveBaseline: remoteClean,
           };
         },
       });
-      savedCleanRef.current = applyCharacterDirtyPatch(
-        savedCleanRef.current ?? {},
-        result.applied as Record<string, unknown>,
-        result.updatedAt ? { documentUpdatedAt: result.updatedAt } : undefined,
+      savedCleanRef.current = advanceAutosaveBaselineFromSaveResult(savedCleanRef.current, {
+        applied: result.applied as Record<string, unknown>,
+        updatedAt: result.updatedAt,
+        ...(result.inventoryPatchResult
+          ? { inventoryPatchResult: result.inventoryPatchResult }
+          : {}),
+      });
+      const createdRows = coerceInventoryPatchCreatedRows(
+        result.inventoryPatchResult?.createdRows ?? [],
       );
+      if (createdRows.length > 0) {
+        setCharacter((prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            equipment: mergeInventoryCreatedRows(
+              prev.equipment,
+              createdRows,
+            ) as Character['equipment'],
+          };
+        });
+      }
       if (result.updatedAt) {
         setCharacter((prev) => (prev ? { ...prev, updatedAt: result.updatedAt } : prev));
+      }
+      setCharacter((prev) => {
+        if (!prev?.equipment) return prev;
+        const equipment = normalizeEquipmentForInventoryRelational(
+          prev.equipment,
+        ) as Character['equipment'];
+        return equipment === prev.equipment ? prev : { ...prev, equipment };
+      });
+      if (result.conflictRetried) {
+        showToast(formatInventoryConflictOverwriteToast(conflictOverwriteFieldsRef.current), 'info');
+        conflictOverwriteFieldsRef.current = [];
+        try {
+          const fresh = await getCharacter(id);
+          const remoteCharacter = fresh.character;
+          if (remoteCharacter) {
+            setCharacter((prev) => {
+              if (!prev) return prev;
+              const { character: next, nextBaseline } = mergeSheetRealtimePayload(
+                prev,
+                remoteCharacter as unknown as Record<string, unknown>,
+                savedCleanRef.current,
+                { updatedAt: remoteCharacter.updatedAt },
+              );
+              if (nextBaseline) savedCleanRef.current = nextBaseline;
+              return next;
+            });
+          }
+        } catch {
+          // Conflict merge already updated the sheet; refetch is best-effort sync.
+        }
       }
     },
     delay: 2000,

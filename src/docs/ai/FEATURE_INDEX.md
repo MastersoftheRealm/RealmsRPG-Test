@@ -302,7 +302,7 @@ Other barrels (the generator does not list their exports):
 
 ### Named exports left off a barrel that does import the file
 
-`src/hooks/index.ts` imports `src/hooks/use-characters.ts` but the export list is `useCharacters`, `useCharacter`, `useDeleteCharacter`, `useDuplicateCharacter`, `characterViewerId`, `patchCharacterDetailQuery`, `invalidateCharacterLists`. The same file also exports `useSaveCharacter`, `nextCharacterDetailQueryData`, and `mergeCharacterDetailQueryData`.
+`src/hooks/index.ts` imports `src/hooks/use-characters.ts` but the export list is `useCharacters`, `useCharacter`, `useDeleteCharacter`, `useDuplicateCharacter`, `characterViewerId`, `patchCharacterDetailQuery`, `invalidateCharacterLists`. The same file also exports `useSaveCharacter`, `nextCharacterDetailQueryData`, `mergeCharacterDetailQueryData`, and `mergeCharacterSaveResultIntoDetailQuery`.
 
 `src/hooks/index.ts` imports types from `src/hooks/use-add-library-item-data.ts` and does not export `useAddLibraryItemData`. That file re-exports the function from `src/hooks/add-library-item/use-add-library-item-data.ts`.
 
@@ -1473,6 +1473,8 @@ Every path below is a non-test source file. The checker fails if one is missing 
 
 - `src/lib/character/appearance-age.ts`
 - `src/lib/character/build-creator-skills.ts`
+- `src/lib/character/autosave-baseline.ts`
+- `src/lib/character/character-autosave-baseline-context.tsx`
 - `src/lib/character/character-autosave-equal.ts`
 - `src/lib/character/character-name-limit.ts`
 - `src/lib/character/character-relational-save-errors.ts`
@@ -1480,6 +1482,7 @@ Every path below is a non-test source file. The checker fails if one is missing 
 - `src/lib/character/collect-sheet-traits.ts`
 - `src/lib/character/current-follows-max.ts`
 - `src/lib/character/dirty-patch.ts`
+- `src/lib/character/inventory-patch.ts`
 - `src/lib/character/innate-power-capacity.ts`
 - `src/lib/character/notes-tab-sections.ts`
 - `src/lib/character/power-energy-spend.ts`
@@ -2600,11 +2603,11 @@ A person searches and filters (tabs All / Active / Completed, type chips combat/
 
 **Combat play** — `/encounters/[id]/combat/page.tsx` → `useEncounterPlayPage` + `RollProvider` + `CombatEncounterView` (`showRollLog` default **true**).
 
-**Skill play** — `/encounters/[id]/skill/page.tsx` → `useEncounterPlayPage({ keepaliveOnUnload: true, requireSkillEncounter: true, prepareLoaded: prepareSkillEncounter })` + `SkillEncounterView`.
+**Skill play** — `/encounters/[id]/skill/page.tsx` → `useEncounterPlayPage({ requireSkillEncounter: true, prepareLoaded: prepareSkillEncounter })` + `SkillEncounterView`.
 
 **Mixed play** — `/encounters/[id]/mixed/page.tsx` → same play shell with `prepareMixedEncounter`; `SegmentedControl` switches Combat vs Skill; last tab per encounter id in **`sessionStorage`** (`readMixedEncounterViewTab` / `writeMixedEncounterViewTab`). Both `CombatEncounterView` and `SkillEncounterView` mount (CSS `hidden` on inactive tab) with `showRollLog={false}`; one shared **`RollLog`** at page bottom.
 
-**Shared play shell** — `useEncounterPlayPage` in `encounter-play-page-shell.tsx`: hydrates encounter once per id (`prepareLoaded` optional), local `encounter` state, `useAutoSave` (1.5s debounce) → `encounterAutosaveBody` → `useSaveEncounter` or guest `persistEncounterSave` with **keepalive** only when `keepaliveOnUnload` (skill route). Header: `EncounterPageHeader` (inline name edit). Combat/mixed also expose `OpenTabletopButton` (`saveNow` before open).
+**Shared play shell** — `useEncounterPlayPage` in `encounter-play-page-shell.tsx`: hydrates encounter once per id (`prepareLoaded` optional), local `encounter` state, `useAutoSave` (1.5s debounce) → `encounterAutosaveBody` → debounced `useSaveEncounter` (or guest branch); unload/pagehide flush → `persistEncounterSave(..., { keepalive: true })` on **all** play routes (skill, combat, mixed). Header: `EncounterPageHeader` (inline name edit). Combat/mixed also expose `OpenTabletopButton` (`saveNow` before open).
 
 **What saves:** The whole `Encounter` document (combatants, round/turn fields, `skillEncounter` blob, campaign link, status). Autosave on play pages; list “mark complete” patches status fields only. Signed-in → `/api/encounters/[id]`; guest ids → localStorage merge.
 
@@ -2626,7 +2629,7 @@ A person searches and filters (tabs All / Active / Completed, type chips combat/
 ### Same job, different behavior
 
 - screen-behavior-note:mixed-one-roll-log-vs-view-embedded-log: **Mixed** hides per-view `RollLog` and renders one page-level `RollLog`. **Combat** and **skill** standalone pages pass `showRollLog` so the log sits in the view layout with dock framing.
-- screen-behavior-note:skill-unload-keepalive-autosave: Only the **skill** play route sets `keepaliveOnUnload: true` on `useEncounterPlayPage`, so tab-close/refresh can flush via `persistEncounterSave(..., { keepalive: true })`. Combat and mixed use the mutation path only on autosave.
+- screen-behavior-note:skill-unload-keepalive-autosave: **All** play routes (skill, combat, mixed) use the same unload flush: `persistEncounterSave(..., { keepalive: true })` so tab-close/refresh can finish the PATCH; debounced saves use `useSaveEncounter` without keepalive.
 - screen-behavior-note:add-combatant-modal-combat-vs-skill-mode: Same modal component; **`mode="combat"`** confirms `TrackedCombatant` payloads through `onAdd`. **`mode="skill"`** confirms `SkillParticipant` through `onAddParticipants` (and can still wire `onAdd` for combatant-shaped copies in mixed).
 - screen-behavior-note:combatant-card-vs-skill-participant-card: **Combat** list renders `CombatantCard` (HP/EN/AP, conditions, initiative column). **Skill** list renders `ParticipantCard` (DS roll, successes/failures, helping); conditions UI does not exist on skill cards.
 - screen-behavior-note:duplicate-sort-initiative-in-combat-and-skill-sidebars: **Sort Initiative** appears in `CombatRoundControls` and again in `SkillSidebar` when skill initiative mode is on — separate handlers (`sortInitiative` vs `sortByInitiative`), same user-facing label.
@@ -2693,7 +2696,7 @@ Signed-in users see account characters (`useCharacters`), delete, duplicate (`us
 
 **Character sheet page** — `/characters/[id]` → `character-sheet-route.tsx` + `useCharacterSheetPage` (data in `use-character-sheet-page-data`, chrome in `use-character-sheet-page-ui`).
 
-**Load & save:** `useCharacter` hydrates React Query; owner edits `patchCharacterDetailQuery`. **`useAutoSave`** debounces → `cleanForSave` → **dirty-field** patch via `saveCharacterWithConflictRetry` (`/api/characters/[id]`). Guest ids use guest storage branch inside character service. Owners get `CloudSyncOfflineBanner`, conflict merge (`mergeRemotePreservingDirty`), optional **realtime** merge; guests skip `useCharacterResourceSync` (encounter HP sync).
+**Load & save:** `useCharacter` hydrates React Query; owner edits `patchCharacterDetailQuery`. **`useAutoSave`** debounces → `cleanForSave` → **dirty-field** patch via `saveCharacterWithConflictRetry` (`/api/characters/[id]`). Inventory saves translate `equipment` dirty keys to **`inventoryPatch`** item ops keyed by **`inventoryRowId`** with full-field CAS in `src/lib/character/inventory-patch.ts` + `saveCharacter` using the sheet autosave baseline (`registerCharacterAutosaveBaseline` / `advanceAutosaveBaselineFromSaveResult` in `autosave-baseline.ts`, including library add `onSuccess`). Guest ids use guest storage branch inside character service. Owners get `CloudSyncOfflineBanner`, conflict merge (`mergeRemotePreservingDirty`), optional **realtime** merge; guests skip `useCharacterResourceSync` (encounter HP sync).
 
 **Owner vs viewer:** `isOwner` = guest sheet **or** `character.userId === user.uid`. Non-owners see “View only”, no `SheetActionToolbar`, handlers stripped with `whenSheetOwner`. `RollProvider` sets `canRoll={isOwner}` and personal roll log id for owners.
 
@@ -3260,7 +3263,7 @@ No production file imports these names. A test import does not count. The file t
 - `src/components/ui/tab-navigation.tsx`: `scrollDeltaToRevealChild`, `tabListOverflowState`
 - `src/hooks/use-auto-save.ts`: `AUTOSAVE_RETRY_DELAYS_MS`, `flushDirtyAutosave`, `nextAutosaveRetryDelayMs`
 - `src/hooks/use-browser-offline.ts`: `getBrowserOfflineSnapshot`, `subscribeBrowserOffline`
-- `src/hooks/use-characters.ts`: `mergeCharacterDetailQueryData`, `nextCharacterDetailQueryData`
+- `src/hooks/use-characters.ts`: `mergeCharacterDetailQueryData`, `mergeCharacterSaveResultIntoDetailQuery`, `nextCharacterDetailQueryData`
 - `src/hooks/use-library-section-collapse.ts`: `librarySectionExpandedForCount`, `librarySectionStateForMount`, `readLibrarySectionSession`, `rememberLibrarySectionSession`
 - `src/hooks/use-user-library.ts`: `userLibraryAfterMutationKeys`
 - `src/lib/admin-users-search.ts`: `buildAdminUsersIlikePattern`, `compareAdminUserProfilesForListing`, `profileMatchesAdminUserSearch`, `rolesMatchingAdminUserSearchQuery`
@@ -3290,6 +3293,7 @@ No production file imports these names. A test import does not count. The file t
 - `src/lib/character/notes-tab-sections.ts`: `DEFAULT_NOTES_SECTION_ORDER`
 - `src/lib/character/prune-trait-sheet-state.ts`: `PruneTraitSheetStateCharacterInput` (type)
 - `src/lib/character/relational-lean-save.ts`: `RELATIONAL_SAVE_ENTRY_ALLOWLIST`
+- `src/lib/character/inventory-patch.ts`: `buildInventoryPatch`, `inventoryRowCasSnapshot`, `replaceEquipmentDirtyWithInventoryPatch`
 - `src/lib/character/save-lock.ts`: `resetCharacterSaveLockForTests`
 - `src/lib/character/sheet-allocation-reset.ts`: `resetSheetSkillAllocationRows`
 - `src/lib/character/sheet-skills-display.ts`: `isCodexBaseSkill`
@@ -3558,7 +3562,7 @@ No production file imports these names. A test import does not count. The file t
 - `src/lib/auth/auth-page-client.ts`: `ResendConfirmationResult` (type)
 - `src/lib/auth/oauth-delete-grant-core.ts`: `SignedOAuthDeleteIntentPayload` (type)
 - `src/lib/auth/sensitive-account-auth.ts`: `SensitiveAccountReauthInput` (type)
-- `src/lib/character-persistence-server.ts`: `CharacterPatchResult` (type)
+- `src/lib/character-persistence-server.ts`: `CharacterPatchResult` (type), `InventoryPatchApplyResult` (type)
 - `src/lib/character-sheet/add-modal-existing-ids.ts`: `AddModalEntityType` (type)
 - `src/lib/character-view-enrichment.ts`: `CharacterViewRefIds` (type)
 - `src/lib/creature-chip-tier.ts`: `replaceTieredCreatureChipValue`
@@ -3566,6 +3570,7 @@ No production file imports these names. A test import does not count. The file t
 - `src/lib/character/character-relational-save-errors.ts`: `CharacterRelationalSaveLogIds` (type), `CharacterRelationalValidationPayload` (type)
 - `src/lib/character/character-size.ts`: `SpeciesSizeSource` (type)
 - `src/lib/character/collect-sheet-traits.ts`: `CollectSheetTraitsInput` (type), `SheetTraitCategory` (type), `SheetTraitRow` (type), `VanillaTraitFields` (type)
+- `src/lib/character/inventory-patch.ts`: `InventoryCasSnapshot` (type), `InventoryPatchCreatedRow` (type), `InventoryPatchOp` (type)
 - `src/lib/character/notes-tab-sections.ts`: `NotesTabSectionDef` (type)
 - `src/lib/character/realtime-merge.ts`: `SheetRealtimeMerge` (type)
 - `src/lib/character/recovery-uses.ts`: `RecoveryUseSource` (type)
@@ -3586,7 +3591,6 @@ No production file imports these names. A test import does not count. The file t
 - `src/lib/creator/creator-edit-query.ts`: `CreatorEditClear` (type)
 - `src/lib/creator/creator-unsaved-guard.ts`: `CreatorBackLocation` (type)
 - `src/lib/creator/private-library-name-save.ts`: `PrivateLibraryNameSave` (type)
-- `src/lib/encounter/character-resource-sync.ts`: `buildResourcePatchFromCharacter`
 - `src/lib/encounter/unique-campaign-characters.ts`: `DuplicateCampaignCharacterReport` (type)
 - `src/lib/glr/glr-density.ts`: `GlrModeSpec` (type)
 - `src/lib/glr/glr-fact-catalog.ts`: `GlrEntityFactMeta` (type), `GlrFactDef` (type)

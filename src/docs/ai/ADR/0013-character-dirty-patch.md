@@ -31,7 +31,9 @@ separate `version int` column.
    `.eq('updated_at', <value just read>)` so a concurrent writer still 409s. Legacy null column or
    omitted `updatedAt` (portrait-after-create, resource-only sync) skips the lock but still stamps
    `updated_at` so later sheet saves can lock.
-3. **Success** `{ ok: true, updatedAt }` (column ISO). Client stores that token for the next PATCH.
+3. **Success** `{ ok: true, updatedAt }` (column ISO). When the body included an inventory patch that
+   created rows, the route may also return `inventoryPatchResult.createdRows` so the client can stamp
+   `inventoryRowId` on gear before the next save. Client stores `updatedAt` for the next PATCH.
 4. **409 handling.** Caller refetches, keeps local dirty keys, retries once with the remote token.
    Same-key conflicts: local dirty value wins on the retry (last writer of that key). Sheet
    `equipment` merges per inventory row against the autosave baseline so two tabs can change
@@ -44,10 +46,15 @@ separate `version int` column.
   instead of silently restoring an old full document.
 - Negative / follow-ups: campaign character actions and relational child writes stamp the parent
   `updated_at`; resource sync still omits `updatedAt` by design (HP LWW)
-  via `saveCharacter(..., { skipLock: true })`. Same-tab races (autosave + resource sync +
+  via `saveCharacter(..., { skipLock: true })`. That unlocked sync sends current Health,
+  Energy, and Action Points only. Pool allocation (`healthPoints`, `energyPoints`) stays
+  on the locked sheet autosave. A realtime echo of that unlocked sync must not copy a
+  never-saved allocation into the autosave baseline: if the key was absent from the
+  saved snapshot, `mergeSheetAutosaveBaseline` leaves it off the baseline so the locked
+  PATCH still sends it. A stale tab cannot write allocation without `updatedAt`.
+  Same-tab races (autosave + resource sync +
   pending resave) are serialized by `lib/character/save-lock.ts` (TASK-786): per-id PATCH
   queue, in-memory newest `updatedAt`, and resource sync when current HP/EN/AP change.
-  The sheet sync also sends `healthPoints` and `energyPoints` when those differ from the saved snapshot.
   Library add-to-character lock/retry is TASK-746 (done). Sheet realtime merge for
   non-resource keys is TASK-747 (done): remote wins for untouched keys; HP/EN/AP still
   use `mergeResourceUpdatesIntoCharacter` and the echo suppress window.
@@ -57,4 +64,5 @@ separate `version int` column.
   list only (detail invalidate would clobber unsaved sheet edits).
 - Rejected alternatives: `version int` column (extra migration; `updated_at` already exists);
   requiring `updatedAt` on every PATCH (breaks portrait-after-create and encounter HP sync);
-  putting `updatedAt` in the 409 body (error shape stays `{ error: string }`; client GETs).
+  omitting `updatedAt` from inventory / lock 409 bodies (client would need an extra GET;
+  `{ error, updatedAt?, legacyEquipmentRejected? }` keeps the sheet token fresh).
