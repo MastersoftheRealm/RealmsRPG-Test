@@ -9,7 +9,7 @@
 | Path | Purpose |
 |------|---------|
 | [`_TEMPLATE_new_table.sql`](_TEMPLATE_new_table.sql) | Required pattern for any **new** `public` table: RLS, policies, and explicit `GRANT` in the same file. CI scans changed `sql/**/*.sql` (except this template and `schema/` baselines). |
-| [`characters-relational-*.sql`](characters-relational-audit.sql) | ADR-0031 relational character expansion, compatibility and contract migrations, RPCs, verification, and rollback-safe smoke tests. The compatibility stage was applied to production on 2026-11-08; the contract/drop stage was applied to RealmsRPG-Test on 2026-11-30 after a fresh backup (recorded as `20261201032113`). |
+| [`characters-relational-*.sql`](characters-relational-audit.sql) | ADR-0031 relational character expansion, compatibility and contract migrations, RPCs, verification, and rollback-safe smoke tests. The compatibility stage was applied to production on 2026-11-08; the contract/drop stage was applied to RealmsRPG-Test on 2026-11-30 after a pre-contract backup (public-schema connector export at 10:20 PM ET, not a restore-tested PostgreSQL 17 `pg_dump`) and explicit approval (recorded as `20261201032113`). |
 | [`characters-direct-write-deny.sql`](characters-direct-write-deny.sql) | Removes owner INSERT/UPDATE RLS on `public.characters` so saves must use the relational RPCs. Keep SELECT and DELETE. **Rollback:** commented block at the bottom of that file (not a second migration). **Lock:** policy DDL only — no `ACCESS EXCLUSIVE` table lock (unlike the contract stage). After apply, update [`src/docs/SUPABASE_SCHEMA.md`](../src/docs/SUPABASE_SCHEMA.md) character RLS prose and refresh types/baseline when credentials are available. Smoke test: [`characters-direct-write-deny-test.sql`](characters-direct-write-deny-test.sql). |
 | [`vtt-v1-tabletop.sql`](vtt-v1-tabletop.sql) | Virtual tabletop schema for branch-local development. Verify target state and obtain approval before applying outside the branch's local database. |
 | [`codex-rename-source.sql`](codex-rename-source.sql) | Admin utility: replaces `public.rename_codex_source` only. Safe to re-run on non-prod when Kadin approves; first real rename is a live data change and needs a backup. |
@@ -68,7 +68,9 @@ state and continue with application QA/deployment.
 
 After parity QA, deploy the relational-only application code in this branch.
 That code never reads or writes the legacy character column. With another
-read-only audit, Kadin's explicit approval, and a fresh backup, apply:
+read-only audit, Kadin's explicit approval, and a fresh backup (a PostgreSQL 17
+`pg_dump` of schema and data in custom format that has been restore-tested; not a
+connector or data-only export), apply:
 
 1. [`characters-relational-contract.sql`](characters-relational-contract.sql)
 2. [`characters-relational-contract-test.sql`](characters-relational-contract-test.sql)
@@ -82,7 +84,7 @@ column. No application code deployment is required between contract and drop;
 the drop is part of the contract transaction. Recovery after it requires the
 fresh pre-contract backup.
 
-This contract stage was applied successfully to RealmsRPG-Test on 2026-11-30 (America/New_York) after a fresh backup and explicit approval, recorded as `20261201032113`. `characters.data` and `sync_character_data_compat` are gone. Do not replay it against production; recovery would require the pre-contract backup. Types and the committed schema baseline were refreshed in the follow-up PR.
+This contract stage was applied successfully to RealmsRPG-Test on 2026-11-30 (America/New_York) after a pre-contract backup (public-schema connector export at 10:20 PM ET, not a restore-tested PostgreSQL 17 `pg_dump`) and explicit approval, recorded as `20261201032113`. `characters.data` and `sync_character_data_compat` are gone. Do not replay it against production; recovery would require the pre-contract backup. Types and the committed schema baseline were refreshed in the follow-up PR.
 
 **`supabase_migrations.schema_migrations`:** After a reset around **2026-09-26**, the live table has **11 rows** through `20261029140801_drop_empty_content_schema`. The checkout intentionally retains only the two baseline migration files, so use the live migration table—not this folder or older docs—as the applied-history catalog.
 
@@ -105,7 +107,7 @@ Requires `DIRECT_URL` (or `DATABASE_URL`) and matching `pg_dump` major version. 
 ## Applying changes to the database
 
 1. Draft idempotent SQL (copy [`_TEMPLATE_new_table.sql`](_TEMPLATE_new_table.sql) for new tables).
-2. **Kadin explicit OK** and a fresh backup before any production write ([`realms-codex-data.mdc`](../.cursor/rules/realms-codex-data.mdc), [`guide/07-database-operations.md`](../src/docs/ai/guide/07-database-operations.md)).
+2. **Kadin explicit OK** and a fresh backup before any production write ([`realms-codex-data.mdc`](../.cursor/rules/realms-codex-data.mdc), [`guide/07-database-operations.md`](../src/docs/ai/guide/07-database-operations.md)). A fresh backup before a production database change is a PostgreSQL 17 `pg_dump` of schema and data in custom format that has been restore-tested. A connector export or a data-only / CSV snapshot is not sufficient.
 3. Apply via Supabase MCP `apply_migration` or Dashboard on the approved project.
 4. Update `SUPABASE_SCHEMA.md`, regenerate types, and refresh the baseline when credentials are available.
 
@@ -115,7 +117,7 @@ Codex **data** edits follow the same owner gate. `codex-category-offense-to-offe
 
 ## Best practices
 
-1. **Back up** before any migration.
+1. **Back up** before any migration (same fresh-backup standard as step 2 above).
 2. **Do not** paste deleted historical SQL into production — many scripts were superseded and re-running them would undo later security fixes.
 3. **New `public` tables:** RLS + policies + `GRANT` in the **same file** as `CREATE TABLE`. CI: `npm run tasks:check-sql-grants`.
 4. **Drop legacy:** `DROP TABLE IF EXISTS public._prisma_migrations;` — safe if Prisma was removed.

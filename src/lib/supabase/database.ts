@@ -8,16 +8,39 @@
  * `PublicTableName` union to `never` on insert/update.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database, Json } from '@/types/database.types';
-
-export type {
-  Database,
+import type { MergeDeep } from 'type-fest';
+import type {
+  Database as DatabaseGenerated,
   Enums,
   Json,
   Tables,
   TablesInsert,
   TablesUpdate,
 } from '@/types/database.types';
+
+/**
+ * App Database type. `database.types.ts` stays purely generated (`npm run db:types`).
+ * `supabase gen types` never marks function Args nullable (only optional when SQL has a DEFAULT),
+ * so nullable CAS tokens are restored here. Import `Database` from this module, not from the
+ * generated file, so there is a single source of truth.
+ */
+export type Database = MergeDeep<
+  DatabaseGenerated,
+  {
+    public: {
+      Functions: {
+        join_campaign_character_relational: {
+          Args: { p_expected_updated_at: string | null };
+        };
+        add_campaign_character_relational: {
+          Args: { p_expected_updated_at: string | null };
+        };
+      };
+    };
+  }
+>;
+
+export type { Enums, Json, Tables, TablesInsert, TablesUpdate };
 
 export type TypedSupabaseClient = SupabaseClient<Database>;
 export type PublicTableName = keyof Database['public']['Tables'];

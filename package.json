@@ -121,6 +121,7 @@
     "prettier": "^3.7.4",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "tailwindcss": "^4",
+    "type-fest": "^4.41.0",
     "typescript": "^5",
     "vitest": "^4.1.12"
   },

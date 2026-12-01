@@ -79,4 +79,4 @@ rows projected; the count/scalar verifier returned zero mismatches and zero
 orphans. The compatibility cutover adds the two remaining approved scalars,
 transactional write RPCs, slot reconstruction, and an exact rollback mirror.
 A same-snapshot disposable clone passed the full compatibility sequence on
-2026-11-07 without changing the source local database. The contract migration was then applied to RealmsRPG-Test on 2026-11-30 after a fresh backup and explicit approval, recorded as `20261201032113`. `characters.data` and the compatibility trigger are gone; 71 character rows remain.
+2026-11-07 without changing the source local database. The contract migration was then applied to RealmsRPG-Test on 2026-11-30 after a pre-contract backup (public-schema connector export at 10:20 PM ET, not a restore-tested PostgreSQL 17 `pg_dump`) and explicit approval, recorded as `20261201032113`. `characters.data` and the compatibility trigger are gone; 71 character rows remain.
