@@ -37,8 +37,6 @@ interface GridListRowExpandedBodyProps {
   }>;
   totalCost?: number | undefined;
   costLabel: string;
-  requirements?: ReactNode | undefined;
-  hasDetailSections: boolean;
   expandedDetailSections: MetadataDetailSection[];
   openDetailSections: Record<string, boolean>;
   setOpenDetailSections: Dispatch<SetStateAction<Record<string, boolean>>>;
@@ -67,8 +65,6 @@ export function GridListRowExpandedBody({
   badges,
   totalCost,
   costLabel,
-  requirements,
-  hasDetailSections,
   expandedDetailSections,
   openDetailSections,
   setOpenDetailSections,
@@ -147,9 +143,6 @@ export function GridListRowExpandedBody({
               </DescriptorChip>
             </div>
           )}
-
-          {/* Requirements - legacy raw content; prefer detailSections for structured display */}
-          {requirements && !hasDetailSections && <div className="mb-4 text-sm">{requirements}</div>}
 
           {/* Detail sections (+ legacy chips normalized above) */}
           {expandedDetailSections.map((section, sectionIdx) => {

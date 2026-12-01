@@ -312,14 +312,6 @@
   --font-nunito: var(--font-nunito-face), 'Nunito', system-ui, sans-serif;
 
   /* ---------------------------------------------------------------------------
-     SEMANTIC COMPONENT COLORS (Backwards compatibility)
-     --------------------------------------------------------------------------- */
-  --color-muted: #f1f5f9;
-  --color-muted-foreground: #64748b;
-  --color-destructive: #dc2626;
-  --color-destructive-foreground: #ffffff;
-
-  /* ---------------------------------------------------------------------------
      MOBILE UX (touch targets, gutters — see src/docs/MOBILE_UX.md)
      --------------------------------------------------------------------------- */
   --touch-target-min: 44px;
@@ -415,9 +407,6 @@
     --color-image-matte: #21262d;
     /* These @theme tokens previously had no dark value (stayed light): */
     --color-card: #161b22;
-    --color-muted: #21262d;
-    --color-muted-foreground: #8b949e;
-    --color-destructive: #f85149;
     --color-text-primary: #e6edf3;
     --color-text-secondary: #8b949e;
     /* Deliberately collapsed onto secondary: #8b949e is the dimmest grey that still
@@ -637,26 +626,6 @@
 
   .scrollbar-thin:hover::-webkit-scrollbar-thumb {
     background: rgba(0, 0, 0, 0.25);
-  }
-
-  /* Hide scrollbar until hover (for cleaner look) */
-  .scrollbar-hidden {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
-  .scrollbar-hidden::-webkit-scrollbar {
-    width: 0;
-    height: 0;
-  }
-
-  .scrollbar-hidden:hover {
-    scrollbar-width: thin;
-  }
-
-  .scrollbar-hidden:hover::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
   }
 }
 
@@ -1075,109 +1044,6 @@
   .animate-modal-pop {
     animation: modal-pop var(--duration-base) var(--ease-standard);
   }
-
-  /* Fade in animation */
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  .animate-fade-in {
-    animation: fade-in var(--duration-base) var(--ease-standard);
-  }
-
-  /* Slide in from right (for toasts) */
-  @keyframes slide-in-right {
-    from {
-      transform: translateX(100%);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0);
-      opacity: 1;
-    }
-  }
-
-  .animate-slide-in-right {
-    animation: slide-in-right 0.3s ease;
-  }
-
-  /* Slide up (for roll log, bottom panels) */
-  @keyframes slide-up {
-    from {
-      transform: translateY(100%);
-      opacity: 0;
-    }
-    to {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
-
-  .animate-slide-up {
-    animation: slide-up 0.3s ease;
-  }
-
-  /* Pulse animation for notifications */
-  @keyframes pulse-dot {
-    0%,
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.7;
-      transform: scale(1.1);
-    }
-  }
-
-  .animate-pulse-dot {
-    animation: pulse-dot 2s infinite;
-  }
-
-  /* Glow animation for level-up indicator */
-  @keyframes glow-green {
-    0%,
-    100% {
-      box-shadow:
-        0 0 5px var(--color-success-500),
-        0 0 10px var(--color-success-500);
-    }
-    50% {
-      box-shadow:
-        0 0 15px var(--color-success-500),
-        0 0 20px var(--color-success-500);
-    }
-  }
-
-  .animate-glow-green {
-    animation: glow-green 1.5s ease-in-out infinite;
-  }
-
-  /* Skeleton shimmer */
-  @keyframes shimmer {
-    0% {
-      background-position: 200% 0;
-    }
-    100% {
-      background-position: -200% 0;
-    }
-  }
-
-  .animate-shimmer {
-    background: linear-gradient(
-      90deg,
-      var(--color-surface-secondary) 25%,
-      var(--color-surface-alt) 50%,
-      var(--color-surface-secondary) 75%
-    );
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
-  }
 }
 
 /* =============================================================================
@@ -1424,13 +1290,6 @@
 
   .range-slider::-moz-range-track {
     @apply h-2 rounded-full bg-transparent;
-  }
-
-  /* ---------------------------------------------------------------------------
-     DIVIDERS / SEPARATORS
-     --------------------------------------------------------------------------- */
-  .divider {
-    @apply border-t border-divider;
   }
 
   /* Filter group - layout for filter controls (label + inputs) */

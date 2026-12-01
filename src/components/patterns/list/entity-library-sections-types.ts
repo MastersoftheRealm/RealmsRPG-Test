@@ -22,7 +22,6 @@ type EntityRowExtrasFields = {
   equipped?: boolean | undefined;
   innate?: boolean | undefined;
   hideInnateBadge?: boolean | undefined;
-  requirements?: ReactNode | undefined;
   partsChips?: ChipData[] | undefined;
   chips?: ChipData[] | undefined;
   chipsLabel?: string | undefined;
@@ -76,7 +75,6 @@ type EntityPowerRowFields = {
   innate?: boolean | undefined;
   partsChips?: ChipData[] | undefined;
   totalTp?: number | undefined;
-  requirements?: ReactNode | undefined;
 } & EntityRowExtras;
 
 export type EntityPowerRow = AllowUndefinedOptionals<EntityPowerRowFields>;

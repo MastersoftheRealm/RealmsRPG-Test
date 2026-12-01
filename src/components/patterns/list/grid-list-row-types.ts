@@ -156,8 +156,6 @@ interface GridListRowPropsFields {
    * recommend this feat (ADR-0014). Keeps the metadata in one place, not both.
    */
   showBadgesInName?: boolean | undefined;
-  /** Requirements or additional info */
-  requirements?: ReactNode | undefined;
   /** Custom expanded content (replaces default slots) */
   expandedContent?: ReactNode | undefined;
   /**

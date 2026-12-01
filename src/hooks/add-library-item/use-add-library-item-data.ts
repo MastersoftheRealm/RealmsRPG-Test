@@ -208,11 +208,3 @@ export function useAddLibraryItemData({
     dbs,
   };
 }
-
-export type {
-  AddLibraryItemType,
-  EqItem,
-  PowerSelectionMode,
-  UseAddLibraryItemDataOptions,
-  UseAddLibraryItemDataReturn,
-} from './types';
