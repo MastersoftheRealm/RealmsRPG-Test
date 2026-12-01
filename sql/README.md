@@ -69,8 +69,10 @@ state and continue with application QA/deployment.
 After parity QA, deploy the relational-only application code in this branch.
 That code never reads or writes the legacy character column. With another
 read-only audit, Kadin's explicit approval, and a fresh backup (a PostgreSQL 17
-`pg_dump` of schema and data in custom format that has been restore-tested; not a
-connector or data-only export), apply:
+`pg_dump` of schema and data in custom format that has been restore-tested, then
+uploaded to Drive Realms Restricted > Database Backups (folder
+`1trrTDJlbXBoKrJlDcTyQxlDvrHID_Mlp`, owner-only, with the sha256 recorded) before
+any database change; not a connector or data-only export), apply:
 
 1. [`characters-relational-contract.sql`](characters-relational-contract.sql)
 2. [`characters-relational-contract-test.sql`](characters-relational-contract-test.sql)
@@ -107,7 +109,7 @@ Requires `DIRECT_URL` (or `DATABASE_URL`) and matching `pg_dump` major version. 
 ## Applying changes to the database
 
 1. Draft idempotent SQL (copy [`_TEMPLATE_new_table.sql`](_TEMPLATE_new_table.sql) for new tables).
-2. **Kadin explicit OK** and a fresh backup before any production write ([`realms-codex-data.mdc`](../.cursor/rules/realms-codex-data.mdc), [`guide/07-database-operations.md`](../src/docs/ai/guide/07-database-operations.md)). A fresh backup before a production database change is a PostgreSQL 17 `pg_dump` of schema and data in custom format that has been restore-tested. A connector export or a data-only / CSV snapshot is not sufficient.
+2. **Kadin explicit OK** and a fresh backup before any production write ([`realms-codex-data.mdc`](../.cursor/rules/realms-codex-data.mdc), [`guide/07-database-operations.md`](../src/docs/ai/guide/07-database-operations.md)). A fresh backup before a production database change is a PostgreSQL 17 `pg_dump` of schema and data in custom format that has been restore-tested, then uploaded to Drive Realms Restricted > Database Backups (folder `1trrTDJlbXBoKrJlDcTyQxlDvrHID_Mlp`, owner-only, with the sha256 recorded) before any database change. A connector export or a data-only / CSV snapshot is not sufficient.
 3. Apply via Supabase MCP `apply_migration` or Dashboard on the approved project.
 4. Update `SUPABASE_SCHEMA.md`, regenerate types, and refresh the baseline when credentials are available.
 

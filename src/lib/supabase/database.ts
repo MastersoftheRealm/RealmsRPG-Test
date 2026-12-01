@@ -11,11 +11,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { MergeDeep } from 'type-fest';
 import type {
   Database as DatabaseGenerated,
-  Enums,
   Json,
   Tables,
   TablesInsert,
-  TablesUpdate,
 } from '@/types/database.types';
 
 /**
@@ -40,7 +38,7 @@ export type Database = MergeDeep<
   }
 >;
 
-export type { Enums, Json, Tables, TablesInsert, TablesUpdate };
+export type { Json, Tables, TablesInsert };
 
 export type TypedSupabaseClient = SupabaseClient<Database>;
 export type PublicTableName = keyof Database['public']['Tables'];
