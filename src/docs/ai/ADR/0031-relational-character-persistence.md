@@ -1,6 +1,6 @@
 # ADR-0031: Relational character persistence
 
-- **Status:** Accepted; compatibility and final contract migrations prepared
+- **Status:** Accepted; contract applied to RealmsRPG-Test on 2026-11-30 (recorded as `20261201032113`)
 - **Deciders:** owner, engineering
 
 ## Context
@@ -79,6 +79,4 @@ rows projected; the count/scalar verifier returned zero mismatches and zero
 orphans. The compatibility cutover adds the two remaining approved scalars,
 transactional write RPCs, slot reconstruction, and an exact rollback mirror.
 A same-snapshot disposable clone passed the full compatibility sequence on
-2026-11-07 without changing the source local database. The final contract SQL
-and relational-only application code are prepared; production still requires
-the target audit, application QA, Kadin's explicit approval, and a fresh backup.
+2026-11-07 without changing the source local database. The contract migration was then applied to RealmsRPG-Test on 2026-11-30 after a fresh backup and explicit approval, recorded as `20261201032113`. `characters.data` and the compatibility trigger are gone; 71 character rows remain.

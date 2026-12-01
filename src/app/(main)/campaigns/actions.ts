@@ -271,7 +271,9 @@ export async function joinCampaignAction(data: { inviteCode: string; characterId
         p_invite_code: code,
         p_character_id: data.characterId,
         p_roster_entry: asDbJson(newChar),
-        p_expected_updated_at: typeof charData.updatedAt === 'string' ? charData.updatedAt : null,
+        p_expected_updated_at: (typeof charData.updatedAt === 'string'
+          ? charData.updatedAt
+          : null) as string,
         p_max_campaign_characters: MAX_CAMPAIGN_CHARACTERS,
         p_max_players_per_campaign: ownerPolicy.maxPlayersPerCampaign,
       },
@@ -408,7 +410,9 @@ export async function addCharacterToCampaignAction(data: {
         p_campaign_id: data.campaignId,
         p_character_id: data.characterId,
         p_roster_entry: asDbJson(newChar),
-        p_expected_updated_at: typeof charData.updatedAt === 'string' ? charData.updatedAt : null,
+        p_expected_updated_at: (typeof charData.updatedAt === 'string'
+          ? charData.updatedAt
+          : null) as string,
         p_max_campaign_characters: MAX_CAMPAIGN_CHARACTERS,
         p_owner_max_characters: OWNER_MAX_CHARACTERS,
       },

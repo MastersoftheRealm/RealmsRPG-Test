@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict pZcaD7tY2VgNRh4lxstxYPDezqHVCG8FIpMVNVRndQyYihcRqIkz3chwS21DD6b
+\restrict y342FwlkahNewGC7ZLSK8LGAJZZzVC3kP0TMTg266WfF1VrGafDD0dIcbYn1Q0B
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.10
@@ -605,9 +605,18 @@ CREATE FUNCTION extensions.pgrst_ddl_watch() RETURNS event_trigger
     AS $$
 DECLARE
   cmd record;
+  obj_schema text;
 BEGIN
   FOR cmd IN SELECT * FROM pg_event_trigger_ddl_commands()
   LOOP
+    -- triggers and rules have no schema of their own (schema_name is NULL),
+    -- so use the schema of the table they belong to
+    obj_schema := CASE
+      WHEN cmd.object_type IN ('trigger', 'rule')
+        THEN (pg_identify_object_as_address(cmd.classid, cmd.objid, cmd.objsubid)).object_names[1]
+      ELSE cmd.schema_name
+    END;
+
     IF cmd.command_tag IN (
       'CREATE SCHEMA', 'ALTER SCHEMA'
     , 'CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO', 'ALTER TABLE'
@@ -621,7 +630,8 @@ BEGIN
     , 'COMMENT'
     )
     -- don't notify in case of CREATE TEMP table or other objects created on pg_temp
-    AND cmd.schema_name is distinct from 'pg_temp'
+    -- also exclude any objects inside Supabase schemas
+    AND COALESCE(obj_schema, '') NOT IN ('pg_temp', 'auth', 'realtime', '_realtime', 'storage')
     THEN
       NOTIFY pgrst, 'reload schema';
     END IF;
@@ -639,9 +649,17 @@ CREATE FUNCTION extensions.pgrst_drop_watch() RETURNS event_trigger
     AS $$
 DECLARE
   obj record;
+  obj_schema text;
 BEGIN
   FOR obj IN SELECT * FROM pg_event_trigger_dropped_objects()
   LOOP
+    -- triggers and rules have no schema of their own (schema_name is NULL),
+    -- so use the schema of the table they belonged to
+    obj_schema := CASE
+      WHEN obj.object_type IN ('trigger', 'rule') THEN obj.address_names[1]
+      ELSE obj.schema_name
+    END;
+
     IF obj.object_type IN (
       'schema'
     , 'table'
@@ -654,6 +672,8 @@ BEGIN
     , 'rule'
     )
     AND obj.is_temporary IS false -- no pg_temp objects
+    -- also exclude any objects inside Supabase schemas
+    AND COALESCE(obj_schema, '') NOT IN ('pg_temp', 'auth', 'realtime', '_realtime', 'storage')
     THEN
       NOTIFY pgrst, 'reload schema';
     END IF;
@@ -1459,10 +1479,7 @@ DECLARE
   v_document jsonb;
   v_archetype_name text;
   v_previous_compat text;
-  v_previous_relational text;
 BEGIN
-  -- characters.updated_at is timestamp(3); normalize before mirroring so the
-  -- lock token is byte-for-byte identical in the row and compatibility JSON.
   p_updated_at := p_updated_at::timestamp(3);
   SELECT * INTO STRICT v_row FROM public.characters WHERE id = p_character_id;
   PERFORM public.assert_character_document_mapped(p_document);
@@ -1487,9 +1504,7 @@ BEGIN
   );
 
   v_previous_compat := current_setting('app.character_compat_sync', true);
-  v_previous_relational := current_setting('app.character_relational_write', true);
   PERFORM set_config('app.character_compat_sync','on',true);
-  PERFORM set_config('app.character_relational_write','on',true);
 
   PERFORM public.sync_character_scalar_columns(p_character_id, v_document);
   PERFORM public.sync_character_cutover_scalars(p_character_id, v_document);
@@ -1508,18 +1523,13 @@ BEGIN
     visibility = coalesce(nullif(v_document->>'visibility',''), 'private')
   WHERE id = p_character_id;
 
-  -- Rebuild the rollback mirror from the rows that were actually persisted.
-  -- The projector can normalize aliases/defaults and deduplicate collections,
-  -- so retaining the incoming document would immediately allow data to drift.
   v_document := public.get_character_relational_document(p_character_id);
   IF v_document IS NULL THEN
     RAISE EXCEPTION 'Character % not found after relational projection', p_character_id
       USING ERRCODE = 'P0002';
   END IF;
-  UPDATE public.characters SET data = v_document WHERE id = p_character_id;
 
   PERFORM set_config('app.character_compat_sync',coalesce(v_previous_compat,''),true);
-  PERFORM set_config('app.character_relational_write',coalesce(v_previous_relational,''),true);
   RETURN v_document;
 END;
 $$;
@@ -1846,7 +1856,6 @@ DECLARE
   v_owner_id text := auth.uid()::text;
   v_existing_id text;
   v_now timestamp without time zone := clock_timestamp() AT TIME ZONE 'UTC';
-  v_previous_relational text;
 BEGIN
   IF v_owner_id IS NULL THEN
     RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
@@ -1865,24 +1874,16 @@ BEGIN
 
   PERFORM public.assert_account_create_quota(v_owner_id, 'characters');
 
-  v_previous_relational := current_setting('app.character_relational_write', true);
-  PERFORM set_config('app.character_relational_write','on',true);
   INSERT INTO public.characters (
-    id, user_id, data, created_at, updated_at, client_request_id,
+    id, user_id, created_at, updated_at, client_request_id,
     name, level, status, visibility
   ) VALUES (
-    p_character_id, v_owner_id,
-    p_document || jsonb_build_object(
-      'id',p_character_id,'userId',v_owner_id,
-      'createdAt',to_jsonb(v_now),'updatedAt',to_jsonb(v_now)
-    ),
-    v_now, v_now, p_client_request_id,
+    p_character_id, v_owner_id, v_now, v_now, p_client_request_id,
     coalesce(nullif(p_document->>'name',''),'Unnamed'),
     coalesce(nullif(p_document->>'level','')::integer,1),
     nullif(p_document->>'status',''),
     coalesce(nullif(p_document->>'visibility',''),'private')
   );
-  PERFORM set_config('app.character_relational_write',coalesce(v_previous_relational,''),true);
 
   PERFORM public.apply_character_relational_document(p_character_id, p_document, v_now);
   RETURN jsonb_build_object('status','created','id',p_character_id);
@@ -3158,7 +3159,6 @@ CREATE FUNCTION public.provision_character_relational(p_character_id text, p_own
 DECLARE
   v_row public.characters%ROWTYPE;
   v_now timestamp without time zone := clock_timestamp() AT TIME ZONE 'UTC';
-  v_previous_relational text;
 BEGIN
   IF nullif(p_owner_id,'') IS NULL THEN
     RAISE EXCEPTION 'Owner id is required' USING ERRCODE = '22023';
@@ -3167,18 +3167,15 @@ BEGIN
   SELECT * INTO v_row FROM public.characters WHERE id = p_character_id FOR UPDATE;
 
   IF NOT FOUND THEN
-    v_previous_relational := current_setting('app.character_relational_write', true);
-    PERFORM set_config('app.character_relational_write','on',true);
     INSERT INTO public.characters (
-      id, user_id, data, created_at, updated_at, name, level, status, visibility
+      id, user_id, created_at, updated_at, name, level, status, visibility
     ) VALUES (
-      p_character_id, p_owner_id, p_document, v_now, v_now,
+      p_character_id, p_owner_id, v_now, v_now,
       coalesce(nullif(p_document->>'name',''),'Unnamed'),
       coalesce(nullif(p_document->>'level','')::integer,1),
       nullif(p_document->>'status',''),
       coalesce(nullif(p_document->>'visibility',''),'private')
     );
-    PERFORM set_config('app.character_relational_write',coalesce(v_previous_relational,''),true);
   ELSIF v_row.user_id IS DISTINCT FROM p_owner_id THEN
     RAISE EXCEPTION 'Provisioning cannot change character owner' USING ERRCODE = '42501';
   END IF;
@@ -4328,31 +4325,6 @@ $$;
 
 
 --
--- Name: sync_character_data_compat_trigger(); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION public.sync_character_data_compat_trigger() RETURNS trigger
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path TO 'pg_catalog', 'public'
-    AS $$
-DECLARE v_previous_flag text;
-BEGIN
-  IF current_setting('app.character_relational_write', true) = 'on' THEN
-    RETURN NEW;
-  END IF;
-
-  v_previous_flag := current_setting('app.character_compat_sync', true);
-  PERFORM set_config('app.character_compat_sync','on',true);
-  PERFORM public.sync_character_scalar_columns(NEW.id, NEW.data);
-  PERFORM public.sync_character_cutover_scalars(NEW.id, NEW.data);
-  PERFORM public.sync_character_child_tables(NEW.id, NEW.data);
-  PERFORM set_config('app.character_compat_sync',coalesce(v_previous_flag,''),true);
-  RETURN NEW;
-END;
-$$;
-
-
---
 -- Name: sync_character_scalar_columns(text, jsonb); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -5406,8 +5378,8 @@ BEGIN
   BEGIN
     generated_id := gen_random_uuid();
 
-    -- Check if payload has an 'id' key, if not, add the generated UUID
-    IF payload ? 'id' THEN
+    -- Add the generated UUID as 'id' to object payloads that don't have one
+    IF jsonb_typeof(payload) <> 'object' OR payload ? 'id' THEN
       final_payload := payload;
     ELSE
       final_payload := jsonb_set(payload, '{id}', to_jsonb(generated_id));
@@ -7782,6 +7754,8 @@ CREATE TABLE auth.custom_oauth_providers (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     custom_claims_allowlist text[] DEFAULT '{}'::text[] NOT NULL,
+    client_auth_method text DEFAULT 'client_secret'::text NOT NULL,
+    client_assertion_audience text,
     CONSTRAINT custom_oauth_providers_authorization_url_https CHECK (((authorization_url IS NULL) OR (authorization_url ~~ 'https://%'::text))),
     CONSTRAINT custom_oauth_providers_authorization_url_length CHECK (((authorization_url IS NULL) OR (char_length(authorization_url) <= 2048))),
     CONSTRAINT custom_oauth_providers_client_id_length CHECK (((char_length(client_id) >= 1) AND (char_length(client_id) <= 512))),
@@ -8793,7 +8767,6 @@ CREATE TABLE public.character_traits (
 CREATE TABLE public.characters (
     id text NOT NULL,
     user_id text NOT NULL,
-    data jsonb NOT NULL,
     created_at timestamp(3) without time zone,
     updated_at timestamp(3) without time zone,
     name text,
@@ -12937,6 +12910,13 @@ CREATE INDEX idx_multipart_uploads_list ON storage.s3_multipart_uploads USING bt
 
 
 --
+-- Name: idx_multipart_uploads_parts_upload_part; Type: INDEX; Schema: storage; Owner: -
+--
+
+CREATE INDEX idx_multipart_uploads_parts_upload_part ON storage.s3_multipart_uploads_parts USING btree (upload_id, part_number);
+
+
+--
 -- Name: idx_objects_bucket_id_name; Type: INDEX; Schema: storage; Owner: -
 --
 
@@ -13214,13 +13194,6 @@ CREATE TRIGGER codex_traits_touch_updated_at BEFORE UPDATE ON public.codex_trait
 --
 
 CREATE TRIGGER set_official_enhanced_items_updated_at BEFORE UPDATE ON public.official_enhanced_items FOR EACH ROW EXECUTE FUNCTION public.set_updated_at_timestamp();
-
-
---
--- Name: characters sync_character_data_compat; Type: TRIGGER; Schema: public; Owner: -
---
-
-CREATE TRIGGER sync_character_data_compat AFTER INSERT OR UPDATE OF data ON public.characters FOR EACH ROW EXECUTE FUNCTION public.sync_character_data_compat_trigger();
 
 
 --
@@ -16883,15 +16856,6 @@ REVOKE ALL ON FUNCTION public.sync_character_cutover_scalars(p_character_id text
 
 
 --
--- Name: FUNCTION sync_character_data_compat_trigger(); Type: ACL; Schema: public; Owner: -
---
-
-GRANT ALL ON FUNCTION public.sync_character_data_compat_trigger() TO anon;
-GRANT ALL ON FUNCTION public.sync_character_data_compat_trigger() TO authenticated;
-GRANT ALL ON FUNCTION public.sync_character_data_compat_trigger() TO service_role;
-
-
---
 -- Name: FUNCTION sync_character_scalar_columns(p_character_id text, p_document jsonb); Type: ACL; Schema: public; Owner: -
 --
 
@@ -18419,5 +18383,5 @@ CREATE EVENT TRIGGER pgrst_drop_watch ON sql_drop
 -- PostgreSQL database dump complete
 --
 
-\unrestrict pZcaD7tY2VgNRh4lxstxYPDezqHVCG8FIpMVNVRndQyYihcRqIkz3chwS21DD6b
+\unrestrict y342FwlkahNewGC7ZLSK8LGAJZZzVC3kP0TMTg266WfF1VrGafDD0dIcbYn1Q0B
 
