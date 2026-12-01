@@ -45,7 +45,6 @@ export function selectionAddBlocked(
 export type {
   SelectableItem,
   ColumnHeader,
-  FilterOption,
   UnifiedSelectionModalProps,
 } from './unified-selection-modal-types';
 

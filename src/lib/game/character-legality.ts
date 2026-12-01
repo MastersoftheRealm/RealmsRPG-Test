@@ -202,10 +202,6 @@ function resolveLegalityLevel(candidate: CharacterLegalityCandidate): number | n
   return level;
 }
 
-export function legalityLevelForSave(candidate: CharacterLegalityCandidate): number {
-  return resolveLegalityLevel(candidate) ?? 1;
-}
-
 export function patchDirtyKeysNeedFeatCatalog(dirty: Record<string, unknown>): boolean {
   return Object.keys(dirty).some((key) => FEAT_CATALOG_PATCH_KEYS.has(key));
 }

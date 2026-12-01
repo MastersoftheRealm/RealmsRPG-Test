@@ -606,7 +606,6 @@ export function SkillsSection({
                   )
                 }
                 isSpeciesSkill={isFromSpecies}
-                variant="table"
               />
             );
           })}

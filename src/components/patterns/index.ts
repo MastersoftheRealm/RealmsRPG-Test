@@ -262,8 +262,6 @@ export {
   type SourceFilterValue,
 } from './filters';
 
-// ThemeToggle - Dark/Light/System theme switcher
-export { ThemeToggle } from './chrome/theme-toggle';
 export { InfoTippy, WordHelpTip } from './help/info-tippy';
 export type { InfoTippyProps, InfoTippyTone, WordHelpTipProps } from './help/info-tippy';
 export { DescriptorChipWithTip } from './help/descriptor-chip-with-tip';
