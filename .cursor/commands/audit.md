@@ -10,7 +10,7 @@ New Cursor session or cloud agent. No commits on the PR branch from this session
 
 **Head SHA:** The verdict and the App check target the current PR head. A new commit needs a new check. On a follow-up, recheck only what changed.
 
-Do not treat the writer's PR description, run notes, or plan as evidence. Trace the code yourself. Do not move the ClickUp task. Do not quote an approval Kadin did not type.
+Do not treat the writer's PR description, run notes, or plan as evidence. Trace the code yourself. Do not move the ClickUp task, except Plan to Plan approved when `AGENTS.md` says this session makes that move. Do not quote an approval Kadin did not type.
 
 ## Before posting the App check
 
@@ -29,4 +29,4 @@ Use the block in `ARCHITECTURE_CONSTITUTION.md`. Answer the In review judgments 
 - **REQUEST CHANGES:** the writer fixes only what was flagged (`.cursor/commands/remediate.md`). This session does not post the App check.
 - **HOLD FOR HUMAN:** a missing or conflicting rule, a product decision, an unaccepted PATCH, a writer session, a stale SHA, a missing plan, or a missing rollout matrix.
 
-A second failed review returns the task to Root cause. Warn Kadin in plain English and write on the task why it keeps failing (`AGENTS.md`, In review) before any more coding. Do not change the task's status. A task must never loop silently.
+Failed plan reviews and failed PR reviews count together (`AGENTS.md`, In review). The count does not reset when the task returns to Root cause. On the second failure, and on each failure after a warning, warn Kadin in plain English and write on the task why it keeps failing before any more coding. Do not change the task's status on that return. A task must never loop silently.

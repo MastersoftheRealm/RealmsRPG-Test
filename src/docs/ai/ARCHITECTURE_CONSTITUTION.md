@@ -56,24 +56,24 @@ Route Handlers return `{ error: string }` on failure (4xx/5xx). Log raw Supabase
 Round: plan | 1 | 2
 Critic: <agent/model — separate session from writer>
 Head SHA: <full commit sha this verdict covers>
-Risk: low | medium | high (paths)
+Risk: high-risk | standard (paths)
 Label check: REAL FIX | PATCH — agrees with the writer? (why)
 Repro test: ran <command> — fails on master / passes after — behavioral cause confirmed? (not missing symbol)
 SQL on live prod (read-only): grants, SECURITY DEFINER, search_path? (n/a if no SQL)
 SQL tests: canonical `sql/` files? (not hand-copied DDL in test)
 Rollout matrix: present and each state save-or-fail-loudly? (n/a if no DB/API contract change)
 Task / problem / root cause / best practice vs patch: one line each
-Checklist: items 1–15 pass/fail/n.a., one line each, file:line for each fail
+Checklist: high-risk only, items 1–15 pass/fail/n.a., one line each, file:line for each fail. Standard review: n/a, the four verdicts above are the minimum.
 Required changes: (REQUEST CHANGES only)
 Question for human: (HOLD only, one clear decision for Kadin — product what)
 ```
 
 - **APPROVE:** all items pass or n/a, repro **run by the Critic**, independent session, **Head SHA** matches PR head, not an unaccepted PATCH, high-risk label and rollout satisfied when required. High risk alone is **not** HOLD. Post **`Realms Independent Critic`** via the **Realms Critic GitHub App** on that SHA.
-- **REQUEST CHANGES:** a checklist miss the writer can fix. The writer does not post the GitHub check. A second failed review returns the task to Root cause. No more coding until the Critic's answer is on the task, and the task must not loop silently (`AGENTS.md`, In review).
+- **REQUEST CHANGES:** a checklist miss the writer can fix. The writer does not post the GitHub check. Failed plan reviews and failed PR reviews count together, and the count does not reset on a return to Root cause. On the second failure, and on each failure after a warning, the task returns to Root cause. No more coding until the Critic's answer is on the task, and the task must not loop silently (`AGENTS.md`, In review).
 - **HOLD FOR HUMAN:** missing or conflicting rule, product decision, PATCH veto, writer session, stale SHA, missing plan, missing rollout matrix. A `high-risk` label that does not match the diff is an App check **failure**, not HOLD (`AGENTS.md`, In review).
 - **PATCH veto:** cannot APPROVE. A PATCH merges only if Kadin accepts it in his own PR comment (`AGENTS.md`, In review).
 
-The critic never merges, pushes, changes GitHub settings, or writes to ClickUp, Drive or the database. Green CI is not proof. The GitHub critic check is not proof without the critic having run the tests locally.
+The critic never merges, pushes, changes GitHub settings, or writes to Drive or the database. The only ClickUp writes are the Plan to Plan approved move, when `AGENTS.md` assigns it to this session, and the second-failure answer. Green CI is not proof. The GitHub critic check is not proof without the critic having run the tests locally.
 
 ### For Kadin (plain language)
 

@@ -21,7 +21,7 @@ Stack: Next.js App Router, React, Tailwind, Supabase (no Prisma), Vercel. Repo `
 
 Kadin approved this pipeline on Dec 1, 2026. It is one ClickUp list, **AI Dev Pipeline** ([list](https://app.clickup.com/9017636492/v/l/li/1600280000004696)). ClickUp is the only work queue. Coding agents keep the linked task current: status moves and the comments named below. Use the ClickUp MCP when it is connected; otherwise `CLICKUP_API_TOKEN` in `.env.local` (API v2). Never print the token.
 
-The Critic does not change a task's status. The Critic does write the second-failure answer in [In review](#in-review). Each status below names its exit. Most statuses have one approver. [Plan approved](#plan-approved) has one approver for most tasks, and two only for a high-risk plan, a product decision, or a rules or game value.
+The Critic does not change a task's status, except the move from Plan to [Plan approved](#plan-approved) when the Critic is the only approver. Kadin makes that move for a high-risk plan, a product decision, or a rules or game value. The Critic does write the second-failure answer in [In review](#in-review). Each status below names its exit. Most statuses have one approver. Plan approved has one approver for most tasks, and two only for a high-risk plan, a product decision, or a rules or game value.
 
 ### Reported
 
@@ -29,7 +29,13 @@ Where it was seen, and the evidence. No proposed fix. Exit: that note is on the 
 
 ### Root cause
 
-An agent or bot finds the cause and its scope, one-off or widespread. A widespread cause becomes **one** parent fix task, and the symptom tasks are linked to it. Exit only when a test reproduces the bug through the real code path and fails on `master` for the stated reason. What that test must cover is `src/docs/ai/ARCHITECTURE_CONSTITUTION.md` item 5.
+An agent or bot finds the cause and its scope, one-off or widespread. A widespread cause becomes **one** parent fix task, and the symptom tasks are linked to it.
+
+Exit depends on the kind of task:
+
+- A bug exits when a test reproduces it through the real code path and fails on `master` for the stated reason. What that test must cover is `src/docs/ai/ARCHITECTURE_CONSTITUTION.md` item 5.
+- A feature exits with a written problem statement plus an acceptance test that fails because the feature is absent. That test is written test-first.
+- A docs-only or process-only task exits with a one-line problem statement that the Critic agrees with. No test is needed.
 
 ### Plan
 
@@ -50,7 +56,9 @@ The Critic approves every plan. That approval is the engineering sign-off. Most 
 
 A second approver is added only when the plan is high-risk under [Risk by path](#risk-by-path), a product decision, or a rules or game value. Kadin's approval is a product OK, never an engineering sign-off. A rules or game value waits for the Rules Balance Analyst before that OK.
 
-Exit: the Critic's approval is on the task. When the plan is one of those three kinds, Kadin's product OK is on the task too. Implementation waits for that exit.
+The Critic moves the task from Plan to Plan approved. For a high-risk plan, a product decision, or a rules or game value, Kadin moves it, after the Critic's approval is on the task. A failed plan review counts toward two strikes ([In review](#in-review)).
+
+Exit: the Critic's approval is on the task, and the status has moved. When the plan is one of those three kinds, Kadin's product OK is on the task too. Implementation waits for that exit.
 
 ### In progress
 
@@ -66,23 +74,21 @@ Exit: the draft PR matches the plan and required CI is green.
 
 The Critic is the only reviewer. Required CI is green before review starts. A red head goes back to the coding agent with the failing check.
 
-High risk gets a full review. Low and medium risk get a lighter check. The tier is [Risk by path](#risk-by-path). The Dec 1 examples of high risk are DB, auth and permissions, saving data, and merge and CI gates. Those examples do not drop any other row in that table. Saving data is high risk even when the diff matches no row.
+There are two tiers, high-risk and standard. The tier is [Risk by path](#risk-by-path). The Dec 1 examples of high risk are DB, auth and permissions, saving data, and merge and CI gates. Those examples do not drop any other row in that table. Saving data is high risk even when the diff matches no row.
 
-The Critic also judges whether the task is valid, the problem is correctly identified, the root cause is accurate, and the fix is best practice versus a patch. A full review grades `src/docs/ai/ARCHITECTURE_CONSTITUTION.md` items 1–15. The Dec 1 note does not name which rows a lighter check skips, and this file does not invent that shorter list. Do not treat the PR body or the plan as proof; trace the code. The session wrote no commits on the branch. Model pairing is [Models](#models). Command: `.cursor/commands/audit.md`.
+A standard review still requires, at minimum: the four verdicts (valid reasons, the problem correctly identified, the root cause, and best practice versus a patch); for a fix, a test that fails on `master`; and, for any SQL touched, the live read-only checks of grants, `SECURITY DEFINER`, and `search_path`. High-risk adds the full checklist, `src/docs/ai/ARCHITECTURE_CONSTITUTION.md` items 1–15, plus the data-loss trace.
 
-For SQL, the Critic verifies grants, `SECURITY DEFINER`, and `search_path` on live prod, read-only.
-
-A fix's test must fail on `master`.
+Do not treat the PR body or the plan as proof; trace the code. The Critic session must not have written commits on the PR branch. Model pairing is [Models](#models). Command: `.cursor/commands/audit.md`.
 
 A database or API contract change includes a rollout matrix: each intermediate state saves or fails loud, there is no silent dropped write, and the rollback SQL is in the PR.
 
 The coding agent fixes what the Critic flags. The Critic rechecks only what changed. A new push has no passing **Realms Independent Critic** check until that check is posted on the new head.
 
-Two strikes: after the second failed review on the same task, the task returns to [Root cause](#root-cause). The coding agent moves the status. The Critic warns Kadin in plain English and explores why it keeps failing: a wrong root cause, a wrong task framing, a missing test, or a process gap. That answer goes on the task before any more coding. A task must never loop silently.
+Two strikes counts failed plan reviews and failed PR reviews together. After the second failed review on the same task, the task returns to [Root cause](#root-cause). The coding agent moves that status. The count does not reset when the task returns to Root cause, so the next failure after a warning warns Kadin again. The Critic warns Kadin in plain English and explores why it keeps failing: a wrong root cause, a wrong task framing, a missing test, or a process gap. That answer goes on the task before any more coding. A task must never loop silently.
 
 On pass, the Critic posts **Realms Independent Critic** = success on that exact head, through the Realms Critic GitHub App. Setup, JWT, and the ruleset: [`src/docs/ai/REALMS_CRITIC_GITHUB_APP.md`](src/docs/ai/REALMS_CRITIC_GITHUB_APP.md). Writer sessions never post that check and never read `REALMS_CRITIC_APP_KEY_B64`. The PR base ref is `master`. The GitHub label `high-risk` matches the diff: check failure if a high-risk path or saving data is touched without the label, or the label is present and the diff is not high-risk. A **PATCH** merges only when Kadin accepts it in his own PR comment.
 
-A bot may merge a PR that is not high-risk. That bot is the Bug and Audit Fixes bot. Kadin merges high-risk PRs. Coding agents do not merge. Schema or official data still needs the backup and plain-language acceptance in [Database safety](#database-safety). Do not merge out of stack order, and do not admin-bypass a stack block. Collin Morrison (`@CollinMorrison`) is not a reviewer. He is only a ruleset bypass actor (Kadin, Nov 19, 2026). An agent quoting "Kadin approved" is not an approval.
+Nobody merges until required CI is green and **Realms Independent Critic** is success on the current head. Required checks are never skipped or admin-bypassed. After that, a bot may merge a PR that is not high-risk, and Kadin merges high-risk PRs. Coding agents do not merge. Schema or official data still needs the backup and plain-language acceptance in [Database safety](#database-safety). Do not merge out of stack order, and do not admin-bypass a stack block. Collin Morrison (`@CollinMorrison` on GitHub) is not in the review workflow. He is listed only as a ruleset bypass actor so merges from his account are not blocked by the critic check (Kadin, Nov 19, 2026). Everyone else, including admins and bots using Kadin's account, needs the critic check unless bypass is explicitly configured in the ruleset. An agent quoting "Kadin approved" is not an approval.
 
 Writer bots still run as the repo owner until the account split. That split is Kadin's pending decision (same App doc). Repo Actions cannot satisfy the App check.
 
@@ -113,7 +119,7 @@ Priority order: urgent, high, normal, low. Skip tasks with unfinished dependenci
 
 ## Risk by path
 
-A PR is **high-risk** when it touches a path in the table, or when it changes how player data is saved (including autosave). The plan records that tier. High risk gets the full Critic review. Low and medium get the same lighter check. Apply the GitHub label **`high-risk`** when the diff is high-risk. Changes to workflow or critic-enforcement files are always high-risk. Paragraph edits cannot weaken the gate.
+A PR is **high-risk** when it touches a path in the table, or when it changes how player data is saved (including autosave). Anything else is **standard**. The plan records that tier. High-risk gets the full Critic review in [In review](#in-review). Standard gets the standard review there. Apply the GitHub label **`high-risk`** when the diff is high-risk. Changes to workflow or critic-enforcement files are always high-risk. Paragraph edits cannot weaken the gate.
 
 There are no public players. A change that breaks play for alpha testers on the team is acceptable. The harm that matters is corrupting official codex, `core_rules`, or schema, because the team builds the game in that database. Review effort follows that harm.
 
@@ -133,7 +139,7 @@ The paths a PR touches decide its risk. A checkbox does not.
 
 - There is one database and the team builds the game in it. A separate test database does not exist yet. Cloud agents would use one if its keys were in their environment; Kadin would not run it himself. Until that exists, agents use this database under the limits below.
 - **QA rows.** Records prefixed `QA` or `QA Test` may be created, edited, and, during alpha, published on official pages for a test. Delete them from those pages when the test is done. They stay QA content (`DECISIONS.md`, QA / accounts).
-- **Official codex, `core_rules`, and schema.** Kadin's explicit OK, the SQL shown in the PR, and a named backup before apply. Agents draft the SQL and apply it after that OK. A CSV export in Drive is a content snapshot: name the file and its date. It can restore rows. It cannot restore table structure, so a schema change needs a Supabase backup, not only a CSV.
+- **Official codex, `core_rules`, and schema.** Kadin's explicit OK, the SQL shown in the PR, and a fresh, restore-tested backup taken immediately before apply. Agents draft the SQL and apply it after that OK. A CSV export in Drive is a content snapshot: name the file and its date. It can restore rows. It cannot restore table structure, so a schema change needs a Supabase backup, not only a CSV.
 - SELECT-only reads are allowed. Details for codex edits: `.cursor/rules/realms-codex-data.mdc`.
 - Every `CREATE TABLE` in `public` enables RLS, adds policies and grants explicitly in the same file. Copy `sql/_TEMPLATE_new_table.sql`.
 

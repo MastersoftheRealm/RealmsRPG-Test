@@ -21,7 +21,7 @@
 ## Test that fails on master
 
 ## Risk by path
-- Risk: <!-- low | medium | high — AGENTS.md Risk by path, including saving data -->
+- Risk: <!-- high-risk | standard — AGENTS.md Risk by path, including saving data -->
 - [ ] Label `high-risk` applied when the tier is high (Critic checks the label against the diff)
 - CI / workflow changes: <!-- describe or "none" -->
 - Kadin product OK: <!-- comment link only for a high-risk plan, a product decision, or a rules or game value; otherwise not needed. Do not route an engineering-only plan here. A rules or game value waits for the Rules Balance Analyst. See AGENTS.md Plan approved -->
