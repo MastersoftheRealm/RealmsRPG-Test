@@ -1,31 +1,28 @@
-> **Settled rulings live here.** Drive copy: [Realms Web Decisions](https://docs.google.com/document/d/1tGebelYXZPegt4iZiycOjI3RBHD6N_QKZW6CI0ckxkg/edit). Coding agents follow this file and root `AGENTS.md`, not the Drive workflow doc (Kadin, Nov 10, 2026). When Kadin rules in chat, update this file and have the Editor copy it to Drive.
+> **Website and code decisions live here.** Drive copy: [Realms Web Decisions](https://docs.google.com/document/d/1tGebelYXZPegt4iZiycOjI3RBHD6N_QKZW6CI0ckxkg/edit). Coding agents follow this file for those decisions, and root `AGENTS.md` for workflow (Kadin, Nov 10, 2026; pipeline updated Dec 1, 2026). When Kadin settles a website or code decision in chat, update this file and have the Editor copy it to Drive.
 
 # Realms Web Decisions
 
-**Status:** Settled rulings for coding agents · Seeded 2026-10-05 from settled Kadin rulings  
+**Status:** Website and code decisions for coding agents · Seeded 2026-10-05 from settled Kadin rulings  
 **Owner:** Kadin Brooksby  
-**Maintainers:** Web Manager proposes appends when Kadin settles intent; Editor keeps the Drive **core rulebook text** catalog in sync. Repo holds this mirror of product/QA decisions. **Workflow:** the repo wins. Drive workflow text that disagrees with `AGENTS.md` is stale and the Editor updates Drive. **Product rulings** in this file are what coding agents follow. **Workflow and PR review:** written once in root `AGENTS.md` (workflow) and `src/docs/ai/ARCHITECTURE_CONSTITUTION.md` (checklist); [Realms Dev Workflow](https://docs.google.com/document/d/1F6iZUKP9nN0YTFzOkZ6Y82sySaw0iW101f_a-7ZeQdI/edit) should point to them and not duplicate them (see the 2026-11-10 changelog entry).
+**Maintainers:** Web Manager proposes appends when Kadin settles website or code intent; Editor keeps the Drive **core rulebook text** catalog in sync. **Workflow:** root `AGENTS.md` only. Drive workflow text that disagrees with it is stale and the Editor updates Drive. **Game-rule rulings** are the Rules Balance Analyst's shared rulings log, not this file (`AGENTS.md`). **Live rule values** are the `core_rules` table. Sections below that state game numbers were the in-repo copy before Dec 1, 2026. They stay so the text is not deleted with nowhere to move it. They do not override the rulings log or the database.
 
 **Related:** [Realms Dev Workflow & Agent Rules](https://docs.google.com/document/d/1F6iZUKP9nN0YTFzOkZ6Y82sySaw0iW101f_a-7ZeQdI/edit) · ClickUp wiki pointer after publish
 
-Settled product and QA decisions for realmsrpg.com agents. Strip: open questions, secrets, Restricted material. When Drive rulebook text and `GAME_RULES.md` disagree, flag it for the Editor. A newer dated ruling in this file wins. Do not follow Drive workflow text over `AGENTS.md`.
+Website, product, and QA decisions for realmsrpg.com agents. Strip: open questions, secrets, Restricted material. When Drive rulebook text and `GAME_RULES.md` disagree, flag it for the Editor. A newer website or code decision in this file wins over an older one here. Do not follow Drive workflow text over `AGENTS.md`.
 
 Game runner = **RM (Realm Master)** — never GM.
 
 ---
 
-## Process / workflow (Oct 5, 2026; PR review updated Oct 28, 2026)
+## Team process (website and code)
 
-- ClickUp is the **only work queue**. Repo `ACTIVE_TASKS` / TASK-### are optional engineering notes.
-- Task status order, survey and sign-off, review, merge, bypass, and testing: root **`AGENTS.md`** (repo SoT). Review checklist: **`src/docs/ai/ARCHITECTURE_CONSTITUTION.md`**.
-- QA Tester checks the Vercel preview before merge or shortly after. Post-merge human QA: QA Tester; assign Bob (James Owenby) only for high-importance or obvious visual-issue tasks (Oct 13, 2026).
+The coding pipeline, statuses, review, and merge are root **`AGENTS.md`** only. The engineering checklist is **`src/docs/ai/ARCHITECTURE_CONSTITUTION.md`**. This section does not restate them.
+
 - WCAG **2.2 AA** everywhere.
-- Keep branch name **`master`**; ban direct pushes.
-- ClickUp Manager (Grok) owns duplicate filing and Editor-driven queue hygiene (Kadin personal token). **Cursor and Cloud coding agents must write** to the linked ClickUp task they implement: status moves and workflow comments per root `AGENTS.md` (**ClickUp**) and `.cursor/rules/realms-tasks.mdc` (Kadin, Nov 12, 2026).
-- No bot starts sweeps/checks/runs without Kadin or a bot he delegated.
-- Duplicates go to Clickup Manager (dated section in existing task description), not a comment from the finder.
-- Rules-math / rules-value PRs: PR Reviewer routes to **Rules Balance Analyst** for a ruling check before Kadin signs off (Kadin, Oct 13, 2026).
-- Editor: Drive **core rulebook text** catalog consistency; **flag/comment/ClickUp via Clickup Manager only** — no silent core/sub-rule text edits unless Kadin okays.
+- ClickUp Manager (Grok) owns duplicate filing and Editor-driven queue hygiene (Kadin personal token). Duplicates go on the existing task, not a new comment from the finder.
+- No bot starts sweeps, checks, or runs without Kadin or a bot he delegated.
+- Game-rule rulings are the Rules Balance Analyst's shared rulings log (`AGENTS.md`). They are not written in this file.
+- Editor: Drive **core rulebook text** catalog consistency; flag or comment through ClickUp Manager only. No silent core or sub-rule text edits unless Kadin okays.
 
 ---
 
@@ -150,7 +147,7 @@ Owner decisions for Admin > Sources page.
 - After any dependency or framework bump merges, QA Tester repeats a short production smoke covering home, sign-in, characters and sheet, one creator (load-only), codex, rules, the /opengraph-image PNG and console/hydration.
 - Page-speed budgets come from the S25 medians. Re-run them after each perf fix, not on every small UI PR. TBT alone is not filed as a bug.
 - Security-header checks are re-run when CSP, CORS or header fixes land. Role-separation checks are re-run on any PR touching RLS, auth or permissions, and any exposure is reported to Kadin privately.
-- Bots may retest ClickUp tasks in testing and add dated comments or description updates through Clickup Manager, but never move a task out of testing. Final human QA when assigned (Bob / James Owenby for high-importance or obvious visual-issue tasks per Oct 13, 2026).
+- Bots may retest ClickUp tasks in Testing and add dated comments. QA moves a task out of Testing on sign-off, to Complete. QA, or the bot that found a prod failure, moves it to Root cause, linked to the failed fix (`AGENTS.md`, Testing). No other bot moves a task out of Testing. Final human QA when assigned (Bob / James Owenby for high-importance or obvious visual-issue tasks per Oct 13, 2026).
 - The Website QA check routine and these standing triggers are delegated to QA Tester. New ad-hoc sweeps still need Kadin or Web Manager.
 - CI security audit (PR #128): `npm audit --audit-level=high --omit=dev` blocks merges, and a full-tree audit runs as a warning only.
 - Advisory and vulnerability IDs stay out of public repo files, PR text and commit messages (the repo is public). ClickUp holds them.
@@ -159,6 +156,8 @@ Owner decisions for Admin > Sources page.
 
 ## Changelog
 
+- **2026-12-01 (Kadin):** The AI Dev Pipeline in root `AGENTS.md` is the coding workflow. This file is website and code decisions. Game-rule rulings are the Rules Balance Analyst's shared rulings log. Game-number sections already in this file were not deleted; they are not the authority. **~10:46 PM ET, relayed by the Critic on PR #627:** QA, or the bot that found a prod failure, moves a task out of Testing. The rulings-log path is still for the Rules Balance Analyst to supply.
+- **2026-12-01, 10:47 PM ET (Kadin, his own words via the Critic, PR #627):** The Critic approves every plan. Kadin also approves only plans that are high-risk, a product decision, or a rules or game value. He does not read code and cannot make an engineering call, so an engineering-only plan is not routed to him. Plan approved has one approver for most tasks, and two only for those three kinds. Two failed reviews return the task to Root cause. On the second failure the Critic warns Kadin in plain English and records why it keeps failing: a wrong root cause, a wrong task framing, a missing test, or a process gap. That answer is on the task before more coding. A task must never loop silently. Blocked, already fixed on master, superseded, duplicate, or stopped with no PR uses the existing `cancelled` status, with a required note saying why. No new status was added.
 - **2026-11-19 (~1:49 PM ET, Kadin):** Interim critic App key in Personal Cursor secret **`REALMS_CRITIC_APP_KEY_B64`** — Kadin: *“Store the key as a Cursor secret for now and replace it when we split accounts”* (after Web Manager ~1:46 PM ET noted bots could read it); App **5837498**, installation **183782952** — `REALMS_CRITIC_GITHUB_APP.md`. Writers must not use the secret.
 - **2026-11-19 (proposed until PR #609 merges; Kadin Nov 19 ET):** **Enforcement via Realms Critic GitHub App** (not repo Actions): check on **PR head SHA**; ruleset pins **integration_id = App ID**; critic **`/audit`** does not treat writer PR description as evidence (five questions + checklist 1–15; separate session/model from writer). Gate binds **writer bots** once they stop using **owner/admin** credentials (**pending** — writers today act as owner). **Collin Morrison** (`94765159`) sole ruleset bypass User (no admin bypass on ruleset). Critic enforces **`high-risk`** label ↔ diff (two-way, Risk by path). Ruleset JSON in `REALMS_CRITIC_GITHUB_APP.md`.
 - **2026-11-12 (~4:51 PM ET):** Kadin ordered Cursor and Cloud coding agents to **keep linked ClickUp tasks current** (status moves and workflow comments per `AGENTS.md` **ClickUp** table). Restored `.cursor/rules/realms-tasks.mdc`. Supersedes the Oct 5 line that limited Cursor agents to writing only on Kadin's orders.

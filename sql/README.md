@@ -96,14 +96,14 @@ fresh pre-contract backup.
 
 Requires `DIRECT_URL` (or `DATABASE_URL`) and matching `pg_dump` major version. Neither command is a PR gate.
 
-**Workflow:** When the live DB changes, update `SUPABASE_SCHEMA.md` and types (`npm run db:types`), then regenerate the baseline in a separate owner-run pass. Do not re-run deleted migration files against production.
+**After a live change:** Update `SUPABASE_SCHEMA.md` and types (`npm run db:types`), then regenerate the baseline in a separate owner-run pass. Do not re-run deleted migration files against production. Approvals: `AGENTS.md` (Database safety).
 
 ---
 
 ## Applying changes to the database
 
 1. Draft idempotent SQL (copy [`_TEMPLATE_new_table.sql`](_TEMPLATE_new_table.sql) for new tables).
-2. **Kadin explicit OK** and a fresh backup before any production write ([`realms-codex-data.mdc`](../.cursor/rules/realms-codex-data.mdc), [`guide/07-database-operations.md`](../src/docs/ai/guide/07-database-operations.md)).
+2. **Kadin explicit OK** and a fresh backup before any production write ([`AGENTS.md`](../AGENTS.md) Database safety, [`realms-codex-data.mdc`](../.cursor/rules/realms-codex-data.mdc)).
 3. Apply via Supabase MCP `apply_migration` or Dashboard on the approved project.
 4. Update `SUPABASE_SCHEMA.md`, regenerate types, and refresh the baseline when credentials are available.
 
