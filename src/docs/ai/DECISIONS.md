@@ -4,7 +4,7 @@
 
 **Status:** Website and code decisions for coding agents · Seeded 2026-10-05 from settled Kadin rulings  
 **Owner:** Kadin Brooksby  
-**Maintainers:** Web Manager proposes appends when Kadin settles website or code intent; Editor keeps the Drive **core rulebook text** catalog in sync. **Workflow:** root `AGENTS.md` only. Drive workflow text that disagrees with it is stale and the Editor updates Drive. **Game-rule rulings** are the Rules Balance Analyst's shared rulings log, not this file (`AGENTS.md`). **Live rule values** are the `core_rules` table. Sections below that state game numbers were the in-repo copy before Dec 1, 2026. They stay so the text is not deleted with nowhere to move it. They do not override the rulings log or the database.
+**Maintainers:** Web Manager proposes appends when Kadin settles website or code intent; Editor keeps the Drive **core rulebook text** catalog in sync. **Workflow:** root `AGENTS.md` only. Drive workflow text that disagrees with it is stale and the Editor updates Drive. **Game-rule rulings** are the [Realms Rulings Log](https://docs.google.com/document/d/1BkoBpSIBwxlyAzR-sVLlrUMctlax9825pJgiERcKkS8/edit), not this file (`AGENTS.md`). **Live rule values** are the `core_rules` table. Sections below that state game numbers were the in-repo copy before Dec 1, 2026. They stay so the text is not deleted with nowhere to move it. They do not override the [Realms Rulings Log](https://docs.google.com/document/d/1BkoBpSIBwxlyAzR-sVLlrUMctlax9825pJgiERcKkS8/edit) or the database.
 
 **Related:** [Realms Dev Workflow & Agent Rules](https://docs.google.com/document/d/1F6iZUKP9nN0YTFzOkZ6Y82sySaw0iW101f_a-7ZeQdI/edit) · ClickUp wiki pointer after publish
 
@@ -21,7 +21,7 @@ The coding pipeline, statuses, review, and merge are root **`AGENTS.md`** only. 
 - WCAG **2.2 AA** everywhere.
 - ClickUp Manager (Grok) owns duplicate filing and Editor-driven queue hygiene (Kadin personal token). Duplicates go on the existing task, not a new comment from the finder.
 - No bot starts sweeps, checks, or runs without Kadin or a bot he delegated.
-- Game-rule rulings are the Rules Balance Analyst's shared rulings log (`AGENTS.md`). They are not written in this file.
+- Game-rule rulings are the [Realms Rulings Log](https://docs.google.com/document/d/1BkoBpSIBwxlyAzR-sVLlrUMctlax9825pJgiERcKkS8/edit) (`AGENTS.md`). They are not written in this file.
 - Editor: Drive **core rulebook text** catalog consistency; flag or comment through ClickUp Manager only. No silent core or sub-rule text edits unless Kadin okays.
 
 ---
@@ -156,6 +156,7 @@ Owner decisions for Admin > Sources page.
 
 ## Changelog
 
+- **2026-12-02 (Kadin):** Rulings log linked in `AGENTS.md`; [Realms Rulings Log](https://docs.google.com/document/d/1BkoBpSIBwxlyAzR-sVLlrUMctlax9825pJgiERcKkS8/edit). RBA writes it directly.
 - **2026-12-01 (Kadin):** The AI Dev Pipeline in root `AGENTS.md` is the coding workflow. This file is website and code decisions. Game-rule rulings are the Rules Balance Analyst's shared rulings log. Game-number sections already in this file were not deleted; they are not the authority. **~10:46 PM ET, relayed by the Critic on PR #627:** QA, or the bot that found a prod failure, moves a task out of Testing. The rulings-log path is still for the Rules Balance Analyst to supply.
 - **2026-12-01, 10:47 PM ET (Kadin, his own words via the Critic, PR #627):** The Critic approves every plan. Kadin also approves only plans that are high-risk, a product decision, or a rules or game value. He does not read code and cannot make an engineering call, so an engineering-only plan is not routed to him. Plan approved has one approver for most tasks, and two only for those three kinds. Two failed reviews return the task to Root cause. On the second failure the Critic warns Kadin in plain English and records why it keeps failing: a wrong root cause, a wrong task framing, a missing test, or a process gap. That answer is on the task before more coding. A task must never loop silently. Blocked, already fixed on master, superseded, duplicate, or stopped with no PR uses the existing `cancelled` status, with a required note saying why. No new status was added.
 - **2026-11-19 (~1:49 PM ET, Kadin):** Interim critic App key in Personal Cursor secret **`REALMS_CRITIC_APP_KEY_B64`** — Kadin: *“Store the key as a Cursor secret for now and replace it when we split accounts”* (after Web Manager ~1:46 PM ET noted bots could read it); App **5837498**, installation **183782952** — `REALMS_CRITIC_GITHUB_APP.md`. Writers must not use the secret.
