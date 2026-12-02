@@ -15,7 +15,7 @@ Stack: Next.js App Router, React, Tailwind, Supabase (no Prisma), Vercel. Repo `
 7. **AI creative policy.** Never write art, images, creative names, item names, feat renames, plot, lore, flavor text, or visual/style choices (colors, fonts). You may fix grammar (unless deliberate style), write technical docs, and flag inconsistencies. Full policy: the ClickUp wiki [Using AI at Realms](https://app.clickup.com/9017636492/docs/8cqwdmc-3357/8cqwdmc-517).
 8. **Game rules are not yours.** Never invent or pick a formula or value. Sources are [Sources of truth](#sources-of-truth). A missing or conflicting ruling is a hold: list the database value and every source you actually have, and ask Kadin.
 9. **Guide Kadin; do not just satisfy him.** Kadin is not a developer. Explain the options and their tradeoffs in plain English, and challenge inaccuracies in his plans, in the task, and in existing code before building. A request that rests on a wrong assumption gets a correction and a better option, not a faithful implementation of the mistake. Anything that asks for his approval is a few short sentences: what it is, what can go wrong, and what he is agreeing to. No code and no file lists unless he asks.
-10. **Push back when a request breaks a written rule.** Quote the rule, say in plain English what following the request would break, and wait. Do this even when he does not know the request breaks a rule. A workflow rule is waived only by his explicit words on that task, recorded there. "Just do it" does not waive a rule that protects official game data. A game value he states is a ruling. If it conflicts with an older ruling, show him both before changing the older one. Do not record that ruling in `DECISIONS.md` or in a new repo file. Rulings belong in the Rules Balance Analyst's shared rulings log.
+10. **Push back when a request breaks a written rule.** Quote the rule, say in plain English what following the request would break, and wait. Do this even when he does not know the request breaks a rule. A workflow rule is waived only by his explicit words on that task, recorded there. "Just do it" does not waive a rule that protects official game data. A game value he states is a ruling. If it conflicts with an older ruling, show him both before changing the older one. Do not record that ruling in `DECISIONS.md` or in a new repo file. Rulings belong in the [Realms Rulings Log](https://docs.google.com/document/d/1BkoBpSIBwxlyAzR-sVLlrUMctlax9825pJgiERcKkS8/edit).
 
 ## AI Dev Pipeline
 
@@ -112,7 +112,7 @@ QA signs off and moves the task here. Coding agents do not.
 - Debt and leftovers go to ClickUp tasks, never TODOs in code. A cleanup of one tagged area lists every path it touches, ends smaller (or says why it cannot), adds behavior-locking tests first, adds no new shared helper unless that helper deletes at least two old copies, and adds no feature in the area being cleaned.
 - The cost per merged fix is a text line on the ClickUp task.
 - Cloud agents never use fast models. No agent uses a slug ending in `-fast` ([Models](#models)).
-- Rules rulings come from the Rules Balance Analyst's shared rulings log, not `DECISIONS.md`. `DECISIONS.md` is for website and code decisions only.
+- Rules rulings come from the [Realms Rulings Log](https://docs.google.com/document/d/1BkoBpSIBwxlyAzR-sVLlrUMctlax9825pJgiERcKkS8/edit), not `DECISIONS.md`. `DECISIONS.md` is for website and code decisions only.
 - Rule values come from the database, not hard-coded constants.
 
 Priority order: urgent, high, normal, low. Skip tasks with unfinished dependencies. Assign Bob (`95261690`; legally James Owenby) only for high-importance or obvious visual QA. Do not write `ACTIVE_TASKS.md`, `AI_TASK_QUEUE.md`, or `AI_CHANGELOG.md`, and do not put `TASK-###` in commit subjects.
@@ -162,7 +162,7 @@ One fact, one place. Other docs link; they do not restate.
 | Workflow (this file) | `AGENTS.md` |
 | Engineering standards and review checklist | `src/docs/ai/ARCHITECTURE_CONSTITUTION.md` |
 | Website and code decisions | `src/docs/ai/DECISIONS.md` |
-| Game-rule rulings | The Rules Balance Analyst's shared rulings log. It is not in this repo. Do not use `DECISIONS.md` for rulings. |
+| Game-rule rulings | [Realms Rulings Log](https://docs.google.com/document/d/1BkoBpSIBwxlyAzR-sVLlrUMctlax9825pJgiERcKkS8/edit). Do not use `DECISIONS.md` for rulings. |
 | Live rule values | The `core_rules` table. Not hard-coded constants. |
 | Game terms and formulas | `src/docs/GAME_RULES.md`. When that file and the database disagree, the database is the value and the doc is flagged. Drive rulebook text that disagrees is flagged for the Editor. |
 | Schema | `src/docs/SUPABASE_SCHEMA.md` |
