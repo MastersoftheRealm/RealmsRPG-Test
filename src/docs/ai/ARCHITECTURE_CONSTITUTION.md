@@ -69,7 +69,7 @@ Question for human: (HOLD only, one clear decision for Kadin — product what)
 ```
 
 - **APPROVE:** all items pass or n/a, repro **run by the Critic**, independent session, **Head SHA** matches PR head, not an unaccepted PATCH, high-risk label and rollout satisfied when required. High risk alone is **not** HOLD. Post **`Realms Independent Critic`** via the **Realms Critic GitHub App** on that SHA.
-- **REQUEST CHANGES:** a checklist miss the writer can fix. The writer does not post the GitHub check. A second failed review returns the task to Root cause, and no third attempt starts until the Critic's note is on the task (`AGENTS.md`, In review).
+- **REQUEST CHANGES:** a checklist miss the writer can fix. The writer does not post the GitHub check. A second failed review returns the task to Root cause. No more coding until the Critic's answer is on the task, and the task must not loop silently (`AGENTS.md`, In review).
 - **HOLD FOR HUMAN:** missing or conflicting rule, product decision, PATCH veto, writer session, stale SHA, missing plan, missing rollout matrix. A `high-risk` label that does not match the diff is an App check **failure**, not HOLD (`AGENTS.md`, In review).
 - **PATCH veto:** cannot APPROVE. A PATCH merges only if Kadin accepts it in his own PR comment (`AGENTS.md`, In review).
 

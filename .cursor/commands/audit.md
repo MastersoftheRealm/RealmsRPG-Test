@@ -29,4 +29,4 @@ Use the block in `ARCHITECTURE_CONSTITUTION.md`. Answer the In review judgments 
 - **REQUEST CHANGES:** the writer fixes only what was flagged (`.cursor/commands/remediate.md`). This session does not post the App check.
 - **HOLD FOR HUMAN:** a missing or conflicting rule, a product decision, an unaccepted PATCH, a writer session, a stale SHA, a missing plan, or a missing rollout matrix.
 
-A second failed review returns the task to Root cause. Write the plain-English note on the task (`AGENTS.md`, In review) before any third attempt. Do not change the task's status.
+A second failed review returns the task to Root cause. Warn Kadin in plain English and write on the task why it keeps failing (`AGENTS.md`, In review) before any more coding. Do not change the task's status. A task must never loop silently.

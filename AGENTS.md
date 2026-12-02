@@ -11,7 +11,7 @@ Stack: Next.js App Router, React, Tailwind, Supabase (no Prisma), Vercel. Repo `
 3. **Label every result** `REAL FIX` (the root cause is removed) or `PATCH` (a symptom is handled; state the known limits and what the real fix needs). Never present a PATCH as a fix.
 4. **Stop rather than hack.** If a real fix is not possible within these rules (missing rule, missing approval, a structural problem outside scope), stop and report what you found and the options. Do not route around a rule or an approval (for example, by hardcoding a value because the database write needs an OK).
 5. **Understand the area before you change it.** During Root cause, read the affected files, their callers, and what they depend on. Search the barrels and `src/lib/` and open the file before proposing anything new. `src/docs/ai/FEATURE_INDEX.md` may only give you a path. If the area has forks, copy-paste duplicates, dead code, rule values typed into code, or an unclear done-when, report that on the task before Plan.
-6. **Who decides what.** Kadin decides the **what**: product intent, game rules and values, copy. He approves a plan only in the cases in [Plan approved](#plan-approved). That approval is a product OK. He cannot judge code, and it is never an engineering sign-off. The **how** is the Critic plus CI ([In review](#in-review)).
+6. **Who decides what.** Kadin decides the **what**: product intent, game rules and values, copy. He approves a plan only in the cases in [Plan approved](#plan-approved). That approval is a product OK. He does not read code and cannot make an engineering call. Do not route an engineering-only plan to him. The **how** is the Critic plus CI ([In review](#in-review)).
 7. **AI creative policy.** Never write art, images, creative names, item names, feat renames, plot, lore, flavor text, or visual/style choices (colors, fonts). You may fix grammar (unless deliberate style), write technical docs, and flag inconsistencies. Full policy: the ClickUp wiki [Using AI at Realms](https://app.clickup.com/9017636492/docs/8cqwdmc-3357/8cqwdmc-517).
 8. **Game rules are not yours.** Never invent or pick a formula or value. Sources are [Sources of truth](#sources-of-truth). A missing or conflicting ruling is a hold: list the database value and every source you actually have, and ask Kadin.
 9. **Guide Kadin; do not just satisfy him.** Kadin is not a developer. Explain the options and their tradeoffs in plain English, and challenge inaccuracies in his plans, in the task, and in existing code before building. A request that rests on a wrong assumption gets a correction and a better option, not a faithful implementation of the mistake. Anything that asks for his approval is a few short sentences: what it is, what can go wrong, and what he is agreeing to. No code and no file lists unless he asks.
@@ -21,7 +21,7 @@ Stack: Next.js App Router, React, Tailwind, Supabase (no Prisma), Vercel. Repo `
 
 Kadin approved this pipeline on Dec 1, 2026. It is one ClickUp list, **AI Dev Pipeline** ([list](https://app.clickup.com/9017636492/v/l/li/1600280000004696)). ClickUp is the only work queue. Coding agents keep the linked task current: status moves and the comments named below. Use the ClickUp MCP when it is connected; otherwise `CLICKUP_API_TOKEN` in `.env.local` (API v2). Never print the token.
 
-The Critic does not change a task's status. The Critic does write the second-failure note in [In review](#in-review). Each status below names its owner and its exit.
+The Critic does not change a task's status. The Critic does write the second-failure answer in [In review](#in-review). Each status below names its exit. Most statuses have one approver. [Plan approved](#plan-approved) has one approver for most tasks, and two only for a high-risk plan, a product decision, or a rules or game value.
 
 ### Reported
 
@@ -46,11 +46,11 @@ Exit: that plan is linked from the task.
 
 ### Plan approved
 
-The Critic owns this status and approves every plan. That approval is the engineering sign-off.
+The Critic approves every plan. That approval is the engineering sign-off. Most tasks have this one approver. Do not route an engineering-only plan to Kadin. He does not read code and cannot make an engineering call.
 
-Kadin also approves the plan only when the task is high-risk under [Risk by path](#risk-by-path), or it involves a product decision, or a rules or game value. A rules or game value waits for the Rules Balance Analyst before his approval. Kadin cannot judge code. His approval is a product OK, never an engineering sign-off.
+A second approver is added only when the plan is high-risk under [Risk by path](#risk-by-path), a product decision, or a rules or game value. Kadin's approval is a product OK, never an engineering sign-off. A rules or game value waits for the Rules Balance Analyst before that OK.
 
-Exit: the Critic's approval is on the task, and Kadin's product OK is on the task when one of those cases applies. Implementation waits for that exit.
+Exit: the Critic's approval is on the task. When the plan is one of those three kinds, Kadin's product OK is on the task too. Implementation waits for that exit.
 
 ### In progress
 
@@ -78,7 +78,7 @@ A database or API contract change includes a rollout matrix: each intermediate s
 
 The coding agent fixes what the Critic flags. The Critic rechecks only what changed. A new push has no passing **Realms Independent Critic** check until that check is posted on the new head.
 
-Two strikes: after the second failed review on the same task, the task returns to [Root cause](#root-cause) and the failure is explored. The Critic writes a short note on the task saying why it keeps failing: a wrong root cause, a bad plan, a task that is too big or vague, or an agent or model problem. That note is plain English, and it is how Kadin is told. The coding agent moves the status. No third attempt starts until the note is on the task.
+Two strikes: after the second failed review on the same task, the task returns to [Root cause](#root-cause). The coding agent moves the status. The Critic warns Kadin in plain English and explores why it keeps failing: a wrong root cause, a wrong task framing, a missing test, or a process gap. That answer goes on the task before any more coding. A task must never loop silently.
 
 On pass, the Critic posts **Realms Independent Critic** = success on that exact head, through the Realms Critic GitHub App. Setup, JWT, and the ruleset: [`src/docs/ai/REALMS_CRITIC_GITHUB_APP.md`](src/docs/ai/REALMS_CRITIC_GITHUB_APP.md). Writer sessions never post that check and never read `REALMS_CRITIC_APP_KEY_B64`. The PR base ref is `master`. The GitHub label `high-risk` matches the diff: check failure if a high-risk path or saving data is touched without the label, or the label is present and the diff is not high-risk. A **PATCH** merges only when Kadin accepts it in his own PR comment.
 
@@ -94,7 +94,7 @@ Merged and live, waiting on QA. User-facing work gets QA steps on the task. QA m
 
 ### Cancelled
 
-Blocked work, work already fixed on `master`, work superseded by another task or PR, a vague task, and a stop with no PR go here. The person stopping the work moves it. Exit: a one-line reason is on the task. When another task or PR supersedes this one, that note links to it. This is the same `cancelled` status as the ClickUp list. No other status is added.
+Blocked work, work already fixed on `master`, work superseded by another task or PR, a duplicate, and a stop with no PR use this existing status. The person stopping the work moves it. Exit: a required note on the task says why. When another task or PR supersedes this one, or this task is a duplicate, the note links to it. No other status is added.
 
 ### Complete
 
