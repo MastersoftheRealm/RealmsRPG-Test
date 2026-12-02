@@ -63,7 +63,7 @@ SQL on live prod (read-only): grants, SECURITY DEFINER, search_path? (n/a if no 
 SQL tests: canonical `sql/` files? (not hand-copied DDL in test)
 Rollout matrix: present and each state save-or-fail-loudly? (n/a if no DB/API contract change)
 Task / problem / root cause / best practice vs patch: one line each
-Checklist: high-risk only, items 1–15 pass/fail/n.a., one line each, file:line for each fail. Standard review: n/a, the four verdicts above are the minimum.
+Checklist: high-risk only, items 1–15 pass/fail/n.a., one line each, file:line for each fail. Standard review: n/a. Minimum is the four verdicts, plus a test that fails on master for any fix, plus the live read-only grants/SECURITY DEFINER/search_path checks for any SQL touched (AGENTS.md, In review).
 Required changes: (REQUEST CHANGES only)
 Question for human: (HOLD only, one clear decision for Kadin — product what)
 ```
