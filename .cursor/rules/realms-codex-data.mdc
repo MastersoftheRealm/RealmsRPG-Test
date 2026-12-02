@@ -27,4 +27,4 @@ If live data looks wrong, **report it**; never work around it in code (no hardco
 
 Terms match `src/docs/GAME_RULES.md` (e.g. **Skill Roll**). Game runner = RM.
 
-After an approved change: the live database is the source of truth; update `src/docs/SUPABASE_SCHEMA.md` and, when Kadin runs it, `npm run db:baseline:update`. Note the change on the PR and the ClickUp task. Rules-math or rules-value changes go to the Rules Balance Analyst before Kadin signs off; Editor handles Drive rulebook text only.
+After an approved change: the live database is the source of truth; update `src/docs/SUPABASE_SCHEMA.md` and, when Kadin runs it, `npm run db:baseline:update`. Note the change on the PR and the ClickUp task. Game-rule rulings are the Rules Balance Analyst's shared rulings log (`AGENTS.md`). Editor handles Drive rulebook text only.

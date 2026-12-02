@@ -4,15 +4,13 @@
 
 ## Verification
 
-Agents do not mark a ClickUp task **complete**. Human QA does that. Locally, run the repro test. CI runs the suite and the build. QA steps go in the **testing** comment. Add a `BUILD_VALIDATION.md` row only when that suite does not already cover the check. Do not update `ACTIVE_TASKS.md` or append `AI_CHANGELOG.md`.
+Status moves, Complete, and a failure on prod: root `AGENTS.md` (AI Dev Pipeline). Locally, run the repro test. CI runs the suite and the build. Add a `BUILD_VALIDATION.md` row only when that suite does not already cover the check. Do not update `ACTIVE_TASKS.md` or append `AI_CHANGELOG.md`.
 
 A vague remainder stays on the ClickUp task for the filer to split. The coding agent does not invent the split.
 
 Do **not** write cramped multi-check smoke paragraphs. Split "pick archetype AND check skills AND check feats" into separate tests under one **DEV-V-###** category.
 
 Automated-only tasks (`npm run build`, lint) do not need build validation unless behavior is hard to verify in CI.
-
-If QA fails, the person moves the ClickUp task. Agents do not mark it **complete**, and they do not file a `TASK-###` follow-up.
 
 ## Design-system safety net (UI verification)
 

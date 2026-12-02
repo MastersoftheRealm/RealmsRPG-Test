@@ -2,14 +2,12 @@
 
 ## ClickUp
 - Task: <!-- id — link -->
+- Plan: <!-- plans/ file the task links to -->
 - Related: none | <!-- ids -->
 
 ## Result: REAL FIX | PATCH
 
-## Root cause
-<!-- file:line -->
-
-## Survey findings
+## Run notes
 
 ## Done when
 -
@@ -17,17 +15,14 @@
 ## Out of scope
 -
 
-## Design brief (high-risk only)
-<!-- n/a | content -->
+## Rollout matrix (database or API contract only)
+<!-- n/a | each state saves or fails loud; rollback SQL. Rule: AGENTS.md In review -->
 
-## Rollout matrix (DB/API contract only)
-<!-- n/a -->
-
-## Test that fails before and passes after
+## Test that fails on master
 
 ## Risk by path
-- Risk: <!-- standard | high — paths from AGENTS.md table only -->
-- [ ] Label `high-risk` applied when Risk by path matches (critic checks label against diff)
+- Risk: <!-- low | medium | high — AGENTS.md Risk by path, including saving data -->
+- [ ] Label `high-risk` applied when the tier is high (Critic checks the label against the diff)
 - CI / workflow changes: <!-- describe or "none" -->
 - Kadin product OK: <!-- comment link | not needed -->
 
@@ -39,6 +34,3 @@
 - App check: <!-- link to Realms Independent Critic on this SHA | pending -->
 
 ## For Kadin (plain language)
-
-## Checks (writer prep)
-- [ ] Self `/audit` + `/remediate`; did **not** post App check from writer session

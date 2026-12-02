@@ -1,27 +1,21 @@
 # Remediate
 
-Writer pass after critic **REQUEST CHANGES**. Fix product code, then stop for a **new critic session**.
+Writer pass after the Critic flags changes. Fix the product code, then stop for a new Critic session.
 
-Authority: `AGENTS.md`. Critic: `.cursor/commands/audit.md`.
+Authority: `AGENTS.md` ([In review](../../AGENTS.md#in-review)). Critic: `.cursor/commands/audit.md`.
 
 ## When to run
 
-- Critic `/audit` returned **REQUEST CHANGES** with **Required changes**.
-
-## Loop
-
-1. Writer: build → self `/audit` + `/remediate` (prep).
-2. Critic session `/audit` → posts **Realms Critic GitHub App** check on approve.
-3. New commits void the check on the old SHA; critic reviews new head.
+The Critic returned **REQUEST CHANGES** and this is still the first failed review. After two failed reviews the task returns to Root cause. Do not patch it again from here.
 
 ## Procedure
 
-1. Fix only **Required changes**.
-2. Re-run repro (+ optional `npm run critic:gate`).
-3. Commit; push. New head SHA needs new App check from critic session.
-4. **Stop.** Do not post the App check from the writer session. Do not `/audit` as critic here.
+1. Fix only what the Critic flagged.
+2. Re-run the repro. For a fix, it failed on `master` for the stated reason and passes after.
+3. Commit and push. The new head has no App check until a Critic session posts one. That session rechecks only what changed.
+4. Stop. Do not post the App check from this session. Do not run `/audit` as the Critic here.
 
 ## Do not
 
-- Combine critic `/audit` in the writer turn.
-- Type Kadin approvals.
+- Combine the Critic review into the writer turn.
+- Type an approval Kadin did not write.
