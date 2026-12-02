@@ -545,7 +545,6 @@ export function SkillsAllocationPage({
                         ? CREATURE_SUB_SKILL_HIGHEST_ABILITY_LABEL
                         : undefined
                     }
-                    variant="table"
                   />
                 );
               })}

@@ -102,14 +102,14 @@ This contract stage was applied successfully to RealmsRPG-Test on 2026-11-30 (Am
 
 Requires `DIRECT_URL` (or `DATABASE_URL`) and matching `pg_dump` major version. Neither command is a PR gate.
 
-**Workflow:** When the live DB changes, update `SUPABASE_SCHEMA.md` and types (`npm run db:types`), then regenerate the baseline in a separate owner-run pass. Do not re-run deleted migration files against production.
+**After a live change:** Update `SUPABASE_SCHEMA.md` and types (`npm run db:types`), then regenerate the baseline in a separate owner-run pass. Do not re-run deleted migration files against production. Approvals: `AGENTS.md` (Database safety).
 
 ---
 
 ## Applying changes to the database
 
 1. Draft idempotent SQL (copy [`_TEMPLATE_new_table.sql`](_TEMPLATE_new_table.sql) for new tables).
-2. **Kadin explicit OK** and a fresh backup before any production write ([`realms-codex-data.mdc`](../.cursor/rules/realms-codex-data.mdc), [`guide/07-database-operations.md`](../src/docs/ai/guide/07-database-operations.md)). A fresh backup before a production database change is a PostgreSQL 17 `pg_dump` of schema and data in custom format that has been restore-tested, then uploaded to Drive Realms Restricted > Database Backups (folder `1trrTDJlbXBoKrJlDcTyQxlDvrHID_Mlp`, owner-only, with the sha256 recorded) before any database change. A connector export or a data-only / CSV snapshot is not sufficient.
+2. **Kadin explicit OK** and a fresh backup before any production write ([`AGENTS.md`](../AGENTS.md) Database safety, [`realms-codex-data.mdc`](../.cursor/rules/realms-codex-data.mdc)).
 3. Apply via Supabase MCP `apply_migration` or Dashboard on the approved project.
 4. Update `SUPABASE_SCHEMA.md`, regenerate types, and refresh the baseline when credentials are available.
 

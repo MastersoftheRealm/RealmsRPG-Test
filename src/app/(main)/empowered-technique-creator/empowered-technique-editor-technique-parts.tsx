@@ -76,7 +76,6 @@ export function EmpoweredTechniqueEditorTechniqueParts({
               <PowerPartCard
                 key={`technique-part-${index}`}
                 selectedPart={{ ...selected, applyDuration: false }}
-                _index={index}
                 onRemove={() => onRemoveTechniquePart(index)}
                 onUpdate={(updates) =>
                   onUpdateTechniquePart(index, updates as Partial<SelectedTechniquePart>)

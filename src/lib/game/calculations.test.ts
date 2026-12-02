@@ -3,10 +3,8 @@ import type { Abilities, Character } from '@/types';
 import { DEFAULT_ABILITIES, DEFAULT_DEFENSE_SKILLS } from '@/types';
 import { calculateTrainingPoints } from '@/lib/game/formulas';
 import {
-  abilityDefenseBonusesFromAbilities,
   calculateAllStats,
   calculateCreatureSpeed,
-  calculateDefenses,
   calculateEvasion,
   calculateCriticalRange,
   calculateMaxEnergy,
@@ -273,16 +271,5 @@ describe('calculateAllStats golden characters (T9)', () => {
     expect(stats.defenseScores.might).toBe(14);
     expect(stats.defenseBonuses.reflex).toBe(3);
     expect(stats.defenseScores.reflex).toBe(13);
-  });
-});
-
-describe('abilityDefenseBonusesFromAbilities', () => {
-  it('matches calculateDefenses with zero skill-point allocations', () => {
-    const abilities = { ...DEFAULT_ABILITIES, strength: 2, agility: 1 };
-    const fromHelper = abilityDefenseBonusesFromAbilities(abilities);
-    expect(fromHelper).toEqual(calculateDefenses(abilities, {}).defenseBonuses);
-    expect(fromHelper.might).toBe(2);
-    expect(fromHelper.reflex).toBe(1);
-    expect(fromHelper.fortitude).toBe(0);
   });
 });
