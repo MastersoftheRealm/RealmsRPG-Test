@@ -6,7 +6,7 @@ Authority: `AGENTS.md` ([In review](../../AGENTS.md#in-review)). Critic: `.curso
 
 ## When to run
 
-The Critic returned **REQUEST CHANGES** and this is still the first failed review. After two failed reviews the task returns to Root cause. Do not patch it again from here.
+The Critic returned **REQUEST CHANGES** and this is still the first failed review. After a second failed review, do not run this command. The task returns to Root cause, the coding agent moves that status, and no third attempt starts until the Critic's note is on the task (`AGENTS.md`, In review).
 
 ## Procedure
 

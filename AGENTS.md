@@ -11,7 +11,7 @@ Stack: Next.js App Router, React, Tailwind, Supabase (no Prisma), Vercel. Repo `
 3. **Label every result** `REAL FIX` (the root cause is removed) or `PATCH` (a symptom is handled; state the known limits and what the real fix needs). Never present a PATCH as a fix.
 4. **Stop rather than hack.** If a real fix is not possible within these rules (missing rule, missing approval, a structural problem outside scope), stop and report what you found and the options. Do not route around a rule or an approval (for example, by hardcoding a value because the database write needs an OK).
 5. **Understand the area before you change it.** During Root cause, read the affected files, their callers, and what they depend on. Search the barrels and `src/lib/` and open the file before proposing anything new. `src/docs/ai/FEATURE_INDEX.md` may only give you a path. If the area has forks, copy-paste duplicates, dead code, rule values typed into code, or an unclear done-when, report that on the task before Plan.
-6. **Who decides what.** Kadin decides the **what**: product intent, game rules and values, copy. His OK at Plan approved is product scope, never an engineering approval. Do not ask him to judge code. The **how** is the Critic plus CI ([In review](#in-review)).
+6. **Who decides what.** Kadin decides the **what**: product intent, game rules and values, copy. He approves a plan only in the cases in [Plan approved](#plan-approved). That approval is a product OK. He cannot judge code, and it is never an engineering sign-off. The **how** is the Critic plus CI ([In review](#in-review)).
 7. **AI creative policy.** Never write art, images, creative names, item names, feat renames, plot, lore, flavor text, or visual/style choices (colors, fonts). You may fix grammar (unless deliberate style), write technical docs, and flag inconsistencies. Full policy: the ClickUp wiki [Using AI at Realms](https://app.clickup.com/9017636492/docs/8cqwdmc-3357/8cqwdmc-517).
 8. **Game rules are not yours.** Never invent or pick a formula or value. Sources are [Sources of truth](#sources-of-truth). A missing or conflicting ruling is a hold: list the database value and every source you actually have, and ask Kadin.
 9. **Guide Kadin; do not just satisfy him.** Kadin is not a developer. Explain the options and their tradeoffs in plain English, and challenge inaccuracies in his plans, in the task, and in existing code before building. A request that rests on a wrong assumption gets a correction and a better option, not a faithful implementation of the mistake. Anything that asks for his approval is a few short sentences: what it is, what can go wrong, and what he is agreeing to. No code and no file lists unless he asks.
@@ -21,7 +21,7 @@ Stack: Next.js App Router, React, Tailwind, Supabase (no Prisma), Vercel. Repo `
 
 Kadin approved this pipeline on Dec 1, 2026. It is one ClickUp list, **AI Dev Pipeline** ([list](https://app.clickup.com/9017636492/v/l/li/1600280000004696)). ClickUp is the only work queue. Coding agents keep the linked task current: status moves and the comments named below. Use the ClickUp MCP when it is connected; otherwise `CLICKUP_API_TOKEN` in `.env.local` (API v2). Never print the token.
 
-The Critic does not move the ClickUp task. Each status below names its exit. The actor the Dec 1 note names is the owner of that status. Plan approved has two approvers.
+The Critic does not change a task's status. The Critic does write the second-failure note in [In review](#in-review). Each status below names its owner and its exit.
 
 ### Reported
 
@@ -46,7 +46,11 @@ Exit: that plan is linked from the task.
 
 ### Plan approved
 
-The Critic approves the engineering. Kadin approves the product scope. Exit: both approvals are on the task. Implementation waits for both.
+The Critic owns this status and approves every plan. That approval is the engineering sign-off.
+
+Kadin also approves the plan only when the task is high-risk under [Risk by path](#risk-by-path), or it involves a product decision, or a rules or game value. A rules or game value waits for the Rules Balance Analyst before his approval. Kadin cannot judge code. His approval is a product OK, never an engineering sign-off.
+
+Exit: the Critic's approval is on the task, and Kadin's product OK is on the task when one of those cases applies. Implementation waits for that exit.
 
 ### In progress
 
@@ -74,7 +78,7 @@ A database or API contract change includes a rollout matrix: each intermediate s
 
 The coding agent fixes what the Critic flags. The Critic rechecks only what changed. A new push has no passing **Realms Independent Critic** check until that check is posted on the new head.
 
-Two strikes: after two failed reviews, the task returns to [Root cause](#root-cause). The coding agent moves it.
+Two strikes: after the second failed review on the same task, the task returns to [Root cause](#root-cause) and the failure is explored. The Critic writes a short note on the task saying why it keeps failing: a wrong root cause, a bad plan, a task that is too big or vague, or an agent or model problem. That note is plain English, and it is how Kadin is told. The coding agent moves the status. No third attempt starts until the note is on the task.
 
 On pass, the Critic posts **Realms Independent Critic** = success on that exact head, through the Realms Critic GitHub App. Setup, JWT, and the ruleset: [`src/docs/ai/REALMS_CRITIC_GITHUB_APP.md`](src/docs/ai/REALMS_CRITIC_GITHUB_APP.md). Writer sessions never post that check and never read `REALMS_CRITIC_APP_KEY_B64`. The PR base ref is `master`. The GitHub label `high-risk` matches the diff: check failure if a high-risk path or saving data is touched without the label, or the label is present and the diff is not high-risk. A **PATCH** merges only when Kadin accepts it in his own PR comment.
 
@@ -86,11 +90,15 @@ Exit: the check on that head is success, and the PR has merged. Then move the ta
 
 ### Testing
 
-Merged and live, waiting on QA. User-facing work gets QA steps on the task. Exit: QA signs off, or a prod failure reopens the task (see [Complete](#complete)).
+Merged and live, waiting on QA. User-facing work gets QA steps on the task. QA moves the task to [Complete](#complete) on sign-off. If a fix fails on prod, QA, or the bot that found the failure, moves the task to [Root cause](#root-cause), linked to the failed fix. No other bot moves a task out of Testing.
+
+### Cancelled
+
+Blocked work, work already fixed on `master`, work superseded by another task or PR, a vague task, and a stop with no PR go here. The person stopping the work moves it. Exit: a one-line reason is on the task. When another task or PR supersedes this one, that note links to it. This is the same `cancelled` status as the ClickUp list. No other status is added.
 
 ### Complete
 
-QA signs off. Agents never move a task to Complete. If a fix fails on prod, the task reopens at [Root cause](#root-cause), linked to the failed fix.
+QA signs off and moves the task here. Coding agents do not.
 
 ### Standing rules
 
@@ -105,7 +113,7 @@ Priority order: urgent, high, normal, low. Skip tasks with unfinished dependenci
 
 ## Risk by path
 
-A PR is **high-risk** when it touches a path in the table, or when it changes how player data is saved (including autosave). The plan records that tier. High risk gets the full Critic review. Low and medium get the lighter check. Low and medium use the same lighter check. Apply the GitHub label **`high-risk`** when the diff is high-risk. Changes to workflow or critic-enforcement files are always high-risk. Paragraph edits cannot weaken the gate.
+A PR is **high-risk** when it touches a path in the table, or when it changes how player data is saved (including autosave). The plan records that tier. High risk gets the full Critic review. Low and medium get the same lighter check. Apply the GitHub label **`high-risk`** when the diff is high-risk. Changes to workflow or critic-enforcement files are always high-risk. Paragraph edits cannot weaken the gate.
 
 There are no public players. A change that breaks play for alpha testers on the team is acceptable. The harm that matters is corrupting official codex, `core_rules`, or schema, because the team builds the game in that database. Review effort follows that harm.
 

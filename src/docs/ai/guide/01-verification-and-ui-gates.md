@@ -6,7 +6,7 @@
 
 Status moves, Complete, and a failure on prod: root `AGENTS.md` (AI Dev Pipeline). Locally, run the repro test. CI runs the suite and the build. Add a `BUILD_VALIDATION.md` row only when that suite does not already cover the check. Do not update `ACTIVE_TASKS.md` or append `AI_CHANGELOG.md`.
 
-A vague remainder stays on the ClickUp task for the filer to split. The coding agent does not invent the split.
+A vague task, blocked work, work already fixed, superseded work, or a stop with no PR goes to Cancelled with the one-line reason in `AGENTS.md`. The coding agent does not invent a split.
 
 Do **not** write cramped multi-check smoke paragraphs. Split "pick archetype AND check skills AND check feats" into separate tests under one **DEV-V-###** category.
 
