@@ -5,7 +5,7 @@
  */
 
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
-import type { Database } from '@/types/database.types';
+import type { Database } from '@/lib/supabase/database';
 
 /** CI builds: ui-verify sets REALMS_DISABLE_PUBLIC_SUPABASE=1 so `next build` does not query prod. */
 export const CI_BUILD_SUPABASE_URL = 'https://build-ci.invalid';
