@@ -65,7 +65,9 @@ describe('mergeCharacterSaveResultIntoDetailQuery (library inventoryPatch only)'
       beforeCache,
       librarySaveResult as Parameters<typeof mergeCharacterSaveResultIntoDetailQuery>[1],
     );
-    const weapons = next?.character?.equipment?.weapons as unknown as Array<Record<string, unknown>>;
+    const weapons = next?.character?.equipment?.weapons as unknown as Array<
+      Record<string, unknown>
+    >;
     expect(weapons).toHaveLength(1);
     expect(weapons[0]?.inventoryRowId).toBe(KNIFE_ROW);
     expect(weapons[0]?.cost).toBe(0);
@@ -92,7 +94,9 @@ describe('mergeCharacterSaveResultIntoDetailQuery (library inventoryPatch only)'
       librarySaveResult as Parameters<typeof mergeCharacterSaveResultIntoDetailQuery>[1],
     );
     const equipment = next?.character?.equipment;
-    const baseline = { weapons: (equipment?.weapons ?? []) as unknown as Record<string, unknown>[] };
+    const baseline = {
+      weapons: (equipment?.weapons ?? []) as unknown as Record<string, unknown>[],
+    };
     const afterBump = {
       weapons: [{ ...baseline.weapons[0]!, quantity: 2 }],
     };
@@ -116,7 +120,7 @@ describe('mergeCharacterSaveResultIntoDetailQuery (library inventoryPatch only)'
     expect(weapons).toHaveLength(1);
   });
 
-  it('stale save merge does not clobber newer local qty', () => {
+  it('stale save merge does not clobber newer local qty or regress updatedAt (M3)', () => {
     const fresh = mergeCharacterSaveResultIntoDetailQuery(
       beforeCache,
       librarySaveResult as Parameters<typeof mergeCharacterSaveResultIntoDetailQuery>[1],
@@ -133,15 +137,13 @@ describe('mergeCharacterSaveResultIntoDetailQuery (library inventoryPatch only)'
         },
       },
     };
-    const staleReplay = mergeCharacterSaveResultIntoDetailQuery(
-      withLocalQty,
-      {
-        ...librarySaveResult,
-        updatedAt: '2026-01-02T00:00:00.000Z',
-      } as Parameters<typeof mergeCharacterSaveResultIntoDetailQuery>[1],
-    );
+    const staleReplay = mergeCharacterSaveResultIntoDetailQuery(withLocalQty, {
+      ...librarySaveResult,
+      updatedAt: '2026-01-02T00:00:00.000Z',
+    } as Parameters<typeof mergeCharacterSaveResultIntoDetailQuery>[1]);
     const weapons = staleReplay?.character?.equipment?.weapons as Array<{ quantity?: number }>;
     expect(weapons?.[0]?.quantity).toBe(5);
+    expect(staleReplay?.character?.updatedAt).toBe('2026-01-03T00:00:00.000Z');
   });
 });
 

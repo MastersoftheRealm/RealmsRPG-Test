@@ -15,7 +15,7 @@ import { inventoryRowCasSnapshot } from '@/lib/character/inventory-patch';
 import {
   InventoryCasMockServer,
   type InventoryCasMockRow,
-} from '@/lib/character/inventory-cas-mock-server';
+} from '@/test-helpers/inventory-cas-mock-server';
 import { characterViewerId, mergeCharacterSaveResultIntoDetailQuery } from '@/hooks/use-characters';
 import { saveCharacterWithConflictRetry } from '@/services/character-service';
 import { useAuthStore } from '@/stores/auth-store';
@@ -292,7 +292,9 @@ function wrapperDefaultSaveImplementation() {
       ...(addOp?.inventoryRowId
         ? {
             inventoryPatchResult: {
-              createdRows: [{ inventoryRowId: addOp.inventoryRowId, bucket: 'weapons', position: 1 }],
+              createdRows: [
+                { inventoryRowId: addOp.inventoryRowId, bucket: 'weapons', position: 1 },
+              ],
             },
           }
         : {}),
@@ -341,13 +343,10 @@ describe('library inventory + sheet autosave baseline (hook)', () => {
     });
     characterMocks.lastPatchBody = null;
     characterMocks.lastSaveResult = null;
-    queryClient.setQueryData(
-      ['characters', 'detail', characterViewerId('user'), 'c-qa'],
-      {
-        character: seedCharacter,
-        enrichment: emptyCharacterViewEnrichment(),
-      },
-    );
+    queryClient.setQueryData(['characters', 'detail', characterViewerId('user'), 'c-qa'], {
+      character: seedCharacter,
+      enrichment: emptyCharacterViewEnrichment(),
+    });
     wrapperDefaultSaveImplementation();
     characterMocks.saveCharacterMutate.mockImplementation((vars, opts) =>
       saveCharacterWithConflictRetry(vars.id, vars.data, {
@@ -403,7 +402,9 @@ describe('library inventory + sheet autosave baseline (hook)', () => {
     });
     await waitFor(() => expect(characterMocks.saveCharacterMutate).toHaveBeenCalled());
     await waitFor(() => {
-      const weapons = (sheet.result.current.character?.equipment?.weapons ?? []) as Array<{ id?: string }>;
+      const weapons = (sheet.result.current.character?.equipment?.weapons ?? []) as Array<{
+        id?: string;
+      }>;
       expect(weapons.some((w) => w.id === 'lib-knife')).toBe(true);
     });
     await waitFor(() => expect(characterMocks.lastSaveResult).toBeTruthy());
@@ -480,7 +481,9 @@ describe('library inventory + sheet autosave baseline (hook)', () => {
     });
 
     await waitFor(() =>
-      expect((characterMocks.lastPatchBody as Record<string, unknown> | null)?.inventoryPatch).toBeDefined(),
+      expect(
+        (characterMocks.lastPatchBody as Record<string, unknown> | null)?.inventoryPatch,
+      ).toBeDefined(),
     );
     const patchBody = characterMocks.lastPatchBody as unknown as Record<string, unknown>;
     const ops = (patchBody.inventoryPatch as { ops: unknown[] }).ops;
@@ -760,7 +763,9 @@ describe('library inventory + sheet autosave baseline (hook)', () => {
     });
 
     await waitFor(() =>
-      expect((characterMocks.lastPatchBody as Record<string, unknown> | null)?.inventoryPatch).toBeDefined(),
+      expect(
+        (characterMocks.lastPatchBody as Record<string, unknown> | null)?.inventoryPatch,
+      ).toBeDefined(),
     );
     const patchBody = characterMocks.lastPatchBody as unknown as Record<string, unknown>;
     const ops = (patchBody.inventoryPatch as { ops: unknown[] }).ops;
@@ -868,6 +873,45 @@ describe('library inventory + sheet autosave baseline (hook)', () => {
       }
     ).ops[0];
     expect(removeOp?.expected?.type).toBe('equipment');
+  });
+
+  it('409 merge with dirty notes names notes in the conflict toast (C1 hook)', async () => {
+    const remoteAfterConflict = characterWithHealthPotion();
+    remoteAfterConflict.notes = 'remote-notes';
+    remoteAfterConflict.updatedAt = '2026-01-02T00:00:01.500Z';
+
+    let saveCalls = 0;
+    vi.mocked(apiFetch).mockImplementation(async () => {
+      saveCalls += 1;
+      if (saveCalls === 1) {
+        throw new ApiError('Character was modified elsewhere', 409);
+      }
+      return { ok: true as const, updatedAt: '2026-01-02T00:00:02.000Z' };
+    });
+    characterMocks.getCharacter.mockImplementation(async () => ({
+      character: remoteAfterConflict,
+      enrichment: emptyCharacterViewEnrichment(),
+    }));
+
+    const { result } = await mountSheet();
+    await waitFor(() => expect(result.current.character?.id).toBe('c-qa'));
+
+    await act(async () => {
+      result.current.setCharacter({
+        ...(result.current.character as Character),
+        notes: 'local-notes',
+      });
+    });
+
+    await waitFor(() => expect(result.current.hasUnsavedChanges).toBe(true));
+    await act(async () => {
+      await result.current.saveNow();
+    });
+
+    await waitFor(() => expect(saveCalls).toBe(2));
+    await waitFor(() =>
+      expect(document.body.textContent).toMatch(/overwrote their change to:.*notes/i),
+    );
   });
 
   it('after 409 merge, tab B −1 applies on tab A value and the next save does not 409', async () => {

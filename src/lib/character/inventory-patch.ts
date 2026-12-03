@@ -112,9 +112,7 @@ export function inventoryCasExpectedMatchesRow(
   bucket: InventoryPatchBucket,
   expected: InventoryCasSnapshot | Record<string, unknown>,
 ): boolean {
-  return (
-    JSON.stringify(inventoryRowCasSnapshot(row, bucket)) === JSON.stringify(expected)
-  );
+  return JSON.stringify(inventoryRowCasSnapshot(row, bucket)) === JSON.stringify(expected);
 }
 
 function newInventoryRowId(): string {
@@ -128,10 +126,7 @@ function rowQuantity(row: Record<string, unknown>): number {
 }
 
 /** UI bucket labels are not stored in relational `custom_type` (prod codex rows use NULL). */
-function isUiBucketInventoryType(
-  type: string,
-  bucket: InventoryPatchBucket,
-): boolean {
+function isUiBucketInventoryType(type: string, bucket: InventoryPatchBucket): boolean {
   if (!type) return false;
   if (bucket === 'weapons') return type === 'weapon';
   if (bucket === 'armor') return type === 'armor';
@@ -474,9 +469,7 @@ export function applyInventoryPatchToEquipment(
 ): unknown {
   if (!patch.ops.length) return equipment;
   const equip: Record<string, unknown> =
-    equipment && typeof equipment === 'object'
-      ? { ...(equipment as Record<string, unknown>) }
-      : {};
+    equipment && typeof equipment === 'object' ? { ...(equipment as Record<string, unknown>) } : {};
 
   for (const op of patch.ops) {
     const bucket = op.bucket;
@@ -494,8 +487,6 @@ export function applyInventoryPatchToEquipment(
       if (!Object.prototype.hasOwnProperty.call(row, 'cost')) {
         if (typeof op.item.cost === 'number' && Number.isFinite(op.item.cost)) {
           row.cost = op.item.cost;
-        } else if (String(op.item.id ?? '').startsWith('lib-')) {
-          row.cost = 0;
         } else if (op.item.cost === null) {
           row.cost = null;
         }

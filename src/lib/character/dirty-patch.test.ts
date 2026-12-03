@@ -8,6 +8,7 @@ import {
   characterLockToken,
   characterTimestampsMatch,
   formatInventoryConflictOverwriteToast,
+  isOutOfOrderSaveResponse,
   isStaleCharacterWrite,
   listAutosaveConflictRemoteOverwrites,
   listEquipmentConflictRemoteOverwrites,
@@ -55,6 +56,24 @@ describe('characterTimestampsMatch', () => {
       false,
     );
     expect(characterTimestampsMatch(null, '2026-07-01T12:00:00.000Z')).toBe(false);
+  });
+});
+
+describe('isOutOfOrderSaveResponse', () => {
+  it('is true when the response token is strictly older than the cache', () => {
+    expect(isOutOfOrderSaveResponse('2026-01-03T00:00:00.000Z', '2026-01-02T00:00:00.000Z')).toBe(
+      true,
+    );
+  });
+
+  it('is false when tokens match or the response is newer', () => {
+    expect(isOutOfOrderSaveResponse('2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z')).toBe(
+      false,
+    );
+    expect(isOutOfOrderSaveResponse('2026-01-02T00:00:00.000Z', '2026-01-03T00:00:00.000Z')).toBe(
+      false,
+    );
+    expect(isOutOfOrderSaveResponse(undefined, '2026-01-02T00:00:00.000Z')).toBe(false);
   });
 });
 
@@ -330,9 +349,9 @@ describe('applyCharacterDirtyPatch / mergeRemotePreservingDirty', () => {
         ],
       },
     };
-    expect(listEquipmentConflictRemoteOverwrites(baseline.equipment, local.equipment, remote.equipment)).toEqual([
-      'description',
-    ]);
+    expect(
+      listEquipmentConflictRemoteOverwrites(baseline.equipment, local.equipment, remote.equipment),
+    ).toEqual(['description']);
     expect(formatInventoryConflictOverwriteToast(['description'])).toContain('description');
   });
 
@@ -447,7 +466,9 @@ describe('applyCharacterDirtyPatch / mergeRemotePreservingDirty', () => {
       },
     };
     const merged = mergeRemotePreservingDirty(remote, local, ['equipment'], baseline);
-    expect((merged.equipment as { items: Array<{ quantity?: number }> }).items[0]?.quantity).toBe(0);
+    expect((merged.equipment as { items: Array<{ quantity?: number }> }).items[0]?.quantity).toBe(
+      0,
+    );
   });
 
   it('applies quantity delta from baseline onto remote during conflict merge', () => {

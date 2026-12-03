@@ -20,6 +20,7 @@ import {
 import { useAuthStore } from '@/stores/auth-store';
 import type { Character, CharacterSummary } from '@/types';
 import { getGuestCharactersList, isGuestCharacterId } from '@/lib/guest-character-storage';
+import { isOutOfOrderSaveResponse } from '@/lib/character/dirty-patch';
 import {
   applyInventoryPatchToEquipment,
   coerceInventoryPatchCreatedRows,
@@ -84,11 +85,13 @@ export function mergeCharacterSaveResultIntoDetailQuery(
   const inventoryPatch = applied.inventoryPatch as InventoryPatchPayload | undefined;
   if (inventoryPatch) delete applied.inventoryPatch;
 
-  const prevUpdatedAt = prev?.character?.updatedAt;
-  const saveIsStale =
-    prevUpdatedAt &&
-    result.updatedAt &&
-    String(prevUpdatedAt) > String(result.updatedAt);
+  const prevUpdatedAt =
+    typeof prev?.character?.updatedAt === 'string'
+      ? prev.character.updatedAt
+      : prev?.character?.updatedAt instanceof Date
+        ? prev.character.updatedAt.toISOString()
+        : undefined;
+  const saveIsStale = isOutOfOrderSaveResponse(prevUpdatedAt, result.updatedAt);
 
   const merged = mergeCharacterDetailQueryData(prev, {
     ...(applied as Partial<Character>),
@@ -101,10 +104,7 @@ export function mergeCharacterSaveResultIntoDetailQuery(
   if (!saveIsStale && inventoryPatch?.ops?.length) {
     const replay = filterIdempotentInventoryPatchOps(equipment, inventoryPatch);
     if (replay.ops.length > 0) {
-      equipment = applyInventoryPatchToEquipment(
-        equipment,
-        replay,
-      ) as Character['equipment'];
+      equipment = applyInventoryPatchToEquipment(equipment, replay) as Character['equipment'];
       equipmentTouched = true;
     }
   }

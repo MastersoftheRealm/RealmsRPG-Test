@@ -7,7 +7,7 @@ import {
   inventoryCasExpectedMatchesRow,
   type InventoryPatchBucket,
   type InventoryPatchPayload,
-} from './inventory-patch';
+} from '@/lib/character/inventory-patch';
 
 export type InventoryCasMockRow = Record<string, unknown> & {
   inventoryRowId: string;
@@ -20,7 +20,8 @@ function readBucket(
 ): Record<string, unknown>[] {
   if (bucket === 'armor') {
     const raw = equipment.armor;
-    if (raw && typeof raw === 'object' && !Array.isArray(raw)) return [raw as Record<string, unknown>];
+    if (raw && typeof raw === 'object' && !Array.isArray(raw))
+      return [raw as Record<string, unknown>];
     return [];
   }
   const raw = equipment[bucket];
@@ -56,7 +57,9 @@ export class InventoryCasMockServer {
   applyPatchOrThrow(patch: InventoryPatchPayload): void {
     for (const op of patch.ops) {
       if (op.op === 'add') {
-        const rowId = op.inventoryRowId ?? (typeof op.item.inventoryRowId === 'string' ? op.item.inventoryRowId : '');
+        const rowId =
+          op.inventoryRowId ??
+          (typeof op.item.inventoryRowId === 'string' ? op.item.inventoryRowId : '');
         if (!rowId) continue;
         if (this.rows.has(rowId)) {
           throw new ApiError('inventory_cas_conflict', 409);
@@ -70,8 +73,6 @@ export class InventoryCasMockServer {
           row.cost = op.item.cost;
         } else if (op.item.cost === null) {
           row.cost = null;
-        } else if (String(op.item.id ?? '').startsWith('lib-')) {
-          row.cost = 0;
         }
         this.rows.set(rowId, row);
         continue;

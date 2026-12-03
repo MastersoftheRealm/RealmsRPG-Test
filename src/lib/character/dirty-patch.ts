@@ -42,6 +42,19 @@ export function isStaleCharacterWrite(
   return !characterTimestampsMatch(expected, actual);
 }
 
+/** True when a save response token is strictly older than the detail-cache token (out-of-order replay). */
+export function isOutOfOrderSaveResponse(
+  cacheAt: string | null | undefined,
+  responseAt: string | null | undefined,
+): boolean {
+  if (!cacheAt || !responseAt) return false;
+  if (characterTimestampsMatch(cacheAt, responseAt)) return false;
+  const cacheMs = Date.parse(cacheAt);
+  const responseMs = Date.parse(responseAt);
+  if (!Number.isFinite(cacheMs) || !Number.isFinite(responseMs)) return false;
+  return responseMs < cacheMs;
+}
+
 function stripCharacterPatchMeta(patch: Record<string, unknown>): Record<string, unknown> {
   const next: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(patch)) {
@@ -179,11 +192,7 @@ function mergeInventoryRowConflict(
   remote: Record<string, unknown>,
 ): Record<string, unknown> {
   const merged: Record<string, unknown> = { ...remote };
-  const keys = new Set([
-    ...Object.keys(baseline),
-    ...Object.keys(local),
-    ...Object.keys(remote),
-  ]);
+  const keys = new Set([...Object.keys(baseline), ...Object.keys(local), ...Object.keys(remote)]);
   for (const key of keys) {
     if (key === 'inventoryRowId' || key === 'id') continue;
     const b = baseline[key];
@@ -231,11 +240,7 @@ function inventoryRowRemoteOverwriteFields(
   remote: Record<string, unknown>,
 ): string[] {
   const overwrites: string[] = [];
-  const keys = new Set([
-    ...Object.keys(baseline),
-    ...Object.keys(local),
-    ...Object.keys(remote),
-  ]);
+  const keys = new Set([...Object.keys(baseline), ...Object.keys(local), ...Object.keys(remote)]);
   for (const key of keys) {
     if (key === 'inventoryRowId' || key === 'id' || key === 'quantity') continue;
     const b = baseline[key];
@@ -316,11 +321,6 @@ export function listEquipmentConflictRemoteOverwrites(
   return [...overwrites];
 }
 
-const TOP_LEVEL_CONFLICT_LABELS: Record<string, string> = {
-  notes: 'notes',
-  name: 'name',
-};
-
 /** Same-field overwrites for autosave conflict retry (equipment + top-level dirty keys). */
 export function listAutosaveConflictRemoteOverwrites(
   baselineDocument: Record<string, unknown> | null | undefined,
@@ -349,7 +349,7 @@ export function listAutosaveConflictRemoteOverwrites(
     const localChanged = !stableEqual(l, b);
     const remoteChanged = !stableEqual(r, b);
     if (localChanged && remoteChanged) {
-      overwrites.add(TOP_LEVEL_CONFLICT_LABELS[key] ?? key);
+      overwrites.add(key);
     }
   }
   return [...overwrites];

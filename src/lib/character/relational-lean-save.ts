@@ -1,4 +1,5 @@
 import type { Character } from '@/types';
+import { leanInventoryRowForCharacterSave } from '@/lib/character/inventory-row-clean';
 
 /** Matches `assert_character_document_mapped` array entry allow-lists in Collin's SQL (read-only). */
 export const RELATIONAL_SAVE_ENTRY_ALLOWLIST = {
@@ -40,33 +41,6 @@ function pickAllowlisted(
     if (entry[key] !== undefined) out[key] = entry[key];
   }
   return out;
-}
-
-/** Lean inventory row — mirrors `cleanForSave` equipment `cleanItem` (no `properties`). */
-function leanInventoryItemForRelationalSave(item: unknown): Record<string, unknown> | null {
-  if (typeof item === 'string') return { name: item };
-  if (!item || typeof item !== 'object') return null;
-  const i = item as Record<string, unknown>;
-  const clean: Record<string, unknown> = {};
-  if (i.id) clean.id = i.id;
-  if (typeof i.inventoryRowId === 'string' && i.inventoryRowId.trim()) {
-    clean.inventoryRowId = i.inventoryRowId.trim();
-    if (typeof i.type === 'string') clean.type = i.type;
-  }
-  if (i.name) clean.name = i.name;
-  if (i.equipped) clean.equipped = true;
-  if (i.quantity === 0 || (i.quantity && i.quantity !== 1)) clean.quantity = i.quantity;
-  const idStr = i.id != null ? String(i.id) : '';
-  if (idStr.startsWith('custom-')) {
-    if (i.type) clean.type = i.type;
-    if (typeof i.description === 'string' && i.description.trim()) {
-      clean.description = i.description.trim();
-    }
-  }
-  if (typeof i.cost === 'number' && Number.isFinite(i.cost)) {
-    clean.cost = i.cost;
-  }
-  return Object.keys(clean).length > 0 ? clean : null;
 }
 
 function leanPowerEntryForRelationalSave(entry: unknown): Record<string, unknown> | null {
@@ -151,21 +125,21 @@ export function leanEquipmentForRelationalSave(
     if (!Object.prototype.hasOwnProperty.call(equip, key)) continue;
     const list = equip[key];
     if (Array.isArray(list)) {
-      out[key] = list.map(leanInventoryItemForRelationalSave).filter(Boolean);
+      out[key] = list.map(leanInventoryRowForCharacterSave).filter(Boolean);
     }
   }
   if (Object.prototype.hasOwnProperty.call(equip, 'armor')) {
     const armor = equip.armor;
     if (Array.isArray(armor)) {
-      out.armor = armor.map(leanInventoryItemForRelationalSave).filter(Boolean);
+      out.armor = armor.map(leanInventoryRowForCharacterSave).filter(Boolean);
     } else if (armor && typeof armor === 'object') {
-      const lean = leanInventoryItemForRelationalSave(armor);
+      const lean = leanInventoryRowForCharacterSave(armor);
       if (lean) out.armor = lean;
     }
   }
   for (const slot of ['mainHand', 'offHand'] as const) {
     if (equip[slot] !== undefined) {
-      const lean = leanInventoryItemForRelationalSave(equip[slot]);
+      const lean = leanInventoryRowForCharacterSave(equip[slot]);
       if (lean) out[slot] = lean;
     }
   }
