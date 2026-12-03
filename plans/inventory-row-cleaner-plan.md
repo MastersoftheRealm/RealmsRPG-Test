@@ -1,6 +1,6 @@
 # Plan: #616 replacement — one inventory-row cleaner
 
-**Status:** Plan only (replacement for failed PR #616 / #615). Revised per critic on PR #631 (`9c261a4a` round 2).  
+**Status:** Plan only (replacement for failed PR #616 / #615). **Authority:** this text on ClickUp task `86e3juw0a` (Kadin, Dec 3) — not `plans/` on `master`.  
 **Task:** [86e3juw0a](https://app.clickup.com/t/86e3juw0a)  
 **Supersedes implementation approach on:** `cursor/library-inventory-minimal-bce-86e3juw0a-92e7` (PR #616).  
 **Root cause:** Duplicate inventory-row strippers on `master` — `cleanItem` (`src/lib/data-enrichment/clean-for-save.ts:419-445`) and `leanInventoryItemForRelationalSave` (`src/lib/character/relational-lean-save.ts:46-69`). Lean-save keeps `cost` (`:66-67`); `cleanForSave` drops it → CAS 409 loop **(B)**.
@@ -42,7 +42,7 @@ Sources: `git show origin/master:src/lib/data-enrichment/clean-for-save.ts` (`:4
 rg -n 'cleanForSave\(' src --glob '!**/*.test.*'
 ```
 
-**Production callers** (6 sites, 4 files — tests excluded):
+**Production callers** (7 call sites, 5 files — tests excluded):
 
 | Call site | Role | Effect when `cost` survives in shared cleaner |
 |-----------|------|---------------------------------------------|
@@ -187,7 +187,7 @@ Rebase **`cursor/library-inventory-minimal-bce-86e3juw0a-92e7`** onto `origin/ma
 
 ## Files (implementation PR)
 
-`inventory-row-clean.ts`, `inventory-row-clean-parity.test.ts`, `clean-for-save.ts`, `relational-lean-save.ts`, `inventory-patch.ts`, `dirty-patch.ts` (+ optional `isOutOfOrderSaveResponse`), `use-characters.ts`, `use-character-sheet-page-data.ts`, test helper mock move, `inventory-patch.test.ts`, `use-characters.library-save-merge.test.ts`, `sheet-library-inventory-regression.hook.test.tsx`, `FEATURE_INDEX.md` as needed.
+`inventory-row-clean.ts`, `inventory-row-clean-parity.test.ts`, `clean-for-save.ts`, `relational-lean-save.ts`, `inventory-patch.ts`, `dirty-patch.ts` (+ optional `isOutOfOrderSaveResponse`), `use-characters.ts`, `use-character-sheet-page-data.ts`, test helper mock move, `inventory-patch.test.ts`, `realtime-merge.test.ts` (cost baseline), `use-characters.library-save-merge.test.ts`, `sheet-library-inventory-regression.hook.test.tsx`, `FEATURE_INDEX.md` as needed.
 
 ---
 
