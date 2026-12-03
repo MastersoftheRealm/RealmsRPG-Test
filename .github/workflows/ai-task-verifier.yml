@@ -74,8 +74,8 @@ jobs:
       - name: Validate agent doc links
         run: node scripts/validate-agent-docs.js
 
-      - name: Validate FEATURE_INDEX paths
-        run: node scripts/validate-feature-index.js
+      - name: Validate barrel inventory
+        run: node scripts/generate-feature-index-barrels.js --check
 
       - name: Validate shared/ui allowlist
         run: node scripts/validate-shared-ui-allowlist.js

@@ -6,7 +6,7 @@
 >
 > **Audience:** Product owner, engineers, and AI agents working on UX, onboarding, the character creator, or any creation/selection surface.
 >
-> **This doc is NOT:** game rules (see [`GAME_RULES.md`](./GAME_RULES.md)), database schema (see [`SUPABASE_SCHEMA.md`](./SUPABASE_SCHEMA.md)), component API reference (see [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md)), or a feature inventory (see [`ai/FEATURE_INDEX.md`](./ai/FEATURE_INDEX.md)).
+> **This doc is NOT:** game rules (see [`GAME_RULES.md`](./GAME_RULES.md)), database schema (see [`SUPABASE_SCHEMA.md`](./SUPABASE_SCHEMA.md)), or component API reference (see [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md)).
 >
 > **Related:** [`human/USER_EXPERIENCE_GOALS.md`](./human/USER_EXPERIENCE_GOALS.md) is the **shipped-UX checklist** (terminology, guest gating, retention tactics). This document is the **vision**; that document tracks what is implemented. When they disagree, this document describes the target and that one describes today.
 
@@ -1032,7 +1032,7 @@ Everything else stays on current UI until each phase validates the pattern.
 
 ## Appendix G — Links and glossary
 
-**Related docs:** [`GAME_RULES.md`](./GAME_RULES.md), [`ai/FEATURE_INDEX.md`](./ai/FEATURE_INDEX.md), [`ARCHITECTURE.md`](./ARCHITECTURE.md), [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md), [`human/USER_EXPERIENCE_GOALS.md`](./human/USER_EXPERIENCE_GOALS.md).
+**Related docs:** [`GAME_RULES.md`](./GAME_RULES.md), [`ARCHITECTURE.md`](./ARCHITECTURE.md), [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md), [`human/USER_EXPERIENCE_GOALS.md`](./human/USER_EXPERIENCE_GOALS.md).
 
 **Terminology:** see [`human/USER_EXPERIENCE_GOALS.md`](./human/USER_EXPERIENCE_GOALS.md) section 1.2 for the canonical content-naming table (Realms Codex, Realms Library, My Library). Not duplicated here.
 

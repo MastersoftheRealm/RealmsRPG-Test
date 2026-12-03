@@ -4,7 +4,7 @@
 
 Verified against codebase (Jun 2026+). Use this hub when you need component locations, list/selection patterns, art pipeline, or creator load rules — then open the matching appendix under [`guide/`](guide/).
 
-> **First stop before building anything new:** [`FEATURE_INDEX.md`](FEATURE_INDEX.md) + barrels.  
+> **First stop before building anything new:** the barrels and `src/lib/`. Export names: [`FEATURE_INDEX_BARRELS.generated.md`](FEATURE_INDEX_BARRELS.generated.md).  
 > **Task history:** ClickUp and git history (repo `src/docs/ai/archive/` removed 2026-10-29).
 
 **Note:** Path corrections below are historical. The task record is the ClickUp task.
