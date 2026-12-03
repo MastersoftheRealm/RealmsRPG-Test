@@ -19,7 +19,7 @@ Stack: Next.js App Router, React, Tailwind, Supabase (no Prisma), Vercel. Repo `
 
 ## AI Dev Pipeline
 
-Kadin approved this pipeline on Dec 1, 2026. It is one ClickUp list, **AI Dev Pipeline** ([list](https://app.clickup.com/9017636492/v/l/li/1600280000004696)). ClickUp is the only work queue. Coding agents keep the linked task current: status moves and the comments named below. Use the ClickUp MCP when it is connected; otherwise `CLICKUP_API_TOKEN` in `.env.local` (API v2). Never print the token.
+Kadin approved this pipeline on Dec 1, 2026. It is one ClickUp list, **AI Dev Pipeline** ([list](https://app.clickup.com/9017636492/v/l/li/1600280000004696)). ClickUp is the only work queue. Web Manager and ClickUp Manager keep the linked task current: status moves and the comments named below. Use the ClickUp MCP when it is connected; otherwise `CLICKUP_API_TOKEN` in `.env.local` or the cloud agent environment (API v2). Cloud agents have Kadin's key. Never print or commit the token.
 
 The Critic does not change a task's status, except the move from Plan to [Plan approved](#plan-approved) when the Critic is the only approver. Kadin makes that move for a high-risk plan, a product decision, or a rules or game value. The Critic does write the second-failure answer in [In review](#in-review). Each status below names its exit. Most statuses have one approver. Plan approved has one approver for most tasks, and two only for a high-risk plan, a product decision, or a rules or game value.
 
@@ -58,13 +58,13 @@ A second approver is added only when the plan is high-risk under [Risk by path](
 
 The Critic moves the task from Plan to Plan approved. For a high-risk plan, a product decision, or a rules or game value, Kadin moves it, after the Critic's approval is on the task. A failed plan review counts toward two strikes ([In review](#in-review)).
 
-Exit: the Critic's approval is on the task, and the status has moved. When the plan is one of those three kinds, Kadin's product OK is on the task too. The approved plan text is pasted into the coding agent's launch prompt, because cloud agents have no ClickUp token. Implementation waits for that exit.
+Exit: the Critic's approval is on the task, and the status has moved. When the plan is one of those three kinds, Kadin's product OK is on the task too. The coding agent launch prompt carries the ClickUp task id; the agent reads the task and its plan from ClickUp. Implementation waits for that exit.
 
 ### In progress
 
-The coding agent implements exactly the plan, one root cause per PR, and puts its run notes in the PR body. Start comment: agent name, date/time (America/New_York), and model.
+The coding agent implements exactly the plan, one root cause per PR, and puts its run notes in the PR body. Start comment (Web Manager or ClickUp Manager): agent name, date/time (America/New_York), and model.
 
-Branch from current `origin/master`. Put the ClickUp id in the branch name (a platform prefix such as `cursor/` is fine). Never push `master`. One task, one branch, one PR. Fill in `.github/PULL_REQUEST_TEMPLATE.md`, open it as a draft so CI starts, and comment the PR link on the task.
+Branch from current `origin/master`. Put the ClickUp id in the branch name (a platform prefix such as `cursor/` is fine). Never push `master`. One task, one branch, one PR. Fill in `.github/PULL_REQUEST_TEMPLATE.md`, open it as a draft so CI starts, and Web Manager or ClickUp Manager comments the PR link on the task.
 
 Make the smallest change that removes the root cause. Extend existing code; do not add a parallel helper. Delete what you replace. Update or delete doc text the change makes stale, in the same PR.
 
@@ -84,7 +84,7 @@ A database or API contract change includes a rollout matrix: each intermediate s
 
 The coding agent fixes what the Critic flags. The Critic rechecks only what changed. A new push has no passing **Realms Independent Critic** check until that check is posted on the new head.
 
-Two strikes counts failed plan reviews and failed PR reviews together. After the second failed review on the same task, the task returns to [Root cause](#root-cause). The coding agent moves that status. The count does not reset when the task returns to Root cause, so the next failure after a warning warns Kadin again. The Critic warns Kadin in plain English and explores why it keeps failing: a wrong root cause, a wrong task framing, a missing test, or a process gap. That answer goes on the task before any more coding. A task must never loop silently.
+Two strikes counts failed plan reviews and failed PR reviews together. After the second failed review on the same task, the task returns to [Root cause](#root-cause). Web Manager or ClickUp Manager moves that status. The count does not reset when the task returns to Root cause, so the next failure after a warning warns Kadin again. The Critic warns Kadin in plain English and explores why it keeps failing: a wrong root cause, a wrong task framing, a missing test, or a process gap. That answer goes on the task before any more coding. A task must never loop silently.
 
 On pass, the Critic posts **Realms Independent Critic** = success on that exact head, through the Realms Critic GitHub App. Setup, JWT, and the ruleset: [`src/docs/ai/REALMS_CRITIC_GITHUB_APP.md`](src/docs/ai/REALMS_CRITIC_GITHUB_APP.md). Writer sessions never post that check and never read `REALMS_CRITIC_APP_KEY_B64`. The PR base ref is `master`. The GitHub label `high-risk` matches the diff: check failure if a high-risk path or saving data is touched without the label, or the label is present and the diff is not high-risk. A **PATCH** merges only when Kadin accepts it in his own PR comment.
 
@@ -108,6 +108,7 @@ QA signs off and moves the task here. Coding agents do not.
 
 ### Standing rules
 
+- Coding agents may only GET from ClickUp (read tasks and plans). Status moves, comments, descriptions, and assignee changes are for Web Manager and ClickUp Manager; the token can write.
 - WIP limit of 1–2 tasks each in Root cause and In progress.
 - Debt and leftovers go to ClickUp tasks, never TODOs in code. A cleanup of one tagged area lists every path it touches, ends smaller (or says why it cannot), adds behavior-locking tests first, adds no new shared helper unless that helper deletes at least two old copies, and adds no feature in the area being cleaned.
 - The cost per merged fix is a text line on the ClickUp task.
