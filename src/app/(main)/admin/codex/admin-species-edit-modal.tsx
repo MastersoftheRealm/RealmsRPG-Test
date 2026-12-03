@@ -35,7 +35,7 @@ const TRAIT_PICKER_COLUMNS: SelectionColumnHeader[] = [
   { key: 'rec_period', label: 'RECOVERY' },
 ];
 
-export type AdminSpeciesEditModalProps = {
+type AdminSpeciesEditModalProps = {
   isOpen: boolean;
   onClose: () => void;
   title: string;

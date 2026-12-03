@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 export const ADMIN_FEAT_MODAL_SELECT_CLASS =
   'flex h-10 w-full rounded-lg border border-border-light bg-surface px-4 py-2.5 text-sm text-text-primary focus:border-primary-outline-border focus:ring-2 focus:ring-primary-outline-border focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-alt disabled:opacity-50';
 
-export type AdminFeatEditModalFieldsProps = {
+type AdminFeatEditModalFieldsProps = {
   form: FeatFormState;
   setFormField: <K extends keyof FeatFormState>(key: K, value: FeatFormState[K]) => void;
   setFormUpdater: (updater: (prev: FeatFormState) => FeatFormState) => void;

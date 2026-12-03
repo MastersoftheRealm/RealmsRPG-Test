@@ -6,7 +6,7 @@ import { AdminCodexSourceField } from './admin-codex-source-field';
 import { ABILITY_OPTIONS } from './admin-archetype-path-form';
 import type { AdminArchetypeEditorProps } from './admin-archetype-editor-config';
 
-export type AdminArchetypeEditorMetaProps = Pick<
+type AdminArchetypeEditorMetaProps = Pick<
   AdminArchetypeEditorProps,
   'form' | 'setForm' | 'copySourceName'
 >;

@@ -2,7 +2,7 @@ import type { CoreRulesMap } from '@/types/core-rules';
 
 export type CategoryId = keyof CoreRulesMap;
 
-export interface TabDef {
+interface TabDef {
   id: string;
   label: string;
   category: CategoryId;

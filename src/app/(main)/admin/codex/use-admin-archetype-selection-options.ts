@@ -33,7 +33,7 @@ type OfficialItemLike = {
 };
 type OfficialNamedLike = { id?: string | undefined; name?: string | undefined };
 
-export type AdminArchetypeSelectionOptionsInput = {
+type AdminArchetypeSelectionOptionsInput = {
   codexFeats: CodexFeatLike[];
   codexSkills: CodexSkill[];
   codexEquipment: Array<{ id?: string | undefined; name?: string | undefined }>;

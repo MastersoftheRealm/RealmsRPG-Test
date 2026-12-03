@@ -52,8 +52,6 @@ import {
   creatorPayloadWouldHollowExistingRow,
 } from '@/lib/creator/creator-empty-overwrite';
 
-export type { CreatorSaveTarget };
-
 export type CreatorLibraryType =
   | 'powers'
   | 'techniques'

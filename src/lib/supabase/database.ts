@@ -55,7 +55,7 @@ type DynamicResult<T> = PromiseLike<{
   count?: number | null | undefined;
 }>;
 
-export type DynamicTableFilter<T = Record<string, unknown>[] | null> = DynamicResult<T> & {
+type DynamicTableFilter<T = Record<string, unknown>[] | null> = DynamicResult<T> & {
   eq: (column: string, value: unknown) => DynamicTableFilter<T>;
   neq: (column: string, value: unknown) => DynamicTableFilter<T>;
   in: (column: string, values: readonly unknown[]) => DynamicTableFilter<T>;
@@ -71,7 +71,7 @@ export type DynamicTableFilter<T = Record<string, unknown>[] | null> = DynamicRe
   single: () => DynamicTableFilter<Record<string, unknown> | null>;
 };
 
-export type DynamicTableQuery = {
+type DynamicTableQuery = {
   select: (
     columns?: string,
     options?: { count?: 'exact' | undefined; head?: boolean | undefined },

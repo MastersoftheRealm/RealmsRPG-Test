@@ -12,7 +12,7 @@ import {
   useCodexEditorLeaveGuard,
 } from './admin-codex-unsaved-leave-guard';
 
-export type AdminPropertyEditModalProps = {
+type AdminPropertyEditModalProps = {
   isOpen: boolean;
   onClose: () => void;
   title: string;

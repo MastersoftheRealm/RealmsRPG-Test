@@ -1,6 +1,6 @@
 import type { AuthActionFailureReason } from '@/lib/auth-errors';
 
-export type LoginActionFailure = {
+type LoginActionFailure = {
   success: false;
   error: string;
   reason?: AuthActionFailureReason | undefined;

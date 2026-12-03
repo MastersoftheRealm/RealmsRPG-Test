@@ -6,7 +6,7 @@ type SupabaseError = { message: string; code?: string | undefined };
 type RpcResult = PromiseLike<{ data: unknown; error: SupabaseError | null }>;
 type RpcCall = (name: string, args: Record<string, unknown>) => RpcResult;
 
-export type InventoryPatchApplyResult = {
+type InventoryPatchApplyResult = {
   createdRows?: Array<{
     inventoryRowId: string;
     bucket: string;
@@ -14,7 +14,7 @@ export type InventoryPatchApplyResult = {
   }>;
 };
 
-export type CharacterPatchResult =
+type CharacterPatchResult =
   | { status: 'updated'; updatedAt: string; inventoryPatchResult?: InventoryPatchApplyResult }
   | {
       status: 'conflict';

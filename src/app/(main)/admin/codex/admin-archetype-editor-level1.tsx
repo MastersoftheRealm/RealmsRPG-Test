@@ -15,7 +15,7 @@ import {
   type AdminArchetypeEditorProps,
 } from './admin-archetype-editor-config';
 
-export type AdminArchetypeEditorLevel1Props = Pick<
+type AdminArchetypeEditorLevel1Props = Pick<
   AdminArchetypeEditorProps,
   | 'form'
   | 'setForm'
