@@ -190,7 +190,7 @@ describe('promoted damage and duration columns', () => {
 
   it('does not price the promoted power-damage column as technique damage', () => {
     const loaded = loadEmpoweredColumn(savedBody);
-    const record = loaded as LibraryTechnique;
+    const record = loaded as unknown as LibraryTechnique;
     expect(loaded.damage).toEqual(powerDamage);
     expect(loaded.duration).toMatchObject({ type: 'minutes', value: 1 });
     expect((loaded.duration as { focus?: boolean }).focus).toBeUndefined();
