@@ -1,6 +1,9 @@
 import type { CharacterPower, CharacterTechnique, Item, CharacterProficiency } from '@/types';
 import type { CoreRulesMap } from '@/types/core-rules';
-import { computePartTrainingPoints } from '@/lib/calculators/part-training-points';
+import {
+  computePartTrainingPoints,
+  optionLevelForWholeTrainingPoints,
+} from '@/lib/calculators/part-training-points';
 import { findByIdOrName } from '@/lib/id-constants';
 import { calculateTrainingPoints } from '@/lib/game/formulas';
 
@@ -45,32 +48,6 @@ export function getTrainingPointLimit(
   const lvl = Math.max(1, Number(level) || 1);
   const abil = Number(archetypeAbility) || 0;
   return calculateTrainingPoints(lvl, abil, rules);
-}
-
-/** Whole-number Training Points. A value already on an integer stays there. */
-export function roundUpTrainingPoints(value: number): number {
-  if (!Number.isFinite(value)) return 0;
-  const nearest = Math.round(value);
-  if (Math.abs(value - nearest) < 1e-6) return nearest;
-  return Math.ceil(value);
-}
-
-/**
- * Lowest option level at or above `usedLevel` whose `rate * level` is a whole
- * number. Level 0 is unused and stays 0. A zero rate stays at the used level.
- * 0.5 per level used at 3 → 4. 0.25 per level used at 3 → 4.
- */
-export function optionLevelForWholeTrainingPoints(rate: number, usedLevel: number): number {
-  if (!Number.isFinite(usedLevel)) return 0;
-  const used = Math.max(0, Math.trunc(usedLevel));
-  if (used === 0) return 0;
-  if (!Number.isFinite(rate) || rate === 0) return used;
-  const limit = used + 10000;
-  for (let level = used; level <= limit; level += 1) {
-    const tp = rate * level;
-    if (Number.isFinite(tp) && Math.abs(tp - Math.round(tp)) < 1e-6) return level;
-  }
-  return used;
 }
 
 /**

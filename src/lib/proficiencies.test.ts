@@ -48,7 +48,7 @@ describe('calculateProficiencyTP', () => {
     expect(calculateProficiencyTP(fire(4))).toBe(4);
   });
 
-  it('delegates to computePartTrainingPoints so proficiency rows cannot fork the calculator', () => {
+  it('matches computePartTrainingPoints', () => {
     const candidates: CharacterProficiency[] = [
       fire(0),
       fire(1),
