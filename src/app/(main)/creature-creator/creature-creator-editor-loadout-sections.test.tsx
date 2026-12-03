@@ -11,7 +11,7 @@ import type { TechniquePart } from '@/hooks/codex-types';
 import { PART_IDS } from '@/lib/id-constants';
 import { initialState } from './creature-creator-constants';
 import { CreatureCreatorEditorLoadoutSections } from './creature-creator-editor-loadout-sections';
-import type { CreatureCreatorStatsSlice } from './creature-creator-editor';
+import type { CreatureCreatorEditorProps } from './creature-creator-editor';
 import type { CreatureState } from './creature-creator-types';
 
 const noAttackPart: TechniquePart = {
@@ -31,7 +31,7 @@ vi.mock('@/hooks', async (importOriginal) => {
   };
 });
 
-const stats: CreatureCreatorStatsSlice = {
+const stats: CreatureCreatorEditorProps['stats'] = {
   maxProficiencyPoints: 2,
   hePool: 10,
   maxHealth: 10,
