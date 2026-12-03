@@ -1,6 +1,6 @@
 import { resolveListRowThumbnail } from '@/lib/list-row-image';
 import type { EntityPowerRow, EntityTechniqueRow } from './entity-library-sections';
-import { derivePowerDisplay, formatPowerDamage } from '@/lib/calculators/power-calc';
+import { derivePowerDisplay, finalizePowerEnergy, formatPowerDamage } from '@/lib/calculators/power-calc';
 import {
   composedPowerCategoryDamage,
   composedPowerSavedParts,
@@ -215,7 +215,7 @@ export function buildPowersForDisplay(
         damage: typeof ref.damage === 'string' ? ref.damage : undefined,
         area: typeof ref.area === 'string' ? ref.area : undefined,
         duration: typeof ref.duration === 'string' ? ref.duration : undefined,
-        energyCost: ref.energy,
+        energyCost: finalizePowerEnergy(ref.energy ?? 0),
         innate: ref.innate,
       };
     }
@@ -287,7 +287,8 @@ export function buildPowersForDisplay(
       damage: damageStr,
       area: derived.area || (typeof ref.area === 'string' ? ref.area : undefined),
       duration: derived.duration || (typeof ref.duration === 'string' ? ref.duration : undefined),
-      energyCost: typeof derived.energy === 'number' ? derived.energy : ref.energy,
+      energyCost:
+        typeof derived.energy === 'number' ? derived.energy : finalizePowerEnergy(ref.energy ?? 0),
       innate: ref.innate,
       detailSections: detailSections.length > 0 ? detailSections : undefined,
     };
@@ -363,7 +364,7 @@ export function buildTechniquesForDisplay(
         description: baseDescription,
         thumbnail: resolveListRowThumbnail('technique', imageRecord, baseName),
         actionType: ref.action,
-        energyCost: ref.energy,
+        energyCost: finalizePowerEnergy(ref.energy ?? 0),
         weaponName: ref.weapon,
         tp: ref.tp,
         detailSections: storedSections.length > 0 ? storedSections : undefined,
@@ -407,7 +408,8 @@ export function buildTechniquesForDisplay(
       description: baseDescription,
       thumbnail: resolveListRowThumbnail('technique', imageRecord, baseName),
       actionType: derived.actionType,
-      energyCost: typeof derived.energy === 'number' ? derived.energy : ref.energy,
+      energyCost:
+        typeof derived.energy === 'number' ? derived.energy : finalizePowerEnergy(ref.energy ?? 0),
       weaponName: derived.weaponName || ref.weapon,
       tp: derived.tp ?? ref.tp,
       detailSections: detailSections.length > 0 ? detailSections : undefined,

@@ -8,7 +8,6 @@ import type { PowerPart } from '@/hooks/codex-types';
 import type { LibraryPower } from '@/types/library';
 import {
   derivePowerDisplay,
-  finalizePowerEnergy,
   formatPowerDamage,
 } from '@/lib/calculators/power-calc';
 import {
@@ -155,7 +154,7 @@ export function officialPowerDetailSections(row: OfficialPowerRow) {
 export function officialPowerRowColumns(row: OfficialPowerRow): ColumnValue[] {
   const values: Record<string, string | number> = {
     category: row.category || '-',
-    energy: finalizePowerEnergy(typeof row.energy === 'number' ? row.energy : 0),
+    energy: typeof row.energy === 'number' ? row.energy : 0,
     action: row.action || '-',
     duration: row.duration || '-',
     range: row.range || '-',

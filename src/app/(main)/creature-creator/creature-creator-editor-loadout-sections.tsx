@@ -97,7 +97,7 @@ export function CreatureCreatorEditorLoadoutSections({
     );
     const innateEnergies = creature.powers
       .filter((p) => p.innate === true)
-      .map((p) => p.energy ?? 0);
+      .map((p) => finalizePowerEnergy(p.energy ?? 0));
     return {
       innateEnergyMax: progression.innateEnergy,
       innateThreshold: progression.innateThreshold,
@@ -231,7 +231,7 @@ export function CreatureCreatorEditorLoadoutSections({
               {innateBudget.innateEnergyMax -
                 creature.powers
                   .filter((p) => p.innate === true)
-                  .reduce((sum, p) => sum + (p.energy ?? 0), 0)}{' '}
+                  .reduce((sum, p) => sum + finalizePowerEnergy(p.energy ?? 0), 0)}{' '}
               / {innateBudget.innateEnergyMax}
             </span>
             <span className="whitespace-nowrap">· Threshold {innateBudget.innateThreshold}</span>
@@ -312,7 +312,10 @@ export function CreatureCreatorEditorLoadoutSections({
                   innate={power.innate === true}
                   warningMessage={
                     power.innate === true &&
-                    isInnatePowerOverThreshold(power.energy, innateBudget.innateThreshold)
+                    isInnatePowerOverThreshold(
+                      finalizePowerEnergy(power.energy ?? 0),
+                      innateBudget.innateThreshold,
+                    )
                       ? INNATE_THRESHOLD_WARNING
                       : undefined
                   }

@@ -533,24 +533,13 @@ export function getItemColumns(
   powerDisplay?: PowerColumnDisplay,
 ): ColumnValue[] {
   if (itemType === 'power') {
-    const values: Record<string, string> = powerDisplay
-      ? {
-          Energy: String(finalizePowerEnergy(asEnergyNumber(powerDisplay.energy))),
-          Action: powerDisplay.actionType || '-',
-          Duration: powerDisplay.duration || '-',
-          Damage: powerDisplay.damage || '-',
-          Area: powerDisplay.area || '-',
-        }
-      : (() => {
-          const power = item as UserPower;
-          return {
-            Energy: String(finalizePowerEnergy(0)),
-            Action: formatSavedActionTypeForDisplay(power.actionType, power.isReaction),
-            Duration: '-',
-            Area: power.area?.type ? capitalize(power.area.type) : '-',
-            Damage: formatPowerDamage(power.damage) || '-',
-          };
-        })();
+    const values: Record<string, string> = {
+      Energy: String(asEnergyNumber(powerDisplay!.energy)),
+      Action: powerDisplay!.actionType || '-',
+      Duration: powerDisplay!.duration || '-',
+      Damage: powerDisplay!.damage || '-',
+      Area: powerDisplay!.area || '-',
+    };
     return loadPowerChrome.layout.columnFacts.map((id) => {
       const key = glrColumnKeyFor(id, 'power', 'select', 'usm');
       const wrap = key === 'Duration' || key === 'Action';
@@ -563,26 +552,12 @@ export function getItemColumns(
     });
   }
   if (itemType === 'technique') {
-    const technique = item as UserTechnique;
-    const values: Record<string, string> = techniqueDisplay
-      ? {
-          Action: techniqueDisplay.actionType || '-',
-          Energy: String(finalizePowerEnergy(techniqueDisplay.energy ?? 0)),
-          Attack: techniqueDisplay.weaponName || '-',
-          'Training Pts': String(techniqueDisplay.tp),
-        }
-      : {
-          Action: formatActionTypeForDisplay(technique.actionType ?? ''),
-          Energy: String(finalizePowerEnergy(0)),
-          Attack: attackModeColumnLabel(
-            deriveTechniqueAttackMode({
-              attackMode: technique.attackMode,
-              parts: technique.parts,
-              weapon: technique.weapon,
-            }),
-          ),
-          'Training Pts': '-',
-        };
+    const values: Record<string, string> = {
+      Action: techniqueDisplay!.actionType || '-',
+      Energy: String(techniqueDisplay!.energy ?? 0),
+      Attack: techniqueDisplay!.weaponName || '-',
+      'Training Pts': String(techniqueDisplay!.tp),
+    };
     return selectTechniqueChrome.layout.columnFacts.map((id) => {
       const key = glrColumnKeyFor(id, 'technique', 'select', 'usm');
       return {

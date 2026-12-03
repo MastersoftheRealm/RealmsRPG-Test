@@ -94,6 +94,32 @@ function rowByItemName(itemName: string): HTMLElement {
 }
 
 describe('CreatureCreatorEditorLoadoutSections grid columns', () => {
+  it('counts floored innate Energy in the remaining budget (saved energy 0 → 26 / 27)', () => {
+    const creature: CreatureState = {
+      ...initialState,
+      level: 5,
+      martialProficiency: 0,
+      powerProficiency: 1,
+      enablePowers: true,
+      powers: [
+        {
+          id: 'innate-zero',
+          name: 'Fey Polymorph',
+          energy: 0,
+          innate: true,
+          action: 'Action',
+          duration: '-',
+          range: '-',
+          area: '-',
+          damage: '-',
+        },
+      ],
+    };
+    render(<CreatureCreatorEditorLoadoutSections {...loadoutProps(creature)} />);
+    expandSection('Powers');
+    expect(screen.getByText(/Innate Energy:\s*26\s*\/\s*27/)).toBeTruthy();
+  });
+
   it('shows 1 EN for a saved power snapshot with energy 0 (Fey Polymorph regression)', () => {
     const creature: CreatureState = {
       ...initialState,
