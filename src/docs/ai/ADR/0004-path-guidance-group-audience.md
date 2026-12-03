@@ -20,4 +20,4 @@ Guided creator splits Level 1 feats into character-feat and archetype-feat steps
 
 - Positive: admin and guided share one contract; path content portable without naming hacks.
 - Negative: legacy rows without `audience` depend on title backfill until next admin save (or SQL backfill).
-- Docs: `FEATURE_INDEX` archetype path row; TASK-514/518.
+- Docs: TASK-514/518.

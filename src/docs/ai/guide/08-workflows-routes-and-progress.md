@@ -43,4 +43,4 @@ Set priority and a clear done-when when the task reaches Plan. A new report star
 
 ## Scripts
 
-- `npm run tasks:validate` — Doc/path checks (`tasks:validate-docs`, index, shared/ui allowlist)
+- `npm run tasks:validate` — runs doc links, the barrel --check and the shared/ui allowlist. Barrel names use `tasks:generate-index`.

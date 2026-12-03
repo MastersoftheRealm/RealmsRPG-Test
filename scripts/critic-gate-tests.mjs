@@ -9,7 +9,7 @@ const steps = [
   'npm run typecheck',
   'npm test',
   'node scripts/validate-agent-docs.js',
-  'node scripts/validate-feature-index.js',
+  'node scripts/generate-feature-index-barrels.js --check',
 ];
 
 for (const cmd of steps) {
