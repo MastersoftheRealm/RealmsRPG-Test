@@ -13,9 +13,10 @@ import {
   buildPowerTechniqueBudgetDisplay,
   buildSelectableItem,
 } from '@/lib/library-selectable-builders';
-import { powerListFactCells } from '@/components/patterns/list/entity-library-powers-techniques';
-import { finalizePowerEnergy } from '@/lib/calculators';
-import type { EntityTechniqueRow } from '@/components/patterns/list/entity-library-sections-types';
+import {
+  powerListFactCells,
+  techniqueListFactCells,
+} from '@/components/patterns/list/entity-library-powers-techniques';
 import {
   mapPowerRows,
   type LibraryEntityRowContext,
@@ -100,28 +101,14 @@ describe('TASK-915 PR A revert guards (Critic review 1)', () => {
     expect(glrCall?.[1]).toMatchObject({ trainingPoints: 0 });
   });
 
-  it('buildPowerTechniqueBudgetDisplay shows TP 0 in columns (library-selectable-builders)', () => {
-    const display = buildPowerTechniqueBudgetDisplay(
-      'power',
-      {
-        id: 'quick-only',
-        name: 'Quick Shell',
-        description: '',
-        actionType: 'quick',
-        parts: [{ id: '99', name: 'Power Quick or Free Action' }],
-      },
-      'quick-only',
-      [quickPowerPart],
-      [],
-    );
-    const tpCol = display.columns.find((c) => c.key === 'tp');
-    expect(tpCol?.value).toBe('0');
+  it('buildPowerTechniqueBudgetDisplay shows 1 EN not dash when budget energy is 0 (library-selectable-builders)', () => {
+    const display = buildPowerTechniqueBudgetDisplay('power', undefined, 'missing', [], []);
+    expect(display.columns.find((c) => c.key === 'energy')?.value).toBe('1');
+    expect(display.columns.find((c) => c.key === 'tp')?.value).toBe('0');
   });
 
-  it('buildSelectableItem passes computed trainingPoints 0 into GLR (library-selectable-builders)', async () => {
-    const listRowMetadata = await import('@/lib/chip/list-row-metadata');
-    const spy = vi.spyOn(listRowMetadata, 'buildGlrFactDetailSections');
-    buildSelectableItem(
+  it('buildSelectableItem columns show Energy 1 and TP 0 for quick shell (library-selectable-builders)', () => {
+    const selectable = buildSelectableItem(
       {
         id: 'quick-only',
         name: 'Quick Shell',
@@ -132,26 +119,43 @@ describe('TASK-915 PR A revert guards (Critic review 1)', () => {
       'power',
       { powerPartsDb: [quickPowerPart], techniquePartsDb: [], itemPropertiesDb: [] },
     );
-    expect(
-      spy.mock.calls.some((call) => call[0]?.facts?.trainingPoints === 0),
-    ).toBe(true);
+    expect(selectable.columns?.find((c) => c.key === 'Energy')?.value).toBe('1');
+    const chipNames = (selectable.detailSections ?? [])
+      .flatMap((section) => (section.chips ?? []).map((chip) => chip.name))
+      .join(' ');
+    expect(chipNames).toMatch(/training points\s+0/i);
   });
 
-  it('entity browse power EN uses finalizePowerEnergy; technique TP does not coerce undefined', () => {
-    const cells = powerListFactCells(
+  it('entity browse technique cells show 1 EN and TP 0 (entity-library-powers-techniques)', () => {
+    const official = buildOfficialTechniqueRows(
+      [
+        {
+          id: 'no-atk',
+          docId: 'no-atk',
+          name: 'No Attack Only',
+          description: '',
+          actionType: 'basic',
+          parts: [{ id: PART_IDS.NO_ATTACK, name: 'No Attack' }],
+        },
+      ],
+      [noAttackPart],
+    )[0]!;
+    const cells = techniqueListFactCells(
       {
-        actionType: 'Basic',
-        duration: '-',
-        area: '-',
-        damage: '-',
-        energyCost: 0,
+        actionType: official.action,
+        energyCost: typeof official.energy === 'number' ? official.energy : 0,
+        weaponName: official.weapon,
+        tp: official.tp,
       },
+      false,
+    );
+    expect(cells.find((c) => c.key === 'energy')?.value).toBe(1);
+    expect(cells.find((c) => c.key === 'tp')?.value).toBe(0);
+    const powerCells = powerListFactCells(
+      { actionType: 'Basic', duration: '-', area: '-', damage: '-', energyCost: 0 },
       true,
     );
-    expect(cells.find((c) => c.key === 'energy')?.value).toBe(finalizePowerEnergy(0));
-    const unpricedTp: Pick<EntityTechniqueRow, 'tp'> = { tp: undefined };
-    const tpColumnValue = unpricedTp.tp;
-    expect(tpColumnValue).toBeUndefined();
+    expect(powerCells.find((c) => c.key === 'energy')?.value).toBe(1);
   });
 
   it('empowered breakdown Energy Cost is numeric 1, not dash (empowered-energy-breakdown)', () => {

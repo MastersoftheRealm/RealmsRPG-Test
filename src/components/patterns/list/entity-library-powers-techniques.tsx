@@ -54,6 +54,29 @@ export function powerListFactCells(
   }));
 }
 
+/** Fact cells for technique browse rows (same mapping as `TechniquesListSection` grid). */
+export function techniqueListFactCells(
+  row: Pick<EntityTechniqueRow, 'actionType' | 'energyCost' | 'weaponName' | 'tp'>,
+  includeActionColumn: boolean,
+): ColumnValue[] {
+  if (includeActionColumn) {
+    return [
+      { key: 'action', value: row.actionType ?? '-', align: 'center' as const },
+      { key: 'weapon', value: row.weaponName ?? '-', align: 'center' as const },
+    ];
+  }
+  return [
+    { key: 'action', value: row.actionType ?? '-', align: 'center' as const },
+    {
+      key: 'energy',
+      value: finalizePowerEnergy(row.energyCost ?? 0),
+      align: 'center' as const,
+    },
+    { key: 'weapon', value: row.weaponName ?? '-', align: 'center' as const },
+    { key: 'tp', value: row.tp, align: 'center' as const },
+  ];
+}
+
 export function PowersListSection({
   title = 'Powers',
   titleAddon,
@@ -202,26 +225,7 @@ export function TechniquesListSection({
               {renderInteractiveGridRows(
                 items,
                 grid,
-                (tech) => {
-                  const row = tech as EntityTechniqueRow;
-                  // Character sheet (includeActionColumn): energy is rightSlot only — no Energy column.
-                  if (includeActionColumn) {
-                    return [
-                      { key: 'action', value: row.actionType ?? '-', align: 'center' as const },
-                      { key: 'weapon', value: row.weaponName ?? '-', align: 'center' as const },
-                    ];
-                  }
-                  return [
-                    { key: 'action', value: row.actionType ?? '-', align: 'center' as const },
-                    {
-                      key: 'energy',
-                      value: finalizePowerEnergy(row.energyCost ?? 0),
-                      align: 'center' as const,
-                    },
-                    { key: 'weapon', value: row.weaponName ?? '-', align: 'center' as const },
-                    { key: 'tp', value: row.tp, align: 'center' as const },
-                  ];
-                },
+                (tech) => techniqueListFactCells(tech as EntityTechniqueRow, includeActionColumn),
                 compactRows,
               )}
             </div>

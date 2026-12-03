@@ -3213,6 +3213,7 @@ No production file imports these names. A test import does not count. The file t
 - `src/app/(main)/admin/core-rules/core-rules-unsaved-leave.ts`: `CORE_RULES_EDITOR_DISCARD_CONFIRM`, `CORE_RULES_EDITOR_DISCARD_DESCRIPTION`, `CORE_RULES_TAB_DISCARD_CONFIRM`
 - `src/app/(main)/admin/sources/actions.ts`: `addAdminCodexSourceMembership`
 - `src/app/(main)/admin/users/admin-users-directory-state.ts`: `tryApplyContinuationResult`
+- `src/app/(main)/creature-creator/creature-creator-editor.tsx`: `CreatureCreatorStatsSlice` (type)
 - `src/app/(main)/creature-creator/creature-creator-library-selectables.ts`: `codexEquipmentAsLibraryItem`
 - `src/app/(main)/creature-creator/creature-movement.ts`: `isCreatureMovementControlFeatId`, `isCreatureMovementEffectFeat`, `isCreatureMovementPlainToggleFeatId`, `movementAfterBurrowLevel`, `movementAfterFlyLevel`, `movementAfterJumpLevel`, `movementAfterSwimLevel`, `movementDropdownFeats`, `movementToggleFeats`, `readSwimLevel`, `swimLevelCap`
 - `src/app/(main)/creature-creator/creature-senses.ts`: `isCreatureSensesControlFeatId`, `readDarkvisionLevel`, `readLifesenseLevel`, `senseControlDisplayValue`, `sensesAfterBuiltInLevel`, `sensesAfterDarkvisionLevel`, `sensesAfterLifesenseLevel`
@@ -3250,7 +3251,7 @@ No production file imports these names. A test import does not count. The file t
 - `src/components/patterns/chrome/cloud-sync-offline-banner.tsx`: `CLOUD_SYNC_SERVER_UNREACHABLE_BODY`, `CLOUD_SYNC_SERVER_UNREACHABLE_TITLE`
 - `src/components/patterns/chrome/image-upload-modal.tsx`: `IMAGE_CROPPER_KEYBOARD_HINT`, `imageCropperA11yProps`
 - `src/components/patterns/chrome/roll-button.tsx`: `rollButtonVariants`
-- `src/components/patterns/list/entity-library-powers-techniques.tsx`: `powerListFactCells`
+- `src/components/patterns/list/entity-library-powers-techniques.tsx`: `powerListFactCells`, `techniqueListFactCells`
 - `src/components/patterns/list/grid-list-row-chrome.ts`: `GRID_LIST_ROW_THUMBNAIL_COLUMN_WIDTH`, `collapsedNameTrackWidthPx`, `expandGridTemplateTokens`, `externalChromeFootprintWidth`
 - `src/components/patterns/list/grid-list-row-columns.ts`: `columnHasInteractiveValue`, `dataColumnTrackCount`
 - `src/components/patterns/list/grid-list-row.tsx`: `expandedBodyClickShouldToggle`, `selectedTextInside`
@@ -3408,7 +3409,6 @@ No production file imports these names. A test import does not count. The file t
 - `src/app/(main)/admin/users/use-admin-users-load-more.ts`: `AdminUsersLoadMorePage` (type), `AdminUsersLoadMoreRow` (type)
 - `src/app/(main)/crafting/[id]/_components/crafting-tool-derived.ts`: `CraftingSessionTallies` (type)
 - `src/app/(main)/creature-creator/AddCreatureFeatModal.tsx`: `AddCreatureFeatModalProps` (type)
-- `src/app/(main)/creature-creator/creature-creator-editor.tsx`: `CreatureCreatorStatsSlice` (type)
 - `src/app/(main)/creature-creator/creature-creator-feat-armament-display.ts`: `CreatureFeatRow` (type), `CreatureFeatSourceLookup` (type)
 - `src/app/(main)/creature-creator/creature-creator-library-selectables.ts`: `CreatureCodexEquipmentRow` (type), `CreatureEquipmentLibraryItem` (type)
 - `src/app/(main)/creature-creator/creature-movement.ts`: `MovementSpeedLine` (type), `MovementToggleLine` (type)
