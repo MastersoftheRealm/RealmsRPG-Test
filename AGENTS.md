@@ -130,7 +130,7 @@ Kadin, 2026-12-03 (typed concern, 10:09 AM ET). The snapshot baseline rule is th
 Kadin, 2026-12-03. When picking or sequencing work among otherwise-ready tasks, prefer this order before relying on ClickUp field priority alone. This order is for the coding agent choosing what to work on next; ClickUp priorities are not re-ranked to match it—the agent picking up the next task applies the order itself.
 
 1. Anything that makes AI-agent coding cleaner, more consistent, higher quality, and easier (docs, `AGENTS.md`, workflow).
-2. Simplifying the codebase: remove duplicates; improve consistency and unification; correct docs, the feature index, and reports (fix inconsistencies that would confuse an AI or a developer); drop unused or unneeded code, practices, tests, and dependencies.
+2. Simplifying the codebase: remove duplicates; improve consistency and unification; correct docs and reports (fix inconsistencies that would confuse an AI or a developer); drop unused or unneeded code, practices, tests, and dependencies.
 3. Real foundational issues: forked or un-unified components; code that does not make sense or has no clear reason to exist; patches; over- and under-engineering; unneeded dependencies. Not nits.
 4. Remaining high-priority items: data sensitivity, security, sign-in issues, bugs.
 5. Inaccuracies (for example, hard-coded values that belong in `core_rules`).
