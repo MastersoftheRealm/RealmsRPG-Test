@@ -3213,6 +3213,7 @@ No production file imports these names. A test import does not count. The file t
 - `src/app/(main)/admin/core-rules/core-rules-unsaved-leave.ts`: `CORE_RULES_EDITOR_DISCARD_CONFIRM`, `CORE_RULES_EDITOR_DISCARD_DESCRIPTION`, `CORE_RULES_TAB_DISCARD_CONFIRM`
 - `src/app/(main)/admin/sources/actions.ts`: `addAdminCodexSourceMembership`
 - `src/app/(main)/admin/users/admin-users-directory-state.ts`: `tryApplyContinuationResult`
+- `src/app/(main)/creature-creator/creature-creator-editor-loadout-sections.tsx`: `creatureLoadoutTechniqueTrainingPointsColumn`
 - `src/app/(main)/creature-creator/creature-creator-library-selectables.ts`: `codexEquipmentAsLibraryItem`
 - `src/app/(main)/creature-creator/creature-movement.ts`: `isCreatureMovementControlFeatId`, `isCreatureMovementEffectFeat`, `isCreatureMovementPlainToggleFeatId`, `movementAfterBurrowLevel`, `movementAfterFlyLevel`, `movementAfterJumpLevel`, `movementAfterSwimLevel`, `movementDropdownFeats`, `movementToggleFeats`, `readSwimLevel`, `swimLevelCap`
 - `src/app/(main)/creature-creator/creature-senses.ts`: `isCreatureSensesControlFeatId`, `readDarkvisionLevel`, `readLifesenseLevel`, `senseControlDisplayValue`, `sensesAfterBuiltInLevel`, `sensesAfterDarkvisionLevel`, `sensesAfterLifesenseLevel`
