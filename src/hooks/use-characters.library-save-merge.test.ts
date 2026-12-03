@@ -145,7 +145,7 @@ describe('mergeCharacterSaveResultIntoDetailQuery (library inventoryPatch only)'
               op: 'update' as const,
               bucket: 'weapons' as const,
               inventoryRowId: KNIFE_ROW,
-              expected: inventoryRowCasSnapshot(knife as Record<string, unknown>, 'weapons'),
+              expected: inventoryRowCasSnapshot(knife as unknown as Record<string, unknown>, 'weapons'),
               item: { id: 'lib-knife', name: 'Knife', quantity: 1, equipped: false },
             },
           ],
