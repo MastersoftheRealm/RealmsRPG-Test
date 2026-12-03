@@ -115,7 +115,20 @@ QA signs off and moves the task here. Coding agents do not.
 - Rules rulings come from the [Realms Rulings Log](https://docs.google.com/document/d/1BkoBpSIBwxlyAzR-sVLlrUMctlax9825pJgiERcKkS8/edit), not `DECISIONS.md`. `DECISIONS.md` is for website and code decisions only.
 - Rule values come from the database, not hard-coded constants.
 
-Priority order: urgent, high, normal, low. Skip tasks with unfinished dependencies. Assign Bob (`95261690`; legally James Owenby) only for high-importance or obvious visual QA. Do not write `ACTIVE_TASKS.md`, `AI_TASK_QUEUE.md`, or `AI_CHANGELOG.md`, and do not put `TASK-###` in commit subjects.
+#### Implementation priority order
+
+Kadin, 2026-12-03. When picking or sequencing work among otherwise-ready tasks, prefer this order before relying on ClickUp field priority alone:
+
+1. Anything that makes AI-agent coding cleaner, more consistent, higher quality, and easier (docs, `AGENTS.md`, workflow).
+2. Simplifying the codebase: remove duplicates; improve consistency and unification; correct docs, the feature index, and reports (fix inconsistencies that would confuse an AI or a developer); drop unused or unneeded code, practices, tests, and dependencies.
+3. Real foundational issues: forked or un-unified components; code that does not make sense or has no clear reason to exist; patches; over- and under-engineering; unneeded dependencies; feature-index issues. Not nits.
+4. Remaining high-priority items: data sensitivity, security, sign-in issues, bugs.
+5. Inaccuracies (for example, hard-coded values that belong in `core_rules`).
+6. Nits and everything else.
+
+Database fixes happen as needed throughout, following Collin's lead (his branch and his earlier stable fix merges). This order does not add an exception for live security holes; that remains pending Kadin's decision.
+
+ClickUp field priority: urgent, high, normal, low. Skip tasks with unfinished dependencies. Assign Bob (`95261690`; legally James Owenby) only for high-importance or obvious visual QA. Do not write `ACTIVE_TASKS.md`, `AI_TASK_QUEUE.md`, or `AI_CHANGELOG.md`, and do not put `TASK-###` in commit subjects.
 
 ## Risk by path
 
