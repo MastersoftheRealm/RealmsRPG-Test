@@ -5,6 +5,6 @@ alwaysApply: true
 
 # Task order
 
-ClickUp is the only queue. Bob = `95261690` (James Owenby). The statuses, owners, exits, and required comments are root `AGENTS.md` ([AI Dev Pipeline](../../AGENTS.md#ai-dev-pipeline)). Implementation sequencing when choosing work: [AGENTS.md § Standing rules — Implementation priority order](../../AGENTS.md#implementation-priority-order). Coding agents keep the linked task current per that section.
+ClickUp is the only queue. Bob = `95261690` (James Owenby). The statuses, owners, exits, and required comments are root `AGENTS.md` ([AI Dev Pipeline](../../AGENTS.md#ai-dev-pipeline)). Implementation sequencing when choosing work: [AGENTS.md § Standing rules — Implementation priority order](../../AGENTS.md#implementation-priority-order). Web Manager and ClickUp Manager keep the linked task current per that section; coding agents GET only.
 
 Do not write `ACTIVE_TASKS.md`, `AI_TASK_QUEUE.md`, `AI_CHANGELOG.md`, or `TASK-###` in commit subjects.
