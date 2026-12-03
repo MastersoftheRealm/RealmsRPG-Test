@@ -1,7 +1,9 @@
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
 import { formatEnergyStat } from './power-calc';
-import { computeEmpoweredTechniqueEnergyFromSaved } from './empowered-technique-payload';
-import { empoweredSavedRecordHasZeroParts } from './empowered-saved-record';
+import {
+  computeEmpoweredTechniqueEnergyFromSaved,
+  empoweredSavedRecordHasZeroParts,
+} from './empowered-technique-payload';
 
 /** Published list energy: dash only for zero cost input or unloaded codex; else min-1 floor on raw. */
 export function resolveEmpoweredTechniqueDisplayEnergy(

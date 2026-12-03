@@ -217,6 +217,37 @@ export function buildEmpoweredTechniqueCostPayloads(
   };
 }
 
+/** True when buildEmpoweredTechniqueCostPayloads produced no priced rows (attack-mode rows excluded). */
+export function empoweredSavedRecordPricedPayloadIsEmpty(
+  item: unknown,
+  powerPartsDb: PowerPart[],
+  techniquePartsDb: TechniquePart[],
+): boolean {
+  const input = buildEmpoweredTechniqueCostPayloadsInputFromSaved(
+    item,
+    powerPartsDb,
+    techniquePartsDb,
+  );
+  if (!input) return true;
+  const built = buildEmpoweredTechniqueCostPayloads(input);
+  return (
+    input.selectedPowerParts.length === 0 &&
+    input.selectedPowerAdvancedParts.length === 0 &&
+    input.selectedTechniqueParts.length === 0 &&
+    built.powerMechanicParts.length === 0 &&
+    built.techniqueDamageMechanicParts.length === 0
+  );
+}
+
+/** Dash rule: no player parts and no section mechanics the calculator prices. */
+export function empoweredSavedRecordHasZeroParts(
+  item: unknown,
+  powerPartsDb: PowerPart[],
+  techniquePartsDb: TechniquePart[],
+): boolean {
+  return empoweredSavedRecordPricedPayloadIsEmpty(item, powerPartsDb, techniquePartsDb);
+}
+
 /** Recompute empowered energy from a saved library row; dash when codex is not loaded. */
 export function computeEmpoweredTechniqueEnergyFromSaved(
   item: unknown,

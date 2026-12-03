@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
 import { PART_IDS } from '@/lib/id-constants';
-import {
-  buildEmpoweredTechniqueCostPayloadsInputFromSaved,
-  empoweredSavedRecordHasZeroParts,
-} from './empowered-saved-record';
+import { buildEmpoweredTechniqueCostPayloadsInputFromSaved } from './empowered-saved-record';
 import {
   buildEmpoweredTechniqueCostPayloads,
   computeEmpoweredTechniqueEnergyFromSaved,
+  empoweredSavedRecordHasZeroParts,
+  empoweredSavedRecordPricedPayloadIsEmpty,
 } from './empowered-technique-payload';
 import { calculateEmpoweredTechniqueCosts } from './empowered-technique-calc';
 import {
@@ -245,6 +244,66 @@ describe('empowered saved record — shared load + display energy', () => {
         techniquePartsDb,
       ),
     ).toBe(computed!.trainingPoints);
+  });
+
+  it('zero-parts dash flag matches priced payload emptiness from buildEmpoweredTechniqueCostPayloads', () => {
+    const fixtures = [
+      {
+        empoweredTechnique: true,
+        actionType: 'basic',
+        power: { parts: [], mechanics: [], damage: [] },
+        technique: { parts: [] },
+      },
+      {
+        empoweredTechnique: true,
+        actionType: 'basic',
+        attackMode: 'unarmed',
+        power: {
+          parts: [],
+          mechanics: [],
+          autoMechanics: [{ id: PART_IDS.MAGIC_DAMAGE, name: 'Magic Damage' }],
+          damage: [{ amount: 1, size: 6, type: 'spiritual', applyDuration: false }],
+        },
+        technique: { parts: [] },
+      },
+      {
+        empoweredTechnique: true,
+        actionType: 'basic',
+        attackMode: 'unarmed',
+        totals: { energy: 0 },
+        power: {
+          parts: [{ id: '900', name: 'Marker Power' }],
+          mechanics: [],
+          damage: [{ amount: 0, size: 6, type: 'none' }],
+        },
+        technique: { parts: [{ id: '901', name: 'Marker Technique' }] },
+      },
+      {
+        empoweredTechnique: true,
+        actionType: 'basic',
+        power: { parts: [], mechanics: [], damage: [] },
+        technique: { parts: [{ id: PART_IDS.NO_ATTACK, name: 'No Attack' }] },
+      },
+    ];
+    for (const row of fixtures) {
+      const empty = empoweredSavedRecordPricedPayloadIsEmpty(row, powerPartsDb, techniquePartsDb);
+      expect(empoweredSavedRecordHasZeroParts(row, powerPartsDb, techniquePartsDb)).toBe(empty);
+      const display = resolveEmpoweredTechniqueDisplayEnergy(row, powerPartsDb, techniquePartsDb);
+      if (empty) {
+        expect(display).toBe('—');
+        continue;
+      }
+      const computed = computeEmpoweredTechniqueEnergyFromSaved(
+        row,
+        powerPartsDb,
+        techniquePartsDb,
+      );
+      expect(computed).not.toBeNull();
+      const { energyRaw, totalEnergy } = computed!.costs;
+      const expectedDisplay =
+        totalEnergy >= 1 ? totalEnergy : Math.max(1, Math.ceil(energyRaw - 1e-9));
+      expect(display).toBe(expectedDisplay);
+    }
   });
 
   it('floors at 1 EN when parts exist even if raw energy is negative', () => {
