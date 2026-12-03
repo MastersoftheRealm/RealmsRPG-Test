@@ -1,5 +1,9 @@
 import type { CharacterPower, CharacterTechnique, Item, CharacterProficiency } from '@/types';
 import type { CoreRulesMap } from '@/types/core-rules';
+import {
+  computePartTrainingPoints,
+  optionLevelForWholeTrainingPoints,
+} from '@/lib/calculators/part-training-points';
 import { findByIdOrName } from '@/lib/id-constants';
 import { calculateTrainingPoints } from '@/lib/game/formulas';
 
@@ -46,45 +50,26 @@ export function getTrainingPointLimit(
   return calculateTrainingPoints(lvl, abil, rules);
 }
 
-/** Whole-number Training Points. A value already on an integer stays there. */
-export function roundUpTrainingPoints(value: number): number {
-  if (!Number.isFinite(value)) return 0;
-  const nearest = Math.round(value);
-  if (Math.abs(value - nearest) < 1e-6) return nearest;
-  return Math.ceil(value);
-}
-
-/**
- * Lowest option level at or above `usedLevel` whose `rate * level` is a whole
- * number. Level 0 is unused and stays 0. A zero rate stays at the used level.
- * 0.5 per level used at 3 → 4. 0.25 per level used at 3 → 4.
- */
-export function optionLevelForWholeTrainingPoints(rate: number, usedLevel: number): number {
-  if (!Number.isFinite(usedLevel)) return 0;
-  const used = Math.max(0, Math.trunc(usedLevel));
-  if (used === 0) return 0;
-  if (!Number.isFinite(rate) || rate === 0) return used;
-  const limit = used + 10000;
-  for (let level = used; level <= limit; level += 1) {
-    const tp = rate * level;
-    if (Number.isFinite(tp) && Math.abs(tp - Math.round(tp)) < 1e-6) return level;
-  }
-  return used;
-}
-
 /**
  * One proficiency row. Each option is priced at the whole-number level, then
  * the base is included once and the sum is rounded up (Power Range base 0.5).
  */
 export function calculateProficiencyTP(prof: CharacterProficiency): number {
-  const base = prof.baseTP ?? 0;
-  const op1Rate = prof.op1TP ?? 0;
-  const op2Rate = prof.op2TP ?? 0;
-  const op3Rate = prof.op3TP ?? 0;
-  const op1 = op1Rate * optionLevelForWholeTrainingPoints(op1Rate, prof.op1Level ?? 0);
-  const op2 = op2Rate * optionLevelForWholeTrainingPoints(op2Rate, prof.op2Level ?? 0);
-  const op3 = op3Rate * optionLevelForWholeTrainingPoints(op3Rate, prof.op3Level ?? 0);
-  return roundUpTrainingPoints(base + op1 + op2 + op3);
+  return computePartTrainingPoints(
+    {
+      id: prof.refId ?? prof.name ?? '',
+      name: prof.name ?? '',
+      base_tp: prof.baseTP ?? 0,
+      op_1_tp: prof.op1TP,
+      op_2_tp: prof.op2TP,
+      op_3_tp: prof.op3TP,
+    },
+    {
+      op_1_lvl: prof.op1Level ?? 0,
+      op_2_lvl: prof.op2Level ?? 0,
+      op_3_lvl: prof.op3Level ?? 0,
+    },
+  );
 }
 
 function normalize(s: unknown): string {
