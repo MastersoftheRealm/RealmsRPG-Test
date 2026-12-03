@@ -5,7 +5,7 @@
  */
 
 import type { Metadata, Viewport } from 'next';
-import { Nunito, Nunito_Sans, Nova_Flat } from 'next/font/google';
+import localFont from 'next/font/local';
 import { Analytics } from '@vercel/analytics/next';
 import { AuthProvider, QueryProvider, ThemeProvider } from '@/components/providers';
 import { ToastProvider } from '@/components/ui';
@@ -14,31 +14,21 @@ import { ROOT_META_DESCRIPTION } from '@/lib/constants/site-copy';
 import { getCanonicalSiteUrlObject, isProductionIndexingEnabled } from '@/lib/site-url';
 import './globals.css';
 
-// Primary font - Nunito for headings and brand text
-const nunito = Nunito({
-  subsets: ['latin'],
+// Primary font - Nunito for headings and brand text (pinned OFL files under src/app/fonts).
+const nunito = localFont({
+  src: './fonts/nunito/Nunito-VariableFont.woff2',
   display: 'swap',
   // Distinct from the Tailwind `--font-nunito` token so @theme can reference this face.
   variable: '--font-nunito-face',
-  weight: ['300', '400', '500', '600', '700', '800'],
+  weight: '300 800',
 });
 
-// Body font - Nunito Sans for readability
-const nunitoSans = Nunito_Sans({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-nunito-sans',
-  weight: ['300', '400', '500', '600', '700'],
-});
-
-// Display font - Nova Flat (self-hosted via next/font for deterministic loading;
-// previously loaded at runtime from the Google Fonts CDN, which caused layout
-// reflow and flaky visual baselines). Wired to --font-display in globals.css.
-const novaFlat = Nova_Flat({
-  subsets: ['latin'],
+// Display font - Nova Flat. Wired to --font-display in globals.css.
+const novaFlat = localFont({
+  src: './fonts/nova-flat/NovaFlat.woff2',
   display: 'swap',
   variable: '--font-nova-flat',
-  weight: ['400'],
+  weight: '400',
 });
 
 const siteUrl = getCanonicalSiteUrlObject();
@@ -95,7 +85,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${nunito.variable} ${nunitoSans.variable} ${novaFlat.variable}`}
+      className={`${nunito.variable} ${novaFlat.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-surface font-sans text-text-primary antialiased">

@@ -24,7 +24,7 @@
 - Risk: <!-- high-risk | standard — AGENTS.md Risk by path, including saving data -->
 - [ ] Label `high-risk` applied when the tier is high (Critic checks the label against the diff)
 - CI / workflow changes: <!-- describe or "none" -->
-- Kadin product OK: <!-- comment link only for a high-risk plan, a product decision, or a rules or game value; otherwise not needed. Do not route an engineering-only plan here. A rules or game value waits for the Rules Balance Analyst. See AGENTS.md Plan approved -->
+- Kadin product OK: <!-- comment link only when the plan changes something players notice or a rule or game value; otherwise not needed. High-risk alone does not need plan OK. A rules or game value waits for the Rules Balance Analyst. See AGENTS.md Plan approved -->
 
 ## Stack / merge order
 - [ ] No GitHub stack-order block (merge bottom-up; do not bypass)
