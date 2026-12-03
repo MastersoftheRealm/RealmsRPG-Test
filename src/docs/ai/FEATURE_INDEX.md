@@ -3300,7 +3300,7 @@ No production file imports these names. A test import does not count. The file t
 - `src/lib/character/sheet-skills-display.ts`: `isCodexBaseSkill`
 - `src/lib/character/temp-modifiers.ts`: `sectionHasTempModifiers`
 - `src/lib/chip/chip-size-tokens.ts`: `CHIP_ENTITY_INLINE_SIZE`
-- `src/lib/chip/list-row-metadata.ts`: `rankedGlrFactChips`
+- `src/lib/chip/list-row-metadata.ts`: `GlrFactChipSource` (type), `rankedGlrFactChips`
 - `src/lib/codex-archetype-path-save-validation.ts`: `archetypePathDataFromSaveInput`, `normalizeCodexCommaListColumn`
 - `src/lib/codex-changelog-display.ts`: `diffCodexChangedFields`, `parseChangedFields`, `summarizeChangedFieldNames`
 - `src/lib/codex/collection-to-payload-key.ts`: `CODEX_COLLECTION_TO_PAYLOAD_KEY`
@@ -3577,7 +3577,6 @@ No production file imports these names. A test import does not count. The file t
 - `src/lib/character/sheet-edit-notification.ts`: `ComputeSheetPointPoolsArgs` (type), `SheetEditNotificationSeverity` (type), `SheetPointPools` (type)
 - `src/lib/character/sheet-skills-display.ts`: `CodexSkillRef` (type)
 - `src/lib/chip/chip-size-tokens.ts`: `ChipVariantSize` (type)
-- `src/lib/chip/list-row-metadata.ts`: `GlrFactChipSource` (type)
 - `src/lib/chip/part-chips-from-display.ts`: `DisplayPartChip` (type)
 - `src/lib/codex-changelog.ts`: `CodexChangeOperation` (type)
 - `src/lib/codex/admin-source-list.ts`: `AdminSourceRowDetail` (type)

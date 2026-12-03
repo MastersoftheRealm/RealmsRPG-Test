@@ -640,6 +640,11 @@ describe('derivePowerDisplay', () => {
 });
 
 describe('finalizePowerEnergy', () => {
+  it('formatEnergyStat never returns an energy dash', () => {
+    expect(formatEnergyStat(0)).toBe(0);
+    expect(formatEnergyStat(1)).toBe(1);
+  });
+
   it('always publishes max(1, ceil(raw)) (Kadin, Dec 3, 2026)', () => {
     expect(finalizePowerEnergy(0)).toBe(1);
     expect(finalizePowerEnergy(-30)).toBe(1);

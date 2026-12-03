@@ -127,6 +127,15 @@ describe('energy display formatters', () => {
 });
 
 describe('buildPowerAdvancedCalculationGroups', () => {
+  it('shows 1 EN Energy Cost when no parts contribute positive raw energy', () => {
+    const costs = calculatePowerCosts([], []);
+    const groups = buildPowerAdvancedCalculationGroups(analyzePowerEnergy([], []));
+    const combined = groups.find((g) => g.title === 'Combined Energy');
+    const energyCost = combined?.rows.find((r) => r.label === 'Energy Cost');
+    expect(costs.totalEnergy).toBe(1);
+    expect(energyCost?.value).toBe('1');
+  });
+
   it('matches calculatePowerCosts and uses Rounded Up (not ceil)', () => {
     const payload = [
       { id: magicDamage.id, name: magicDamage.name, op_1_lvl: 0 },

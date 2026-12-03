@@ -105,5 +105,6 @@ describe('buildTechniqueAdvancedCalculationGroups', () => {
     const combined = groups.find((g) => g.title === 'Combined Energy');
     expect(combined?.rows.some((r) => r.label === 'Cannot go below 1')).toBe(true);
     expect(combined?.rows.some((r) => r.label === 'Energy Cost' && r.value === '1')).toBe(true);
+    expect(combined?.rows.find((r) => r.label === 'Energy Cost')?.value).not.toBe('—');
   });
 });
