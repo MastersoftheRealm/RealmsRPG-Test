@@ -34,11 +34,11 @@ import { SegmentedControl } from '@/components/patterns';
 import { ValueStepper } from '@/components/patterns/select/value-stepper';
 import {
   fetchCampaignCharacterForEncounter,
-  useAuthStore,
   useUserCreatures,
   useCampaignsFull,
   type UserCreature,
 } from '@/hooks';
+import { useAuthStore } from '@/stores';
 import { calculateCreatureMaxHealth, calculateCreatureMaxEnergy } from '@/lib/game/encounter-utils';
 import { formatCreatureLevelShort } from '@/lib/game';
 import type { TrackedCombatant, CombatantType, SkillParticipant } from '@/types/encounter';

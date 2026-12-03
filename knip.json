@@ -19,7 +19,6 @@
     "*.{config.ts,mjs,js}",
     "public/**/*.{ts,tsx}"
   ],
-  "ignoreFiles": ["src/services/index.ts"],
   "ignoreBinaries": [
     "powershell",
     "playwright.shell-creators-audit.config.ts",
