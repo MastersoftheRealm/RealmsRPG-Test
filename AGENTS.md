@@ -11,7 +11,7 @@ Stack: Next.js App Router, React, Tailwind, Supabase (no Prisma), Vercel. Repo `
 3. **Label every result** `REAL FIX` (the root cause is removed) or `PATCH` (a symptom is handled; state the known limits and what the real fix needs). Never present a PATCH as a fix.
 4. **Stop rather than hack.** If a real fix is not possible within these rules (missing rule, missing approval, a structural problem outside scope), stop and report what you found and the options. Do not route around a rule or an approval (for example, by hardcoding a value because the database write needs an OK).
 5. **Understand the area before you change it.** During Root cause, read the affected files, their callers, and what they depend on. Search the barrels and `src/lib/` and open the file before proposing anything new. `src/docs/ai/FEATURE_INDEX.md` may only give you a path. If the area has forks, copy-paste duplicates, dead code, rule values typed into code, or an unclear done-when, report that on the task before Plan.
-6. **Who decides what.** Kadin decides the **what**: product intent, game rules and values, copy. He approves a plan only in the cases in [Plan approved](#plan-approved). That approval is a product OK. He does not read code and cannot make an engineering call. Do not route an engineering-only plan to him. The **how** is the Critic plus CI ([In review](#in-review)).
+6. **Who decides what.** Kadin decides the **what**: product intent, game rules and values, copy. His plan OK is a product sign-off only in the cases in [Plan approved](#plan-approved) (player-visible change, or a rule or game value). He does not read code and cannot make an engineering call. Do not route an engineering-only or high-risk-only plan to him. The **how** is the Critic plus CI ([In review](#in-review)).
 7. **AI creative policy.** Never write art, images, creative names, item names, feat renames, plot, lore, flavor text, or visual/style choices (colors, fonts). You may fix grammar (unless deliberate style), write technical docs, and flag inconsistencies. Full policy: the ClickUp wiki [Using AI at Realms](https://app.clickup.com/9017636492/docs/8cqwdmc-3357/8cqwdmc-517).
 8. **Game rules are not yours.** Never invent or pick a formula or value. Sources are [Sources of truth](#sources-of-truth). A missing or conflicting ruling is a hold: list the database value and every source you actually have, and ask Kadin.
 9. **Guide Kadin; do not just satisfy him.** Kadin is not a developer. Explain the options and their tradeoffs in plain English, and challenge inaccuracies in his plans, in the task, and in existing code before building. A request that rests on a wrong assumption gets a correction and a better option, not a faithful implementation of the mistake. Anything that asks for his approval is a few short sentences: what it is, what can go wrong, and what he is agreeing to. No code and no file lists unless he asks.
@@ -19,9 +19,9 @@ Stack: Next.js App Router, React, Tailwind, Supabase (no Prisma), Vercel. Repo `
 
 ## AI Dev Pipeline
 
-Kadin approved this pipeline on Dec 1, 2026. It is one ClickUp list, **AI Dev Pipeline** ([list](https://app.clickup.com/9017636492/v/l/li/1600280000004696)). ClickUp is the only work queue. Web Manager and ClickUp Manager keep the linked task current: status moves and the comments named below. Use the ClickUp MCP when it is connected; otherwise `CLICKUP_API_TOKEN` in `.env.local` or the cloud agent environment (API v2). Cloud agents have Kadin's key. Never print or commit the token.
+Kadin approved this pipeline on Dec 1, 2026. It is one ClickUp list, **AI Dev Pipeline** ([list](https://app.clickup.com/9017636492/v/l/li/1600280000004696)). ClickUp is the only work queue. Coding agents and the Critic keep the linked task current per [ClickUp (coding agents)](#clickup-coding-agents) and the status exits below. Web Manager launches cloud agents and handles PC-side queue work. ClickUp Manager is not in the coding loop. Use the ClickUp MCP when it is connected; otherwise `CLICKUP_API_TOKEN` in `.env.local` or the cloud agent environment (API v2). Cloud agents have Kadin's key. Never print or commit the token.
 
-The Critic does not change a task's status, except the move from Plan to [Plan approved](#plan-approved) when the Critic is the only approver. Kadin makes that move for a high-risk plan, a product decision, or a rules or game value. The Critic does write the second-failure answer in [In review](#in-review). Each status below names its exit. Most statuses have one approver. Plan approved has one approver for most tasks, and two only for a high-risk plan, a product decision, or a rules or game value.
+The Critic posts plan and PR review verdicts on the task as comments. The Critic changes status only for the move from Plan to [Plan approved](#plan-approved) when the Critic is the only approver. Kadin moves Plan to Plan approved only when his product OK is required there. The Critic does write the second-failure answer in [In review](#in-review) as a task comment. Each status below names its exit. Most statuses have one approver. Plan approved has one approver for most tasks, and two only when the plan changes something players notice or a rule or game value ([Plan approved](#plan-approved)).
 
 ### Reported
 
@@ -39,7 +39,7 @@ Exit depends on the kind of task:
 
 ### Plan
 
-A different agent from the one that did root cause writes a one-page plan on the ClickUp task (a Plan section in the task description or a plan comment). The plan covers:
+A different agent from the one that did root cause writes the one-page plan. Web Manager puts it in the task description as the Plan section and snapshots whenever it writes the description ([ClickUp (coding agents)](#clickup-coding-agents)); later plan revisions are plan comments on the task. The plan covers:
 
 - a done-when list
 - the exact files that change
@@ -52,19 +52,19 @@ Exit: that plan is on the task.
 
 ### Plan approved
 
-The Critic approves every plan. The Critic reviews the plan on the task; the verdict is a task comment. That approval is the engineering sign-off. Most tasks have this one approver. Do not route an engineering-only plan to Kadin. He does not read code and cannot make an engineering call.
+The Critic approves every plan. The Critic reviews the plan on the task; the verdict is a task comment. That approval is the engineering sign-off. Most tasks have this one approver. Do not route an engineering-only or high-risk-only plan to Kadin. He does not read code and cannot make an engineering call.
 
-A second approver is added only when the plan is high-risk under [Risk by path](#risk-by-path), a product decision, or a rules or game value. Kadin's approval is a product OK, never an engineering sign-off. A rules or game value waits for the Rules Balance Analyst before that OK.
+Kadin's product OK is the second approver only when the plan changes something players notice, or a rule or game value. It is never an engineering sign-off. High risk under [Risk by path](#risk-by-path) alone does not need his plan OK. A rule or game value waits for the Rules Balance Analyst before that OK.
 
-The Critic moves the task from Plan to Plan approved. For a high-risk plan, a product decision, or a rules or game value, Kadin moves it, after the Critic's approval is on the task. A failed plan review counts toward two strikes ([In review](#in-review)).
+The Critic moves the task from Plan to Plan approved when the Critic is the only approver, including high-risk-only plans, after the Critic's approval is on the task. When Kadin's product OK is required, Kadin moves it after the Critic's approval and the one-line plain-English note on what players will notice from the Critic. A failed plan review counts toward two strikes ([In review](#in-review)).
 
-Exit: the Critic's approval is on the task, and the status has moved. When the plan is one of those three kinds, Kadin's product OK is on the task too. The coding agent launch prompt carries the ClickUp task id; the agent reads the task and its plan from ClickUp. Implementation waits for that exit.
+Exit: the Critic's approval is on the task, and the status has moved. When Kadin's product OK is required, it is on the task too. The coding agent launch prompt carries the ClickUp task id; the agent reads the task and its plan from ClickUp. Implementation waits for that exit.
 
 ### In progress
 
-The coding agent implements exactly the plan, one root cause per PR, and puts its run notes in the PR body. Start comment (Web Manager or ClickUp Manager): agent name, date/time (America/New_York), and model.
+The coding agent implements exactly the plan, one root cause per PR, and puts its run notes in the PR body. Start comment (coding agent): agent name, date/time (America/New_York), and model.
 
-Branch from current `origin/master`. Put the ClickUp id in the branch name (a platform prefix such as `cursor/` is fine). Never push `master`. One task, one branch, one PR. Fill in `.github/PULL_REQUEST_TEMPLATE.md`, open it as a draft so CI starts, and Web Manager or ClickUp Manager comments the PR link on the task.
+Branch from current `origin/master`. Put the ClickUp id in the branch name (a platform prefix such as `cursor/` is fine). Never push `master`. One task, one branch, one PR. Fill in `.github/PULL_REQUEST_TEMPLATE.md`, open it as a draft so CI starts, and the coding agent comments the PR link on the task.
 
 Make the smallest change that removes the root cause. Extend existing code; do not add a parallel helper. Delete what you replace. Update or delete doc text the change makes stale, in the same PR.
 
@@ -84,7 +84,7 @@ A database or API contract change includes a rollout matrix: each intermediate s
 
 The coding agent fixes what the Critic flags. The Critic rechecks only what changed. A new push has no passing **Realms Independent Critic** check until that check is posted on the new head.
 
-Two strikes counts failed plan reviews and failed PR reviews together. After the second failed review on the same task, the task returns to [Root cause](#root-cause). Web Manager or ClickUp Manager moves that status. The count does not reset when the task returns to Root cause, so the next failure after a warning warns Kadin again. The Critic warns Kadin in plain English and explores why it keeps failing: a wrong root cause, a wrong task framing, a missing test, or a process gap. That answer goes on the task before any more coding. A task must never loop silently.
+Two strikes counts failed plan reviews and failed PR reviews together. After the second failed review on the same task, the task returns to [Root cause](#root-cause). The coding agent moves that status. The count does not reset when the task returns to Root cause, so the next failure after a warning warns Kadin again. The Critic warns Kadin in plain English and explores why it keeps failing: a wrong root cause, a wrong task framing, a missing test, or a process gap. That answer goes on the task before any more coding. A task must never loop silently.
 
 On pass, the Critic posts **Realms Independent Critic** = success on that exact head, through the Realms Critic GitHub App. Setup, JWT, and the ruleset: [`src/docs/ai/REALMS_CRITIC_GITHUB_APP.md`](src/docs/ai/REALMS_CRITIC_GITHUB_APP.md). Writer sessions never post that check and never read `REALMS_CRITIC_APP_KEY_B64`. The PR base ref is `master`. The GitHub label `high-risk` matches the diff: check failure if a high-risk path or saving data is touched without the label, or the label is present and the diff is not high-risk. A **PATCH** merges only when Kadin accepts it in his own PR comment.
 
@@ -92,7 +92,7 @@ Nobody merges until required CI is green and **Realms Independent Critic** is su
 
 Writer bots still run as the repo owner until the account split. That split is Kadin's pending decision (same App doc). Repo Actions cannot satisfy the App check.
 
-Exit: the check on that head is success, and the PR has merged. Then move the task to Testing.
+Exit: the check on that head is success, and the PR has merged. The coding agent moves the task to Testing.
 
 ### Testing
 
@@ -108,7 +108,16 @@ QA signs off and moves the task here. Coding agents do not.
 
 ### Standing rules
 
-- Coding agents may only GET from ClickUp (read tasks and plans). Status moves, comments, descriptions, and assignee changes are for Web Manager and ClickUp Manager; the token can write.
+#### ClickUp (coding agents)
+
+Kadin, 2026-12-03 (typed concern, 10:09 AM ET). The snapshot baseline rule is the Critic's 10:16 AM ET proposal, which Kadin agreed to (relayed by the Critic). The API key can write; these rules still bind agents and the Critic.
+
+- **Coding agents** may GET the linked task, POST comments, and change its status with PUT `/task/{id}` using a body that contains only `status`. They never send `name`, `description`, `markdown_description`, `assignees`, or `custom_fields`, and never use an MCP `update_task` (or equivalent) that sets any of those. A coding-agent edit to the description fails Critic review.
+- **Web Manager** writes the plan into the task description; later plan revisions are comments on the task. Whenever it writes the description, it saves the full task GET JSON (with `markdown_description`) under `/workspace/clickup-snapshots/<taskId>/` on Web Manager's box; the latest file there is the baseline. A missing snapshot fails closed: Web Manager takes one before the Critic reviews.
+- **Coding agents** post their own progress and handoff updates as task comments and move their own task status as the pipeline exits say.
+- **Critic** posts review verdicts as task comments, changes status only where this file assigns a move to the Critic, and at plan and PR review diffs against that snapshot baseline. A mismatch never goes to Kadin. The Plan section in the live description must match the snapshot Plan section exactly; additions elsewhere in the description are fine. The Critic reviews the PR against the snapshot plan, not the live description. If Plan baseline content is gone, fail review; Web Manager restores only the lost sections, or posts the lost text as a comment — never a whole-description replace.
+- **ClickUp Manager** is not in the coding loop (no relay of coding statuses or comments). Web Manager still launches cloud agents and does PC-side queue work.
+
 - WIP limit of 1–2 tasks each in Root cause and In progress.
 - Debt and leftovers go to ClickUp tasks, never TODOs in code. A cleanup of one tagged area lists every path it touches, ends smaller (or says why it cannot), adds behavior-locking tests first, adds no new shared helper unless that helper deletes at least two old copies, and adds no feature in the area being cleaned.
 - The cost per merged fix is a text line on the ClickUp task.
