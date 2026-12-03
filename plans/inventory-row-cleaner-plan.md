@@ -1,6 +1,6 @@
 # Plan: #616 replacement — one inventory-row cleaner
 
-**Status:** Plan only (replacement for failed PR #616 / #615). Revised per critic on PR #631 (`8347e7e5`).  
+**Status:** Plan only (replacement for failed PR #616 / #615). Revised per critic on PR #631 (`9c261a4a` round 2).  
 **Task:** [86e3juw0a](https://app.clickup.com/t/86e3juw0a)  
 **Supersedes implementation approach on:** `cursor/library-inventory-minimal-bce-86e3juw0a-92e7` (PR #616).  
 **Root cause:** Duplicate inventory-row strippers on `master` — `cleanItem` (`src/lib/data-enrichment/clean-for-save.ts:419-445`) and `leanInventoryItemForRelationalSave` (`src/lib/character/relational-lean-save.ts:46-69`). Lean-save keeps `cost` (`:66-67`); `cleanForSave` drops it → CAS 409 loop **(B)**.
@@ -31,6 +31,50 @@ Sources: `git show origin/master:src/lib/data-enrichment/clean-for-save.ts` (`:4
 | **`inventory` array on equipment** | Deleted at `clean-for-save.ts:459-460` | N/A (lean only maps bucket keys `:150-171`) | **Keep** delete in `cleanForSave` only — redundant bucket (`clean-for-save.ts:416`). |
 
 **Call:** Survivor = **union of both algorithms + `cost` from lean-save**. No field dropped except codex-derived fields above (evidence: enrich path). **Only prod gap today is `cost`** on the `cleanForSave` path; all other rules already match line-for-line.
+
+---
+
+## Consumer impact — `cleanForSave` call sites (`master`)
+
+**Verify:**
+
+```bash
+rg -n 'cleanForSave\(' src --glob '!**/*.test.*'
+```
+
+**Production callers** (6 sites, 4 files — tests excluded):
+
+| Call site | Role | Effect when `cost` survives in shared cleaner |
+|-----------|------|---------------------------------------------|
+| `use-character-sheet-page-data.ts:121` | Initial `savedCleanRef` baseline after load | Baseline rows include `cost` from relational read (`cost_snapshot`). **Intended** — matches CAS and fixes **(B)** (`buildInventoryPatch` / `inventoryRowCasSnapshot` use cleaned baseline). |
+| `use-character-sheet-page-data.ts:378` | Autosave: clean draft before `prepareInventoryPatchForAutosave` | Patch `expected` snapshots include `cost`; qty/cost edits no longer 409. Inventory baseline at `:404` aligns with cleaned shape. |
+| `use-character-sheet-page-data.ts:410` | 409 retry: `remoteClean` for merge | Remote/server rows keep `cost` in three-way equipment merge (`mergeRemotePreservingDirty`). |
+| `use-add-to-character-from-library.tsx:113` | Pre-add inventory baseline | Baseline includes existing row `cost` before library dirty patch. |
+| `use-add-to-character-from-library.tsx:128` | 409 retry inventory baseline | Same on refetched remote. |
+| `reveal-step.tsx:273` | Guided creator finish → `persistFinishedCharacter({ lean })` | See **(a)** below. |
+| `realtime-merge.ts:94`, `:113` | Realtime overlay: `pickDirtyCharacterFields(cleaned, baseline)` and next baseline | See **(b)** below. |
+
+**Not `cleanForSave`:** API relational saves use `leanCharacterArrayFieldsForRelationalSave` (`character-save.ts:6`, `relational-lean-save.ts:142+`) — already keeps `cost` on `master` (`:66-67`).
+
+### (a) Guided creator — does `cost` persist on new characters?
+
+**No change to equipment row shape at creation**, unless the payload already carries `cost`.
+
+Evidence:
+
+- `buildGuidedEquippedInventory` builds rows with only `id`, `name`, `quantity`, `type` — **no `cost`** (`build-character.ts:170-200`, assembled at `:451-457`).
+- `reveal-step.tsx:273` runs `cleanForSave(payload)` on that payload; survivor rule only copies finite `cost` when present on the row — **nothing to copy** for standard guided loadout.
+- Starting **currency** is separate: `currency: savedCurrency` (`build-character.ts:443`), not per-row `cost_snapshot`.
+
+**Not intended** to stamp codex/market price onto new inventory rows at create (those rows lack `inventoryRowId` until relational insert). **No** new `reveal-step` save test required; optional assert in `build-character.test.ts` that `cleanForSave(buildGuidedCharacterPayload(…)).equipment` rows still lack `cost` (regression guard only).
+
+### (b) Realtime merge — cost-only dirty?
+
+**After fix:** `pickDirtyCharacterFields` compares full cleaned documents (`dirty-patch.ts:102` `stableEqual`). Including `cost` in cleaned equipment is **correct** — it is persisted (`cost_snapshot`) and part of CAS.
+
+**Risk on `master` (spurious dirty):** Live `character.equipment` from read RPC includes `cost`; `cleanForSave(prev)` at `realtime-merge.ts:94` **drops** `cost` while baseline in memory still reflects an older clean snapshot — or cleaned ≠ live for cost-only → `equipment` can appear dirty without a user edit.
+
+**Fix in implementation:** With shared cleaner, `:94` and `:113` include `cost`, so cleaned snapshots match loaded relational rows; add **`realtime-merge.test.ts`** case: character with `equipment.items[{ cost: 25, … }]`, baseline = prior `cleanForSave` of same character, no local edits, run merge helper → `pickDirtyCharacterFields` must **not** list `equipment`. Autosave `areEqual` uses raw `characterAutosaveDocumentsEqual` (`character-autosave-equal.ts:28-36`), not `cleanForSave` — unchanged.
 
 ---
 
@@ -125,7 +169,7 @@ Rebase **`cursor/library-inventory-minimal-bce-86e3juw0a-92e7`** onto `origin/ma
 |---|-------------|
 | 1 | One shared cleaner; no second inline copy. |
 | 2 | Parity test green; no `lib-`→0. |
-| 3 | B, E, C1 hook, null-equipment tests green. |
+| 3 | B, E, C1 hook, null-equipment, realtime-merge cost-not-dirty tests green. |
 | 4 | High-risk label; accurate PR body; critic green. |
 
 **Revert mutations** (each must flip a **named** test from pass → fail):
@@ -133,7 +177,7 @@ Rebase **`cursor/library-inventory-minimal-bce-86e3juw0a-92e7`** onto `origin/ma
 | ID | Mutation | Test expected to fail |
 |----|----------|------------------------|
 | **M1** | Drop `cost` handling in shared cleaner (restore `cleanForSave`-only omission) | `inventory-row-clean-parity` — “stored cost” / `cleanForSave relational CAS cost (B)` |
-| **M2** | Restore second inline `leanInventoryItemForRelationalSave` (remove shared import) | `inventory-row-clean-parity` — both entry points diverge |
+| **M2** | **Divergent** lean path: `relational-lean-save.ts` calls a forked helper that **drops `cost`** while `cleanForSave` still uses shared cleaner with cost (simulates reintroduced drift) | Parity **“stored cost”** case fails (`cleanForSave` row has `cost: 25`, `leanEquipmentForRelationalSave` omits it). *Identical* copy-paste of the survivor does **not** fail parity — do not claim that. |
 | **M3** | Remove `saveIsStale` / out-of-order guard (if kept) | `stale save merge does not regress updatedAt` |
 | **M4** | Revert `use-character-sheet-page-data.ts` to equipment-only `listEquipmentConflictRemoteOverwrites` (`master` `:412-417`) | C1 hook — toast does not name `notes` |
 | **M5** | Remove `filterIdempotentInventoryPatchOps` + replay block (`use-characters.ts` PR `:101-107`) | `replaying the same library save merge does not duplicate weapon rows` or E hook `library add then first +` |
