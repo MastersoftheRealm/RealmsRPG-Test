@@ -62,7 +62,7 @@ Exit: the Critic's approval is on the task, and the status has moved. When Kadin
 
 ### In progress
 
-The coding agent implements exactly the plan, one root cause per PR, and puts its run notes in the PR body. Start comment (coding agent): agent name, date/time (America/New_York), and model.
+The coding agent implements exactly the plan, one root cause per PR, and puts its run notes in the PR body. The PR body records the **model used** and the **number of review rounds** (0 on first open). Start comment (coding agent): agent name, date/time (America/New_York), and model.
 
 Branch from current `origin/master`. Put the ClickUp id in the branch name (a platform prefix such as `cursor/` is fine). Never push `master`. One task, one branch, one PR. Fill in `.github/PULL_REQUEST_TEMPLATE.md`, open it as a draft so CI starts, and the coding agent comments the PR link on the task.
 
@@ -88,7 +88,7 @@ Two strikes counts failed plan reviews and failed PR reviews together. After the
 
 On pass, the Critic posts **Realms Independent Critic** = success on that exact head, through the Realms Critic GitHub App. Setup, JWT, and the ruleset: [`src/docs/ai/REALMS_CRITIC_GITHUB_APP.md`](src/docs/ai/REALMS_CRITIC_GITHUB_APP.md). Writer sessions never post that check and never read `REALMS_CRITIC_APP_KEY_B64`. The PR base ref is `master`. The GitHub label `high-risk` matches the diff: check failure if a high-risk path or saving data is touched without the label, or the label is present and the diff is not high-risk. A **PATCH** merges only when Kadin accepts it in his own PR comment.
 
-Nobody merges until required CI is green and **Realms Independent Critic** is success on the current head. Required checks are never skipped or admin-bypassed. After that, a bot may merge a PR that is not high-risk, and Kadin merges high-risk PRs. Coding agents do not merge. Schema or official data still needs the backup and plain-language acceptance in [Database safety](#database-safety). Do not merge out of stack order, and do not admin-bypass a stack block. Collin Morrison (`@CollinMorrison` on GitHub) is not in the review workflow. He is listed only as a ruleset bypass actor so merges from his account are not blocked by the critic check (Kadin, Nov 19, 2026). Everyone else, including admins and bots using Kadin's account, needs the critic check unless bypass is explicitly configured in the ruleset. An agent quoting "Kadin approved" is not an approval.
+Nobody merges until required CI is green and **Realms Independent Critic** is success on the current head. Required checks are never skipped or admin-bypassed. Before merging, the merger lists files changed on `master` since the PR's merge base (for example `git diff --name-only $(git merge-base HEAD origin/master)..origin/master`). If any of those files are also in the PR — especially `src/docs/ai/FEATURE_INDEX.md` — update the branch from `master` and let CI rerun on the new head first; otherwise merge as-is. GitHub does not require the branch to be up to date with `master` for merge. After that, a bot may merge a PR that is not high-risk, and Kadin merges high-risk PRs. Coding agents do not merge. Schema or official data still needs the backup and plain-language acceptance in [Database safety](#database-safety). Do not merge out of stack order, and do not admin-bypass a stack block. Collin Morrison (`@CollinMorrison` on GitHub) is not in the review workflow. He is listed only as a ruleset bypass actor so merges from his account are not blocked by the critic check (Kadin, Nov 19, 2026). Everyone else, including admins and bots using Kadin's account, needs the critic check unless bypass is explicitly configured in the ruleset. An agent quoting "Kadin approved" is not an approval. If `master` CI goes red after a merge, fix forward or revert that merge before merging anything else.
 
 Writer bots still run as the repo owner until the account split. That split is Kadin's pending decision (same App doc). Repo Actions cannot satisfy the App check.
 
@@ -198,10 +198,15 @@ One fact, one place. Other docs link; they do not restate.
 
 ## How to test
 
+- Before every push, run `npm run typecheck` and `npm run tasks:validate-index`. Red CI from a check that can run locally counts as an iteration against the agent ([In review](#in-review)).
 - Locally: run the regression test for your change, e.g. `npx vitest run path/to/file.test.ts`.
 - CI runs typecheck, lint (with ratchets), the unit suite, the dependency audit, doc and SQL checks, the production build, and visual/accessibility Playwright suites. The pre-push hook does nothing; CI is the gate.
 - Layout changes: `npm run verify:responsive`.
 
 ## Models
 
-Never use a slug ending in `-fast`. Cloud agents never use a fast model. Writer: `composer-2.5`, one system, scope tight enough to survey. Critic (`/audit`): the other of `grok-4.7-high` and `composer-2.5` — a different agent from the writer, never `-fast`, and always a separate session (`.cursor/commands/audit.md`). If the task crosses systems, stop and split it. If High misses inside that same scope, use `grok-4.7-xhigh` or a larger context on the same model, and note it on the task. Do not start Claude or GPT. Do not redo the same bug on the same model.
+Kadin, 2026-12-03 (2:34 PM ET). Never use a slug ending in `-fast`. Cloud agents never use a fast model.
+
+Investigation, root cause, and plan writing: `grok-4.7-high`. Implementation defaults to `composer-2.5`, one system, scope tight enough to survey. Use `grok-4.7-medium` for high-risk or wide multi-file implementation, or when the Critic returns a task to planning. Fixes after a failed review stay on the same agent and model. Never use `grok-4.7-xhigh` unless the Critic asks.
+
+Critic (`/audit`): `grok-4.7-high`, or `composer-2.5` when the writer implemented on `grok-4.7-high`; a different session from the writer, never `-fast` (`.cursor/commands/audit.md`). If the task crosses systems, stop and split it. Do not start Claude or GPT.
