@@ -1,11 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PART_IDS } from '@/lib/id-constants';
 import { snapshotParts } from '@/lib/calculators/power-composition.fixture';
-import {
-  buildRequiredProficiencies,
-  calculateProficiencyTP,
-  optionLevelForWholeTrainingPoints,
-} from '@/lib/proficiencies';
+import { optionLevelForWholeTrainingPoints } from '@/lib/calculators/part-training-points';
+import { buildRequiredProficiencies, calculateProficiencyTP } from '@/lib/proficiencies';
 
 describe('character-wide Training Points (86e3krpzp)', () => {
   it('rounds 0.5 TP per level used at level 3 up to level 4 (2 TP)', () => {
