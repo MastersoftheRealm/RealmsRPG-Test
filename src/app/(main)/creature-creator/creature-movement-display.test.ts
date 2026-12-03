@@ -12,7 +12,6 @@ import {
   movementModeStepperLabel,
   movementModesInCatalog,
   movementPlainToggleFeats,
-  movementTravelSpeed,
   movementTravelSpeedCreatorDisplay,
   readBuiltInMovementLevel,
 } from './creature-movement';
@@ -86,7 +85,6 @@ const embeddedCatalog: CodexCreatureFeat[] = [
 
 describe('creature movement creator display', () => {
   it('rounds half movement speeds up for display while keeping the raw half-speed path', () => {
-    expect(movementTravelSpeed(7, 1)).toBe(3.5);
     expect(movementTravelSpeedCreatorDisplay(7, 1)).toBe(4);
     expect(movementTravelSpeedCreatorDisplay(10, 2)).toBe(10);
   });

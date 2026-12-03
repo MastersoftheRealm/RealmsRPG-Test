@@ -277,7 +277,6 @@ function ArchetypePanel({ className }: { className?: string | undefined }) {
     character,
     isEditMode,
     enrichedData,
-    setCharacter,
     onMartialProfChange,
     onPowerProfChange,
     onMilestoneChoiceChange,
@@ -291,9 +290,6 @@ function ArchetypePanel({ className }: { className?: string | undefined }) {
       onPowerProfChange={onPowerProfChange}
       onMilestoneChoiceChange={onMilestoneChoiceChange}
       unarmedProwess={character.unarmedProwess}
-      onUnarmedProwessChange={(level) =>
-        setCharacter((prev) => (prev ? { ...prev, unarmedProwess: level } : null))
-      }
       enrichedWeapons={enrichedData?.weapons}
       enrichedShields={enrichedData?.shields}
       enrichedArmor={enrichedData?.armor}

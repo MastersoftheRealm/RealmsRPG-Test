@@ -136,11 +136,6 @@ export function formatMovementSpeed(speed: number): string {
   return Number.isInteger(speed) ? String(speed) : speed.toFixed(1);
 }
 
-/** Half at tier 1, full at tier 2+ of a movement mode family tied to walk speed. */
-export function movementTravelSpeed(walkSpeed: number, level: number): number {
-  return level <= 1 ? walkSpeed / 2 : walkSpeed;
-}
-
 /** Creator and published speed lines round half-speed up (`calculations.ts` is unchanged). */
 export function movementTravelSpeedCreatorDisplay(walkSpeed: number, level: number): number {
   if (level <= 0) return 0;

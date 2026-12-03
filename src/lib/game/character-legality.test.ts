@@ -6,7 +6,6 @@ import {
   evaluateCharacterLegalityForSave,
   FEAT_CATALOG_PATCH_TRIGGER_KEYS,
   findCharacterLegalityViolations,
-  legalityLevelForSave,
   mapCodexBaseSkillToId,
   patchDirtyKeysNeedFeatCatalog,
   type CharacterLegalityRulesStatus,
@@ -380,12 +379,6 @@ describe('mapCodexBaseSkillToId / catalogFromCodexRows (TASK-754)', () => {
   it('maps empty/null TEXT to undefined', () => {
     expect(mapCodexBaseSkillToId('')).toBeUndefined();
     expect(mapCodexBaseSkillToId('10')).toBe(10);
-  });
-});
-
-describe('legalityLevelForSave', () => {
-  it('defaults missing level to 1', () => {
-    expect(legalityLevelForSave({})).toBe(1);
   });
 });
 
