@@ -15,7 +15,15 @@ const base = {
   ],
 };
 
+/** Pinned canonical fingerprint — change only when canonicalization intentionally changes. */
+const PINNED_BASE_SHA256 =
+  '519a78163d7625bb3d2c86c85daf50b1d73acb113e87db1624d63fc1eb6b8b54';
+
 describe('clickup-task-fingerprint', () => {
+  it('matches the pinned canonical fingerprint fixture', () => {
+    expect(sha256HexFromFingerprintInput(base)).toBe(PINNED_BASE_SHA256);
+  });
+
   it('is stable for the same logical input', () => {
     const a = sha256HexFromFingerprintInput(base);
     const b = sha256HexFromFingerprintInput({ ...base });

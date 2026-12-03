@@ -11,6 +11,20 @@ import { fileURLToPath } from 'node:url';
 /** @typedef {{ name: string, markdown_description: string | null, assignees: number[], custom_fields: [string, unknown][] }} ClickUpFingerprintRecord */
 
 /**
+ * Code-unit string order (not locale-sensitive).
+ * @param {string} a
+ * @param {string} b
+ * @returns {number}
+ */
+export function compareCodeUnitStrings(a, b) {
+  const sa = String(a);
+  const sb = String(b);
+  if (sa < sb) return -1;
+  if (sa > sb) return 1;
+  return 0;
+}
+
+/**
  * JSON with keys sorted at every level, no insignificant whitespace.
  * @param {unknown} value
  * @returns {string}
@@ -46,7 +60,7 @@ export function buildClickUpFingerprintRecord(input) {
     assignees: [...(input.assignees ?? [])].map(Number).sort((a, b) => a - b),
     custom_fields: [...(input.custom_fields ?? [])]
       .map(([id, value]) => [String(id), value === undefined ? null : value])
-      .sort((a, b) => String(a[0]).localeCompare(String(b[0]), undefined, { numeric: true })),
+      .sort((a, b) => compareCodeUnitStrings(String(a[0]), String(b[0]))),
   };
 }
 
@@ -91,15 +105,29 @@ export function fingerprintHexFromClickUpTask(task) {
 async function main() {
   const taskId = process.argv[2];
   const token = process.env.CLICKUP_API_TOKEN;
-  if (!taskId || !token) {
+  if (!taskId) {
+    process.stderr.write('missing task id argument\n');
+    process.exitCode = 1;
+    return;
+  }
+  if (!token) {
+    process.stderr.write('missing CLICKUP_API_TOKEN\n');
     process.exitCode = 1;
     return;
   }
   const url = `https://api.clickup.com/api/v2/task/${encodeURIComponent(taskId)}?include_markdown_description=true`;
-  const res = await fetch(url, {
-    headers: { Authorization: token, 'Content-Type': 'application/json' },
-  });
+  let res;
+  try {
+    res = await fetch(url, {
+      headers: { Authorization: token, 'Content-Type': 'application/json' },
+    });
+  } catch {
+    process.stderr.write('HTTP request failed\n');
+    process.exitCode = 1;
+    return;
+  }
   if (!res.ok) {
+    process.stderr.write(`HTTP ${res.status}\n`);
     process.exitCode = 1;
     return;
   }
