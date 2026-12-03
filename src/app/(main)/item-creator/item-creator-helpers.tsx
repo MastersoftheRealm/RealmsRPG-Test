@@ -91,14 +91,6 @@ export function propertyPointTotal(base: unknown, perLevel: unknown, level: numb
   return finitePropertyCost(base) + finitePropertyCost(perLevel) * level;
 }
 
-/** Training Points on the property card (same path as library chips and budgets). */
-export function creatorPropertyTrainingPoints(property: ItemProperty, op_1_lvl: number): number {
-  return trainingPointsForItemPropertyRef(
-    { id: property.id, name: property.name, op_1_lvl },
-    [property],
-  );
-}
-
 /** Header total. Zero is omitted so a negative-IP property does not show "TP: 0" or "C: 0". */
 export function formatPropertyHeaderCost(kind: PropertyCostKind, value: number): string | null {
   if (value === 0) return null;
@@ -174,7 +166,10 @@ export function PropertyCard({
 
   const level = selectedProperty.op_1_lvl;
   const propIP = propertyPointTotal(property.base_ip, property.op_1_ip, level);
-  const propTP = creatorPropertyTrainingPoints(property, level);
+  const propTP = trainingPointsForItemPropertyRef(
+    { id: property.id, name: property.name, op_1_lvl: level },
+    [property],
+  );
   const propC = propertyPointTotal(property.base_c, property.op_1_c, level);
   const headerCosts = (
     [

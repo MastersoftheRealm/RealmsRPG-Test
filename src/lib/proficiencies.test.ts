@@ -1,8 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import type { CharacterProficiency } from '@/types';
 import { PART_IDS } from '@/lib/id-constants';
+import { computePartTrainingPoints } from '@/lib/calculators/part-training-points';
 import { snapshotParts } from '@/lib/calculators/power-composition.fixture';
 import { calculateProficiencyTP, hasSufficientProficiency } from './proficiencies';
+
+function expectedPartTpFromProficiency(prof: CharacterProficiency): number {
+  return computePartTrainingPoints(
+    {
+      id: prof.refId ?? prof.name ?? '',
+      name: prof.name ?? '',
+      base_tp: prof.baseTP ?? 0,
+      op_1_tp: prof.op1TP,
+      op_2_tp: prof.op2TP,
+      op_3_tp: prof.op3TP,
+    },
+    {
+      op_1_lvl: prof.op1Level ?? 0,
+      op_2_lvl: prof.op2Level ?? 0,
+      op_3_lvl: prof.op3Level ?? 0,
+    },
+  );
+}
 
 const elementalDamage = snapshotParts([PART_IDS.ELEMENTAL_DAMAGE])[0]!;
 
@@ -27,6 +46,26 @@ describe('calculateProficiencyTP', () => {
     expect(calculateProficiencyTP(fire(0))).toBe(2);
     expect(calculateProficiencyTP(fire(1))).toBe(3);
     expect(calculateProficiencyTP(fire(4))).toBe(4);
+  });
+
+  it('delegates to computePartTrainingPoints so proficiency rows cannot fork the calculator', () => {
+    const candidates: CharacterProficiency[] = [
+      fire(0),
+      fire(1),
+      fire(4),
+      {
+        id: 'narrow-1',
+        kind: 'power_part',
+        refId: 'narrow',
+        name: 'Narrow Step',
+        baseTP: 0.5,
+        op1TP: 0.1,
+        op1Level: 1,
+      },
+    ];
+    for (const prof of candidates) {
+      expect(calculateProficiencyTP(prof)).toBe(expectedPartTpFromProficiency(prof));
+    }
   });
 });
 

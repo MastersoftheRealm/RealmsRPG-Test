@@ -1,5 +1,6 @@
 import type { CharacterPower, CharacterTechnique, Item, CharacterProficiency } from '@/types';
 import type { CoreRulesMap } from '@/types/core-rules';
+import { computePartTrainingPoints } from '@/lib/calculators/part-training-points';
 import { findByIdOrName } from '@/lib/id-constants';
 import { calculateTrainingPoints } from '@/lib/game/formulas';
 
@@ -77,14 +78,21 @@ export function optionLevelForWholeTrainingPoints(rate: number, usedLevel: numbe
  * the base is included once and the sum is rounded up (Power Range base 0.5).
  */
 export function calculateProficiencyTP(prof: CharacterProficiency): number {
-  const base = prof.baseTP ?? 0;
-  const op1Rate = prof.op1TP ?? 0;
-  const op2Rate = prof.op2TP ?? 0;
-  const op3Rate = prof.op3TP ?? 0;
-  const op1 = op1Rate * optionLevelForWholeTrainingPoints(op1Rate, prof.op1Level ?? 0);
-  const op2 = op2Rate * optionLevelForWholeTrainingPoints(op2Rate, prof.op2Level ?? 0);
-  const op3 = op3Rate * optionLevelForWholeTrainingPoints(op3Rate, prof.op3Level ?? 0);
-  return roundUpTrainingPoints(base + op1 + op2 + op3);
+  return computePartTrainingPoints(
+    {
+      id: prof.refId ?? prof.name ?? '',
+      name: prof.name ?? '',
+      base_tp: prof.baseTP ?? 0,
+      op_1_tp: prof.op1TP,
+      op_2_tp: prof.op2TP,
+      op_3_tp: prof.op3TP,
+    },
+    {
+      op_1_lvl: prof.op1Level ?? 0,
+      op_2_lvl: prof.op2Level ?? 0,
+      op_3_lvl: prof.op3Level ?? 0,
+    },
+  );
 }
 
 function normalize(s: unknown): string {

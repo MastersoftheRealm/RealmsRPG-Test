@@ -884,7 +884,7 @@ Every path below is a non-test source file. The checker fails if one is missing 
 - `src/app/(main)/item-creator/layout.tsx`
 - `src/app/(main)/item-creator/page.tsx`
 - `src/app/(main)/item-creator/use-item-creator-workspace.ts`
-- `src/app/(main)/item-creator/item-creator-property-card-tp.test.ts` — regression for property-card chip TP vs `creatorPropertyTrainingPoints`.
+- `src/app/(main)/item-creator/item-creator-property-card-tp.test.tsx` — PropertyCard header shows TP from `trainingPointsForItemPropertyRef`.
 
 ### `src/app/(main)/power-creator`
 
@@ -2193,7 +2193,7 @@ This pass read the health, energy, and currency formulas in the code through the
 - `weaponRangeSpaceLadder`, `weaponRangeSpacesFromOpLevel`, `deriveWeaponRangeConfig`, `formatRange`, and `resolveWeaponRangeDisplay` in `src/lib/calculators/item-calc.ts`. Thrown, reach, and ranged use fixed space ladders from `ITEM_PROPERTY_CONSTANTS`; option level picks the ladder index (clamped). Legacy `rangeLevel` is 1-based and maps to ranged option `level − 1`. Bare stored integers without properties are treated as corrupt and show Melee.
 - `sumInnatePowerEnergyCosts` and `calculateRemainingInnateEnergy` in `src/lib/game/formulas.ts`. Remaining innate budget is `maxInnateEnergy` minus the sum of `cost` on innate powers. It does not call `calculatePowerCosts`.
 - `computePartTrainingPoints` in `src/lib/calculators/part-training-points.ts`. Training points round base plus option products up once per part; power and technique share the same function.
-- `trainingPointsForItemPropertyRef` in `src/lib/calculators/item-calc.ts`. Item property chips and per-property TP in `calculateItemCosts` delegate to `computePartTrainingPoints`; `src/lib/calculators/power-range-tp-root-cause.test.ts` locks published Power Range TP across creators, sheet add, guided budget, creature budget, technique calculator, and item forks. `src/app/(main)/item-creator/item-creator-property-card-tp.test.ts` locks creator chip TP against the same helper.
+- `trainingPointsForItemPropertyRef` in `src/lib/calculators/item-calc.ts`. Item property chips and per-property TP in `calculateItemCosts` delegate to `computePartTrainingPoints`. `calculateProficiencyTP` in `src/lib/proficiencies.ts` calls the same `computePartTrainingPoints`. `src/lib/calculators/power-range-tp-root-cause.test.ts` locks published Power Range TP across creators, sheet add, guided budget, creature budget, technique calculator, and item forks. `src/app/(main)/item-creator/item-creator-property-card-tp.test.tsx` renders PropertyCard and asserts the TP header uses that path.
 - `computeSplits` in `src/lib/calculators/dice-splits.ts`. One split formula shared by mechanic builder and calculators.
 
 ### Still not read line by line (health / energy / cost scope)
@@ -2295,7 +2295,7 @@ Creature point budgets, spend totals, and training-point aggregation for the cre
 - `calculateCreatureCreatorStats` and `isCreatureOverBudget` in `src/app/(main)/creature-creator/creature-creator-derived-stats.ts`. Budgets: `calculateCreatureTrainingPoints(level, highestNonVitality)`, `calculateCreatureCurrency`, `calculateHealthEnergyPool(..., 'CREATURE', allowSubLevel)`, `calculateProficiency(..., allowSubLevel)`, `calculateAbilityPoints(..., allowSubLevel)`, `calculateSkillPointsForEntity` as creature, `calculateCreatureFeatPoints(level, martialProficiency)`. Spend: sum `calculateAbilityScoreCost` on abilities; `hitPoints + energyPoints` vs HE pool; `calculateSimpleSkillPointsSpent` on mapped creature skills via `allocationValueFromPersistedSkill`; feat sum from manual `points` plus mechanical sense/movement/resistance lines from codex maps; `computeCreatureTrainingSpent`; inventory currency × quantity. `minEnergy` is `highestNonVitality × max(1, floor(level))` without allocated `energyPoints`; `maxEnergy` uses `calculateCreatureMaxEnergy` which adds `energyPoints` to that same ability×level piece. `getCreatureAbilityBounds` in `creature-ability-bounds.ts` returns code constants only (ignores stale rules max).
 - `computeCreatureTrainingSpent`, `creatureLoadoutForBudget`, and legacy fallbacks in `src/app/(main)/creature-creator/creature-creator-training-spent.ts`. With codex parts: rows whose every listed saved part (including composition variant parts) resolves via `findByIdOrName` enter `sumRequiredProficiencyTrainingPoints`; any listed part that does not resolve adds saved `tp` once and skips that row’s live rebuild. Rows with no listed parts use live pricing only when `plainPowerProficiencyParts` / composition rebuild yields proficiency parts (e.g. `rangeValue`); otherwise saved `tp`. Techniques with no listed parts use saved `tp`. Equipment/armament stored TP when properties missing; without DB: `sumLegacyCreatureTrainingSpent`.
 - `calculateCreatureTrainingPoints` and `calculateCreatureFeatPoints` in `src/lib/game/formulas.ts`. Creature TP: `base + ability + (level−1)×(tpPerLevelMultiplier + ability)` at L1+; sub-level uses `ceil(base×level)+ability`. Creature feat points: `baseFeat + martial` at L1 plus `(level−1)×featPointsPerLevel`.
-- `calculateProficiencyTP`, `roundUpTrainingPoints`, `optionLevelForWholeTrainingPoints`, `buildRequiredProficiencies`, and `sumRequiredProficiencyTrainingPoints` in `src/lib/proficiencies.ts` through the return of `sumRequiredProficiencyTrainingPoints`. Per-row TP rounds base plus rated options (whole-number level bump via `optionLevelForWholeTrainingPoints`), then `roundUpTrainingPoints`. Loadout-wide sum dedupes identical parts before summing.
+- `calculateProficiencyTP`, `roundUpTrainingPoints`, `optionLevelForWholeTrainingPoints`, `buildRequiredProficiencies`, and `sumRequiredProficiencyTrainingPoints` in `src/lib/proficiencies.ts` through the return of `sumRequiredProficiencyTrainingPoints`. Per-row TP is `calculateProficiencyTP` → `computePartTrainingPoints` in `src/lib/calculators/part-training-points.ts`. Loadout-wide sum dedupes identical parts before summing.
 
 ### Still not read line by line (creature budget scope)
 
@@ -3196,10 +3196,6 @@ Public reference browser at **`/codex`** (`codex/page.tsx`). **Realms Codex** vs
 - screen-behavior-note:codex-expand-public-no-inline-mutations: **Realms Codex** expand panels have no save, delete, or admin edit controls—read-only reference except the separate **My Codex** species **Edit** button on the row chrome.
 - screen-behavior-note:codex-expand-no-body-no-expander: When a row has **no** description, **no** `detailSections`, and **no** `expandedContent`, `GridListRow` omits the expander—collapsed columns are the whole story (common on sparse property/trait rows).
 
-## AI pipeline plans (ClickUp links)
-
-- `plans/power-range-tp-root-cause.md` — root-cause survey and scope for ClickUp `86e3k01jn` (Power Range TP fork vs item chips).
-
 ## Unused exports outside game and calculators
 
 No production file imports these names. A test import does not count. The file that exports the name may still call it. This is not a dead function unless nothing in that file calls it either. Next.js page, layout, route, proxy, and MDX conventions are not listed. `src/lib/game` and `src/lib/calculators` were not part of this search. The hook, service, and store files the barrels omit are imported by their own paths. The names below are the extra exports in those trees, not unused files.
@@ -3226,7 +3222,7 @@ No production file imports these names. A test import does not count. The file t
 - `src/app/(main)/encounters/[id]/_components/combat/use-combat-round-actions.ts`: `encounterStateAfterEnd`, `encounterStateAfterStart`
 - `src/app/(main)/encounters/[id]/_components/encounter-play-page-shell.tsx`: `encounterPlayPageGatePhase`
 - `src/app/(main)/item-creator/item-creator-editor-armor.tsx`: `ARMOR_FIELD_GRID_CLASS`
-- `src/app/(main)/item-creator/item-creator-helpers.tsx`: `RARITY_REFERENCE`, `creatorPropertyTrainingPoints`, `formatPropertyHeaderCost`, `formatPropertyPerLevelCost`, `propertyPointTotal`
+- `src/app/(main)/item-creator/item-creator-helpers.tsx`: `RARITY_REFERENCE`, `formatPropertyHeaderCost`, `formatPropertyPerLevelCost`, `propertyPointTotal`
 - `src/app/(main)/item-creator/item-creator-property-options.ts`: `ADD_PROPERTY_DISABLED_REASON`, `ADD_PROPERTY_SHIELD_DISABLED_REASON`
 - `src/app/(main)/my-account/_components/account-profile-card.tsx`: `PROFILE_PICTURE_UPLOAD_DENIED`
 - `src/app/(main)/power-creator/power-creator-composition.ts`: `overlayFlagsFromVariants`
