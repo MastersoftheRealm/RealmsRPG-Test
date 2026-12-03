@@ -112,8 +112,14 @@ const LEGACY_TP = 4;
 /** Same row with attack mode none: No Attack base_en −2. 16−2 = 14 EN. TP unchanged. */
 const NO_ATTACK_ENERGY = 14;
 
-function hookCosts(record: LibraryTechnique, attackMode?: AttackMode) {
-  const form = empoweredLibraryRecordToFormState(record, powerParts, techniqueParts);
+function hookCosts(
+  record: LibraryTechnique,
+  attackMode?: AttackMode,
+  codex?: { powerParts: PowerPart[]; techniqueParts: TechniquePart[] },
+) {
+  const powers = codex?.powerParts ?? powerParts;
+  const techniques = codex?.techniqueParts ?? techniqueParts;
+  const form = empoweredLibraryRecordToFormState(record, powers, techniques);
   if (!form) throw new Error('expected an empowered form');
   const { result } = renderHook(() =>
     useEmpoweredTechniqueCostDerivation({
@@ -128,8 +134,8 @@ function hookCosts(record: LibraryTechnique, attackMode?: AttackMode) {
       selectedPowerParts: form.selectedPowerParts,
       selectedPowerAdvancedParts: form.selectedPowerAdvancedParts,
       selectedTechniqueParts: form.selectedTechniqueParts,
-      powerParts,
-      techniqueParts,
+      powerParts: powers,
+      techniqueParts: techniques,
     }),
   );
   return { form, costs: result.current.costs };
@@ -228,6 +234,34 @@ describe('empowered legacy top-level fields — bootstrap and readers', () => {
     expect(source?.tp).toBe(plain.costs.totalTP);
     expect(String(energyColumn?.value)).toBe(String(plain.costs.totalEnergy));
     expect(String(energyColumn?.value)).not.toBe('999');
+  });
+
+  it('prices Add Weapon to Power when weapon mode picks that part', () => {
+    // Add Weapon to Power is the flat codex cost recorded in power-calc.test.ts:
+    // 4.5 EN and 1 TP, option level 0. Add Weapon to Technique is 9 EN in this
+    // fixture, so it is not the cheaper side and the hook selects
+    // PART_IDS.ADD_WEAPON_TO_POWER. legacyRow without a weapon part is
+    // Spark 4 + Duration (Minute) 6 + Strike 3 + Additional Damage (2 + 1×1) = 16 EN,
+    // and 1 + 1 + 2 = 4 TP. 16 + 4.5 = 20.5, ceil once → 21 EN. TP 4 + 1 = 5.
+    const addWeaponPower = powerPart({
+      id: String(PART_IDS.ADD_WEAPON_TO_POWER),
+      name: 'Add Weapon to Power',
+      mechanic: true,
+      base_en: 4.5,
+      base_tp: 1,
+    });
+    const addWeaponTechnique = techniquePart({
+      id: String(PART_IDS.ADD_WEAPON_TO_TECHNIQUE),
+      name: 'Add Weapon to Technique',
+      mechanic: true,
+      base_en: 9,
+    });
+    const { costs } = hookCosts(legacyRow(), 'weapon', {
+      powerParts: [...powerParts, addWeaponPower],
+      techniqueParts: [...techniqueParts, addWeaponTechnique],
+    });
+    expect(costs.totalEnergy).toBe(21);
+    expect(costs.totalTP).toBe(5);
   });
 
   it('prices the No Attack part when attack mode is none', () => {
