@@ -207,5 +207,3 @@ export function useAuth() {
     clearError,
   };
 }
-
-export { useAuthStore };

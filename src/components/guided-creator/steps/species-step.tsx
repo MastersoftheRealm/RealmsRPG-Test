@@ -21,8 +21,8 @@ import {
   buildGuidedSingleSpeciesDraftPatch,
 } from '@/lib/guided-creator/species-selection-draft';
 import { cn } from '@/lib/utils';
+import { getSpeciesSizeOptions } from '@/lib/ancestry/species-size-options';
 import { GuidedChoiceCard } from '../guided-choice-card';
-import { getSpeciesSizeOptions } from '../guided-species-utils';
 import { GUIDED_CHOICE_GRID_CLASS, GUIDED_CHOICE_GRID_ITEM_CLASS } from '../guided-choice-styles';
 
 import { GuidedSpeciesDetailModal } from '../guided-species-detail-modal';

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generate FEATURE_INDEX_BARRELS.generated.md from patterns/ui/hooks/services barrels.
+ * Generate FEATURE_INDEX_BARRELS.generated.md from the patterns, ui, and hooks barrels.
  * This script writes the barrel inventory. The output is not hand-edited.
  *
  * Usage:
@@ -17,7 +17,6 @@ const barrels = [
   'src/components/patterns/index.ts',
   'src/components/ui/index.ts',
   'src/hooks/index.ts',
-  'src/services/index.ts',
 ];
 
 function parseBarrelExports(fileRel) {

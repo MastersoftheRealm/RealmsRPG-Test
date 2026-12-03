@@ -192,7 +192,6 @@ Generated: 2026-12-03
 - useAddOfficialToLibrary
 - useAdmin
 - useAuth
-- useAuthStore
 - useAutoSave
 - useCampaign
 - useCampaignCharacterEncounters
@@ -265,5 +264,3 @@ Generated: 2026-12-03
 - useUserPowers
 - useUserSpecies
 - useUserTechniques
-
-## `src/services/index.ts`
