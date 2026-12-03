@@ -6,8 +6,8 @@ import type { ChipData } from '@/components/patterns';
 import type { ColumnValue } from '@/components/patterns/list/grid-list-row';
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
 import {
-  computeEmpoweredTechniqueEnergyFromSaved,
   resolveEmpoweredTechniqueDisplayEnergy,
+  resolveEmpoweredTechniqueDisplayTrainingPoints,
 } from '@/lib/calculators';
 import type { LibraryTechnique } from '@/types/library';
 import { parseCatalogListing } from '@/lib/library/catalog-listing';
@@ -61,19 +61,31 @@ export interface OfficialTechniqueRow {
 export function buildOfficialTechniqueRows(
   items: LibraryTechnique[],
   partsDb: TechniquePart[],
+  mode?: 'standard',
+): OfficialTechniqueRow[];
+export function buildOfficialTechniqueRows(
+  items: LibraryTechnique[],
+  partsDb: TechniquePart[],
+  mode: 'empowered',
+  powerPartsDb: PowerPart[],
+): OfficialTechniqueRow[];
+export function buildOfficialTechniqueRows(
+  items: LibraryTechnique[],
+  partsDb: TechniquePart[],
   mode: 'standard' | 'empowered' = 'standard',
-  powerPartsDb: PowerPart[] = [],
+  powerPartsDb?: PowerPart[],
 ): OfficialTechniqueRow[] {
   return items.map((t) => {
     const empowered = mode === 'empowered';
+    const empoweredPowerDb = empowered ? (powerPartsDb ?? []) : [];
     const doc = libraryItemToTechniqueDocument(t);
     const savedParts = doc.parts ?? [];
     const display = deriveTechniqueDisplay(doc, partsDb);
-    const totals = empowered
-      ? computeEmpoweredTechniqueEnergyFromSaved(t, powerPartsDb, partsDb)
-      : null;
     const empoweredEnergyDisplay = empowered
-      ? resolveEmpoweredTechniqueDisplayEnergy(t, powerPartsDb, partsDb)
+      ? resolveEmpoweredTechniqueDisplayEnergy(t, empoweredPowerDb, partsDb)
+      : undefined;
+    const empoweredTpDisplay = empowered
+      ? resolveEmpoweredTechniqueDisplayTrainingPoints(t, empoweredPowerDb, partsDb)
       : undefined;
     const damageStr = formatTechniqueDamage(doc.damage);
     const parts = empowered
@@ -88,7 +100,7 @@ export function buildOfficialTechniqueRows(
       categories,
       category: formatPartCategoriesColumn(categories),
       energy: empowered ? empoweredEnergyDisplay : display.energy,
-      tp: empowered ? (totals?.trainingPoints ?? 0) : display.tp,
+      tp: empowered ? (empoweredTpDisplay ?? 0) : display.tp,
       action: display.actionType,
       actionTypeRaw: t.actionType ?? display.actionType,
       isReaction: t.isReaction === true,

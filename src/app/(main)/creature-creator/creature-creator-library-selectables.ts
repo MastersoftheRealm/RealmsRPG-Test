@@ -9,8 +9,8 @@ import type { ItemProperty, UserPower, UserTechnique, UserItem } from '@/hooks';
 import { equipmentCurrency } from '@/lib/codex/equipment-list';
 import { buildSelectableItem } from '@/lib/library-selectable-builders';
 import {
-  computeEmpoweredTechniqueEnergyFromSaved,
   resolveEmpoweredTechniqueDisplayEnergy,
+  resolveEmpoweredTechniqueDisplayTrainingPoints,
 } from '@/lib/calculators';
 import { mergeLibraryBySource, type LibrarySourceScope } from '@/lib/library/source-scope';
 import {
@@ -188,12 +188,8 @@ export function buildEmpoweredTechniqueSelectableItems(
     const powerData = technique.power ?? {};
     const powerParts = powerPartsDb ?? [];
     const techParts = techniquePartsDb ?? [];
-    const computed =
-      powerParts.length && techParts.length
-        ? computeEmpoweredTechniqueEnergyFromSaved(technique, powerParts, techParts)
-        : null;
     const energy = resolveEmpoweredTechniqueDisplayEnergy(technique, powerParts, techParts);
-    const tp = computed?.trainingPoints ?? 0;
+    const tp = resolveEmpoweredTechniqueDisplayTrainingPoints(technique, powerParts, techParts);
     const actionCol = empowered.columns?.find((c) => c.key === 'Action');
     const damageCol = empowered.columns?.find((c) => c.key === 'Damage');
     const areaCol = empowered.columns?.find((c) => c.key === 'Area');

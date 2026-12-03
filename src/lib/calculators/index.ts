@@ -130,12 +130,14 @@ export {
 
 export {
   buildEmpoweredTechniqueCostPayloads,
-  computeEmpoweredTechniqueEnergyFromSaved,
   type BuildEmpoweredTechniqueCostPayloadsInput,
   type EmpoweredTechniqueBuiltPayloads,
 } from './empowered-technique-payload';
 
-export { resolveEmpoweredTechniqueDisplayEnergy } from './empowered-display-energy';
+export {
+  resolveEmpoweredTechniqueDisplayEnergy,
+  resolveEmpoweredTechniqueDisplayTrainingPoints,
+} from './empowered-display-energy';
 
 export {
   filterMechanicPartsBySection,

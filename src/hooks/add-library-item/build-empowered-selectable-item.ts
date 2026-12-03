@@ -5,6 +5,7 @@ import {
   formatPowerDamage,
   formatPowerRangeFromSteps,
   resolveEmpoweredTechniqueDisplayEnergy,
+  resolveEmpoweredTechniqueDisplayTrainingPoints,
 } from '@/lib/calculators';
 import { buildGlrFactDetailSections } from '@/lib/chip/list-row-metadata';
 import { resolveSurfaceLayout } from '@/lib/glr';
@@ -23,7 +24,6 @@ export function buildEmpoweredPowerSelectableItem(
 ): SelectableItem {
   const raw = item as unknown as Record<string, unknown>;
   const powerData = (raw.power as Record<string, unknown> | undefined) ?? {};
-  const totals = (raw.totals as Record<string, unknown> | undefined) ?? {};
   const actionType = String(raw.actionType ?? '');
   const isReaction = raw.isReaction === true;
   const action = formatSavedActionTypeForDisplay(actionType, isReaction);
@@ -53,6 +53,14 @@ export function buildEmpoweredPowerSelectableItem(
     typeof rangeSteps === 'number' && rangeSteps > 0
       ? formatPowerRangeFromSteps(rangeSteps)
       : undefined;
+  const computedTp =
+    codex?.powerPartsDb?.length && codex?.techniquePartsDb?.length
+      ? resolveEmpoweredTechniqueDisplayTrainingPoints(
+          item,
+          codex.powerPartsDb,
+          codex.techniquePartsDb,
+        )
+      : undefined;
   const partsSection =
     codex?.powerPartsDb && codex?.techniquePartsDb
       ? empoweredTechniquePartsSection(item, codex.powerPartsDb, codex.techniquePartsDb)
@@ -62,7 +70,7 @@ export function buildEmpoweredPowerSelectableItem(
     entityType: 'power',
     facts: {
       range: rangeStr,
-      trainingPoints: Number(totals.trainingPoints ?? 0) || undefined,
+      trainingPoints: computedTp && computedTp > 0 ? computedTp : undefined,
     },
     extraSections: partsSection ? [partsSection] : undefined,
   });

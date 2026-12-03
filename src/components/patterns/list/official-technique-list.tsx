@@ -128,7 +128,11 @@ export function OfficialTechniqueList({
         isLoading={isLoading}
         error={error}
         onRetry={onRetry}
-        buildRows={(raw) => buildOfficialTechniqueRows(raw, partsDb, mode, powerPartsDb)}
+        buildRows={(raw) =>
+          mode === 'empowered'
+            ? buildOfficialTechniqueRows(raw, partsDb, 'empowered', powerPartsDb)
+            : buildOfficialTechniqueRows(raw, partsDb)
+        }
         filterRows={filterRows}
         gridColumns={OFFICIAL_TECHNIQUE_GRID}
         headerColumns={OFFICIAL_TECHNIQUE_HEADER_COLUMNS}

@@ -2,9 +2,9 @@ import type { CharacterTechnique } from '@/types';
 import type { UserTechnique } from '@/hooks/use-user-library';
 import type { TechniquePart } from '@/hooks/codex-types';
 import {
-  computeEmpoweredTechniqueEnergyFromSaved,
   deriveTechniqueDisplay,
   resolveEmpoweredTechniqueDisplayEnergy,
+  resolveEmpoweredTechniqueDisplayTrainingPoints,
 } from '@/lib/calculators';
 import { dedupeEntityRefs } from '@/lib/game/dedupe-saved-parts';
 import type { PowerPart } from '@/hooks/codex-types';
@@ -19,8 +19,8 @@ export function enrichTechniques(
   characterTechniques: CharacterTechnique[] | undefined,
   userTechniqueLibrary: UserTechnique[],
   techniquePartsDb: TechniquePart[] = [],
+  powerPartsDb: PowerPart[],
   publicTechniqueLibrary?: UserTechnique[],
-  powerPartsDb: PowerPart[] = [],
 ): EnrichedTechnique[] {
   if (!characterTechniques || characterTechniques.length === 0) return [];
 
@@ -39,16 +39,19 @@ export function enrichTechniques(
         libraryItem.empowered_technique === true ||
         (libraryItem.power != null && libraryItem.technique != null);
       const codexReady = powerPartsDb.length > 0 && techniquePartsDb.length > 0;
-      const empoweredComputed =
-        isEmpowered && codexReady
-          ? computeEmpoweredTechniqueEnergyFromSaved(libraryItem, powerPartsDb, techniquePartsDb)
-          : null;
       const empoweredDisplay =
         isEmpowered && codexReady
           ? resolveEmpoweredTechniqueDisplayEnergy(libraryItem, powerPartsDb, techniquePartsDb)
           : undefined;
       const empoweredEnergy = typeof empoweredDisplay === 'number' ? empoweredDisplay : undefined;
-      const empoweredTP = isEmpowered && codexReady ? empoweredComputed?.trainingPoints : undefined;
+      const empoweredTP =
+        isEmpowered && codexReady
+          ? resolveEmpoweredTechniqueDisplayTrainingPoints(
+              libraryItem,
+              powerPartsDb,
+              techniquePartsDb,
+            )
+          : undefined;
       // Extract first damage object if damage is an array
       const damageObj =
         Array.isArray(libraryItem.damage) && libraryItem.damage.length > 0

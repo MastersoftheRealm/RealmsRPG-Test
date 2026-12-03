@@ -105,17 +105,69 @@ function attackModeFromSavedRecord(
   });
 }
 
-/** True when the saved row has no player-selected parts on either side (dash energy). */
-export function empoweredSavedRecordHasZeroParts(item: unknown): boolean {
+function isDefaultEmpoweredDuration(duration: DurationConfig): boolean {
+  return (
+    duration.type === 'instant' &&
+    duration.value === 1 &&
+    !duration.applyDuration &&
+    !duration.focus &&
+    !duration.noHarm &&
+    !duration.endsOnActivation &&
+    (duration.sustain ?? 0) === 0
+  );
+}
+
+/** True when the saved row has no cost-bearing configuration (dash energy). */
+export function empoweredSavedRecordHasZeroParts(
+  item: unknown,
+  powerPartsDb: PowerPart[],
+  techniquePartsDb: TechniquePart[],
+): boolean {
+  const input = buildEmpoweredTechniqueCostPayloadsInputFromSaved(
+    item,
+    powerPartsDb,
+    techniquePartsDb,
+  );
+  if (!input) return true;
+
+  if (
+    input.selectedPowerParts.length > 0 ||
+    input.selectedPowerAdvancedParts.length > 0 ||
+    input.selectedTechniqueParts.length > 0
+  ) {
+    return false;
+  }
+
+  if (input.powerDamages.some((damage) => damage.amount > 0 && damage.type !== 'none')) {
+    return false;
+  }
+  if (input.techniqueDamage.amount > 0) {
+    return false;
+  }
+  if (input.range.steps > 0) {
+    return false;
+  }
+  if (input.area.type !== 'none') {
+    return false;
+  }
+  if (!isDefaultEmpoweredDuration(input.duration)) {
+    return false;
+  }
+  if (input.actionType !== 'basic' || input.isReaction) {
+    return false;
+  }
+
   const raw = item as Record<string, unknown>;
   const power = (raw.power ?? {}) as Record<string, unknown>;
   const technique = (raw.technique ?? {}) as Record<string, unknown>;
-  const powerRows = [
-    ...((power.parts as unknown[]) ?? []),
-    ...((power.mechanics as unknown[]) ?? []),
-  ];
-  const techniqueRows = [...((technique.parts as unknown[]) ?? [])];
-  return powerRows.length === 0 && techniqueRows.length === 0;
+  const persistedAuto =
+    ((power.autoMechanics as unknown[]) ?? []).length +
+    ((technique.autoMechanics as unknown[]) ?? []).length;
+  if (persistedAuto > 0) {
+    return false;
+  }
+
+  return true;
 }
 
 export function buildEmpoweredTechniqueCostPayloadsInputFromSaved(

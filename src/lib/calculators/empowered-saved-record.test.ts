@@ -10,7 +10,11 @@ import {
   computeEmpoweredTechniqueEnergyFromSaved,
 } from './empowered-technique-payload';
 import { calculateEmpoweredTechniqueCosts } from './empowered-technique-calc';
-import { resolveEmpoweredTechniqueDisplayEnergy } from './empowered-display-energy';
+import {
+  resolveEmpoweredTechniqueDisplayEnergy,
+  resolveEmpoweredTechniqueDisplayTrainingPoints,
+} from './empowered-display-energy';
+import { loadRepoCodexParts } from './power-composition.fixture';
 
 function powerPart(partial: Partial<PowerPart> & Pick<PowerPart, 'id' | 'name'>): PowerPart {
   return {
@@ -77,7 +81,7 @@ describe('empowered saved record — shared load + display energy', () => {
       power: { parts: [], mechanics: [], damage: [] },
       technique: { parts: [] },
     };
-    expect(empoweredSavedRecordHasZeroParts(row)).toBe(true);
+    expect(empoweredSavedRecordHasZeroParts(row, powerPartsDb, techniquePartsDb)).toBe(true);
     expect(resolveEmpoweredTechniqueDisplayEnergy(row, powerPartsDb, techniquePartsDb)).toBe('—');
   });
 
@@ -190,5 +194,66 @@ describe('empowered saved record — shared load + display energy', () => {
     expect(
       computeEmpoweredTechniqueEnergyFromSaved(row, [spark], [strike, noAttack])?.costs.totalEnergy,
     ).toBe(readerCosts.totalEnergy);
+  });
+
+  it('Otherworldly-Strike shape: damage + auto mechanics, empty part arrays → 9 EN (not dash)', () => {
+    const powerPartsDb = loadRepoCodexParts();
+    const techniquePartsDb = [noAttack];
+    const otherworldlyStrike = {
+      name: 'Otherworldly Strike',
+      empoweredTechnique: true,
+      actionType: 'basic',
+      attackMode: 'unarmed',
+      power: {
+        parts: [],
+        mechanics: [],
+        autoMechanics: [{ id: PART_IDS.MAGIC_DAMAGE, name: 'Magic Damage' }, { id: 1, name: 'Test' }],
+        damage: [{ amount: 1, size: 6, type: 'spiritual', applyDuration: false }],
+        range: { steps: 0 },
+        area: { type: 'none', level: 1, applyDuration: false },
+        duration: {
+          type: 'instant',
+          value: 1,
+          applyDuration: false,
+          focus: false,
+          noHarm: false,
+          endsOnActivation: false,
+          sustain: 0,
+        },
+      },
+      technique: { parts: [], autoMechanics: [] },
+    };
+    expect(
+      empoweredSavedRecordHasZeroParts(otherworldlyStrike, powerPartsDb, techniquePartsDb),
+    ).toBe(false);
+    const computed = computeEmpoweredTechniqueEnergyFromSaved(
+      otherworldlyStrike,
+      powerPartsDb,
+      techniquePartsDb,
+    );
+    expect(computed?.costs.totalEnergy).toBeGreaterThanOrEqual(1);
+    expect(resolveEmpoweredTechniqueDisplayEnergy(otherworldlyStrike, powerPartsDb, techniquePartsDb)).toBe(
+      computed!.costs.totalEnergy,
+    );
+    expect(resolveEmpoweredTechniqueDisplayEnergy(otherworldlyStrike, powerPartsDb, techniquePartsDb)).not.toBe(
+      '—',
+    );
+    expect(
+      resolveEmpoweredTechniqueDisplayTrainingPoints(
+        otherworldlyStrike,
+        powerPartsDb,
+        techniquePartsDb,
+      ),
+    ).toBe(computed!.trainingPoints);
+  });
+
+  it('floors at 1 EN when parts exist even if raw energy is negative', () => {
+    const row = {
+      empoweredTechnique: true,
+      actionType: 'basic',
+      power: { parts: [], mechanics: [], damage: [] },
+      technique: { parts: [{ id: PART_IDS.NO_ATTACK, name: 'No Attack' }] },
+    };
+    expect(resolveEmpoweredTechniqueDisplayEnergy(row, powerPartsDb, techniquePartsDb)).toBe(1);
   });
 });

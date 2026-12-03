@@ -112,7 +112,11 @@ export function LibraryTechniquesTab({ onDelete, mode = 'standard' }: LibraryTec
   const saveType = mode === 'empowered' ? 'empowered-techniques' : 'techniques';
   const duplicateMutation = mode === 'empowered' ? duplicateEmpoweredTechnique : duplicateTechnique;
   const cardData = useMemo(() => {
-    return buildOfficialTechniqueRows(techniques, partsDb, mode, powerPartsDb).map((row) => {
+    const rows =
+      mode === 'empowered'
+        ? buildOfficialTechniqueRows(techniques, partsDb, 'empowered', powerPartsDb)
+        : buildOfficialTechniqueRows(techniques, partsDb);
+    return rows.map((row) => {
       const syncResult = getTechniqueSyncResult(row.raw, partsDb);
       return {
         ...row,

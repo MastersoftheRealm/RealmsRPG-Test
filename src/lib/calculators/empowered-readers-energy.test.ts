@@ -69,7 +69,6 @@ describe('empowered library readers ignore stored totals.energy', () => {
       [{ id: staleRow.id, name: staleRow.name }],
       [staleRow],
       techniqueParts,
-      undefined,
       powerParts,
     );
     expect(enriched[0]?.cost).not.toBe(1);

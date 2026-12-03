@@ -105,8 +105,8 @@ export function enrichCharacterData(
       character.techniques,
       userTechniques,
       techniquePartsDb || [],
-      publicLibraries?.techniques,
       powerPartsDb || [],
+      publicLibraries?.techniques,
     ),
     weapons: enrichItems(
       toEquipmentArray(character.equipment?.weapons),
