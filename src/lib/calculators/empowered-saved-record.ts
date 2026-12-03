@@ -38,18 +38,18 @@ export type EmpoweredSavedPartRow = {
   selectedCategory?: string | undefined;
 };
 
-export type EmpoweredSavedDamageConfig = {
+type EmpoweredSavedDamageConfig = {
   amount: number;
   size: number;
   type: string;
   applyDuration?: boolean | undefined;
 };
 
-export type EmpoweredSavedRangeConfig = {
+type EmpoweredSavedRangeConfig = {
   steps: number;
 };
 
-export type EmpoweredSavedPowerPart = {
+type EmpoweredSavedPowerPart = {
   part: PowerPart;
   op_1_lvl: number;
   op_2_lvl: number;
@@ -58,7 +58,7 @@ export type EmpoweredSavedPowerPart = {
   selectedCategory: string;
 };
 
-export type EmpoweredSavedTechniquePart = {
+type EmpoweredSavedTechniquePart = {
   part: TechniquePart;
   op_1_lvl: number;
   op_2_lvl: number;
@@ -66,7 +66,7 @@ export type EmpoweredSavedTechniquePart = {
   selectedCategory: string;
 };
 
-export type BuildEmpoweredTechniqueCostPayloadsInput = {
+type BuildEmpoweredTechniqueCostPayloadsInput = {
   actionType: string;
   isReaction: boolean;
   powerDamages: EmpoweredSavedDamageConfig[];
@@ -99,7 +99,7 @@ export type BuildEmpoweredTechniqueCostPayloadsInput = {
   techniqueParts: TechniquePart[];
 };
 
-export type EmpoweredTechniqueBuiltPayloads = {
+type EmpoweredTechniqueBuiltPayloads = {
   powerMechanicParts: MechanicPartResult[];
   techniqueDamageMechanicParts: MechanicPartResult[];
   attackModePowerPart: ReturnType<typeof toEmpoweredAutoMechanicPart> | null;
@@ -108,7 +108,7 @@ export type EmpoweredTechniqueBuiltPayloads = {
   techniquePayload: TechniquePartPayload[];
 };
 
-export type ResolvedEmpoweredSavedRecord = {
+type ResolvedEmpoweredSavedRecord = {
   name: string;
   description: string;
   actionType: string;
@@ -320,7 +320,7 @@ export function mapSavedEmpoweredTechniquePartRows(
   return rows
     .map((row) => {
       const key = row.partId ?? row.id;
-      // Id first. A repeated technique-part name must not replace the saved id (86e3jpq36).
+      // Id first. A repeated technique-part name must not replace the saved id.
       const part = findByIdOrName(
         techniqueParts,
         matchByName ? { id: key, name: row.name } : { id: key },
@@ -337,7 +337,7 @@ export function mapSavedEmpoweredTechniquePartRows(
     .filter((row): row is EmpoweredSavedTechniquePart => row !== null);
 }
 
-export function empoweredSavedRecordToCostInput(
+function empoweredSavedRecordToCostInput(
   item: unknown,
   powerParts: PowerPart[],
   techniqueParts: TechniquePart[],
@@ -530,7 +530,7 @@ export function deriveEmpoweredTechniqueCostsFromSaved(
   });
 }
 
-export type EmpoweredTechniqueSaveState = {
+type EmpoweredTechniqueSaveState = {
   name: string;
   description: string;
   actionType: string;

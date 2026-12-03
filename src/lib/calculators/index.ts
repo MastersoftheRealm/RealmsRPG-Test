@@ -135,8 +135,6 @@ export {
 } from './empowered-energy-breakdown';
 
 export {
-  pickCheaperEnPart,
-  toEmpoweredAutoMechanicPart,
   type EmpoweredPartSide,
   type EmpoweredPartCostCandidate,
 } from './empowered-overlap-parts';
