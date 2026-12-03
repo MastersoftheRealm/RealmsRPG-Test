@@ -79,7 +79,7 @@ When adding list thumbs: (1) ensure API returns resolvable art (`image_id` / cac
 
 ## Agent checklist (before shipping UI with art)
 
-1. Grep `FEATURE_INDEX.md` + this section — do not add parallel thumb/modal/lightbox components.
+1. Grep the barrels and this section — do not add parallel thumb/modal/lightbox components.
 2. Placeholders only via `resolveChoiceCardImage` — never hardcode `/images/placeholder-*.svg` in feature pages.
 3. Wrap meaningful images in **`ExpandableImage`** (list thumbs use `ListRowThumbnail`; choice cards use `GuidedChoiceCard` or `ExpandableImage` directly).
 4. Use `thumbnail` on `GridListRow`, not `leftSlot` (leftSlot is for equip/innate toggles).

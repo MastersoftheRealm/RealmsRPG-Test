@@ -12,7 +12,6 @@ const targets = [
   'src/docs/ai/ARCHITECTURE_CONSTITUTION.md',
   'src/docs/ai/DESIGN_INTENT.md',
   'src/docs/ai/DECISIONS.md',
-  'src/docs/ai/FEATURE_INDEX.md',
   'src/docs/ai/FEATURE_INDEX_BARRELS.generated.md',
   'src/docs/ai/BUILD_VALIDATION.md',
   'src/docs/ai/ADR/README.md',
