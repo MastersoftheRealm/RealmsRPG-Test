@@ -9,7 +9,6 @@ import {
   formatDamageDisplay,
   formatSavedActionTypeForDisplay,
   formatActionTypeForDisplay,
-  capitalize,
   formatListCellLabel,
 } from '@/lib/utils';
 import { resolveListRowThumbnail } from '@/lib/list-row-image';
@@ -42,11 +41,7 @@ import { snapshotOfficialPowerForInnate } from '@/lib/game/innate-eligibility';
 import { resolvePartCategoryList } from '@/lib/library/power-technique-categories';
 import { deriveTechniqueDisplay } from '@/lib/calculators/technique-calc';
 import type { TechniqueDocument } from '@/lib/calculators/technique-calc';
-import {
-  attackModeColumnLabel,
-  deriveTechniqueAttackMode,
-  type AttackMode,
-} from '@/lib/attack-mode';
+import type { AttackMode } from '@/lib/attack-mode';
 import { partChipsFromDisplay } from '@/lib/chip/part-chips-from-display';
 import {
   buildGlrFactDetailSections,
