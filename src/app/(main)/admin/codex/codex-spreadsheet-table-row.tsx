@@ -11,7 +11,7 @@ import {
 } from './codex-spreadsheet-helpers';
 import type { CodexSpreadsheetRow } from './use-codex-spreadsheet';
 
-export type CodexSpreadsheetTableRowProps = {
+type CodexSpreadsheetTableRowProps = {
   row: CodexSpreadsheetRow;
   displayIndex: number;
   columns: string[];

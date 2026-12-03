@@ -25,12 +25,12 @@ export function clearVerifiedClaimsCache(): void {
   cachedJwks = null;
 }
 
-export interface VerifiedClaimsError {
+interface VerifiedClaimsError {
   message: string;
   code?: string | undefined;
 }
 
-export interface VerifiedClaimsResult {
+interface VerifiedClaimsResult {
   claims: JwtPayload | null;
   error: VerifiedClaimsError | null;
 }

@@ -16,7 +16,7 @@ import type {
   SelectionOption,
 } from './admin-archetype-path-form';
 
-export type ShowToast = (
+type ShowToast = (
   message: string,
   type?: 'success' | 'error' | 'warning' | 'info',
   duration?: number,

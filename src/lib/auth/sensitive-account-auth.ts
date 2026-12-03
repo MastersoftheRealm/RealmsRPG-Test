@@ -15,7 +15,7 @@ export function userHasLinkedGoogleIdentity(user: User): boolean {
   return (user.identities ?? []).some((entry) => entry.provider === 'google');
 }
 
-export type SensitiveAccountReauthInput = {
+type SensitiveAccountReauthInput = {
   currentPassword?: string | undefined;
   deleteConfirm?: string | undefined;
   oauthDeleteGrantToken?: string | undefined;

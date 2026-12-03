@@ -6,14 +6,14 @@ export const CHARACTER_SAVE_FAILED_MESSAGE = 'Failed to save character';
 
 const MAX_ECHOED_FIELD_LEN = 120;
 
-export type CharacterRelationalValidationPayload = {
+type CharacterRelationalValidationPayload = {
   error: string;
   details: string[];
 };
 
 type DbErrorShape = { code?: string | undefined; message?: string | undefined };
 
-export type CharacterRelationalSaveLogIds = {
+type CharacterRelationalSaveLogIds = {
   userId?: string | undefined;
   characterId?: string | undefined;
 };

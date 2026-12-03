@@ -6,7 +6,7 @@ export type AdminUsersListFetchContext = {
   offset: number;
 };
 
-export type AdminUsersListOwner = {
+type AdminUsersListOwner = {
   generation: number;
   q: string;
 };
@@ -31,7 +31,7 @@ function adminUsersRequestOwner(request: AdminUsersListFetchContext): AdminUsers
   return { generation: request.generation, q: request.q };
 }
 
-export type AdminUsersDirectoryAction<T extends { id: string }> =
+type AdminUsersDirectoryAction<T extends { id: string }> =
   | { type: 'query_switch'; owner: AdminUsersListOwner }
   | { type: 'initial_page'; owner: AdminUsersListOwner; users: T[]; hasMore: boolean }
   | { type: 'continuation_begin' }

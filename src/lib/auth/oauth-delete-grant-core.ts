@@ -15,7 +15,7 @@ type SignedGrantPayload = {
   exp: number;
 };
 
-export type SignedOAuthDeleteIntentPayload = {
+type SignedOAuthDeleteIntentPayload = {
   v: 2;
   uid: string;
   provider: 'google';

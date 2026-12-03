@@ -45,7 +45,7 @@ export type CodexSpreadsheetRow = {
   data: Record<string, unknown>;
 };
 
-export type PendingRowChange = {
+type PendingRowChange = {
   key: string;
   name: string;
   isNew: boolean;

@@ -8,7 +8,7 @@ import type { JwtPayload, User } from '@supabase/supabase-js';
 import { createClient } from './server';
 import { getVerifiedClaims } from './verified-claims';
 
-export interface SessionUser {
+interface SessionUser {
   uid: string;
   email?: string | undefined;
   name?: string | undefined;

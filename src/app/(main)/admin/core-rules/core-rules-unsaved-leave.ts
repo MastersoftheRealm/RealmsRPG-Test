@@ -12,7 +12,7 @@ export const CORE_RULES_EDITOR_DISCARD_CONFIRM = 'Discard';
 export const CORE_RULES_EDITOR_DISCARD_CANCEL = 'Keep editing';
 export const CORE_RULES_TAB_DISCARD_CONFIRM = 'Discard changes';
 
-export type CoreRulesUnsavedAction = 'leave' | 'switch-tab';
+type CoreRulesUnsavedAction = 'leave' | 'switch-tab';
 
 /**
  * One confirm dialog. Leaving the page wins over a tab switch.
