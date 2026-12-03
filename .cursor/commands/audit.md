@@ -10,7 +10,7 @@ New Cursor session or cloud agent. No commits on the PR branch from this session
 
 **Head SHA:** The verdict and the App check target the current PR head. A new commit needs a new check. On a follow-up, recheck only what changed.
 
-Do not treat the writer's PR description, run notes, or plan as evidence. Trace the code yourself. Post plan and PR review verdicts on the linked ClickUp task as comments. Move status only when `AGENTS.md` assigns that move to this Critic session (Plan to Plan approved when the Critic is the sole approver). At plan and PR review, follow `AGENTS.md` [ClickUp (coding agents)](../../AGENTS.md#clickup-coding-agents): recompute `node scripts/clickup-task-fingerprint.mjs <taskId>`, diff the live task against Web Manager's latest off-repo snapshot (mismatch never goes to Kadin). Fail review if a coding agent edited the task description. Do not quote an approval Kadin did not type.
+Do not treat the writer's PR description, run notes, or plan as evidence. Trace the code yourself. Post plan and PR review verdicts on the linked ClickUp task as comments. Move status only when `AGENTS.md` assigns that move to this Critic session (Plan to Plan approved when the Critic is the sole approver). At plan and PR review, follow `AGENTS.md` [ClickUp (coding agents)](../../AGENTS.md#clickup-coding-agents): diff against Web Manager's latest snapshot at `/workspace/clickup-snapshots/<taskId>/` (Plan section exact match; review the PR against the snapshot plan). Fail closed if the snapshot is missing until Web Manager creates one. Fail review if a coding agent edited the task description. Do not quote an approval Kadin did not type.
 
 ## Before posting the App check
 

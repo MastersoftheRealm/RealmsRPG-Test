@@ -39,7 +39,7 @@ Exit depends on the kind of task:
 
 ### Plan
 
-A different agent from the one that did root cause writes the one-page plan. Web Manager puts it in the task description once as the Plan section; later revisions are plan comments on the task. The plan covers:
+A different agent from the one that did root cause writes the one-page plan. Web Manager puts it in the task description as the Plan section and snapshots whenever it writes the description ([ClickUp (coding agents)](#clickup-coding-agents)); later plan revisions are plan comments on the task. The plan covers:
 
 - a done-when list
 - the exact files that change
@@ -110,12 +110,12 @@ QA signs off and moves the task here. Coding agents do not.
 
 #### ClickUp (coding agents)
 
-Kadin, 2026-12-03. The API key can write; these rules still bind agents and the Critic.
+Kadin, 2026-12-03 (typed concern, 10:09 AM ET). The snapshot baseline rule is the Critic's 10:16 AM ET proposal, which Kadin agreed to (relayed by the Critic). The API key can write; these rules still bind agents and the Critic.
 
-- **Coding agents** may GET the linked task, POST comments, and change its status. They must never PUT or edit a task's name, description, assignees, or custom fields. A coding-agent edit to the description fails Critic review.
-- **Web Manager** writes the plan into the task description once; later plan revisions are comments on the task. Whenever it writes or revises the plan in the description, it saves the full task GET JSON (with `markdown_description`), keeps snapshots off-repo (no repo path), and posts `ClickUp fingerprint: <hash>` from `node scripts/clickup-task-fingerprint.mjs <taskId>`. Only Web Manager fingerprint comments count; coding agents never post one.
+- **Coding agents** may GET the linked task, POST comments, and change its status with PUT `/task/{id}` using a body that contains only `status`. They never send `name`, `description`, `markdown_description`, `assignees`, or `custom_fields`, and never use an MCP `update_task` (or equivalent) that sets any of those. A coding-agent edit to the description fails Critic review.
+- **Web Manager** writes the plan into the task description; later plan revisions are comments on the task. Whenever it writes the description, it saves the full task GET JSON (with `markdown_description`) under `/workspace/clickup-snapshots/<taskId>/` on Web Manager's box; the latest file there is the baseline. A missing snapshot fails closed: Web Manager takes one before the Critic reviews.
 - **Coding agents** post their own progress and handoff updates as task comments and move their own task status as the pipeline exits say.
-- **Critic** posts review verdicts as task comments, changes status only where this file assigns a move to the Critic, and at plan and PR review recomputes the fingerprint. A mismatch never goes to Kadin: diff the live task against Web Manager's latest snapshot. If all original snapshot content is still present (only additions or small edits), accept and note it in the verdict. If original content is gone (for example the description was replaced), fail review and Web Manager restores the description from the snapshot.
+- **Critic** posts review verdicts as task comments, changes status only where this file assigns a move to the Critic, and at plan and PR review diffs against that snapshot baseline. A mismatch never goes to Kadin. The Plan section in the live description must match the snapshot Plan section exactly; additions elsewhere in the description are fine. The Critic reviews the PR against the snapshot plan, not the live description. If Plan baseline content is gone, fail review; Web Manager restores only the lost sections, or posts the lost text as a comment — never a whole-description replace.
 - **ClickUp Manager** is not in the coding loop (no relay of coding statuses or comments). Web Manager still launches cloud agents and does PC-side queue work.
 
 - WIP limit of 1–2 tasks each in Root cause and In progress.
