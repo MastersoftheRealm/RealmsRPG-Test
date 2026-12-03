@@ -4,6 +4,11 @@
  */
 
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
+import {
+  deriveEmpoweredTechniqueCostsFromSaved,
+  resolveEmpoweredSavedRecord,
+  type EmpoweredSavedPartRow,
+} from '@/lib/calculators/empowered-saved-record';
 import { derivePowerDisplay, type PowerDocument } from '@/lib/calculators/power-calc';
 import { deriveTechniqueDisplay, type TechniqueDocument } from '@/lib/calculators/technique-calc';
 import type { ChipData } from '@/components/patterns/list/grid-list-row-types';
@@ -28,69 +33,63 @@ function collectEmpoweredPowerSavedParts(power: EmpoweredRecord): PowerDocument[
   return dedupeSavedParts(parts as NonNullable<PowerDocument['parts']>);
 }
 
-function collectEmpoweredTechniqueSavedParts(
-  raw: EmpoweredRecord,
-  technique: EmpoweredRecord,
-): TechniqueDocument['parts'] {
-  const parts: unknown[] = [];
-  if (Array.isArray(technique.parts)) parts.push(...technique.parts);
-  if (Array.isArray(technique.autoMechanics)) parts.push(...technique.autoMechanics);
-  // Legacy rows may still store technique parts at the top level.
-  if (Array.isArray(raw.parts)) parts.push(...raw.parts);
-  return dedupeSavedParts(parts as NonNullable<TechniqueDocument['parts']>);
-}
-
-function resolveEmpoweredTechniqueDamage(
-  raw: EmpoweredRecord,
-  technique: EmpoweredRecord,
-): TechniqueDocument['damage'] {
-  const additional = Array.isArray(technique.additionalDamage)
-    ? technique.additionalDamage[0]
-    : undefined;
-  if (additional && typeof additional === 'object') {
-    return additional as TechniqueDocument['damage'];
-  }
-  const topDamage = raw.damage;
-  if (Array.isArray(topDamage) && topDamage[0]) {
-    return topDamage[0] as TechniqueDocument['damage'];
-  }
-  if (topDamage && typeof topDamage === 'object' && !Array.isArray(topDamage)) {
-    return topDamage as TechniqueDocument['damage'];
-  }
-  return undefined;
+function techniqueChipParts(resolved: ReturnType<typeof resolveEmpoweredSavedRecord>) {
+  const auto = Array.isArray(resolved.technique.autoMechanics)
+    ? (resolved.technique.autoMechanics as EmpoweredSavedPartRow[])
+    : [];
+  return dedupeSavedParts([...resolved.techniquePartRows, ...auto] as NonNullable<
+    TechniqueDocument['parts']
+  >);
 }
 
 /** Build a PowerDocument from an empowered technique's nested `power` payload. */
 export function buildEmpoweredPowerDocument(item: unknown): PowerDocument {
-  const raw = asRecord(item);
-  const power = asRecord(raw.power);
+  const resolved = resolveEmpoweredSavedRecord(item);
   return {
-    name: String(raw.name ?? ''),
-    description: String(raw.description ?? ''),
-    parts: collectEmpoweredPowerSavedParts(power),
-    actionType: String(raw.actionType ?? ''),
-    isReaction: raw.isReaction === true,
-    damage: Array.isArray(power.damage) ? (power.damage as PowerDocument['damage']) : undefined,
-    range: power.range as PowerDocument['range'],
-    area: power.area as PowerDocument['area'],
-    duration: (power.duration ?? raw.duration) as PowerDocument['duration'],
+    name: resolved.name,
+    description: resolved.description,
+    parts: collectEmpoweredPowerSavedParts(resolved.power),
+    actionType: resolved.actionType,
+    isReaction: resolved.isReaction,
+    damage: Array.isArray(resolved.power.damage)
+      ? (resolved.power.damage as PowerDocument['damage'])
+      : undefined,
+    range: resolved.power.range as PowerDocument['range'],
+    area: resolved.power.area as PowerDocument['area'],
+    duration: (resolved.savedDuration ?? undefined) as PowerDocument['duration'],
   };
 }
 
 /** Build a TechniqueDocument from an empowered technique's nested `technique` payload. */
 export function buildEmpoweredTechniqueDocument(item: unknown): TechniqueDocument {
+  const resolved = resolveEmpoweredSavedRecord(item);
   const raw = asRecord(item);
-  const technique = asRecord(raw.technique);
   return {
-    name: String(raw.name ?? ''),
-    description: String(raw.description ?? ''),
-    parts: collectEmpoweredTechniqueSavedParts(raw, technique),
-    actionType: String(raw.actionType ?? ''),
-    isReaction: raw.isReaction === true,
-    attackMode: raw.attackMode as TechniqueDocument['attackMode'],
+    name: resolved.name,
+    description: resolved.description,
+    parts: techniqueChipParts(resolved),
+    actionType: resolved.actionType,
+    isReaction: resolved.isReaction,
+    attackMode: resolved.attackMode,
     weaponName: typeof raw.weaponName === 'string' ? raw.weaponName : undefined,
-    weapon: raw.weapon as TechniqueDocument['weapon'],
-    damage: resolveEmpoweredTechniqueDamage(raw, technique),
+    weapon: resolved.weapon ?? undefined,
+    damage: resolved.techniqueDamage,
+  };
+}
+
+/** Recomputed empowered EN and TP. Does not read stored `totals`. */
+export function deriveEmpoweredTechniqueDisplay(
+  item: unknown,
+  powerPartsDb: PowerPart[],
+  techniquePartsDb: TechniquePart[],
+) {
+  const resolved = resolveEmpoweredSavedRecord(item);
+  const costs = deriveEmpoweredTechniqueCostsFromSaved(item, powerPartsDb, techniquePartsDb);
+  return {
+    energy: costs.totalEnergy,
+    tp: costs.totalTP,
+    savedDuration: resolved.savedDuration,
+    attackMode: resolved.attackMode,
   };
 }
 
