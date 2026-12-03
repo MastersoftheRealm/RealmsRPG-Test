@@ -354,6 +354,7 @@ These siblings exist. The folder's `index.ts` does not `export ... from` them. T
 - `src/lib/calculators/dice-splits.ts`
 - `src/lib/calculators/part-training-points.ts`
 - `src/lib/calculators/power-composition.fixture.ts` — imported by tests, not by app pages.
+- `src/lib/calculators/power-range-tp-root-cause.test.ts` — regression across creators, sheet add, guided budget, creature budget, technique calculator, and item TP forks (ClickUp `86e3k01jn`).
 
 ### `src/hooks`
 
@@ -883,6 +884,7 @@ Every path below is a non-test source file. The checker fails if one is missing 
 - `src/app/(main)/item-creator/layout.tsx`
 - `src/app/(main)/item-creator/page.tsx`
 - `src/app/(main)/item-creator/use-item-creator-workspace.ts`
+- `src/app/(main)/item-creator/item-creator-property-card-tp.test.ts` — regression for property-card chip TP vs `creatorPropertyTrainingPoints`.
 
 ### `src/app/(main)/power-creator`
 
@@ -2191,6 +2193,7 @@ This pass read the health, energy, and currency formulas in the code through the
 - `weaponRangeSpaceLadder`, `weaponRangeSpacesFromOpLevel`, `deriveWeaponRangeConfig`, `formatRange`, and `resolveWeaponRangeDisplay` in `src/lib/calculators/item-calc.ts`. Thrown, reach, and ranged use fixed space ladders from `ITEM_PROPERTY_CONSTANTS`; option level picks the ladder index (clamped). Legacy `rangeLevel` is 1-based and maps to ranged option `level − 1`. Bare stored integers without properties are treated as corrupt and show Melee.
 - `sumInnatePowerEnergyCosts` and `calculateRemainingInnateEnergy` in `src/lib/game/formulas.ts`. Remaining innate budget is `maxInnateEnergy` minus the sum of `cost` on innate powers. It does not call `calculatePowerCosts`.
 - `computePartTrainingPoints` in `src/lib/calculators/part-training-points.ts`. Training points round base plus option products up once per part; power and technique share the same function.
+- `trainingPointsForItemPropertyRef` in `src/lib/calculators/item-calc.ts`. Item property chips and per-property TP in `calculateItemCosts` delegate to `computePartTrainingPoints`; `src/lib/calculators/power-range-tp-root-cause.test.ts` locks published Power Range TP across creators, sheet add, guided budget, creature budget, technique calculator, and item forks. `src/app/(main)/item-creator/item-creator-property-card-tp.test.ts` locks creator chip TP against the same helper.
 - `computeSplits` in `src/lib/calculators/dice-splits.ts`. One split formula shared by mechanic builder and calculators.
 
 ### Still not read line by line (health / energy / cost scope)
@@ -2215,7 +2218,7 @@ These IDs are required; dropping a line makes `scripts/validate-feature-index.js
 
 ### Same math, separate copies
 
-- `calculateItemCosts` and `analyzeItemCosts` sum the same IP and property currency per row. Breakdown does not add training points; chip TP still comes from `trainingPointsForItemPropertyRef`.
+- `calculateItemCosts` and `analyzeItemCosts` sum the same IP and property currency per row. Breakdown does not add training points; chip TP uses `computePartTrainingPoints` via `trainingPointsForItemPropertyRef` in `src/lib/calculators/item-calc.ts` (same whole-option round-up as powers and the proficiency walk).
 - `getTechniquePartEnergyContribution`, the loop inside `calculateTechniqueCosts`, and `partEnergyContribution` in `technique-energy-breakdown.ts` use the same base-plus-three-options energy product.
 - `calculateCreatureCurrency` and `computeStartingCurrency` use the same growth formula and the same 200 / 1.45 defaults, stored in different constant imports.
 - `rawEnergyOf` and `derivePlainPowerDisplay` both feed `buildPowerPartsPayloadForCost` into `calculatePowerCosts`. Composed-power totals use the same path through `rawEnergyOf`.
@@ -3193,6 +3196,10 @@ Public reference browser at **`/codex`** (`codex/page.tsx`). **Realms Codex** vs
 - screen-behavior-note:codex-expand-public-no-inline-mutations: **Realms Codex** expand panels have no save, delete, or admin edit controls—read-only reference except the separate **My Codex** species **Edit** button on the row chrome.
 - screen-behavior-note:codex-expand-no-body-no-expander: When a row has **no** description, **no** `detailSections`, and **no** `expandedContent`, `GridListRow` omits the expander—collapsed columns are the whole story (common on sparse property/trait rows).
 
+## AI pipeline plans (ClickUp links)
+
+- `plans/power-range-tp-root-cause.md` — root-cause survey and scope for ClickUp `86e3k01jn` (Power Range TP fork vs item chips).
+
 ## Unused exports outside game and calculators
 
 No production file imports these names. A test import does not count. The file that exports the name may still call it. This is not a dead function unless nothing in that file calls it either. Next.js page, layout, route, proxy, and MDX conventions are not listed. `src/lib/game` and `src/lib/calculators` were not part of this search. The hook, service, and store files the barrels omit are imported by their own paths. The names below are the extra exports in those trees, not unused files.
@@ -3219,7 +3226,7 @@ No production file imports these names. A test import does not count. The file t
 - `src/app/(main)/encounters/[id]/_components/combat/use-combat-round-actions.ts`: `encounterStateAfterEnd`, `encounterStateAfterStart`
 - `src/app/(main)/encounters/[id]/_components/encounter-play-page-shell.tsx`: `encounterPlayPageGatePhase`
 - `src/app/(main)/item-creator/item-creator-editor-armor.tsx`: `ARMOR_FIELD_GRID_CLASS`
-- `src/app/(main)/item-creator/item-creator-helpers.tsx`: `RARITY_REFERENCE`, `formatPropertyHeaderCost`, `formatPropertyPerLevelCost`, `propertyPointTotal`
+- `src/app/(main)/item-creator/item-creator-helpers.tsx`: `RARITY_REFERENCE`, `creatorPropertyTrainingPoints`, `formatPropertyHeaderCost`, `formatPropertyPerLevelCost`, `propertyPointTotal`
 - `src/app/(main)/item-creator/item-creator-property-options.ts`: `ADD_PROPERTY_DISABLED_REASON`, `ADD_PROPERTY_SHIELD_DISABLED_REASON`
 - `src/app/(main)/my-account/_components/account-profile-card.tsx`: `PROFILE_PICTURE_UPLOAD_DENIED`
 - `src/app/(main)/power-creator/power-creator-composition.ts`: `overlayFlagsFromVariants`
