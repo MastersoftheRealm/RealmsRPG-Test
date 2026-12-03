@@ -2,7 +2,11 @@
 
 **ClickUp:** [1dfe8wf2jc4](https://app.clickup.com/t/1dfe8wf2jc4) (TASK-915) · **Supersedes:** PR [#623](https://github.com/MastersoftheRealm/RealmsRPG-Test/pull/623) (`cursor/creator-sections-pr-a-2840`, head `0af9af5a`, two failed reviews → Root cause).
 
-**Settled product rule (Kadin, Dec 3, 8:55 AM ET):** Final **Energy** for every power, technique, and empowered technique is **`max(1, ceil(raw))`**, including zero parts. **No energy dash anywhere.** Remove `energyFloorApplies` and all parts-count / `hasPositiveEnergy` publish branches tied to dashes (`power-calc.ts:156-173`, breakdown `publishesEnergy` paths). Update `ADR/0029-power-composition-variants.md:21`, `FEATURE_INDEX.md:2179-2181`, and `DECISIONS.md` (Creators / EN changelog quoting Kadin) in **PR A**. **Training Points:** Kadin’s ruling is energy-only — **OPEN QUESTION** below (do not change TP display in these PRs without his OK).
+**Settled product rules (PR A):**
+
+- **Energy (Kadin, Dec 3, 8:55 AM ET):** Final EN for every power, technique, and empowered technique is **`max(1, ceil(raw))`**, including zero parts. **No energy dash.** Delete `energyFloorApplies` and every “unfinished / not calculable” publish branch (`power-calc.ts:156-173`, breakdown `publishesEnergy` paths). Doc text must match: **`ADR/0029-power-composition-variants.md:21,25`** (drop dash / “nothing positive” publish language; Randomize empty still **1 EN** via finalize), **`FEATURE_INDEX.md:2179-2181`** (no dash floor prose; state `max(1, ceil(raw))` only), **`DECISIONS.md`** (quote Kadin Dec 3; supersede Nov 10 EN dash bullets at `:39-41,60`).
+
+- **Training Points (Critic review ruling, Dec 3):** **No TP floor.** Show the **computed** `totalTP` exactly ( **0 is valid** ). No dash, no `?? 0` display fallback, no `totals.trainingPoints` read, no `tp > 0 ? hide` special case on power / technique / empowered surfaces. Calculators already sum TP; PR A only fixes display and tests.
 
 **Other settled rules:** Costs are **computed**, never read from `totals.*` for display after PR B. Range/area steppers stay **max 10** (`power-creator-editor-power-config.tsx:79,132`; `empowered-technique-editor-power-config.tsx:48,77`). Dice amount steppers stay **uncapped** (`technique-creator-editor.tsx:303` `max={20}` today). Oct 25 #451 (`nextMechanicPartToAdd`, ClickUp `86e3jwt68`) must stay on empowered mechanics add. Prod dice scan (Dec 3, read-only): **0/506** empowered rows fail die shape — no data cleanup before dice write-check ships.
 
@@ -19,22 +23,24 @@
 | Mechanic add #451 | `power-creator-part-actions.ts:12-67` | **`nextMechanicPartToAdd`** shared from `power-creator-part-actions` or `src/lib/game/creator-part-add.ts` (#623 salvage) (PR C) | Empowered first-row add `empowered-technique-part-actions.ts:49-64` |
 | Stepper caps | Range/area `max={10}` power + empowered config editors (paths above); dice `max={20}` empowered/technique damage | Keep **10** on range/area; **remove max** on dice steppers (PR C) | — |
 | Dice write-check | **Absent on master**; salvage `#623` `library-dice-shape.ts` + `library-persisted-contract.ts` hook | **`library-dice-shape.ts`** on save API (PR C) | — |
-| `totals` R/W | **Write:** `use-empowered-technique-creator-workspace.ts:286-288`. **Read:** `official-technique-list.ts:57-92`, `enrich-techniques.ts:35-41,75-76`, `build-empowered-selectable-item.ts:22,37-58`, `creature-creator-library-selectables.ts:185-187`. **Type:** `types/library.ts:113`; validate `library-persisted-contract.ts:370-373` | After B+A: **stop writing** `totals` on save (or write only if external consumer found — none in repo grep); optional follow-up to strip field from contract | All `totals.*` display reads |
+| **TP display** (computed) | Hide/zero/dash: `trainingPointsFactChip` returns null for 0 `compact-facts.ts:386-400`; `tp > 0 ? undefined` chips `official-power-list.ts:147`, `official-technique-list.ts:119`, `library-entity-rows.tsx:462,552`, `library-selectable-builders.ts:793`, `guided-creator/powers-techniques-l2.ts:149,197`, `creature-stat-block-display-data.ts:274`, `creature-stat-block-helpers.ts:185,227`, `part-display.ts:139,158`, `codex/equipment-list.ts:165`; column dash `entity-library-powers-techniques.tsx:222`; creature `creature-creator-editor-loadout-sections.tsx:374`; sheet `library-entity-rows.tsx:531` (`storedTp` backfill); `|| undefined` after `Number(…)` `build-empowered-selectable-item.ts:58`; `trainingPointsFactChip(0)` null paths `library-selectable-builders.ts:392`, `guided-creator/power-technique-display.ts:106,139` | **Always pass computed `tp` / `totalTP` through to UI** (show `0`, emit chip when layout expects chips) (PR A) | Dash `-`/`—`; `tp > 0` guards; `storedTp`; `Number(…?? 0) \|\| undefined` on empowered rows |
+| `totals` R/W | **Write:** `use-empowered-technique-creator-workspace.ts:286-288`. **Read:** `official-technique-list.ts:57-92`, `enrich-techniques.ts:35-41,75-76`, `build-empowered-selectable-item.ts:22,37-58`, `creature-creator-library-selectables.ts:185-187`. **Type:** `types/library.ts:113`; validate `library-persisted-contract.ts:370-373` | After B: **stop writing** `totals` on save; optional follow-up strip field from contract | All `totals.energy` / `totals.trainingPoints` **reads** (PR B) |
 
 **Commands (copy/paste):**
 
 ```bash
 rg -n 'energyFloorApplies|finalizePowerEnergy|formatEnergyStat|publishesEnergy' src/lib/calculators
 rg -n "totals\.(energy|trainingPoints)" src
+rg -n 'trainingPoints.*\?\?|tp > 0|row\.tp \?\?|trainingPointsFactChip|storedTp' src/lib src/components src/hooks src/app
 rg -n 'POWER_CALC_SECTION_|actionPartNames' src
 rg -n 'mapPowerRows|mapTechniqueRows|empoweredLibraryRecordToFormState|computeEmpowered' src
 rg -n 'nextMechanicPartToAdd|addPowerMechanicPart' src/app
 rg -n 'max=\{10\}|max=\{20\}' src/app/\(main\)/*creator*
 ```
 
-`empoweredSavedRecordPricedPayloadIsEmpty` — **not on master** (no match); do not add unless a future helper is required.
+`empoweredSavedRecordPricedPayloadIsEmpty` — **not on master** (no match); do not add.
 
-**TP dash / `?? 0` (OPEN QUESTION — list only, no PR decision):** `trainingPointsFactChip` hides undefined/0 `compact-facts.ts:386`; list columns `row.tp ?? '-'` `entity-library-powers-techniques.tsx:222`; creature loadout `tech.tp ?? '-'` `creature-creator-editor-loadout-sections.tsx:374`; `tp > 0 ? … : undefined` chips `official-power-list.ts:147`, `official-technique-list.ts:119`, `library-entity-rows.tsx:462,552`; `Number(totals.trainingPoints ?? 0)` `build-empowered-selectable-item.ts:58`; `totals.trainingPoints ?? 0` `creature-creator-library-selectables.ts:187`; guided `actionType: '—'` when missing `library-selectable-builders.ts:313,340` (action, not TP). Ask Kadin whether TP should floor like EN or keep “no chip when 0”.
+**PR A removes (TP + EN display only — not Codex admin blanks `CodexPartsTab.tsx:124`, equipment catalog math, or proficiency `?? 0` on codex rows):** see **TP display** row above; plus **stored `totals.trainingPoints` reads** below (removed in **PR B**, not A): `official-technique-list.ts:64,92`, `enrich-techniques.ts:38-40,76`, `build-empowered-selectable-item.ts:58`, `creature-creator-library-selectables.ts:187`. **PR A test:** assert `tp === 0` renders `0` (not hidden, not `-`) on an official technique row and sheet GLR fact; assert EN `1` with zero parts; assert test fails if `enrich-techniques` uses `empoweredTP` from stored totals.
 
 ---
 
@@ -75,15 +81,15 @@ rg -n 'max=\{10\}|max=\{20\}' src/app/\(main\)/*creator*
 
 ---
 
-### PR A — `cursor/task915-en-floor-min1-*` · **high-risk** (game rules display + `src/lib/calculators`)
+### PR A — `cursor/task915-en-floor-min1-*` · **high-risk** (game rules display + `src/lib/calculators` + library/sheet TP chrome)
 
-**Files:** `power-calc.ts`; callers dropping `hasPositiveEnergy`/`energyFloorApplies`; breakdown files above; composition finalize; `formatEnergyStat` consumers; remove energy-dash UI exceptions (`grid-list-row-columns.ts`, sheet spend controls where energy was `—`); `ADR/0029:21`, `FEATURE_INDEX.md:2179-2181`, `DECISIONS.md` (quote Kadin Dec 3 8:55 AM ET, supersede Nov 10 dash bullets at `DECISIONS.md:39-41,60`).
+**Files:** `power-calc.ts`; callers dropping `hasPositiveEnergy`/`energyFloorApplies`; breakdown + composition finalize; `formatEnergyStat` consumers; energy-dash UI (`grid-list-row-columns.ts:50-64`, `library-entity-rows.tsx` spend); **all paths in §1 TP display row**; `trainingPointsFactChip` / GLR if needed so `0` shows; `ADR/0029:21,25`, `FEATURE_INDEX.md:2179-2181`, `DECISIONS.md`.
 
-**Done when:** `finalizePowerEnergy(0)` === 1; `formatEnergyStat` never returns `—`; grep shows no energy-dash branches in calculators; CI updates dash tests to expect **1 EN**.
+**Done when:** `finalizePowerEnergy(0)` === 1; no energy dash in calculators or power/technique/empowered list UIs; computed **TP 0** visible where EN/TP columns exist; no `tp > 0` hide on those surfaces.
 
-**Tests:** Replace `power-calc.test.ts:655+` dash suite with min-1 floor suite; empowered/power/technique empty-parts → 1 EN; visual/regression may shift EN columns (QA note).
+**Tests:** Replace `power-calc.test.ts:655+` with min-1 EN suite; **TP-from-stored-totals** test fails on master if any reader still prefers `totals.trainingPoints`; zero-TP row shows `0`; empty-parts → **1 EN** and computed TP; visual regression note for EN columns.
 
-**Prod impact:** Recompute EN for all library powers/techniques/empowered (read-only table: % unchanged vs old stored `totals`); expect widespread EN display change for “empty” drafts — **intentional per Kadin**.
+**Prod impact:** Read-only EN/TP recompute table for library powers/techniques/empowered; EN rises to 1 where dash/0 showed before (**intentional**).
 
 ---
 
@@ -112,13 +118,12 @@ When replacement PR B opens: close #623 **Cancelled** with link to this plan and
 | `technique-creator-section-costs.ts` on master | Already exists; C1 extends it — do not fork a third section helper |
 | `#623` `creator-section-fork-drift.test.ts` | **Not on master**; rewrite as post-C1 guard, not copy wholesale |
 | `empowered-saved-record` filename | Salvage lives inside #623 `empowered-technique-payload.ts:219+`; split to `empowered-saved-record.ts` in B |
-| Character sheet EN spend at 0 | Today dash `library-entity-rows.test.ts:69-76`; **uncertain** whether spend control should show 1 EN after A — confirm in PR A review |
-| Stop writing `totals` | **Recommend yes** after B+A; no in-repo reader left except contract/type; **uncertain** if VTT/export reads JSON outside repo (grep found none) |
-| TP display | **OPEN QUESTION** — see §1 list |
+| Character sheet EN spend at 0 | After A: spend control shows **1 EN** (no dash) — update `library-entity-rows.test.ts:69-76` |
+| Stop writing `totals` | **Yes** after B; no in-repo display reader; **uncertain** only for out-of-repo JSON consumers (none in grep) |
 | Stack merge order | B → A → C1 → C2 → C3 |
 
 ---
 
 ## Plan exit (AGENTS.md)
 
-Task → **Plan** with this file linked → Critic approves → **Plan approved** (high-risk: Kadin product OK on EN rule change in PR A) → implementation one PR per row above.
+Task → **Plan** with this file linked → Critic approves → **Plan approved** (high-risk: Kadin product OK on EN rule change in PR A; TP display = Critic ruling, no second product OK) → implementation one PR per row above.
