@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
 import { empoweredLibraryRecordToFormState } from '@/app/(main)/empowered-technique-creator/empowered-technique-bootstrap';
+import { buildEmpoweredTechniqueSelectableItems } from '@/app/(main)/creature-creator/creature-creator-library-selectables';
+import { buildEmpoweredPowerSelectableItem } from '@/hooks/add-library-item/build-empowered-selectable-item';
 import { PART_IDS } from '@/lib/id-constants';
+import { enrichTechniques } from '@/lib/data-enrichment/enrich-techniques';
+import { bodyToColumnar, rowToItem, toDbRow } from '@/lib/library-columnar';
+import { buildOfficialTechniqueRows } from '@/lib/library/official-technique-list';
+import type { LibraryTechnique } from '@/types/library';
 import {
   buildEmpoweredTechniqueCostPayloads,
   buildEmpoweredTechniqueSavePayload,
@@ -43,6 +49,13 @@ const powerParts: PowerPart[] = [
     name: 'Duration (Minute)',
     mechanic: true,
     base_en: 6,
+    base_tp: 1,
+  }),
+  powerPart({
+    id: String(PART_IDS.MAGIC_DAMAGE),
+    name: 'Magic Damage',
+    mechanic: true,
+    base_en: 3,
     base_tp: 1,
   }),
 ];
@@ -131,5 +144,147 @@ describe('empowered saved record round-trip', () => {
     expect(reread.totalEnergy).toBe(live.totalEnergy);
     expect(reread.totalTP).toBe(live.totalTP);
     expect(reread.totalEnergy).toBeGreaterThan(0);
+  });
+});
+
+/** POST body → columnar row → GET item, same path as the library API. */
+function loadEmpoweredColumn(body: Record<string, unknown>): Record<string, unknown> {
+  const { scalars, payload } = bodyToColumnar('empowered-techniques', body);
+  const dbRow = toDbRow({
+    id: 'column-mirror',
+    ...scalars,
+    payload,
+    created_at: '2026-05-16T00:00:00.000Z',
+    updated_at: '2026-05-16T00:00:00.000Z',
+  });
+  return rowToItem('empowered-techniques', dbRow, 'official');
+}
+
+describe('promoted damage and duration columns', () => {
+  const powerDamage = [{ amount: 1, size: 6, type: 'magic', applyDuration: false }];
+  const nestedDuration = {
+    type: 'minutes' as const,
+    value: 1,
+    applyDuration: false,
+    focus: true,
+    noHarm: false,
+    endsOnActivation: false,
+    sustain: 0,
+  };
+  const savedBody = {
+    name: 'Column Mirror',
+    description: 'Nested power damage only',
+    empoweredTechnique: true,
+    actionType: 'basic',
+    isReaction: false,
+    power: {
+      parts: [{ id: 1, name: 'Spark', op_1_lvl: 0, op_2_lvl: 0, op_3_lvl: 0 }],
+      mechanics: [],
+      damage: powerDamage,
+      range: { steps: 0 },
+      area: { type: 'none', level: 1, applyDuration: false },
+      duration: nestedDuration,
+    },
+    technique: { parts: [], additionalDamage: [] },
+  };
+
+  it('does not price the promoted power-damage column as technique damage', () => {
+    const loaded = loadEmpoweredColumn(savedBody);
+    const record = loaded as LibraryTechnique;
+    expect(loaded.damage).toEqual(powerDamage);
+    expect(loaded.duration).toMatchObject({ type: 'minutes', value: 1 });
+    expect((loaded.duration as { focus?: boolean }).focus).toBeUndefined();
+
+    const master = deriveEmpoweredTechniqueCostsFromSaved(savedBody, powerParts, techniqueParts);
+    const loadedCosts = deriveEmpoweredTechniqueCostsFromSaved(loaded, powerParts, techniqueParts);
+    const form = empoweredLibraryRecordToFormState(loaded, powerParts, techniqueParts);
+    expect(form).not.toBeNull();
+    if (!form) return;
+
+    expect(form.techniqueDamage).toEqual({ amount: 0, size: 6 });
+    expect(form.duration.focus).toBe(true);
+    expect(form.powerDamages).toEqual(powerDamage);
+    expect(loadedCosts.totalEnergy).toBe(master.totalEnergy);
+    expect(loadedCosts.totalTP).toBe(master.totalTP);
+
+    const official = buildOfficialTechniqueRows(
+      [record],
+      techniqueParts,
+      'empowered',
+      powerParts,
+    )[0];
+    const enriched = enrichTechniques(
+      [{ id: record.id, name: record.name }],
+      [record],
+      techniqueParts,
+      undefined,
+      powerParts,
+    )[0];
+    const selectable = buildEmpoweredPowerSelectableItem(record, {
+      powerPartsDb: powerParts,
+      techniquePartsDb: techniqueParts,
+    });
+    const creature = buildEmpoweredTechniqueSelectableItems(
+      [record],
+      powerParts,
+      techniqueParts,
+    )[0];
+    const source = (creature?.data as { sourceData?: { energy?: number; tp?: number } }).sourceData;
+    const energyColumn = selectable.columns?.find((column) => column.key === 'Energy');
+
+    expect(official?.energy).toBe(master.totalEnergy);
+    expect(official?.tp).toBe(master.totalTP);
+    expect(enriched?.cost).toBe(master.totalEnergy);
+    expect(enriched?.tp).toBe(master.totalTP);
+    expect(source?.energy).toBe(master.totalEnergy);
+    expect(source?.tp).toBe(master.totalTP);
+    expect(String(energyColumn?.value)).toBe(String(master.totalEnergy));
+
+    const built = buildEmpoweredTechniqueCostPayloads({
+      ...form,
+      powerParts,
+      techniqueParts,
+    });
+    const saved = buildEmpoweredTechniqueSavePayload({
+      ...form,
+      powerMechanicParts: built.powerMechanicParts,
+      techniqueDamageMechanicParts: built.techniqueDamageMechanicParts,
+      attackModePowerPart: built.attackModePowerPart,
+      attackModeTechniquePart: built.attackModeTechniquePart,
+    });
+    const technique = saved.data.technique as { additionalDamage?: unknown[] };
+    const power = saved.data.power as { duration?: { focus?: boolean }; damage?: unknown[] };
+    expect(technique.additionalDamage).toEqual([]);
+    expect(power.duration?.focus).toBe(true);
+    expect(power.damage).toEqual(powerDamage);
+
+    const resaved = loadEmpoweredColumn(saved.data);
+    const resavedCosts = deriveEmpoweredTechniqueCostsFromSaved(
+      resaved,
+      powerParts,
+      techniqueParts,
+    );
+    expect(resavedCosts.totalEnergy).toBe(master.totalEnergy);
+    expect(resavedCosts.totalTP).toBe(master.totalTP);
+    expect(master.totalEnergy).toBeGreaterThan(0);
+    expect(master.totalTP).toBeGreaterThan(0);
+  });
+
+  it('still keeps a top-level damage that is not the power-damage column', () => {
+    const loaded = loadEmpoweredColumn({
+      name: 'Distinct Top Damage',
+      empoweredTechnique: true,
+      actionType: 'basic',
+      damage: [{ amount: 1, size: 6 }],
+      power: {
+        parts: [],
+        damage: [],
+        range: { steps: 0 },
+        area: { type: 'none', level: 1, applyDuration: false },
+      },
+      technique: { parts: [], additionalDamage: [] },
+    });
+    const form = empoweredLibraryRecordToFormState(loaded, powerParts, techniqueParts);
+    expect(form?.techniqueDamage).toEqual({ amount: 1, size: 6 });
   });
 });
