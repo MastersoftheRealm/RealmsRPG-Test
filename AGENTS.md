@@ -117,7 +117,7 @@ QA signs off and moves the task here. Coding agents do not.
 
 #### Implementation priority order
 
-Kadin, 2026-12-03. When picking or sequencing work among otherwise-ready tasks, prefer this order before relying on ClickUp field priority alone:
+Kadin, 2026-12-03. When picking or sequencing work among otherwise-ready tasks, prefer this order before relying on ClickUp field priority alone. This order is for the coding agent choosing what to work on next; ClickUp priorities are not re-ranked to match it—the agent picking up the next task applies the order itself.
 
 1. Anything that makes AI-agent coding cleaner, more consistent, higher quality, and easier (docs, `AGENTS.md`, workflow).
 2. Simplifying the codebase: remove duplicates; improve consistency and unification; correct docs, the feature index, and reports (fix inconsistencies that would confuse an AI or a developer); drop unused or unneeded code, practices, tests, and dependencies.
