@@ -329,6 +329,39 @@ describe('mergeSheetRealtimePayload (TASK-747)', () => {
     ).toEqual(['bed-roll']);
   });
 
+  it('GUARD: relational cost on loaded rows does not spuriously dirty equipment after merge', () => {
+    const rowId = '10000000-0000-4000-8000-000000000001';
+    const saved = sheetCharacter({
+      equipment: {
+        weapons: [],
+        armor: [],
+        shields: [],
+        items: [
+          {
+            inventoryRowId: rowId,
+            id: 'health-potion',
+            name: 'Health Potion',
+            quantity: 1,
+            cost: 25,
+          },
+        ],
+      },
+    });
+    const baseline = cleanForSave(saved) as Record<string, unknown>;
+    const { character: next, nextBaseline } = mergeSheetRealtimePayload(
+      saved,
+      { notes: 'from-other-tab' },
+      baseline,
+      { updatedAt: 'T1' },
+    );
+    expect(next.notes).toBe('from-other-tab');
+    const dirty = pickDirtyCharacterFields(
+      cleanForSave(next) as Record<string, unknown>,
+      nextBaseline ?? baseline,
+    );
+    expect(dirty.equipment).toBeUndefined();
+  });
+
   it('returns the same character object when nothing non-resource changed', () => {
     const saved = sheetCharacter();
     const baseline = cleanForSave(saved) as Record<string, unknown>;

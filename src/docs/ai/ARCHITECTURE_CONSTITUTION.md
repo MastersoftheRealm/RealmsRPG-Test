@@ -49,7 +49,7 @@ Route Handlers return `{ error: string }` on failure (4xx/5xx). Log raw Supabase
 
 ## Reviewer verdict format
 
-`/audit` (`.cursor/commands/audit.md`) is the Critic that fills this block. `/remediate` (`.cursor/commands/remediate.md`) is the writer pass after **REQUEST CHANGES**. Who reviews, how deep, and the two-strike return to Root cause: `AGENTS.md` (In review). Do not copy the checklist into the command.
+`/audit` (`.cursor/commands/audit.md`) is the Critic that fills this block. `/remediate` (`.cursor/commands/remediate.md`) is the writer pass after **REQUEST CHANGES**. Who reviews, how deep, and the two-strike pause and Critic decision: `AGENTS.md` (In review). Do not copy the checklist into the command.
 
 ```
 ## Critic verdict: APPROVE | REQUEST CHANGES | HOLD FOR HUMAN
@@ -69,7 +69,7 @@ Question for human: (HOLD only, one clear decision for Kadin — product what)
 ```
 
 - **APPROVE:** all items pass or n/a, repro **run by the Critic**, independent session, **Head SHA** matches PR head, not an unaccepted PATCH, high-risk label and rollout satisfied when required. High risk alone is **not** HOLD. Post **`Realms Independent Critic`** via the **Realms Critic GitHub App** on that SHA.
-- **REQUEST CHANGES:** a checklist miss the writer can fix. The writer does not post the GitHub check. Failed plan reviews and failed PR reviews count together, and the count does not reset on a return to Root cause. On the second failure, and on each failure after a warning, the task returns to Root cause. No more coding until the Critic's answer is on the task, and the task must not loop silently (`AGENTS.md`, In review).
+- **REQUEST CHANGES:** a checklist miss the writer can fix. The writer does not post the GitHub check. Failed plan reviews and failed PR reviews count together, and the count does not reset across the two-strike pause. After the second failed review on the same task, work pauses until the Critic decides on the task: back to planning (root not found) or keep iterating (correct root, fixes left). On each failure after a warning, the Critic warns Kadin again. No more coding until the Critic's answer is on the task, and the task must not loop silently (`AGENTS.md`, In review).
 - **HOLD FOR HUMAN:** missing or conflicting rule, product decision, PATCH veto, writer session, stale SHA, missing plan, missing rollout matrix. A `high-risk` label that does not match the diff is an App check **failure**, not HOLD (`AGENTS.md`, In review).
 - **PATCH veto:** cannot APPROVE. A PATCH merges only if Kadin accepts it in his own PR comment (`AGENTS.md`, In review).
 

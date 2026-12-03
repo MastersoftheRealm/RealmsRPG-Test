@@ -82,14 +82,15 @@ describe('character-service inventory CAS save', () => {
           baseline.equipment.items[0] as Record<string, unknown>,
           'items',
         ),
-        item: {
+        item: expect.objectContaining({
           id: 'health-potion',
           name: 'Health Potion',
           quantity: 3,
           equipped: false,
-        },
+        }),
       },
     ]);
+    expect(body.inventoryPatch.ops[0]!.item).not.toHaveProperty('cost');
   });
 
   it('successful save applied includes inventoryPatch when equipment is dirty', async () => {
