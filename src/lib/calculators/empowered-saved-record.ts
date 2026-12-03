@@ -215,87 +215,40 @@ function asWeapon(value: unknown): EmpoweredSavedWeapon | null {
   return { id: row.id, name: row.name };
 }
 
-function damageRows(value: unknown): Record<string, unknown>[] {
-  if (Array.isArray(value)) {
-    return value.filter(
-      (row): row is Record<string, unknown> =>
-        Boolean(row) && typeof row === 'object' && !Array.isArray(row),
-    );
-  }
-  if (value && typeof value === 'object') return [value as Record<string, unknown>];
-  return [];
-}
-
-/**
- * `bodyToColumnar` writes the damage column from `body.damage ?? power.damage`.
- * `rowToItem` copies that column back onto top-level `damage`. When the save
- * had no top-level damage, the loaded value is a copy of `power.damage`.
- */
-function damageColumnMirrorsPower(top: unknown, powerDamage: unknown): boolean {
-  const left = damageRows(top);
-  const right = damageRows(powerDamage);
-  if (left.length === 0 || right.length === 0 || left.length !== right.length) return false;
-  return left.every((row, index) => {
-    const other = right[index];
-    if (!other) return false;
-    const keys = new Set([...Object.keys(row), ...Object.keys(other)]);
-    for (const key of keys) {
-      if (row[key] !== other[key]) return false;
-    }
-    return true;
-  });
-}
-
 function diceFrom(source: unknown): { amount: number; size: number } | undefined {
   if (!source || typeof source !== 'object' || Array.isArray(source)) return undefined;
   const row = source as { amount?: number | undefined; size?: number | undefined };
   return { amount: Number(row.amount ?? 0), size: Number(row.size ?? 6) };
 }
 
+/**
+ * `technique.additionalDamage` present (including `[]`) is the saved technique
+ * damage. `rowToItem` also copies the damage column onto top-level `damage`,
+ * and `bodyToColumnar` fills that column from `body.damage ?? power.damage`.
+ * That copy is not technique damage when the nested field was saved.
+ * Top-level `damage` is technique damage only when the nested field is absent.
+ */
 function readTechniqueDamage(
   raw: Record<string, unknown>,
-  power: Record<string, unknown>,
   technique: Record<string, unknown>,
 ): { amount: number; size: number } | undefined {
-  const additional = Array.isArray(technique.additionalDamage)
-    ? technique.additionalDamage[0]
-    : undefined;
-  if (additional && typeof additional === 'object' && !Array.isArray(additional)) {
-    return diceFrom(additional);
+  if (Array.isArray(technique.additionalDamage)) {
+    const additional = technique.additionalDamage[0];
+    if (additional && typeof additional === 'object' && !Array.isArray(additional)) {
+      return diceFrom(additional);
+    }
+    return undefined;
   }
-  if (damageColumnMirrorsPower(raw.damage, power.damage)) return undefined;
   const top = raw.damage;
   const topRow = Array.isArray(top) ? top[0] : top;
   return diceFrom(topRow);
-}
-
-/**
- * `bodyToColumnar` writes durationType/durationValue from `body.duration ?? power.duration`.
- * `rowToItem` copies those columns onto top-level `duration`. Matching type and value
- * means that copy, not a second duration. A top-level duration with no nested
- * `power.duration` is legacy and is kept.
- */
-function durationColumnMirrorsPower(
-  top: DurationConfig | null,
-  nested: DurationConfig | null,
-): boolean {
-  if (!top || !nested) return false;
-  return top.type === nested.type && (top.value ?? 0) === (nested.value ?? 0);
-}
-
-function legacyDuration(
-  nested: DurationConfig | null,
-  top: DurationConfig | null,
-): DurationConfig | null {
-  if (durationColumnMirrorsPower(top, nested)) return nested;
-  return nested ?? top;
 }
 
 export function resolveEmpoweredSavedRecord(item: unknown): ResolvedEmpoweredSavedRecord {
   const raw = asRecord(item);
   const power = asRecord(raw.power);
   const technique = asRecord(raw.technique);
-  const savedDuration = legacyDuration(asDuration(power.duration), asDuration(raw.duration));
+  const savedDuration = asDuration(power.duration) ?? asDuration(raw.duration);
   const weapon = asWeapon(power.addWeapon) ?? asWeapon(raw.weapon);
   const powerPartRows = partRows(power.parts);
   const powerMechanicRows = partRows(power.mechanics);
@@ -333,7 +286,7 @@ export function resolveEmpoweredSavedRecord(item: unknown): ResolvedEmpoweredSav
     range: asRange(power.range) ?? { steps: 0 },
     area: asArea(power.area) ?? DEFAULT_AREA,
     powerDamages: powerDamage.length > 0 ? powerDamage : DEFAULT_POWER_DAMAGE,
-    techniqueDamage: readTechniqueDamage(raw, power, technique),
+    techniqueDamage: readTechniqueDamage(raw, technique),
     powerPartRows,
     powerMechanicRows,
     techniquePartRows,

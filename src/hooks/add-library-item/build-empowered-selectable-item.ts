@@ -45,11 +45,8 @@ export function buildEmpoweredPowerSelectableItem(
     : [];
   const damageValue = formatPowerDamage(damageRows) || '-';
 
-  const shownEnergy = formatEnergyStat(display.energy);
-  const energyValue = shownEnergy === '—' ? '—' : String(shownEnergy);
-  const durationValue = formatDurationDisplay(
-    display.savedDuration ?? powerData.duration ?? raw.duration,
-  );
+  const energyValue = String(formatEnergyStat(display.energy));
+  const durationValue = formatDurationDisplay(display.savedDuration);
 
   const rangeSteps = (powerData.range as { steps?: number | undefined } | undefined)?.steps;
   const rangeStr =

@@ -1,21 +1,18 @@
+/** @vitest-environment happy-dom */
 import { describe, expect, it } from 'vitest';
+import { renderHook } from '@testing-library/react';
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
 import { empoweredLibraryRecordToFormState } from '@/app/(main)/empowered-technique-creator/empowered-technique-bootstrap';
+import { useEmpoweredTechniqueCostDerivation } from '@/app/(main)/empowered-technique-creator/empowered-technique-cost-derivation';
 import { buildEmpoweredTechniqueSelectableItems } from '@/app/(main)/creature-creator/creature-creator-library-selectables';
 import { buildEmpoweredPowerSelectableItem } from '@/hooks/add-library-item/build-empowered-selectable-item';
 import { PART_IDS } from '@/lib/id-constants';
+import { enrichCharacterData } from '@/lib/data-enrichment';
 import { enrichTechniques } from '@/lib/data-enrichment/enrich-techniques';
 import { buildOfficialTechniqueRows } from '@/lib/library/official-technique-list';
+import type { Character } from '@/types';
 import type { LibraryTechnique } from '@/types/library';
-import {
-  calculateEmpoweredTechniqueCosts,
-  type CalculateEmpoweredTechniqueCostsInput,
-} from './empowered-technique-calc';
-import { buildMechanicParts } from './mechanic-builder';
-import { findByIdOrName } from '@/lib/id-constants';
-import { pickCheaperEnPart, toEmpoweredAutoMechanicPart } from './empowered-overlap-parts';
-import type { PowerPartPayload } from './power-calc';
-import type { TechniquePartPayload } from './technique-calc';
+import type { AttackMode } from '@/lib/attack-mode';
 
 function powerPart(partial: Partial<PowerPart> & Pick<PowerPart, 'id' | 'name'>): PowerPart {
   return {
@@ -103,134 +100,44 @@ function legacyRow(totals?: { energy: number; trainingPoints: number }): Library
   } as LibraryTechnique;
 }
 
-function creatorCostsFromLoadedForm(record: LibraryTechnique) {
+/**
+ * Hand total for `legacyRow()`, not a second copy of the payload builder.
+ * Spark 4 EN / 1 TP. Duration (Minute) at 1 minute is option level 0: 6 EN / 1 TP.
+ * Strike 3 EN / 2 TP. Additional Damage 1d6 is option level floor((6−4)/2) = 1:
+ * 2 + 1×1 = 3 EN / 0 TP. Weapon mode adds nothing because this fixture has no
+ * Add Weapon part. 4+6+3+3 = 16 EN. 1+1+2 = 4 TP.
+ */
+const LEGACY_ENERGY = 16;
+const LEGACY_TP = 4;
+/** Same row with attack mode none: No Attack base_en −2. 16−2 = 14 EN. TP unchanged. */
+const NO_ATTACK_ENERGY = 14;
+
+function hookCosts(record: LibraryTechnique, attackMode?: AttackMode) {
   const form = empoweredLibraryRecordToFormState(record, powerParts, techniqueParts);
   if (!form) throw new Error('expected an empowered form');
-
-  const powerMechanicParts = buildMechanicParts({
-    creatorType: 'power',
-    partsDb: powerParts,
-    action: { type: form.actionType, isReaction: form.isReaction },
-    powerDamage: form.powerDamages.map((damage) => ({
-      type: damage.type,
-      diceAmount: damage.amount,
-      dieSize: damage.size,
-      applyDuration: damage.applyDuration ?? false,
-    })),
-    range: { steps: form.range.steps },
-    area:
-      form.area.type !== 'none'
-        ? {
-            type: form.area.type,
-            level: form.area.level,
-            applyDuration: form.area.applyDuration ?? false,
-          }
-        : undefined,
-    duration:
-      form.duration.type !== 'instant'
-        ? {
-            type: form.duration.type,
-            value: form.duration.value,
-            applyDuration: form.duration.applyDuration ?? false,
-            focus: form.duration.focus,
-            noHarm: form.duration.noHarm,
-            endsOnActivation: form.duration.endsOnActivation,
-            sustain: form.duration.sustain,
-          }
-        : undefined,
-  });
-  const techniqueDamageMechanicParts = buildMechanicParts({
-    creatorType: 'technique',
-    partsDb: techniqueParts,
-    techniqueDamage:
-      form.techniqueDamage.amount > 0
-        ? { diceAmount: form.techniqueDamage.amount, dieSize: form.techniqueDamage.size }
-        : undefined,
-  });
-
-  let attackModePowerPart: PowerPartPayload | null = null;
-  let attackModeTechniquePart: ReturnType<typeof toEmpoweredAutoMechanicPart> | null = null;
-  if (form.attackMode === 'weapon') {
-    const powerWeapon = findByIdOrName(powerParts, {
-      id: PART_IDS.ADD_WEAPON_TO_POWER,
-      name: 'Add Weapon to Power',
-    });
-    const techniqueWeapon = findByIdOrName(techniqueParts, {
-      id: PART_IDS.ADD_WEAPON_TO_TECHNIQUE,
-      name: 'Add Weapon to Technique',
-    });
-    const picked = pickCheaperEnPart([
-      powerWeapon ? { side: 'power' as const, part: powerWeapon } : null,
-      techniqueWeapon ? { side: 'technique' as const, part: techniqueWeapon } : null,
-    ]);
-    if (picked) {
-      const row = toEmpoweredAutoMechanicPart(picked.part);
-      if (picked.side === 'power') attackModePowerPart = row;
-      else attackModeTechniquePart = row;
-    }
-  } else if (form.attackMode === 'none') {
-    const none = findByIdOrName(techniqueParts, { id: PART_IDS.NO_ATTACK, name: 'No Attack' });
-    if (none?.mechanic) attackModeTechniquePart = toEmpoweredAutoMechanicPart(none);
-  }
-
-  const input: CalculateEmpoweredTechniqueCostsInput = {
-    powerPartsPayload: [
-      ...form.selectedPowerParts.map((selected) => ({
-        part: selected.part,
-        op_1_lvl: selected.op_1_lvl,
-        op_2_lvl: selected.op_2_lvl,
-        op_3_lvl: selected.op_3_lvl,
-        applyDuration: selected.applyDuration,
-      })),
-      ...form.selectedPowerAdvancedParts.map((selected) => ({
-        part: selected.part,
-        op_1_lvl: selected.op_1_lvl,
-        op_2_lvl: selected.op_2_lvl,
-        op_3_lvl: selected.op_3_lvl,
-        applyDuration: selected.applyDuration,
-      })),
-      ...powerMechanicParts,
-      ...(attackModePowerPart ? [attackModePowerPart] : []),
-    ],
-    techniquePartsPayload: [
-      ...form.selectedTechniqueParts.map(
-        (selected): TechniquePartPayload => ({
-          part: selected.part,
-          id: Number(selected.part.id),
-          name: selected.part.name,
-          op_1_lvl: selected.op_1_lvl,
-          op_2_lvl: selected.op_2_lvl,
-          op_3_lvl: selected.op_3_lvl,
-        }),
-      ),
-      ...techniqueDamageMechanicParts.map((part) => ({
-        id: Number(part.id),
-        name: part.name,
-        op_1_lvl: part.op_1_lvl,
-        op_2_lvl: part.op_2_lvl,
-        op_3_lvl: part.op_3_lvl,
-      })),
-      ...(attackModeTechniquePart
-        ? [
-            {
-              id: Number(attackModeTechniquePart.id),
-              name: attackModeTechniquePart.name,
-              op_1_lvl: attackModeTechniquePart.op_1_lvl,
-              op_2_lvl: attackModeTechniquePart.op_2_lvl,
-              op_3_lvl: attackModeTechniquePart.op_3_lvl,
-            },
-          ]
-        : []),
-    ],
-    powerPartsDb: powerParts,
-    techniquePartsDb: techniqueParts,
-  };
-  return { form, costs: calculateEmpoweredTechniqueCosts(input) };
+  const { result } = renderHook(() =>
+    useEmpoweredTechniqueCostDerivation({
+      actionType: form.actionType,
+      isReaction: form.isReaction,
+      powerDamages: form.powerDamages,
+      techniqueDamage: form.techniqueDamage,
+      range: form.range,
+      area: form.area,
+      duration: form.duration,
+      attackMode: attackMode ?? form.attackMode,
+      selectedPowerParts: form.selectedPowerParts,
+      selectedPowerAdvancedParts: form.selectedPowerAdvancedParts,
+      selectedTechniqueParts: form.selectedTechniqueParts,
+      powerParts,
+      techniqueParts,
+    }),
+  );
+  return { form, costs: result.current.costs };
 }
 
 describe('empowered legacy top-level fields — bootstrap and readers', () => {
   it('loads top-level duration, parts, damage, and weapon into the creator form', () => {
-    const { form } = creatorCostsFromLoadedForm(legacyRow());
+    const { form } = hookCosts(legacyRow());
     expect(form.duration.type).toBe('minutes');
     expect(form.selectedTechniqueParts[0]?.part.id).toBe('2');
     expect(form.techniqueDamage).toEqual({ amount: 1, size: 6 });
@@ -241,7 +148,9 @@ describe('empowered legacy top-level fields — bootstrap and readers', () => {
 
   it('prices that row the same through bootstrap and each reader', () => {
     const record = legacyRow();
-    const { costs } = creatorCostsFromLoadedForm(record);
+    const { costs } = hookCosts(record);
+    expect(costs.totalEnergy).toBe(LEGACY_ENERGY);
+    expect(costs.totalTP).toBe(LEGACY_TP);
     const official = buildOfficialTechniqueRows(
       [record],
       techniqueParts,
@@ -282,7 +191,7 @@ describe('empowered legacy top-level fields — bootstrap and readers', () => {
   });
 
   it('does not prefer stored totals over the recomputed cost', () => {
-    const plain = creatorCostsFromLoadedForm(legacyRow());
+    const plain = hookCosts(legacyRow());
     const stored = legacyRow({ energy: 999, trainingPoints: 888 });
     const official = buildOfficialTechniqueRows(
       [stored],
@@ -319,5 +228,31 @@ describe('empowered legacy top-level fields — bootstrap and readers', () => {
     expect(source?.tp).toBe(plain.costs.totalTP);
     expect(String(energyColumn?.value)).toBe(String(plain.costs.totalEnergy));
     expect(String(energyColumn?.value)).not.toBe('999');
+  });
+
+  it('prices the No Attack part when attack mode is none', () => {
+    const { costs } = hookCosts(legacyRow(), 'none');
+    expect(costs.totalEnergy).toBe(NO_ATTACK_ENERGY);
+    expect(costs.totalTP).toBe(LEGACY_TP);
+    expect(costs.totalEnergy).not.toBe(LEGACY_ENERGY);
+  });
+
+  it('passes power parts through character enrichment', () => {
+    const record = legacyRow();
+    const character = {
+      techniques: [{ id: record.id, name: record.name }],
+      equipment: {},
+    } as unknown as Character;
+    const enriched = enrichCharacterData(
+      character,
+      [],
+      [record],
+      [],
+      undefined,
+      powerParts,
+      techniqueParts,
+    );
+    expect(enriched.techniques[0]?.cost).toBe(LEGACY_ENERGY);
+    expect(enriched.techniques[0]?.tp).toBe(LEGACY_TP);
   });
 });

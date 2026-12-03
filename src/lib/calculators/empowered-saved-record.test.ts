@@ -269,22 +269,4 @@ describe('promoted damage and duration columns', () => {
     expect(master.totalEnergy).toBeGreaterThan(0);
     expect(master.totalTP).toBeGreaterThan(0);
   });
-
-  it('still keeps a top-level damage that is not the power-damage column', () => {
-    const loaded = loadEmpoweredColumn({
-      name: 'Distinct Top Damage',
-      empoweredTechnique: true,
-      actionType: 'basic',
-      damage: [{ amount: 1, size: 6 }],
-      power: {
-        parts: [],
-        damage: [],
-        range: { steps: 0 },
-        area: { type: 'none', level: 1, applyDuration: false },
-      },
-      technique: { parts: [], additionalDamage: [] },
-    });
-    const form = empoweredLibraryRecordToFormState(loaded, powerParts, techniqueParts);
-    expect(form?.techniqueDamage).toEqual({ amount: 1, size: 6 });
-  });
 });
