@@ -8,9 +8,14 @@ import type { PowerPart, TechniquePart } from '@/hooks';
 import type { AreaConfig, DurationConfig } from '@/lib/calculators';
 import { CREATOR_CACHE_KEYS } from '@/lib/game/creator-constants';
 import { readNewCreatorDraftCache } from '@/lib/game/creator-cache';
-import { deriveEmpoweredAttackMode, normalizeAttackMode, type AttackMode } from '@/lib/attack-mode';
+import { normalizeAttackMode, type AttackMode } from '@/lib/attack-mode';
 import { normalizeTargetedDefenses } from '@/lib/game/targeted-defenses';
-import { findByIdOrName } from '@/lib/id-constants';
+import {
+  mapSavedEmpoweredPowerPartRows,
+  mapSavedEmpoweredTechniquePartRows,
+  resolveEmpoweredSavedRecord,
+  type EmpoweredSavedWeapon,
+} from '@/lib/calculators/empowered-saved-record';
 
 export const EMPOWERED_TECHNIQUE_CREATOR_CACHE_KEY = CREATOR_CACHE_KEYS.EMPOWERED_TECHNIQUE;
 
@@ -99,6 +104,8 @@ export interface EmpoweredTechniqueFormState {
   imageId: string | null;
   imageUrl: string | null;
   targetedDefenses: string[];
+  /** Legacy tied weapon. Kept so the next save does not drop a top-level or nested weapon. */
+  addWeapon: EmpoweredSavedWeapon | null;
 }
 
 export type EmpoweredLibraryRecord = {
@@ -199,73 +206,8 @@ function emptyEmpoweredTechniqueFormState(): EmpoweredTechniqueFormState {
     imageId: null,
     imageUrl: null,
     targetedDefenses: [],
+    addWeapon: null,
   };
-}
-
-function mapPowerRows(
-  rows: Array<{
-    partId?: string | number | undefined;
-    id?: string | number | undefined;
-    name?: string | undefined;
-    op_1_lvl?: number | undefined;
-    op_2_lvl?: number | undefined;
-    op_3_lvl?: number | undefined;
-    applyDuration?: boolean | undefined;
-    selectedCategory?: string | undefined;
-  }>,
-  powerParts: PowerPart[],
-  matchByName: boolean,
-): SelectedPowerPart[] {
-  return rows
-    .map((row) => {
-      const key = row.partId ?? row.id;
-      const part = powerParts.find(
-        (dbPart) => String(dbPart.id) === String(key) || (matchByName && dbPart.name === row.name),
-      );
-      if (!part) return null;
-      return {
-        part,
-        op_1_lvl: row.op_1_lvl || 0,
-        op_2_lvl: row.op_2_lvl || 0,
-        op_3_lvl: row.op_3_lvl || 0,
-        applyDuration: row.applyDuration || false,
-        selectedCategory: row.selectedCategory ?? (part.category || 'any'),
-      } satisfies SelectedPowerPart;
-    })
-    .filter((row): row is SelectedPowerPart => row !== null);
-}
-
-function mapTechniqueRows(
-  rows: Array<{
-    partId?: string | number | undefined;
-    id?: string | number | undefined;
-    name?: string | undefined;
-    op_1_lvl?: number | undefined;
-    op_2_lvl?: number | undefined;
-    op_3_lvl?: number | undefined;
-    selectedCategory?: string | undefined;
-  }>,
-  techniqueParts: TechniquePart[],
-  matchByName: boolean,
-): SelectedTechniquePart[] {
-  return rows
-    .map((row) => {
-      const key = row.partId ?? row.id;
-      // Id first. A repeated technique-part name must not replace the saved id (86e3jpq36).
-      const part = findByIdOrName(
-        techniqueParts,
-        matchByName ? { id: key, name: row.name } : { id: key },
-      );
-      if (!part) return null;
-      return {
-        part,
-        op_1_lvl: row.op_1_lvl || 0,
-        op_2_lvl: row.op_2_lvl || 0,
-        op_3_lvl: row.op_3_lvl || 0,
-        selectedCategory: row.selectedCategory ?? (part.category || 'any'),
-      } satisfies SelectedTechniquePart;
-    })
-    .filter((row): row is SelectedTechniquePart => row !== null);
 }
 
 function restoreEmpoweredTechniqueFromCache(
@@ -290,13 +232,17 @@ function restoreEmpoweredTechniqueFromCache(
     area: parsed.area || base.area,
     duration: parsed.duration || base.duration,
     attackMode: normalizeAttackMode(parsed.attackMode) ?? 'none',
-    selectedPowerParts: mapPowerRows(parsed.selectedPowerParts || [], powerParts, false),
-    selectedPowerAdvancedParts: mapPowerRows(
+    selectedPowerParts: mapSavedEmpoweredPowerPartRows(
+      parsed.selectedPowerParts || [],
+      powerParts,
+      false,
+    ),
+    selectedPowerAdvancedParts: mapSavedEmpoweredPowerPartRows(
       parsed.selectedPowerAdvancedParts || [],
       powerParts,
       false,
     ),
-    selectedTechniqueParts: mapTechniqueRows(
+    selectedTechniqueParts: mapSavedEmpoweredTechniquePartRows(
       parsed.selectedTechniqueParts || [],
       techniqueParts,
       false,
@@ -304,6 +250,7 @@ function restoreEmpoweredTechniqueFromCache(
     imageId: parsed.imageId ?? null,
     imageUrl: parsed.imageUrl ?? null,
     targetedDefenses: normalizeTargetedDefenses(parsed.targetedDefenses),
+    addWeapon: null,
   };
 }
 
@@ -316,45 +263,34 @@ export function empoweredLibraryRecordToFormState(
   const data = doc as EmpoweredLibraryRecord;
   if (!data.empoweredTechnique) return null;
 
-  const base = emptyEmpoweredTechniqueFormState();
-
-  const addWeaponPowerPart = data.power?.addWeaponPowerPart;
-  const attackMode = deriveEmpoweredAttackMode({
-    attackMode: data.attackMode,
-    parts: [
-      ...(data.power?.parts ?? []),
-      ...(data.power?.mechanics ?? []),
-      ...(data.power?.autoMechanics ?? []),
-      ...(addWeaponPowerPart ? [addWeaponPowerPart] : []),
-      ...(data.technique?.parts ?? []),
-      ...(data.technique?.autoMechanics ?? []),
-    ],
-    weapon: data.power?.addWeapon ?? null,
-  });
-
-  const additionalDamage = data.technique?.additionalDamage?.[0];
+  const resolved = resolveEmpoweredSavedRecord(doc);
 
   return {
     name: data.name || '',
     description: data.description || '',
-    actionType: data.actionType || 'basic',
-    isReaction: Boolean(data.isReaction),
-    powerDamages:
-      data.power?.damage && data.power.damage.length > 0 ? data.power.damage : base.powerDamages,
-    techniqueDamage: {
-      amount: additionalDamage?.amount ?? 0,
-      size: additionalDamage?.size ?? 6,
-    },
-    range: data.power?.range || base.range,
-    area: data.power?.area || base.area,
-    duration: data.power?.duration || base.duration,
-    attackMode,
-    selectedPowerParts: mapPowerRows(data.power?.parts || [], powerParts, true),
-    selectedPowerAdvancedParts: mapPowerRows(data.power?.mechanics || [], powerParts, true),
-    selectedTechniqueParts: mapTechniqueRows(data.technique?.parts || [], techniqueParts, true),
+    actionType: resolved.actionType,
+    isReaction: resolved.isReaction,
+    powerDamages: resolved.powerDamages,
+    techniqueDamage: resolved.techniqueDamage ?? { amount: 0, size: 6 },
+    range: resolved.range,
+    area: resolved.area,
+    duration: resolved.duration,
+    attackMode: resolved.attackMode,
+    selectedPowerParts: mapSavedEmpoweredPowerPartRows(resolved.powerPartRows, powerParts, true),
+    selectedPowerAdvancedParts: mapSavedEmpoweredPowerPartRows(
+      resolved.powerMechanicRows,
+      powerParts,
+      true,
+    ),
+    selectedTechniqueParts: mapSavedEmpoweredTechniquePartRows(
+      resolved.techniquePartRows,
+      techniqueParts,
+      true,
+    ),
     imageId: data.imageId ?? data.image_id ?? null,
     imageUrl: data.imageUrl ?? data.image_url ?? null,
     targetedDefenses: normalizeTargetedDefenses(data.targetedDefenses),
+    addWeapon: resolved.weapon,
   };
 }
 

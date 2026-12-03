@@ -1,7 +1,8 @@
 import type { CharacterTechnique } from '@/types';
 import type { UserTechnique } from '@/hooks/use-user-library';
-import type { TechniquePart } from '@/hooks/codex-types';
+import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
 import { deriveTechniqueDisplay } from '@/lib/calculators';
+import { deriveEmpoweredTechniqueDisplay } from '@/lib/library/empowered-technique-display';
 import { dedupeEntityRefs, dedupeSavedParts } from '@/lib/game/dedupe-saved-parts';
 import type { EnrichedTechnique } from './types';
 import { findInLibrary } from './find-in-library';
@@ -15,6 +16,7 @@ export function enrichTechniques(
   userTechniqueLibrary: UserTechnique[],
   techniquePartsDb: TechniquePart[] = [],
   publicTechniqueLibrary?: UserTechnique[],
+  powerPartsDb: PowerPart[] = [],
 ): EnrichedTechnique[] {
   if (!characterTechniques || characterTechniques.length === 0) return [];
 
@@ -32,13 +34,9 @@ export function enrichTechniques(
         libraryItem.empoweredTechnique === true ||
         libraryItem.empowered_technique === true ||
         (libraryItem.power != null && libraryItem.technique != null);
-      const empoweredTotals = libraryItem.totals;
-      const empoweredEnergy =
-        typeof empoweredTotals?.energy === 'number' ? empoweredTotals.energy : undefined;
-      const empoweredTP =
-        typeof empoweredTotals?.trainingPoints === 'number'
-          ? empoweredTotals.trainingPoints
-          : undefined;
+      const empoweredDisplay = isEmpowered
+        ? deriveEmpoweredTechniqueDisplay(libraryItem, powerPartsDb, techniquePartsDb)
+        : null;
       // Extract first damage object if damage is an array
       const damageObj =
         Array.isArray(libraryItem.damage) && libraryItem.damage.length > 0
@@ -72,8 +70,8 @@ export function enrichTechniques(
         })),
         libraryItem,
         // Calculated display fields from deriveTechniqueDisplay
-        cost: isEmpowered ? (empoweredEnergy ?? displayData.energy) : displayData.energy,
-        tp: isEmpowered ? (empoweredTP ?? displayData.tp) : displayData.tp,
+        cost: empoweredDisplay ? empoweredDisplay.energy : displayData.energy,
+        tp: empoweredDisplay ? empoweredDisplay.tp : displayData.tp,
         actionType: displayData.actionType,
         weaponName: displayData.weaponName,
         damageStr: displayData.damageStr,

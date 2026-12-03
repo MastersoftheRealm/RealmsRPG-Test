@@ -18,6 +18,18 @@ describe('library-persisted-contract', () => {
     expect(unknownPersistedLibraryKeys('powers', { injected: true })).toEqual(['injected']);
   });
 
+  it('accepts an empowered technique body that omits totals', () => {
+    const body = {
+      name: 'Arc',
+      empoweredTechnique: true,
+      actionType: 'basic',
+      power: { parts: [], damage: [], duration: { type: 'instant', value: 1 } },
+      technique: { parts: [], additionalDamage: [] },
+    };
+    expect(unknownPersistedLibraryKeys('empowered-techniques', body)).toEqual([]);
+    expect(persistedLibraryBodyShapeError('empowered-techniques', body)).toBeNull();
+  });
+
   it('allows empowered totals and shield hasShieldDamage', () => {
     expect(
       unknownPersistedLibraryKeys('empowered-techniques', {
