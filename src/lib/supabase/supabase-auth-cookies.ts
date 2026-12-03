@@ -11,7 +11,7 @@ import {
   readRememberSessionPreference,
 } from '@/lib/auth/session-persistence';
 
-export type SupabaseCookieStore = {
+type SupabaseCookieStore = {
   getAll(): { name: string; value: string }[];
   set(name: string, value: string, options?: CookieOptions): void;
 };
@@ -56,7 +56,7 @@ export function setAuthRememberSessionPreference(
   );
 }
 
-export type PendingSupabaseCookieWrite = {
+type PendingSupabaseCookieWrite = {
   name: string;
   value: string;
   options?: CookieOptions | undefined;

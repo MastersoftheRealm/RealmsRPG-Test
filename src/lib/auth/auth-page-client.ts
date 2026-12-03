@@ -50,7 +50,7 @@ export async function signInWithGoogleOAuth(
   return data.url;
 }
 
-export type ResendConfirmationResult = { success: true } | { success: false; error: string };
+type ResendConfirmationResult = { success: true } | { success: false; error: string };
 
 export async function resendAuthSignupConfirmation(
   resendAction: (email: string, redirectPath: string) => Promise<ResendConfirmationResult>,

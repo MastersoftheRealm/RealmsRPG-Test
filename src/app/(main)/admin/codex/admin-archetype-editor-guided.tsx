@@ -10,7 +10,7 @@ import {
 import { PathQuantityRow } from './admin-archetype-path-rows';
 import type { AdminArchetypeEditorProps } from './admin-archetype-editor-config';
 
-export type AdminArchetypeEditorGuidedProps = Pick<
+type AdminArchetypeEditorGuidedProps = Pick<
   AdminArchetypeEditorProps,
   'form' | 'setForm' | 'equipmentOptions'
 >;

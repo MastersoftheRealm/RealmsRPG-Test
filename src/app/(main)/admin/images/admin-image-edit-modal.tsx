@@ -17,7 +17,7 @@ import {
 
 const CATEGORY_OPTIONS = REALMS_IMAGE_CATEGORY_OPTIONS;
 
-export interface AdminImageEditModalProps {
+interface AdminImageEditModalProps {
   isOpen: boolean;
   image: RealmsImage | null;
   onClose: () => void;

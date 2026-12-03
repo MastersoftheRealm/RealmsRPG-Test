@@ -18,7 +18,7 @@ const REFERENCES_SHOWN = 8;
 type BlockedDelete = { id: string; references: string[] };
 type PendingConfirm = { id: string; name: string };
 
-export type AdminCodexDelete = {
+type AdminCodexDelete = {
   deleting: boolean;
   blocked: BlockedDelete | null;
   pendingConfirm: PendingConfirm | null;

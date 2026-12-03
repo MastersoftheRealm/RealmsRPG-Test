@@ -11,7 +11,7 @@ import {
   CREATOR_NAME_TOO_LONG_MESSAGE,
 } from '@/lib/creator/creator-text-limits';
 
-export type PrivateLibraryNameSave =
+type PrivateLibraryNameSave =
   | { kind: 'create' }
   | { kind: 'update'; id: string }
   | { kind: 'confirm-replace'; id: string; matchCount: number };

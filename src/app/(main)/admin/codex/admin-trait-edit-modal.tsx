@@ -21,7 +21,7 @@ import {
 
 const CHOICE_TRAIT_GRID = '1.5fr 0.6fr 0.6fr';
 
-export type AdminTraitEditModalProps = {
+type AdminTraitEditModalProps = {
   isOpen: boolean;
   onClose: () => void;
   title: string;
@@ -233,7 +233,7 @@ export function AdminTraitEditModal({
   );
 }
 
-export type AdminTraitCreateModalProps = {
+type AdminTraitCreateModalProps = {
   isOpen: boolean;
   onClose: () => void;
   form: { name: string; description: string };

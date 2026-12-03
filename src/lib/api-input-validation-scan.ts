@@ -124,7 +124,7 @@ function hasAnyInputMarker(chunk: string): boolean {
   return API_INPUT_VALIDATION_MARKERS.some((marker) => hasMarker(chunk, marker));
 }
 
-export type InputValidationGap = string;
+type InputValidationGap = string;
 
 export function collectInputValidationGaps(
   options: {

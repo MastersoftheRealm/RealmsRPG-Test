@@ -42,7 +42,7 @@ export type AdminCodexSourceMembershipTarget = {
   expectedUpdatedAt?: string | null | undefined;
 };
 
-export type AdminCodexSourceMembershipResult = {
+type AdminCodexSourceMembershipResult = {
   success: boolean;
   updatedCount: number;
   error?: string | undefined;

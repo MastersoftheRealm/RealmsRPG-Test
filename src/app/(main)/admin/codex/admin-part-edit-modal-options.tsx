@@ -5,7 +5,7 @@ import { Button, Input } from '@/components/ui';
 import { Plus, X } from 'lucide-react';
 import { optionEnToPercent, percentToOptionEn, type PartFormState } from './admin-part-form';
 
-export type AdminPartEditModalOptionsProps = {
+type AdminPartEditModalOptionsProps = {
   form: PartFormState;
   setForm: Dispatch<SetStateAction<PartFormState>>;
   optionSlotCount: number;
