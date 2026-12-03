@@ -75,11 +75,6 @@ export interface PowerEnergyAnalysis {
   hasDurationParts: boolean;
   energyRaw: number;
   totalEnergy: number;
-  /**
-   * True when a flat contribution is above 0. Percentages, duration multipliers,
-   * 0 EN parts, and reductions alone do not count. The 1 EN floor reads this.
-   */
-  hasPositiveEnergy: boolean;
 }
 
 export interface PowerCostResult {
@@ -92,8 +87,6 @@ export interface PowerCostResult {
   tpRaw: number;
   tpSources: string[];
   energyRaw: number;
-  /** True when a flat contribution is above 0. The 1 EN floor reads this. */
-  hasPositiveEnergy: boolean;
 }
 
 export interface PowerDisplayData {
@@ -156,11 +149,6 @@ export function finalizePowerEnergy(raw: number): number {
   return Math.max(1, Math.ceil(raw - 1e-9));
 }
 
-/** Sidebar / column energy after finalizePowerEnergy. */
-export function formatEnergyStat(energy: number): number {
-  return energy;
-}
-
 // =============================================================================
 // Core Cost Calculator
 // =============================================================================
@@ -179,8 +167,6 @@ export function analyzePowerEnergy(
   let perc_dur = 1;
   let dur_all = 1;
   let hasDurationParts = false;
-  let positiveEnergy = 0;
-  let hasAttackPotencyIncreaseFloor = false;
   const lines: PowerEnergyLine[] = [];
 
   partsPayload.forEach((pl) => {
@@ -202,16 +188,9 @@ export function analyzePowerEnergy(
       kind = 'percentage';
       perc_all *= energyContribution;
       if (applyToDuration) perc_dur *= energyContribution;
-      if (
-        energyContribution > 1 + 1e-9 &&
-        (def.name === 'Attack / Potency Increase' || String(def.id) === '79')
-      ) {
-        hasAttackPotencyIncreaseFloor = true;
-      }
     } else {
       flat_normal += energyContribution;
       if (applyToDuration) flat_duration += energyContribution;
-      if (energyContribution > 1e-9) positiveEnergy += energyContribution;
     }
 
     lines.push({
@@ -229,7 +208,6 @@ export function analyzePowerEnergy(
 
   const energyRaw =
     flat_normal * perc_all + (dur_all + 1) * flat_duration * perc_dur - flat_duration * perc_dur;
-  const hasPositiveEnergy = positiveEnergy > 1e-9 || hasAttackPotencyIncreaseFloor;
   const totalEnergy = finalizePowerEnergy(energyRaw);
 
   return {
@@ -242,7 +220,6 @@ export function analyzePowerEnergy(
     hasDurationParts,
     energyRaw,
     totalEnergy,
-    hasPositiveEnergy,
   };
 }
 
@@ -286,7 +263,6 @@ export function calculatePowerCosts(
 
   return {
     totalEnergy: energy.totalEnergy,
-    hasPositiveEnergy: energy.hasPositiveEnergy,
     totalTP,
     tpRaw,
     tpSources,

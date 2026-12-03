@@ -550,11 +550,6 @@ function rawEnergyOf(doc: PowerDocument, partsDb: PowerPart[]): number {
   return calculatePowerCosts(buildPowerPartsPayloadForCost(doc, partsDb), partsDb).energyRaw;
 }
 
-/** One round-up at the end, with the universal 1 EN floor (Kadin, Dec 3, 2026). */
-function finalizeCompositionEnergy(raw: number): number {
-  return finalizePowerEnergy(raw);
-}
-
 /** Ceil a non-negative piece contribution for display; 0 extra stays 0 (the 1 EN floor is on the total). */
 function publishContribution(raw: number): number {
   return Math.max(0, Math.ceil(raw - 1e-9));
@@ -916,7 +911,7 @@ export function resolvePowerComposition(
     const variantRaw = sharedRaw + energyRaw;
     const energy =
       structure === 'choice'
-        ? finalizeCompositionEnergy(variantRaw)
+        ? finalizePowerEnergy(variantRaw)
         : structure === 'modify'
           ? publishContribution(energyRaw)
           : structure === 'randomize'
@@ -995,8 +990,8 @@ export function resolvePowerComposition(
     };
   }
 
-  const energyBeforeReverse = finalizeCompositionEnergy(structureEnergy);
-  const energy = finalizeCompositionEnergy(structureEnergy - (reverse?.discount ?? 0));
+  const energyBeforeReverse = finalizePowerEnergy(structureEnergy);
+  const energy = finalizePowerEnergy(structureEnergy - (reverse?.discount ?? 0));
 
   const pricedVariants =
     structure === 'randomize' ? variants.filter((v) => v.faces.length > 0) : variants;

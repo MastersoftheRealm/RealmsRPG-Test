@@ -28,7 +28,7 @@ import {
   AdvancedCalculationsPanel,
 } from '@/components/creator';
 import { LoadingState } from '@/components/ui';
-import { formatEnergyStat } from '@/lib/calculators';
+import { finalizePowerEnergy } from '@/lib/calculators';
 import { creatorMissingNameSaveDisabledReason } from '@/lib/creator/creator-missing-name-message';
 import { SourceFilter, sourceFilterSummary } from '@/components/patterns/filters/source-filter';
 import { EmpoweredTechniqueCreatorEditor } from './empowered-technique-creator-editor';
@@ -235,7 +235,7 @@ function EmpoweredTechniqueWorkspace({
           costStats={[
             {
               label: 'Energy Cost',
-              value: formatEnergyStat(ws.costs.totalEnergy),
+              value: finalizePowerEnergy(ws.costs.totalEnergy),
               icon: <Zap className="h-6 w-6" />,
               color: 'energy',
             },

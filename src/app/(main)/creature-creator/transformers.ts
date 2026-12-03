@@ -13,7 +13,7 @@ import type { CreatureFeat as CodexCreatureFeat, ItemProperty } from '@/hooks/co
 import type { PowerPart, TechniquePart } from '@/hooks';
 import {
   derivePowerDisplay,
-  formatEnergyStat,
+  finalizePowerEnergy,
   formatPowerDamage,
 } from '@/lib/calculators/power-calc';
 import { libraryItemToPowerDocument } from '@/lib/library-selectable-builders';
@@ -270,7 +270,7 @@ export function transformUserPowerToDisplayItem(
     : power.description;
 
   const stats: ItemStat[] = [
-    { label: 'Energy', value: formatEnergyStat(display.energy ?? 0) },
+    { label: 'Energy', value: finalizePowerEnergy(display.energy ?? 0) },
     { label: 'Action', value: display.actionType },
     { label: 'Damage', value: damageStr || '-' },
     { label: 'Area', value: display.area && display.area !== '-' ? display.area : '-' },
@@ -347,7 +347,7 @@ export function transformUserTechniqueToDisplayItem(
   );
 
   const stats: ItemStat[] = [
-    { label: 'Energy', value: formatEnergyStat(display.energy ?? 0) },
+    { label: 'Energy', value: finalizePowerEnergy(display.energy ?? 0) },
     { label: 'Action', value: display.actionType },
     { label: 'Attack', value: display.weaponName || '-' },
     { label: 'Training Pts', value: display.tp },

@@ -4,7 +4,7 @@ import {
   buildMechanicParts,
   calculatePowerCosts,
   derivePowerDisplay,
-  formatEnergyStat,
+  finalizePowerEnergy,
 } from '@/lib/calculators';
 import { loadRepoCodexParts } from '@/lib/calculators/power-composition.fixture';
 import { emptyPowerCreatorFormState } from './power-creator-bootstrap';
@@ -62,9 +62,8 @@ describe('default Add Part energy floor', () => {
     const costs = calculatePowerCosts(payload, partsDb);
     expect(costs.totalTP).toBe(2);
     expect(costs.energyRaw).toBe(0);
-    expect(costs.hasPositiveEnergy).toBe(true);
     expect(costs.totalEnergy).toBe(1);
-    expect(formatEnergyStat(costs.totalEnergy)).toBe(1);
+    expect(finalizePowerEnergy(costs.totalEnergy)).toBe(1);
 
     const saved = {
       name: 'Test',
@@ -76,7 +75,7 @@ describe('default Add Part energy floor', () => {
     expect(display.tp).toBe(2);
   });
 
-  it('other non-mechanic percentage parts alone still publish a dash', () => {
+  it('other non-mechanic percentage parts alone still publish 1 EN', () => {
     const partsDb = signedOutPowerPartsDb();
     const loneMultipliers = [
       'Personal Power Attack',
@@ -100,7 +99,7 @@ describe('default Add Part energy floor', () => {
         partsDb,
       );
       expect(costs.totalEnergy, name).toBe(1);
-      expect(formatEnergyStat(costs.totalEnergy), name).toBe(1);
+      expect(finalizePowerEnergy(costs.totalEnergy), name).toBe(1);
     }
   });
 });

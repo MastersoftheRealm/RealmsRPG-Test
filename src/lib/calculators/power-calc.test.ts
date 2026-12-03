@@ -10,7 +10,6 @@ import {
   derivePowerDisplay,
   deriveStructuredDuration,
   finalizePowerEnergy,
-  formatEnergyStat,
   formatPowerDamage,
 } from './power-calc';
 import { calculateTechniqueCosts } from './technique-calc';
@@ -640,9 +639,9 @@ describe('derivePowerDisplay', () => {
 });
 
 describe('finalizePowerEnergy', () => {
-  it('formatEnergyStat never returns an energy dash', () => {
-    expect(formatEnergyStat(0)).toBe(0);
-    expect(formatEnergyStat(1)).toBe(1);
+  it('floors saved or raw EN at 1 for display (no 0 EN column)', () => {
+    expect(finalizePowerEnergy(0)).toBe(1);
+    expect(finalizePowerEnergy(1)).toBe(1);
   });
 
   it('always publishes max(1, ceil(raw)) (Kadin, Dec 3, 2026)', () => {
@@ -706,7 +705,7 @@ describe('universal 1 EN floor (no energy dash)', () => {
 
   function expectMinOne(energy: number) {
     expect(energy).toBe(1);
-    expect(formatEnergyStat(energy)).toBe(1);
+    expect(finalizePowerEnergy(energy)).toBe(1);
   }
 
   it('publishes 1 EN for no parts, a 0 EN part, quick-only, duration-only, and No Attack only', () => {
@@ -794,9 +793,8 @@ describe('universal 1 EN floor (no energy dash)', () => {
       [spark, limit],
     );
     expect(reduced.energyRaw).toBeCloseTo(0.4);
-    expect(reduced.hasPositiveEnergy).toBe(true);
     expect(reduced.totalEnergy).toBe(1);
-    expect(formatEnergyStat(reduced.totalEnergy)).toBe(1);
+    expect(finalizePowerEnergy(reduced.totalEnergy)).toBe(1);
   });
 });
 

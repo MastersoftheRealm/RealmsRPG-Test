@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMechanicParts, calculatePowerCosts, formatEnergyStat } from '@/lib/calculators';
+import { buildMechanicParts, calculatePowerCosts, finalizePowerEnergy } from '@/lib/calculators';
 import { loadRepoCodexParts } from '@/lib/calculators/power-composition.fixture';
 import { emptyPowerCreatorFormState } from './power-creator-bootstrap';
 
@@ -32,6 +32,6 @@ describe('empty power creator energy display (86e3k01ja)', () => {
     const partsDb = loadRepoCodexParts();
     const costs = calculatePowerCosts(emptyCreatorPayload(partsDb), partsDb);
     expect(costs.totalEnergy).toBe(1);
-    expect(formatEnergyStat(costs.totalEnergy)).toBe(1);
+    expect(finalizePowerEnergy(costs.totalEnergy)).toBe(1);
   });
 });

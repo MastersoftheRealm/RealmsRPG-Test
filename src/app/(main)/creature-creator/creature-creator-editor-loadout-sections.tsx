@@ -5,7 +5,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { formatEnergyStat } from '@/lib/calculators';
+import { finalizePowerEnergy } from '@/lib/calculators';
 import {
   publishedTechniqueTrainingPoints,
   type TechniqueTrainingSnapshot,
@@ -31,14 +31,6 @@ import { creaturePowerRowKey } from '@/lib/game/creature-power-instances';
 import { creatureFeatRowsShowLevel } from './creature-trait-labels';
 import { storedFeatRowKey } from './creature-feat-utils';
 import { creatureCreatorOptionalSectionRemoveConfirm } from './creature-creator-remove-section-confirm-placeholder';
-
-/** Training Pts column value on creature loadout technique rows (uses `publishedTechniqueTrainingPoints`). */
-export function creatureLoadoutTechniqueTrainingPointsColumn(
-  tech: TechniqueTrainingSnapshot,
-  techniquePartsDb: Parameters<typeof publishedTechniqueTrainingPoints>[1],
-): number {
-  return publishedTechniqueTrainingPoints(tech, techniquePartsDb).tp;
-}
 
 const CREATURE_FEAT_LIST_GRID = '1.15fr 0.58fr 0.52fr 0.4fr';
 const CREATURE_FEAT_LIST_GRID_NO_LEVEL = '1.15fr 0.58fr 0.4fr';
@@ -286,7 +278,7 @@ export function CreatureCreatorEditorLoadoutSections({
                   columns={[
                     {
                       key: 'Energy',
-                      value: formatEnergyStat(power.energy ?? 0),
+                      value: finalizePowerEnergy(power.energy ?? 0),
                       align: 'center' as const,
                     },
                     {
@@ -381,10 +373,10 @@ export function CreatureCreatorEditorLoadoutSections({
             />
             <div className="flex flex-col gap-1">
               {creature.techniques.map((tech) => {
-                const trainingPoints = creatureLoadoutTechniqueTrainingPointsColumn(
+                const trainingPoints = publishedTechniqueTrainingPoints(
                   tech,
                   techniquePartsDb,
-                );
+                ).tp;
                 return (
                   <GridListRow
                     key={tech.id}
@@ -394,7 +386,7 @@ export function CreatureCreatorEditorLoadoutSections({
                     columns={[
                       {
                         key: 'Energy',
-                        value: formatEnergyStat(tech.energy ?? 0),
+                        value: finalizePowerEnergy(tech.energy ?? 0),
                         align: 'center' as const,
                       },
                       { key: 'Weapon', value: tech.weapon ?? '-', align: 'center' as const },

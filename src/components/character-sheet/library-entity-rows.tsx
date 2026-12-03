@@ -262,14 +262,6 @@ function buildEnergyButton(
   id: string | number,
   variant: 'primary' | 'success',
 ): ReactNode {
-  if (energyCost < 1) {
-    return (
-      <span className="text-sm text-text-secondary" aria-label="No energy cost">
-        —
-      </span>
-    );
-  }
-
   if (onUse) {
     return (
       <RollButton

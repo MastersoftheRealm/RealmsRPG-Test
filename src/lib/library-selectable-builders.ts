@@ -27,7 +27,7 @@ import { deriveAbilityRequirementFromProperties } from '@/lib/game/weapon-attack
 import {
   derivePowerDisplay,
   deriveStructuredDuration,
-  formatEnergyStat,
+  finalizePowerEnergy,
   formatPowerDamage,
 } from '@/lib/calculators/power-calc';
 import type { PowerDocument } from '@/lib/calculators/power-calc';
@@ -353,7 +353,7 @@ function getPowerTechniqueBudgetColumns(facts: PowerTechniqueBudgetFacts): Colum
     { key: 'action', value: facts.actionType || '—', align: 'center' },
     {
       key: 'energy',
-      value: String(formatEnergyStat(facts.energy ?? 0)),
+      value: String(finalizePowerEnergy(facts.energy ?? 0)),
       align: 'center',
     },
     { key: 'tp', value: String(facts.tp), align: 'center' },
@@ -535,7 +535,7 @@ export function getItemColumns(
   if (itemType === 'power') {
     const values: Record<string, string> = powerDisplay
       ? {
-          Energy: String(formatEnergyStat(asEnergyNumber(powerDisplay.energy))),
+          Energy: String(finalizePowerEnergy(asEnergyNumber(powerDisplay.energy))),
           Action: powerDisplay.actionType || '-',
           Duration: powerDisplay.duration || '-',
           Damage: powerDisplay.damage || '-',
@@ -544,7 +544,7 @@ export function getItemColumns(
       : (() => {
           const power = item as UserPower;
           return {
-            Energy: String(formatEnergyStat(0)),
+            Energy: String(finalizePowerEnergy(0)),
             Action: formatSavedActionTypeForDisplay(power.actionType, power.isReaction),
             Duration: '-',
             Area: power.area?.type ? capitalize(power.area.type) : '-',
@@ -567,13 +567,13 @@ export function getItemColumns(
     const values: Record<string, string> = techniqueDisplay
       ? {
           Action: techniqueDisplay.actionType || '-',
-          Energy: String(formatEnergyStat(techniqueDisplay.energy ?? 0)),
+          Energy: String(finalizePowerEnergy(techniqueDisplay.energy ?? 0)),
           Attack: techniqueDisplay.weaponName || '-',
           'Training Pts': String(techniqueDisplay.tp),
         }
       : {
           Action: formatActionTypeForDisplay(technique.actionType ?? ''),
-          Energy: String(formatEnergyStat(0)),
+          Energy: String(finalizePowerEnergy(0)),
           Attack: attackModeColumnLabel(
             deriveTechniqueAttackMode({
               attackMode: technique.attackMode,

@@ -48,8 +48,6 @@ export interface TechniqueCostResult {
   totalTP: number;
   tpSources: string[];
   energyRaw: number;
-  /** True when a flat contribution is above 0. The 1 EN floor reads this. */
-  hasPositiveEnergy: boolean;
 }
 
 export interface TechniqueDisplayData {
@@ -174,7 +172,6 @@ export function calculateTechniqueCosts(
   let sumNonPercentage = 0;
   let productPercentage = 1;
   let totalTP = 0;
-  let positiveEnergy = 0;
   const tpSources: string[] = [];
 
   partsPayload.forEach((pl) => {
@@ -200,7 +197,6 @@ export function calculateTechniqueCosts(
       productPercentage *= energyContribution;
     } else {
       sumNonPercentage += energyContribution;
-      if (energyContribution > 1e-9) positiveEnergy += energyContribution;
     }
 
     const tpLevels = { op_1_lvl: l1, op_2_lvl: l2, op_3_lvl: l3 };
@@ -216,9 +212,8 @@ export function calculateTechniqueCosts(
   });
 
   const energyRaw = sumNonPercentage * productPercentage;
-  const hasPositiveEnergy = positiveEnergy > 1e-9;
   const totalEnergy = finalizePowerEnergy(energyRaw);
-  return { totalEnergy, totalTP, tpSources, energyRaw, hasPositiveEnergy };
+  return { totalEnergy, totalTP, tpSources, energyRaw };
 }
 
 // =============================================================================

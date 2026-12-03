@@ -54,7 +54,6 @@ export interface TechniqueEnergyAnalysis {
   productPercentage: number;
   energyRaw: number;
   totalEnergy: number;
-  hasPositiveEnergy: boolean;
 }
 
 export interface TechniqueAdvancedCalcRow {
@@ -133,7 +132,6 @@ export function analyzeTechniqueEnergy(
 ): TechniqueEnergyAnalysis {
   let sumNonPercentage = 0;
   let productPercentage = 1;
-  let positiveEnergy = 0;
   const lines: TechniqueEnergyLine[] = [];
 
   partsPayload.forEach((pl) => {
@@ -153,7 +151,6 @@ export function analyzeTechniqueEnergy(
       productPercentage *= energyContribution;
     } else {
       sumNonPercentage += energyContribution;
-      if (energyContribution > 1e-9) positiveEnergy += energyContribution;
     }
 
     lines.push({
@@ -167,7 +164,6 @@ export function analyzeTechniqueEnergy(
   });
 
   const energyRaw = sumNonPercentage * productPercentage;
-  const hasPositiveEnergy = positiveEnergy > 1e-9;
   const totalEnergy = finalizePowerEnergy(energyRaw);
 
   return {
@@ -176,7 +172,6 @@ export function analyzeTechniqueEnergy(
     productPercentage,
     energyRaw,
     totalEnergy,
-    hasPositiveEnergy,
   };
 }
 
