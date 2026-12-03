@@ -287,8 +287,7 @@ export function buildPowersForDisplay(
       damage: damageStr,
       area: derived.area || (typeof ref.area === 'string' ? ref.area : undefined),
       duration: derived.duration || (typeof ref.duration === 'string' ? ref.duration : undefined),
-      energyCost:
-        typeof derived.energy === 'number' ? derived.energy : finalizePowerEnergy(ref.energy ?? 0),
+      energyCost: derived.energy,
       innate: ref.innate,
       detailSections: detailSections.length > 0 ? detailSections : undefined,
     };
@@ -408,8 +407,7 @@ export function buildTechniquesForDisplay(
       description: baseDescription,
       thumbnail: resolveListRowThumbnail('technique', imageRecord, baseName),
       actionType: derived.actionType,
-      energyCost:
-        typeof derived.energy === 'number' ? derived.energy : finalizePowerEnergy(ref.energy ?? 0),
+      energyCost: derived.energy,
       weaponName: derived.weaponName || ref.weapon,
       tp: derived.tp ?? ref.tp,
       detailSections: detailSections.length > 0 ? detailSections : undefined,

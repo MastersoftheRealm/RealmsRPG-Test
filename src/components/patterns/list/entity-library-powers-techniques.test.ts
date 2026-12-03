@@ -83,10 +83,5 @@ describe('techniqueListFactCells (entity browse production path)', () => {
       false,
     );
     expect(cells.find((c) => c.key === 'energy')?.value).toBe(1);
-    const unfloored = techniqueListFactCells(
-      { actionType: 'Basic', energyCost: 0, weaponName: '-', tp: 0 },
-      false,
-    );
-    expect(unfloored.find((c) => c.key === 'energy')?.value).toBe(0);
   });
 });

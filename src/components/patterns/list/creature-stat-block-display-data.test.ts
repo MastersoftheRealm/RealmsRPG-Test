@@ -204,6 +204,24 @@ describe('buildPowersForDisplay energy', () => {
     expect(row?.actionType).toBe('Quick');
     expect(row?.duration).toBe('2 Rounds');
   });
+
+  it('floors partless technique snapshot saved energy 0 to energyCost 1 (SB3 / :367)', () => {
+    const creature = {
+      id: 'c-tech-zero',
+      name: 'Grazer',
+      techniques: [
+        {
+          name: 'Stored Tap',
+          energy: 0,
+          action: 'Action',
+          weapon: 'Unarmed',
+          tp: 0,
+        },
+      ],
+    } satisfies CreatureData;
+    const row = buildTechniquesForDisplay(creature, [], [], [])[0];
+    expect(row?.energyCost).toBe(1);
+  });
 });
 
 const SAVED_TECHNIQUE_ROWS = [
