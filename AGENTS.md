@@ -209,4 +209,4 @@ Kadin, 2026-12-03 (2:34 PM ET). Never use a slug ending in `-fast`. Cloud agents
 
 Investigation, root cause, and plan writing: `grok-4.7-high`. Implementation defaults to `composer-2.5`, one system, scope tight enough to survey. Use `grok-4.7-medium` for high-risk or wide multi-file implementation, or when the Critic returns a task to planning. Fixes after a failed review stay on the same agent and model. Never use `grok-4.7-xhigh` unless the Critic asks.
 
-Critic (`/audit`): the other of `grok-4.7-high` and `composer-2.5` from the writer's implementation model — a different agent from the writer, never `-fast`, and always a separate session (`.cursor/commands/audit.md`). If the task crosses systems, stop and split it. Do not start Claude or GPT. Do not redo the same bug on the same model.
+Critic (`/audit`): `grok-4.7-high`, or `composer-2.5` when the writer implemented on `grok-4.7-high`; a different session from the writer, never `-fast` (`.cursor/commands/audit.md`). If the task crosses systems, stop and split it. Do not start Claude or GPT.
