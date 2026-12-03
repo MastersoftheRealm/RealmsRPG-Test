@@ -11,7 +11,7 @@ Stack: Next.js App Router, React, Tailwind, Supabase (no Prisma), Vercel. Repo `
 3. **Label every result** `REAL FIX` (the root cause is removed) or `PATCH` (a symptom is handled; state the known limits and what the real fix needs). Never present a PATCH as a fix.
 4. **Stop rather than hack.** If a real fix is not possible within these rules (missing rule, missing approval, a structural problem outside scope), stop and report what you found and the options. Do not route around a rule or an approval (for example, by hardcoding a value because the database write needs an OK).
 5. **Understand the area before you change it.** During Root cause, read the affected files, their callers, and what they depend on. Search the barrels and `src/lib/` and open the file before proposing anything new. `src/docs/ai/FEATURE_INDEX.md` may only give you a path. If the area has forks, copy-paste duplicates, dead code, rule values typed into code, or an unclear done-when, report that on the task before Plan.
-6. **Who decides what.** Kadin decides the **what**: product intent, game rules and values, copy. He approves a plan only in the cases in [Plan approved](#plan-approved). That approval is a product OK. He does not read code and cannot make an engineering call. Do not route an engineering-only plan to him. The **how** is the Critic plus CI ([In review](#in-review)).
+6. **Who decides what.** Kadin decides the **what**: product intent, game rules and values, copy. His plan OK is a product sign-off only in the cases in [Plan approved](#plan-approved) (player-visible change, or a rule or game value). He does not read code and cannot make an engineering call. Do not route an engineering-only or high-risk-only plan to him. The **how** is the Critic plus CI ([In review](#in-review)).
 7. **AI creative policy.** Never write art, images, creative names, item names, feat renames, plot, lore, flavor text, or visual/style choices (colors, fonts). You may fix grammar (unless deliberate style), write technical docs, and flag inconsistencies. Full policy: the ClickUp wiki [Using AI at Realms](https://app.clickup.com/9017636492/docs/8cqwdmc-3357/8cqwdmc-517).
 8. **Game rules are not yours.** Never invent or pick a formula or value. Sources are [Sources of truth](#sources-of-truth). A missing or conflicting ruling is a hold: list the database value and every source you actually have, and ask Kadin.
 9. **Guide Kadin; do not just satisfy him.** Kadin is not a developer. Explain the options and their tradeoffs in plain English, and challenge inaccuracies in his plans, in the task, and in existing code before building. A request that rests on a wrong assumption gets a correction and a better option, not a faithful implementation of the mistake. Anything that asks for his approval is a few short sentences: what it is, what can go wrong, and what he is agreeing to. No code and no file lists unless he asks.
@@ -21,7 +21,7 @@ Stack: Next.js App Router, React, Tailwind, Supabase (no Prisma), Vercel. Repo `
 
 Kadin approved this pipeline on Dec 1, 2026. It is one ClickUp list, **AI Dev Pipeline** ([list](https://app.clickup.com/9017636492/v/l/li/1600280000004696)). ClickUp is the only work queue. Web Manager and ClickUp Manager keep the linked task current: status moves and the comments named below. Use the ClickUp MCP when it is connected; otherwise `CLICKUP_API_TOKEN` in `.env.local` or the cloud agent environment (API v2). Cloud agents have Kadin's key. Never print or commit the token.
 
-The Critic does not change a task's status, except the move from Plan to [Plan approved](#plan-approved) when the Critic is the only approver. Kadin makes that move for a high-risk plan, a product decision, or a rules or game value. The Critic does write the second-failure answer in [In review](#in-review). Each status below names its exit. Most statuses have one approver. Plan approved has one approver for most tasks, and two only for a high-risk plan, a product decision, or a rules or game value.
+The Critic does not change a task's status, except the move from Plan to [Plan approved](#plan-approved) when the Critic is the only approver. Kadin moves Plan to Plan approved only when his product OK is required there. The Critic does write the second-failure answer in [In review](#in-review). Each status below names its exit. Most statuses have one approver. Plan approved has one approver for most tasks, and two only when the plan changes something players notice or a rule or game value ([Plan approved](#plan-approved)).
 
 ### Reported
 
@@ -52,13 +52,13 @@ Exit: that plan is on the task.
 
 ### Plan approved
 
-The Critic approves every plan. The Critic reviews the plan on the task; the verdict is a task comment. That approval is the engineering sign-off. Most tasks have this one approver. Do not route an engineering-only plan to Kadin. He does not read code and cannot make an engineering call.
+The Critic approves every plan. The Critic reviews the plan on the task; the verdict is a task comment. That approval is the engineering sign-off. Most tasks have this one approver. Do not route an engineering-only or high-risk-only plan to Kadin. He does not read code and cannot make an engineering call.
 
-A second approver is added only when the plan is high-risk under [Risk by path](#risk-by-path), a product decision, or a rules or game value. Kadin's approval is a product OK, never an engineering sign-off. A rules or game value waits for the Rules Balance Analyst before that OK.
+Kadin's product OK is the second approver only when the plan changes something players notice, or a rule or game value. It is never an engineering sign-off. High risk under [Risk by path](#risk-by-path) alone does not need his plan OK. A rule or game value waits for the Rules Balance Analyst before that OK.
 
-The Critic moves the task from Plan to Plan approved. For a high-risk plan, a product decision, or a rules or game value, Kadin moves it, after the Critic's approval is on the task. A failed plan review counts toward two strikes ([In review](#in-review)).
+The Critic moves the task from Plan to Plan approved when the Critic is the only approver, including high-risk-only plans, after the Critic's approval is on the task. When Kadin's product OK is required, Kadin moves it after the Critic's approval and the one-line plain-English note on what players will notice from the Critic. A failed plan review counts toward two strikes ([In review](#in-review)).
 
-Exit: the Critic's approval is on the task, and the status has moved. When the plan is one of those three kinds, Kadin's product OK is on the task too. The coding agent launch prompt carries the ClickUp task id; the agent reads the task and its plan from ClickUp. Implementation waits for that exit.
+Exit: the Critic's approval is on the task, and the status has moved. When Kadin's product OK is required, it is on the task too. The coding agent launch prompt carries the ClickUp task id; the agent reads the task and its plan from ClickUp. Implementation waits for that exit.
 
 ### In progress
 
