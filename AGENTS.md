@@ -126,7 +126,7 @@ Kadin, 2026-12-03. When picking or sequencing work among otherwise-ready tasks, 
 5. Inaccuracies (for example, hard-coded values that belong in `core_rules`).
 6. Nits and everything else.
 
-Database fixes happen as needed throughout, following Collin's lead (his branch and his earlier stable fix merges). Live security items are not pulled forward—they stay at step 4—but every live security hole must be closed before open signup or beta.
+Database fixes happen as needed throughout, following Collin's lead (his branch and his earlier stable fix merges). Live security items stay at step 4 (alpha, known testers only). Before open signup or beta they are re-raised to Kadin for scheduling.
 
 ClickUp field priority: urgent, high, normal, low. Skip tasks with unfinished dependencies. Assign Bob (`95261690`; legally James Owenby) only for high-importance or obvious visual QA. Do not write `ACTIVE_TASKS.md`, `AI_TASK_QUEUE.md`, or `AI_CHANGELOG.md`, and do not put `TASK-###` in commit subjects.
 
