@@ -6,7 +6,10 @@
 
 import { useMemo } from 'react';
 import { formatEnergyStat } from '@/lib/calculators';
-import { publishedTechniqueTrainingPoints } from '@/lib/library/published-training-points';
+import {
+  publishedTechniqueTrainingPoints,
+  type TechniqueTrainingSnapshot,
+} from '@/lib/library/published-training-points';
 import { useTechniqueParts } from '@/hooks';
 import { calculateArchetypeProgression } from '@/lib/game/formulas';
 import {
@@ -28,6 +31,14 @@ import { creaturePowerRowKey } from '@/lib/game/creature-power-instances';
 import { creatureFeatRowsShowLevel } from './creature-trait-labels';
 import { storedFeatRowKey } from './creature-feat-utils';
 import { creatureCreatorOptionalSectionRemoveConfirm } from './creature-creator-remove-section-confirm-placeholder';
+
+/** Training Pts column value on creature loadout technique rows (uses `publishedTechniqueTrainingPoints`). */
+export function creatureLoadoutTechniqueTrainingPointsColumn(
+  tech: TechniqueTrainingSnapshot,
+  techniquePartsDb: Parameters<typeof publishedTechniqueTrainingPoints>[1],
+): number {
+  return publishedTechniqueTrainingPoints(tech, techniquePartsDb).tp;
+}
 
 const CREATURE_FEAT_LIST_GRID = '1.15fr 0.58fr 0.52fr 0.4fr';
 const CREATURE_FEAT_LIST_GRID_NO_LEVEL = '1.15fr 0.58fr 0.4fr';
@@ -370,8 +381,10 @@ export function CreatureCreatorEditorLoadoutSections({
             />
             <div className="flex flex-col gap-1">
               {creature.techniques.map((tech) => {
-                const published = publishedTechniqueTrainingPoints(tech, techniquePartsDb);
-                const trainingPoints = published.priced ? published.tp : 0;
+                const trainingPoints = creatureLoadoutTechniqueTrainingPointsColumn(
+                  tech,
+                  techniquePartsDb,
+                );
                 return (
                   <GridListRow
                     key={tech.id}
