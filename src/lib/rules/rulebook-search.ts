@@ -8,7 +8,7 @@ export type RulebookSearchChunk = {
   text: string;
 };
 
-export type RulebookSearchHit = RulebookSearchChunk & {
+type RulebookSearchHit = RulebookSearchChunk & {
   href: string;
   snippet: string;
 };

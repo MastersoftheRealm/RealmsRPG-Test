@@ -14,9 +14,6 @@ import { PowerCreatorEditorPowerConfig } from './power-creator-editor-power-conf
 import { PowerCreatorEditorPowerDamage } from './power-creator-editor-power-damage';
 import { PowerCreatorEditorPowerParts } from './power-creator-editor-power-parts';
 import { TargetedDefensesSection } from '@/components/creator';
-
-export type { PowerCreatorEditorProps };
-
 export function PowerCreatorEditor(props: PowerCreatorEditorProps) {
   return (
     <>

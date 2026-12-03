@@ -13,7 +13,7 @@ import {
 } from './normalize-public';
 import type { AddLibraryItemType, EqItem, WithSource } from './types';
 
-export interface RawItemsInput {
+interface RawItemsInput {
   itemType: AddLibraryItemType;
   userPowers: UserPower[];
   userTechniques: UserTechnique[];

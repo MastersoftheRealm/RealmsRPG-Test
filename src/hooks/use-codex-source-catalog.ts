@@ -17,7 +17,7 @@ const CATALOG_QUERY_OPTIONS = {
   refetchOnWindowFocus: false,
 } as const;
 
-export interface CodexSourceCatalogState {
+interface CodexSourceCatalogState {
   options: ChipSelectOption[];
   /** True until the first successful catalog read. A cached read is not loading. */
   isLoading: boolean;

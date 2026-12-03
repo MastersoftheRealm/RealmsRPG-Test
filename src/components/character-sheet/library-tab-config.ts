@@ -7,7 +7,7 @@ import type { CharacterLibraryTabId } from '@/types';
 
 export type TabType = CharacterLibraryTabId;
 
-export type LibraryTabDef = { id: TabType; label: string };
+type LibraryTabDef = { id: TabType; label: string };
 
 /** Ordered tab definitions — nav and visibility fallbacks both use this. */
 export const LIBRARY_TAB_DEFS: LibraryTabDef[] = [

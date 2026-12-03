@@ -33,7 +33,7 @@ import type { AbilityName } from '@/types';
 
 import type { GridListBadgeColor } from '@/lib/chip/grid-list-chip-utils';
 
-export interface AddSkillModalSkillBadge {
+interface AddSkillModalSkillBadge {
   label: string;
   color?: GridListBadgeColor | undefined;
 }

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui';
 import { CONDITION_OPTIONS } from './encounter-constants';
 import type { Combatant } from '@/types/encounter';
 
-export interface CombatantCardConditionChipsProps {
+interface CombatantCardConditionChipsProps {
   combatant: Combatant;
   onRemoveCondition: (condition: string) => void;
   onUpdateConditionLevel: (condition: string, delta: number) => void;
@@ -75,7 +75,7 @@ export function CombatantCardConditionChips({
   );
 }
 
-export interface CombatantCardConditionsPanelProps {
+interface CombatantCardConditionsPanelProps {
   combatant: Combatant;
   onAddCondition: (condition: string) => void;
 }

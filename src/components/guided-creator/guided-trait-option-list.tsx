@@ -9,7 +9,7 @@ import type { Trait } from '@/hooks';
 import { traitToDetailOption } from '@/lib/detail-option';
 import { GUIDED_OVERVIEW_STYLES as o } from './guided-choice-styles';
 
-export interface GuidedTraitOptionListProps {
+interface GuidedTraitOptionListProps {
   traits: Trait[];
   emptyLabel?: string | undefined;
   className?: string | undefined;

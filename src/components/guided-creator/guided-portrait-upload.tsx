@@ -6,7 +6,7 @@ import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 
 const copy = GUIDED_CREATOR_COPY.steps.reveal.portrait;
 
-export interface GuidedPortraitUploadProps {
+interface GuidedPortraitUploadProps {
   className?: string | undefined;
 }
 

@@ -7,7 +7,7 @@
 import type { Abilities } from '@/types';
 import { getHighestLinkedAbilityKey, getLinkedAbilityKeys } from '@/lib/game/formulas';
 
-export interface CreatorSkillCodexEntry {
+interface CreatorSkillCodexEntry {
   id: string | number;
   name?: string | undefined;
   category?: string | undefined;
@@ -15,7 +15,7 @@ export interface CreatorSkillCodexEntry {
   base_skill_id?: string | number | null | undefined;
 }
 
-export interface CreatorSkillSaveRow {
+interface CreatorSkillSaveRow {
   id: string;
   name: string;
   category: string;
@@ -26,7 +26,7 @@ export interface CreatorSkillSaveRow {
   baseSkill?: string | undefined;
 }
 
-export interface BuildCreatorSkillSaveRowsOptions {
+interface BuildCreatorSkillSaveRowsOptions {
   /** Species-granted skill ids (id "0" = Any / ignored). */
   speciesSkillIds?: string[] | undefined;
   codexSkills?: CreatorSkillCodexEntry[] | undefined;

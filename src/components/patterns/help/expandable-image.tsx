@@ -12,7 +12,7 @@ import { useState, useCallback, type MouseEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Modal } from '@/components/ui';
 
-export interface ExpandableImageModalProps {
+interface ExpandableImageModalProps {
   src: string;
   alt: string;
   isPlaceholder?: boolean | undefined;

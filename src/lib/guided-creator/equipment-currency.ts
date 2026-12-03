@@ -20,7 +20,7 @@ export const GUIDED_GEAR_L2_MAX_UNIT_COST = 50;
 
 const CURRENCY_GROWTH = 1.45;
 
-export interface CurrencyLineItem {
+interface CurrencyLineItem {
   cost?: number | undefined;
   quantity?: number | undefined;
   /** Display Currency (market cost), not property C sum. */
@@ -39,15 +39,12 @@ export interface CurrencyLineItem {
 }
 
 /** Pre-derived catalog row cost fields (avoids WeaponPropertyRef vs ItemPropertyPayload clash). */
-export type CatalogRowCostFields = Pick<
-  CurrencyLineItem,
-  'gold_cost' | 'currency' | 'cost' | 'costs'
-> & {
+type CatalogRowCostFields = Pick<CurrencyLineItem, 'gold_cost' | 'currency' | 'cost' | 'costs'> & {
   type?: string | undefined;
   properties?: readonly WeaponPropertyRef[] | undefined;
 };
 
-export type RefCostLookupItem = { id?: string | number | undefined } & CatalogRowCostFields;
+type RefCostLookupItem = { id?: string | number | undefined } & CatalogRowCostFields;
 
 export function resolveCatalogRowUnitCost(
   row: CatalogRowCostFields | null | undefined,

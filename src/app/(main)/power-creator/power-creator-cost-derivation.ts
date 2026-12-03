@@ -80,7 +80,7 @@ function enrichMechanicPayloads(
   });
 }
 
-export type PowerSectionCostSlice = {
+type PowerSectionCostSlice = {
   energyRaw: number;
   totalTP: number;
 };

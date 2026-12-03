@@ -20,9 +20,9 @@ import {
   PORTRAIT_DRAFT_TOO_LARGE,
 } from '@/lib/portrait';
 
-export type CreatorPortraitVariant = 'finalize' | 'reveal';
+type CreatorPortraitVariant = 'finalize' | 'reveal';
 
-export interface CreatorPortraitUploadLabels {
+interface CreatorPortraitUploadLabels {
   fieldLabel?: string | undefined;
   emptyHint?: string | undefined;
   modalTitle?: string | undefined;
@@ -36,7 +36,7 @@ export interface CreatorPortraitUploadLabels {
   libraryDescription?: string | undefined;
 }
 
-export interface CreatorPortraitUploadProps {
+interface CreatorPortraitUploadProps {
   variant: CreatorPortraitVariant;
   portraitUrl: string | null | undefined;
   onPortraitChange: (url: string) => void;

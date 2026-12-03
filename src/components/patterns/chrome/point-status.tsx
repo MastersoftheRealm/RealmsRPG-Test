@@ -54,7 +54,7 @@ const pointStatusVariants = cva('font-semibold transition-colors', {
   },
 });
 
-export interface PointStatusProps extends Omit<VariantProps<typeof pointStatusVariants>, 'status'> {
+interface PointStatusProps extends Omit<VariantProps<typeof pointStatusVariants>, 'status'> {
   /** Total points available */
   total: number;
   /** Points currently spent */

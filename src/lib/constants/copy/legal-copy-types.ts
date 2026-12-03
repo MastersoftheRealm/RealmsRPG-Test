@@ -14,7 +14,7 @@ export type LegalBlock =
   | { type: 'ul'; items: readonly LegalListItem[] }
   | { type: 'ol'; items: readonly (readonly LegalSegment[])[] };
 
-export type LegalSection = {
+type LegalSection = {
   heading: string;
   blocks: readonly LegalBlock[];
 };

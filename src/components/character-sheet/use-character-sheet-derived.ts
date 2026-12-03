@@ -88,7 +88,7 @@ export interface CharacterSheetDerivedHandlers {
   handleTraitCustomizationChange: NonNullable<LibrarySectionData['onTraitCustomizationChange']>;
 }
 
-export interface UseCharacterSheetDerivedArgs {
+interface UseCharacterSheetDerivedArgs {
   character: Character | null;
   libraryForView: LibraryForView | undefined;
   userPowers: UserPower[];

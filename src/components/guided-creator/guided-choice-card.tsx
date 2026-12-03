@@ -128,7 +128,7 @@ type GuidedChoiceCardSelectableProps = GuidedChoiceCardBase & {
   selectAriaLabel?: string | undefined;
 };
 
-export type GuidedChoiceCardProps = GuidedChoiceCardReadOnlyProps | GuidedChoiceCardSelectableProps;
+type GuidedChoiceCardProps = GuidedChoiceCardReadOnlyProps | GuidedChoiceCardSelectableProps;
 
 type BodyMode =
   | { kind: 'none' }

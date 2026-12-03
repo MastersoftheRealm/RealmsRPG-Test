@@ -5,13 +5,13 @@ import { useToast } from '@/components/ui';
 import { getErrorMessage } from '@/lib/api-client';
 import { saveToLibrary, type LibraryType } from '@/services/library-service';
 
-export interface LibrarySyncSanitizeResult {
+interface LibrarySyncSanitizeResult {
   hasDrift: boolean;
   changed: boolean;
   value: unknown;
 }
 
-export interface UseLibraryEntitySyncOptions<TSource> {
+interface UseLibraryEntitySyncOptions<TSource> {
   saveType: LibraryType;
   sources: TSource[];
   getRowId: (source: TSource) => string;

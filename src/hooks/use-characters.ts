@@ -140,7 +140,7 @@ export function patchCharacterDetailQuery(
   );
 }
 
-export interface UseCharactersOptions {
+interface UseCharactersOptions {
   /** When false, the query does not run. */
   enabled?: boolean | undefined;
 }
@@ -164,7 +164,7 @@ export function useCharacters(options?: UseCharactersOptions) {
   });
 }
 
-export interface UseCharacterOptions {
+interface UseCharacterOptions {
   /** Sheet passes false so a focus refetch cannot clobber unsaved setQueryData edits. */
   refetchOnWindowFocus?: boolean | undefined;
 }

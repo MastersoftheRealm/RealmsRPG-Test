@@ -3,7 +3,7 @@
  * The predicates match handleFullRecovery / handlePartialRecovery.
  */
 
-export interface RecoveryUseSource {
+interface RecoveryUseSource {
   name: string;
   currentUses?: number | undefined;
   maxUses?: number | undefined;

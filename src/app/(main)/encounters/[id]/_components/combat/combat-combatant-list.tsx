@@ -11,7 +11,7 @@ import { isOwnedLinkedCombatant } from '@/lib/encounter/character-resource-sync'
 import type { Combatant, TrackedCombatant, Encounter } from '@/types/encounter';
 import { moveCombatantInTurnOrder } from './combat-encounter-helpers';
 
-export interface CombatCombatantListProps {
+interface CombatCombatantListProps {
   encounter: Encounter;
   sortedCombatants: Combatant[];
   userId: string | undefined;

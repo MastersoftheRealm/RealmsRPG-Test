@@ -267,7 +267,7 @@ export function mapDisplaySessionsWithRollResults(args: {
   });
 }
 
-export type CraftingSessionTallies = {
+type CraftingSessionTallies = {
   baseSessionSuccesses: number;
   baseSessionFailures: number;
   enhSessionSuccesses: number;

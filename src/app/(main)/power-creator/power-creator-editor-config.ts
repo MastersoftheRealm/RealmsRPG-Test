@@ -14,9 +14,6 @@ export type PowerAreaPartInfo = {
   op1Desc?: string | undefined;
   op1Level: number;
 } | null;
-
-export type { PowerSectionCosts };
-
 export type PowerCreatorEditorProps = {
   isAdmin: boolean;
   name: string;

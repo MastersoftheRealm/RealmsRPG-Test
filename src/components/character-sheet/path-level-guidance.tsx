@@ -55,7 +55,7 @@ function GuidanceSection({
   );
 }
 
-export interface PathRemoveGuidanceProps {
+interface PathRemoveGuidanceProps {
   archetype: CharacterArchetype | undefined;
   targetLevel: number;
   pathName?: string | undefined;
@@ -160,7 +160,7 @@ export function PathRemoveGuidance({
   );
 }
 
-export interface PathLevelGuidanceProps {
+interface PathLevelGuidanceProps {
   archetype: CharacterArchetype | undefined;
   pathName?: string | undefined;
   targetLevel: number;

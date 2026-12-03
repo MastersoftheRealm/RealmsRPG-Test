@@ -9,21 +9,21 @@
 
 import { normalizeId } from '@/lib/utils/normalize-id';
 
-export type SheetTraitCategory = 'ancestry' | 'flaw' | 'characteristic' | 'species';
+type SheetTraitCategory = 'ancestry' | 'flaw' | 'characteristic' | 'species';
 
-export interface SheetTraitRow {
+interface SheetTraitRow {
   name: string;
   category: SheetTraitCategory;
 }
 
-export interface VanillaTraitFields {
+interface VanillaTraitFields {
   ancestryTraits?: string[] | undefined;
   flawTrait?: string | null | undefined;
   characteristicTrait?: string | null | undefined;
   speciesTraits?: string[] | undefined;
 }
 
-export interface CollectSheetTraitsInput {
+interface CollectSheetTraitsInput {
   speciesTraitsFromCodex?: string[] | undefined;
   ancestry?:
     | {

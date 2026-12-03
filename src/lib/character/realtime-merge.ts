@@ -75,7 +75,7 @@ function overlayRemoteNonResource(
   return mergeRemotePreservingDirty(remoteDoc, prev, dirtyKeys, baseline);
 }
 
-export type SheetRealtimeMerge = {
+type SheetRealtimeMerge = {
   character: Character;
   /** Null when `character` is the same object — do not touch `savedCleanRef`. */
   nextBaseline: Record<string, unknown> | null;

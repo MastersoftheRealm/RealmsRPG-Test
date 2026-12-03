@@ -14,7 +14,7 @@ import { SlidersHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import type { TempModifierTint } from '@/lib/character/temp-modifiers';
 
-export interface TempModifierToggleProps {
+interface TempModifierToggleProps {
   onClick?: (() => void) | undefined;
   isActive?: boolean | undefined;
   /** Signed tint for persisted temps on this control (none = blue). */

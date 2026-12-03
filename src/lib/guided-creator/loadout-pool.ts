@@ -30,7 +30,7 @@ export function buildPathLoadoutPool(
   return out;
 }
 
-export interface GuidedLoadoutDraftSelection {
+interface GuidedLoadoutDraftSelection {
   loadoutWeapons: PathItemRecommendation[];
   loadoutArmor: PathItemRecommendation[];
   armaments: PathItemRecommendation[];

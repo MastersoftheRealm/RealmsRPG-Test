@@ -14,7 +14,7 @@ import type { ColumnHeader, SelectableItem } from './unified-selection-modal-typ
  * Must match GridListRow `rightSlotWidth` and ListHeader `rightSlotWidth` (TASK-702). */
 export const USM_QUANTITY_RIGHT_SLOT_WIDTH = '7.5rem';
 
-export interface UnifiedSelectionModalListProps {
+interface UnifiedSelectionModalListProps {
   isLoading: boolean;
   error: Error | null;
   filteredItems: SelectableItem[];

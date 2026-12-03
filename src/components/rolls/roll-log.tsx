@@ -43,10 +43,6 @@ import {
   ROLL_LOG_PANEL_HEIGHT_CLASS,
   ROLL_LOG_ROLL_BUTTON_FOOTER_CLASS,
 } from '@/lib/rolls/roll-log-layout';
-
-// Re-export types for convenience
-export type { RollEntry, RollType, DieResult };
-
 // Roll type colors (left border accent)
 const ROLL_TYPE_COLORS: Record<RollType, string> = {
   attack: 'border-l-danger-500',

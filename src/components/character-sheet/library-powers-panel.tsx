@@ -17,7 +17,7 @@ import type { EntityPowerRow } from '@/components/patterns/list/entity-library-s
 import { innateEnergyHelp, innatePowersHelp } from '../../../public/tooltip-text';
 import { INNATE_ENERGY_TOTAL_WARNING } from '@/lib/character/innate-power-capacity';
 
-export type LibraryPowersPanelProps = {
+type LibraryPowersPanelProps = {
   innateEnergy: number;
   innateThreshold: number;
   innatePools: number;

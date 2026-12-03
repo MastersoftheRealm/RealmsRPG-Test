@@ -11,9 +11,6 @@ import type {
 import type { ItemSectionCosts } from './item-creator-cost-derivation';
 import type { WeaponRangeType } from '@/lib/calculators';
 import type { WeaponAttackAbility } from '@/lib/game/weapon-attack-ability';
-
-export type { ItemSectionCosts };
-
 export type ItemCreatorEditorProps = {
   isAdmin: boolean;
   name: string;

@@ -97,7 +97,7 @@ export function labelCreatureFeatSource(source: CreatureFeatSourceType | undefin
   return CREATURE_FEAT_SOURCE_LABELS[source];
 }
 
-export type FeatCatalogKind = 'creature' | 'player' | 'trait';
+type FeatCatalogKind = 'creature' | 'player' | 'trait';
 
 /** Codex tables use separate id sequences. The same number can exist in more than one. */
 export type FeatSourceLookup = {

@@ -14,7 +14,7 @@ import type { NamedIdOption } from '@/lib/ancestry/ancestry-selection';
 const LONG_DESCRIPTION_THRESHOLD = 120;
 const choiceCardCopy = GUIDED_CREATOR_COPY.choiceCard;
 
-export interface MixedSpeciesSkillPickerProps {
+interface MixedSpeciesSkillPickerProps {
   options: NamedIdOption[];
   selectedIds: string[];
   onToggle: (skillId: string) => void;

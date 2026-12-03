@@ -14,7 +14,7 @@ interface LeveledFeatLikeFields {
 
 export type LeveledFeatLike = AllowUndefinedOptionals<LeveledFeatLikeFields>;
 
-export interface FeatFamily<T extends LeveledFeatLike> {
+interface FeatFamily<T extends LeveledFeatLike> {
   familyId: string;
   main: T;
   levels: T[];
@@ -169,14 +169,14 @@ export function featLevelChipDescription(lvl: LeveledFeatLike): string {
   return details || 'No additional details.';
 }
 
-export type FeatLevelChipSelect<T extends LeveledFeatLike = LeveledFeatLike> = {
+type FeatLevelChipSelect<T extends LeveledFeatLike = LeveledFeatLike> = {
   featName: string;
   maxQualified: number;
   onSelectLevel: (level: number) => void;
   unmetReasonFor?: ((feat: T) => string | undefined) | undefined;
 };
 
-export type BuildFeatLevelChipsOptions<T extends LeveledFeatLike = LeveledFeatLike> = {
+type BuildFeatLevelChipsOptions<T extends LeveledFeatLike = LeveledFeatLike> = {
   /** Include the current rank as a marked descriptor chip (sheet play view). Codex omits it. */
   includeCurrent?: boolean | undefined;
   /**
@@ -186,7 +186,7 @@ export type BuildFeatLevelChipsOptions<T extends LeveledFeatLike = LeveledFeatLi
   select?: FeatLevelChipSelect<T> | undefined;
 };
 
-export type LeveledFeatSourceType =
+type LeveledFeatSourceType =
   | 'creature'
   | 'character'
   | 'archetype'
@@ -194,7 +194,7 @@ export type LeveledFeatSourceType =
   | 'flaw'
   | 'characteristic';
 
-export type MergeFeatRow = {
+type MergeFeatRow = {
   id: string;
   name?: string | undefined;
   featSourceType?: LeveledFeatSourceType | undefined;
@@ -246,7 +246,7 @@ function getFamilyAndLevel(
   return { familyId: getFeatFamilyId(def), level: getFeatLevel(def) };
 }
 
-export type MergeFeatsInFamilyOnAddArgs<T extends MergeFeatRow> = {
+type MergeFeatsInFamilyOnAddArgs<T extends MergeFeatRow> = {
   existing: T[];
   added: T[];
   creatureDefsById: Map<string, LeveledFeatLike>;
@@ -308,7 +308,7 @@ export function mergeFeatsInFamilyOnAdd<T extends MergeFeatRow>({
   );
 }
 
-export type ComputeNextLeveledFeatFieldsInput = {
+type ComputeNextLeveledFeatFieldsInput = {
   sourceFeatLvl: number | undefined;
   sourceBaseFeatId: string | undefined;
   sourceDbFeatId: string;

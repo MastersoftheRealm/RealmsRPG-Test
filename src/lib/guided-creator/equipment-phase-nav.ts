@@ -17,7 +17,7 @@ export interface EquipmentPhaseVisibility {
   includeArmor: boolean;
 }
 
-export interface EquipmentPhaseCompletionContext {
+interface EquipmentPhaseCompletionContext {
   loadoutWeapons: PathItemRecommendation[];
   loadoutArmor: PathItemRecommendation[];
   recommendUnarmed: boolean;

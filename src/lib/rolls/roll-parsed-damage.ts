@@ -1,7 +1,7 @@
 import { DIE_MAX, rollDie, type DieType } from './die';
 import { parseDamageRollGroups } from './parse-damage-string';
 
-export type DamageRollDieResult = {
+type DamageRollDieResult = {
   type: DieType;
   value: number;
   isMax: boolean;

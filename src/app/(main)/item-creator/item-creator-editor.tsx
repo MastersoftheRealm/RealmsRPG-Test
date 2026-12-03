@@ -13,9 +13,6 @@ import { type ItemCreatorEditorProps } from './item-creator-editor-config';
 import { ItemCreatorEditorMeta } from './item-creator-editor-meta';
 import { ItemCreatorEditorShieldPanels } from './item-creator-editor-shield-panels';
 import { ItemCreatorEditorWeaponShield } from './item-creator-editor-weapon-shield';
-
-export type { ItemCreatorEditorProps };
-
 export function ItemCreatorEditor(props: ItemCreatorEditorProps) {
   return (
     <>

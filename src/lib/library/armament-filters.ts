@@ -36,9 +36,9 @@ export const EMPTY_ARMAMENT_FILTERS: ArmamentFilterState = {
 };
 
 /** `armament` applies ability + TP caps; `equipment` skips those (mixed Codex list). */
-export type ArmamentFilterProfile = 'armament' | 'equipment';
+type ArmamentFilterProfile = 'armament' | 'equipment';
 
-export interface ArmamentFilterableRow {
+interface ArmamentFilterableRow {
   currency?: number | null | undefined;
   tp?: number | null | undefined;
   rarity?: string | null | undefined;

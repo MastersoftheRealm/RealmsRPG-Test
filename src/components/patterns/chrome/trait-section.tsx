@@ -30,7 +30,7 @@ interface TraitSectionPropsFields {
   onSpeciesTraitChoiceChange?: ((parentTraitId: string, optionId: string) => void) | undefined;
 }
 
-export type TraitSectionProps = AllowUndefinedOptionals<TraitSectionPropsFields>;
+type TraitSectionProps = AllowUndefinedOptionals<TraitSectionPropsFields>;
 
 export function TraitSection({
   title,

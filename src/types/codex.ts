@@ -22,7 +22,7 @@ interface CodexRowVersionFields {
   updated_at?: string | undefined;
 }
 
-export type CodexRowVersion = AllowUndefinedOptionals<CodexRowVersionFields>;
+type CodexRowVersion = AllowUndefinedOptionals<CodexRowVersionFields>;
 
 interface CodexPowerPartFields extends CodexRowVersion {
   id: string;

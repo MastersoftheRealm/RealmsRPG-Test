@@ -30,9 +30,9 @@ import { getCroppedImageBlob, normalizeImageFileToDataUrl } from '@/lib/crop-ima
 // Types
 // =============================================================================
 
-export type CropShape = 'rect' | 'round';
+type CropShape = 'rect' | 'round';
 
-export interface ImageUploadModalProps {
+interface ImageUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
   /** Called with the cropped image blob when user confirms. Can return a Promise; modal stays open until resolved. */

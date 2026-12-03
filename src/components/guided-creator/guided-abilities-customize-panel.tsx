@@ -16,7 +16,7 @@ import { useGameRules } from '@/hooks';
 
 const panelCopy = GUIDED_CREATOR_COPY.steps.abilities;
 
-export interface GuidedAbilitiesCustomizePanelProps {
+interface GuidedAbilitiesCustomizePanelProps {
   abilities: Abilities;
   totalPoints: number;
   spentPoints: number;

@@ -5,7 +5,7 @@
 import type { UserRole } from '@/lib/role-limits';
 import { ROLE_LABELS, formatRoleLabel } from '@/lib/role-quota-messages';
 
-export type AdminUserProfileSearchRow = {
+type AdminUserProfileSearchRow = {
   id: string;
   username: string | null;
   username_display: string | null;

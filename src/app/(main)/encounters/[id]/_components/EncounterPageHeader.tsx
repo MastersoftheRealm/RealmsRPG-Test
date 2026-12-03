@@ -11,9 +11,9 @@ import { PageHeader } from '@/components/ui';
 import { useAuth } from '@/hooks';
 import type { ReactNode } from 'react';
 
-export type EncounterTypeLabel = 'Combat' | 'Skill' | 'Mixed';
+type EncounterTypeLabel = 'Combat' | 'Skill' | 'Mixed';
 
-export interface EncounterPageHeaderProps {
+interface EncounterPageHeaderProps {
   encounterType: EncounterTypeLabel;
   name: string;
   description?: string | undefined;

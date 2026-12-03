@@ -42,7 +42,7 @@ import { getSpeciesSizeOptions } from './guided-species-utils';
 
 const copy = GUIDED_CREATOR_COPY.steps.ancestry.speciesOverview;
 
-export interface SpeciesRevealPanelProps {
+interface SpeciesRevealPanelProps {
   species: Species;
   allTraits: Trait[];
   className?: string | undefined;

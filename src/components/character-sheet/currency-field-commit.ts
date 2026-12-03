@@ -7,7 +7,7 @@
 import { clampSavedCurrency } from '@/lib/character-save';
 import { formatGroupedInteger } from '@/lib/utils/number';
 
-export type CurrencyFieldCommit = {
+type CurrencyFieldCommit = {
   /** Value to save. Null when the field was not edited, or the typed value matches Currency. */
   save: number | null;
   /** Text the field should show after this gesture. */

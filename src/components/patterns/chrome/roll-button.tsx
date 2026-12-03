@@ -93,7 +93,7 @@ const rollButtonVariants = cva(
   },
 );
 
-export interface RollButtonProps
+interface RollButtonProps
   extends
     Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'value'>,
     VariantProps<typeof rollButtonVariants> {

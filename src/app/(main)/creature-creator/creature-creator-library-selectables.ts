@@ -56,7 +56,7 @@ export function buildArmamentLibraryList(
 }
 
 /** Codex equipment row the creature Equipment tab can turn into a library item. */
-export type CreatureCodexEquipmentRow = {
+type CreatureCodexEquipmentRow = {
   id: string;
   name?: string | undefined;
   description?: string | undefined;
@@ -73,7 +73,7 @@ export type CreatureCodexEquipmentRow = {
 };
 
 /** Library item plus catalog price fields the equipment columns already read. */
-export type CreatureEquipmentLibraryItem = UserItem & {
+type CreatureEquipmentLibraryItem = UserItem & {
   currency?: number | undefined;
   gold_cost?: number | undefined;
   category?: string | undefined;

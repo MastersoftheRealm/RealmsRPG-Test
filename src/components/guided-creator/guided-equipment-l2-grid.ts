@@ -9,7 +9,7 @@ import type { GuidedEquipmentPhase } from '@/stores/guided-creator-store';
 import { ARMAMENT_LIBRARY_CONFIG } from '@/lib/library/official-item-list';
 import { glrListChrome } from '@/lib/glr';
 
-export type L2ColumnHeader = {
+type L2ColumnHeader = {
   key: string;
   label: string;
   align: 'left' | 'center' | 'right';

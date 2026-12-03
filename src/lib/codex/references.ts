@@ -7,7 +7,7 @@
 
 import type { CodexCollection } from './collections';
 
-export type ReferenceProbe = {
+type ReferenceProbe = {
   table: string;
   /** CSV / scalar id columns on `table` that can point at the deleted entity. */
   columns: string[];

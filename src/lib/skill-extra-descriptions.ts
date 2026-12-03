@@ -7,7 +7,7 @@
 import type { Skill } from '@/hooks';
 
 /** Compatible with GridListRow ChipData (name, description, category). */
-export interface SkillExtraChip {
+interface SkillExtraChip {
   name: string;
   description?: string | undefined;
   category?: 'default' | undefined;

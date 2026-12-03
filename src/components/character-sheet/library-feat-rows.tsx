@@ -197,7 +197,7 @@ function FeatTraitCustomizationBlock({
   );
 }
 
-export type TraitRowInput = {
+type TraitRowInput = {
   name: string;
   codexName?: string | undefined;
   traitKey?: string | undefined;
@@ -209,7 +209,7 @@ export type TraitRowInput = {
   category?: string | undefined;
 };
 
-export type FeatRowInput = {
+type FeatRowInput = {
   id?: string | number | undefined;
   name: string;
   codexName?: string | undefined;

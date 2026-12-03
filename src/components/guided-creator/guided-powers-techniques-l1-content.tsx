@@ -16,7 +16,7 @@ import { GuidedSectionTitle } from './guided-section-title';
 
 const ptCopy = GUIDED_CREATOR_COPY.steps.powersTechniques;
 
-export interface PowersTechniquesDisplayItem {
+interface PowersTechniquesDisplayItem {
   id: string;
   name: string;
   description: string;
@@ -25,7 +25,7 @@ export interface PowersTechniquesDisplayItem {
   tpCost: number;
 }
 
-export interface GuidedPowersTechniquesL1ContentProps {
+interface GuidedPowersTechniquesL1ContentProps {
   /** Current inner screen — only that track renders (TASK-756). */
   phase: GuidedPowersPhase;
   kind: PowersTechniquesItemKind;

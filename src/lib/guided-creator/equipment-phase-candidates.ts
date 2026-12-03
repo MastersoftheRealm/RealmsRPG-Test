@@ -75,7 +75,7 @@ function rowsForPool(
 }
 
 /** Fields needed to rank L1 weapon cards — not L2 eligibility (ability/TP/currency). */
-export type PhaseL1RankContext = {
+type PhaseL1RankContext = {
   pathRecommendedIds?: Set<string> | undefined;
   martAbil?: AbilityName | null | undefined;
   powAbil?: AbilityName | null | undefined;

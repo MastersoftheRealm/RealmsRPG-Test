@@ -7,7 +7,7 @@ import { Button } from '@/components/ui';
 import type { SelectedPowerPart } from './empowered-technique-bootstrap';
 import type { EmpoweredTechniqueCreatorEditorProps } from './empowered-technique-editor-config';
 
-export type EmpoweredTechniqueEditorPowerPartsProps = Pick<
+type EmpoweredTechniqueEditorPowerPartsProps = Pick<
   EmpoweredTechniqueCreatorEditorProps,
   | 'selectedPowerParts'
   | 'nonMechanicPowerParts'

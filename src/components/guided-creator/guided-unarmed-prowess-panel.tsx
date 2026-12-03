@@ -10,7 +10,7 @@ import { GuidedSectionTitle } from './guided-section-title';
 
 const copy = GUIDED_CREATOR_COPY.steps.loadout.unarmed;
 
-export interface GuidedUnarmedProwessPanelProps {
+interface GuidedUnarmedProwessPanelProps {
   level: number;
   onChange: (level: number) => void;
 }

@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { GuidedLayerNav, LoadoutBudgetBar } from '@/components/patterns';
 
-export interface GuidedEquipmentPhaseLayoutProps {
+interface GuidedEquipmentPhaseLayoutProps {
   children: ReactNode;
   /** Starting Currency for PointStatus (abilities/skills pattern). */
   currencyTotal?: number | undefined;

@@ -14,7 +14,7 @@ import {
 const phaseCopy = GUIDED_CREATOR_COPY.steps.loadout.phases;
 const ptCopy = GUIDED_CREATOR_COPY.steps.powersTechniques;
 
-export interface LoadoutBudgetBarProps {
+interface LoadoutBudgetBarProps {
   /** Starting Currency (omit to hide Currency PointStatus). */
   currencyTotal?: number | undefined;
   /** Currency spent so far. */

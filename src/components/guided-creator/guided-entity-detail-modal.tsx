@@ -30,7 +30,7 @@ export interface GuidedEntityDetailSection {
   children: ReactNode;
 }
 
-export interface GuidedEntityDetailModalProps {
+interface GuidedEntityDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
