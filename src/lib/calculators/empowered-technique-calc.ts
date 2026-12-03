@@ -1,10 +1,5 @@
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
-import {
-  calculatePowerCosts,
-  energyFloorApplies,
-  finalizePowerEnergy,
-  type PowerPartPayload,
-} from './power-calc';
+import { calculatePowerCosts, finalizePowerEnergy, type PowerPartPayload } from './power-calc';
 import { calculateTechniqueCosts, type TechniquePartPayload } from './technique-calc';
 import { findByIdOrName } from '@/lib/id-constants';
 
@@ -68,15 +63,9 @@ export function calculateEmpoweredTechniqueCosts(
   // Empowered rule: technique percentage mechanics also scale the power side.
   const adjustedPowerEnergyRaw = powerCosts.energyRaw * techniquePercentageMultiplier;
   const energyRaw = adjustedPowerEnergyRaw + techniqueCosts.energyRaw;
-  // Same floor as powers and techniques: only a positive flat (or a raw total
-  // still above 0) publishes a number. No Attack alone stays a dash.
-  const hasPositiveEnergy = energyFloorApplies(
-    powerCosts.hasPositiveEnergy || techniqueCosts.hasPositiveEnergy,
-    energyRaw,
-  );
 
   return {
-    totalEnergy: finalizePowerEnergy(energyRaw, hasPositiveEnergy),
+    totalEnergy: finalizePowerEnergy(energyRaw),
     totalTP: powerCosts.totalTP + techniqueCosts.totalTP,
     tpSources: [
       ...powerCosts.tpSources.map((src) => `[Power] ${src}`),

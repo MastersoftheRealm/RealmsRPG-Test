@@ -10,6 +10,7 @@ import {
   buildSkillRows,
   buildTechniquesForDisplay,
 } from './creature-stat-block-display-data';
+import { powerListFactCells } from './entity-library-powers-techniques';
 import type { LibraryTechnique } from '@/types/library';
 
 describe('buildPowersForDisplay energy', () => {
@@ -171,6 +172,27 @@ describe('buildPowersForDisplay energy', () => {
     expect(chipNames).not.toContain('Training Points 1');
   });
 
+  it('floors legacy partless saved energy 0 to 1 for list cells (single floor in display-data)', () => {
+    const creature = {
+      id: 'c-zero',
+      name: 'Zero EN',
+      powers: [{ name: 'Empty Spark', energy: 0, action: 'Quick', duration: 'Instant' }],
+    } satisfies CreatureData;
+    const row = buildPowersForDisplay(creature, [], [], [])[0];
+    expect(row?.energyCost).toBe(1);
+    const cells = powerListFactCells(
+      {
+        energyCost: row!.energyCost,
+        actionType: row!.actionType,
+        duration: row!.duration,
+        area: row!.area,
+        damage: row!.damage,
+      },
+      true,
+    );
+    expect(cells.find((c) => c.key === 'energy')?.value).toBe(1);
+  });
+
   it('shows a legacy partless snapshot’s saved energy, action, and duration', () => {
     const creature = {
       id: 'c4',
@@ -181,6 +203,24 @@ describe('buildPowersForDisplay energy', () => {
     expect(row?.energyCost).toBe(9);
     expect(row?.actionType).toBe('Quick');
     expect(row?.duration).toBe('2 Rounds');
+  });
+
+  it('floors partless technique snapshot saved energy 0 to energyCost 1 (SB3 / :367)', () => {
+    const creature = {
+      id: 'c-tech-zero',
+      name: 'Grazer',
+      techniques: [
+        {
+          name: 'Stored Tap',
+          energy: 0,
+          action: 'Action',
+          weapon: 'Unarmed',
+          tp: 0,
+        },
+      ],
+    } satisfies CreatureData;
+    const row = buildTechniquesForDisplay(creature, [], [], [])[0];
+    expect(row?.energyCost).toBe(1);
   });
 });
 
@@ -259,7 +299,7 @@ describe('buildTechniquesForDisplay saved snapshots', () => {
       [{ ...official, id: 'disarm' }],
       [],
     )[0];
-    expect(displayed?.energyCost).toBe(0);
+    expect(displayed?.energyCost).toBe(1);
     expect(displayed?.weaponName).toBe('Unarmed');
     expect(displayed?.tp).toBe(0);
   });
@@ -277,7 +317,7 @@ describe('buildTechniquesForDisplay saved snapshots', () => {
       [],
       [],
     )[0];
-    expect(displayed?.energyCost).toBe(0);
+    expect(displayed?.energyCost).toBe(1);
     expect(displayed?.tp).toBe(0);
     expect(displayed?.weaponName).toBe('Unarmed');
   });

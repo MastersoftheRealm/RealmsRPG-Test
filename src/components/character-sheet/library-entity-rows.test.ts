@@ -62,18 +62,18 @@ describe('mapPowerRows / mapTechniqueRows — Energy is rightSlot only (TASK-502
     expect(columnKeys(row)).toEqual(['action', 'weapon']);
     expect(row.totalTp).toBeUndefined();
     const chips = chipLabelsFromDetailSections(row.detailSections);
-    expect(chips.some((l) => /training points\s+2/i.test(l))).toBe(true);
+    expect(chips.some((l) => /training points\s+0/i.test(l))).toBe(true);
     expect(row.rightSlot).toBeTruthy();
   });
 
-  it('a power with no energy shows a dash instead of a 1 EN spend control', () => {
+  it('a partless innate power shows a 1 EN innate mark (no dash spend control)', () => {
     const powers: CharacterPower[] = [
       { id: 'innate', name: 'Innate', cost: 0, innate: true } as CharacterPower,
     ];
     const row = defined(mapPowerRows(powers, baseCtx)[0]);
-    const slot = row.rightSlot as { props?: { 'aria-label'?: string; children?: string } } | null;
-    expect(slot?.props?.['aria-label']).toBe('No energy cost');
-    expect(slot?.props?.children).toBe('—');
+    const slot = row.rightSlot as { props?: { 'aria-label'?: string; children?: number } } | null;
+    expect(slot?.props?.['aria-label']).toMatch(/Innate.*1 Energy/);
+    expect(slot?.props?.children).toBe(1);
   });
 
   it('shows a partless power as its saved quick action and 2 rounds', () => {

@@ -27,7 +27,6 @@ import {
 } from '@/hooks';
 import { useAuthStore } from '@/stores';
 import { LoadingState } from '@/components/ui';
-import { formatEnergyStat } from '@/lib/calculators';
 import {
   creatorPublishSaveAsCopyActions,
   creatorToolbarSaveAsCopyHandler,
@@ -227,7 +226,7 @@ function TechniqueCreatorWorkspace({
           costStats={[
             {
               label: 'Energy Cost',
-              value: formatEnergyStat(ws.costs.totalEnergy),
+              value: ws.costs.totalEnergy,
               icon: <Zap className="h-6 w-6" />,
               color: 'energy',
             },

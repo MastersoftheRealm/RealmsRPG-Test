@@ -40,7 +40,6 @@ describe('final EN minimum 1 (86e3jrfyu)', () => {
       partsDb,
     );
     expect(costs.energyRaw).toBeCloseTo(0.4);
-    expect(costs.hasPositiveEnergy).toBe(true);
     expect(costs.totalEnergy).toBe(1);
   });
 

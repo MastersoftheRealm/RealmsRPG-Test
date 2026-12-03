@@ -10,7 +10,6 @@ import {
   derivePowerDisplay,
   deriveStructuredDuration,
   finalizePowerEnergy,
-  formatEnergyStat,
   formatPowerDamage,
 } from './power-calc';
 import { calculateTechniqueCosts } from './technique-calc';
@@ -640,19 +639,21 @@ describe('derivePowerDisplay', () => {
 });
 
 describe('finalizePowerEnergy', () => {
-  it('rounds positive energy up, and floors only when that energy is reduced below 1', () => {
-    expect(finalizePowerEnergy(0)).toBe(0);
-    expect(finalizePowerEnergy(-30)).toBe(0);
+  it('floors saved or raw EN at 1 for display (no 0 EN column)', () => {
+    expect(finalizePowerEnergy(0)).toBe(1);
+    expect(finalizePowerEnergy(1)).toBe(1);
+  });
+
+  it('always publishes max(1, ceil(raw)) (Kadin, Dec 3, 2026)', () => {
+    expect(finalizePowerEnergy(0)).toBe(1);
+    expect(finalizePowerEnergy(-30)).toBe(1);
     expect(finalizePowerEnergy(0.1)).toBe(1);
     expect(finalizePowerEnergy(8.25)).toBe(9);
-    expect(finalizePowerEnergy(0, false)).toBe(0);
-    expect(finalizePowerEnergy(-2, true)).toBe(1);
-    expect(calculatePowerCosts([], [elementalDamagePart]).totalEnergy).toBe(0);
-    expect(calculatePowerCosts([], [elementalDamagePart]).hasPositiveEnergy).toBe(false);
+    expect(calculatePowerCosts([], [elementalDamagePart]).totalEnergy).toBe(1);
   });
 });
 
-describe('zero energy is a dash until positive energy is reduced below 1', () => {
+describe('universal 1 EN floor (no energy dash)', () => {
   const snap = snapshotParts([
     PART_IDS.POWER_QUICK_OR_FREE_ACTION,
     PART_IDS.DURATION_MINUTE,
@@ -702,23 +703,23 @@ describe('zero energy is a dash until positive energy is reduced below 1', () =>
     base_tp: 0,
   };
 
-  function expectDash(energy: number) {
-    expect(energy).toBe(0);
-    expect(formatEnergyStat(energy)).toBe('—');
+  function expectMinOne(energy: number) {
+    expect(energy).toBe(1);
+    expect(finalizePowerEnergy(energy)).toBe(1);
   }
 
-  it('shows a dash for no parts, a 0 EN part, quick-only, duration-only, and No Attack only', () => {
-    expectDash(calculatePowerCosts([], []).totalEnergy);
-    expectDash(calculatePowerCosts([{ id: 900, name: 'Marker' }], [zero]).totalEnergy);
-    expectDash(
+  it('publishes 1 EN for no parts, a 0 EN part, quick-only, duration-only, and No Attack only', () => {
+    expectMinOne(calculatePowerCosts([], []).totalEnergy);
+    expectMinOne(calculatePowerCosts([{ id: 900, name: 'Marker' }], [zero]).totalEnergy);
+    expectMinOne(
       calculatePowerCosts([{ id: PART_IDS.POWER_QUICK_OR_FREE_ACTION, name: quick.name }], [quick])
         .totalEnergy,
     );
-    expectDash(
+    expectMinOne(
       calculatePowerCosts([{ id: PART_IDS.DURATION_MINUTE, name: duration.name }], [duration])
         .totalEnergy,
     );
-    expectDash(
+    expectMinOne(
       calculatePowerCosts([{ id: PART_IDS.NO_ATTACK, name: noAttack.name }], [noAttack])
         .totalEnergy,
     );
@@ -729,17 +730,19 @@ describe('zero energy is a dash until positive energy is reduced below 1', () =>
     const energyCost = quickGroups
       .flatMap((group) => group.rows)
       .find((row) => row.label === 'Energy Cost');
-    expect(energyCost?.value).toBe('—');
+    expect(energyCost?.value).toBe('1');
 
-    expectDash(calculateTechniqueCosts([], []).totalEnergy);
-    expectDash(calculateTechniqueCosts([{ id: 903, name: 'Marker' }], [zeroTech]).totalEnergy);
-    expectDash(calculateTechniqueCosts([{ id: 4, name: quickTech.name }], [quickTech]).totalEnergy);
-    expectDash(
+    expectMinOne(calculateTechniqueCosts([], []).totalEnergy);
+    expectMinOne(calculateTechniqueCosts([{ id: 903, name: 'Marker' }], [zeroTech]).totalEnergy);
+    expectMinOne(
+      calculateTechniqueCosts([{ id: 4, name: quickTech.name }], [quickTech]).totalEnergy,
+    );
+    expectMinOne(
       calculateTechniqueCosts([{ id: PART_IDS.NO_ATTACK, name: noAttackTech.name }], [noAttackTech])
         .totalEnergy,
     );
 
-    expectDash(
+    expectMinOne(
       calculateEmpoweredTechniqueCosts({
         powerPartsPayload: [],
         techniquePartsPayload: [],
@@ -747,7 +750,7 @@ describe('zero energy is a dash until positive energy is reduced below 1', () =>
         techniquePartsDb: [],
       }).totalEnergy,
     );
-    expectDash(
+    expectMinOne(
       calculateEmpoweredTechniqueCosts({
         powerPartsPayload: [{ id: 900, name: 'Marker' }],
         techniquePartsPayload: [],
@@ -755,7 +758,7 @@ describe('zero energy is a dash until positive energy is reduced below 1', () =>
         techniquePartsDb: [],
       }).totalEnergy,
     );
-    expectDash(
+    expectMinOne(
       calculateEmpoweredTechniqueCosts({
         powerPartsPayload: [{ id: PART_IDS.POWER_QUICK_OR_FREE_ACTION, name: quick.name }],
         techniquePartsPayload: [],
@@ -763,7 +766,7 @@ describe('zero energy is a dash until positive energy is reduced below 1', () =>
         techniquePartsDb: [],
       }).totalEnergy,
     );
-    expectDash(
+    expectMinOne(
       calculateEmpoweredTechniqueCosts({
         powerPartsPayload: [{ id: PART_IDS.DURATION_MINUTE, name: duration.name }],
         techniquePartsPayload: [],
@@ -771,7 +774,7 @@ describe('zero energy is a dash until positive energy is reduced below 1', () =>
         techniquePartsDb: [],
       }).totalEnergy,
     );
-    expectDash(
+    expectMinOne(
       calculateEmpoweredTechniqueCosts({
         powerPartsPayload: [],
         techniquePartsPayload: [{ id: PART_IDS.NO_ATTACK, name: 'No Attack' }],
@@ -790,9 +793,8 @@ describe('zero energy is a dash until positive energy is reduced below 1', () =>
       [spark, limit],
     );
     expect(reduced.energyRaw).toBeCloseTo(0.4);
-    expect(reduced.hasPositiveEnergy).toBe(true);
     expect(reduced.totalEnergy).toBe(1);
-    expect(formatEnergyStat(reduced.totalEnergy)).toBe(1);
+    expect(finalizePowerEnergy(reduced.totalEnergy)).toBe(1);
   });
 });
 

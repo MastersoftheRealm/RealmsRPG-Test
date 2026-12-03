@@ -8,7 +8,6 @@ import type { PowerPart } from '@/hooks/codex-types';
 import type { LibraryPower } from '@/types/library';
 import {
   derivePowerDisplay,
-  formatEnergyStat,
   formatPowerDamage,
 } from '@/lib/calculators/power-calc';
 import {
@@ -144,7 +143,7 @@ export function officialPowerDetailSections(row: OfficialPowerRow) {
     powerVariantsDetailSection(row.composition),
     glrSurfaceDetailSections(
       'library-official-power',
-      { trainingPoints: row.tp > 0 ? row.tp : undefined },
+      { trainingPoints: row.tp },
       parts ? [parts] : undefined,
     ),
     targets,
@@ -155,7 +154,7 @@ export function officialPowerDetailSections(row: OfficialPowerRow) {
 export function officialPowerRowColumns(row: OfficialPowerRow): ColumnValue[] {
   const values: Record<string, string | number> = {
     category: row.category || '-',
-    energy: formatEnergyStat(typeof row.energy === 'number' ? row.energy : 0),
+    energy: typeof row.energy === 'number' ? row.energy : 0,
     action: row.action || '-',
     duration: row.duration || '-',
     range: row.range || '-',

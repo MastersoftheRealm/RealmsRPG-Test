@@ -43,7 +43,6 @@ import {
 } from '@/components/creator';
 import { LoadingState, TabContentPanel, useTabGroup } from '@/components/ui';
 import {
-  formatEnergyStat,
   formatPowerCompositionSummary,
   powerCompositionEnergyLines,
   powerCreatorSaveBlockReason,
@@ -529,7 +528,7 @@ function PowerCreatorWorkspace({
           costStats={[
             {
               label: 'Energy Cost',
-              value: formatEnergyStat(composed ? composed.res.energy : ws.costs.totalEnergy),
+              value: composed ? composed.res.energy : ws.costs.totalEnergy,
               icon: <Zap className="h-6 w-6" />,
               color: 'energy',
               help: <PowerCreatorHelp topic="energy" tone="current" />,

@@ -1,11 +1,7 @@
 import type { SelectableItem } from '@/components/patterns/select/unified-selection-modal';
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
 import type { UserTechnique } from '../use-user-library';
-import {
-  formatEnergyStat,
-  formatPowerDamage,
-  formatPowerRangeFromSteps,
-} from '@/lib/calculators/power-calc';
+import { formatPowerDamage, formatPowerRangeFromSteps } from '@/lib/calculators/power-calc';
 import { buildGlrFactDetailSections } from '@/lib/chip/list-row-metadata';
 import { resolveSurfaceLayout } from '@/lib/glr';
 import {
@@ -45,7 +41,7 @@ export function buildEmpoweredPowerSelectableItem(
     : [];
   const damageValue = formatPowerDamage(damageRows) || '-';
 
-  const energyValue = String(formatEnergyStat(display.energy));
+  const energyValue = String(display.energy);
   const durationValue = formatDurationDisplay(display.savedDuration);
 
   const rangeSteps = (powerData.range as { steps?: number | undefined } | undefined)?.steps;
@@ -62,7 +58,7 @@ export function buildEmpoweredPowerSelectableItem(
     entityType: 'power',
     facts: {
       range: rangeStr,
-      trainingPoints: display.tp > 0 ? display.tp : undefined,
+      trainingPoints: display.tp,
     },
     extraSections: partsSection ? [partsSection] : undefined,
   });

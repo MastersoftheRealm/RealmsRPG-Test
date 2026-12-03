@@ -57,11 +57,12 @@ describe('columnHasDisplayValue / mobile expand facts (TASK-868 / TASK-909)', ()
     ).toEqual(['action', 'damage', 'area', 'duration']);
   });
 
-  it('keeps an energy dash, and keeps Damage only when the column asks to stay', () => {
-    expect(columnHasDisplayValue({ key: 'energy', value: '—' })).toBe(true);
+  it('keeps Energy 1 visible and keeps Damage only when the column asks to stay', () => {
+    expect(columnHasDisplayValue({ key: 'energy', value: 1 })).toBe(true);
+    expect(columnHasDisplayValue({ key: 'energy', value: '—' })).toBe(false);
     expect(columnHasDisplayValue({ key: 'area', value: '—' })).toBe(false);
     const statBlock = [
-      { key: 'energy', value: '—' as const },
+      { key: 'energy', value: 1 },
       { key: 'action', value: 'Basic' },
       { key: 'duration', value: 'Instant' },
       { key: 'area', value: '—' },
