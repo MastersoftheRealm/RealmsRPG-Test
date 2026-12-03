@@ -1,6 +1,6 @@
 # Realms Critic GitHub App (merge gate)
 
-Authoritative workflow: root `AGENTS.md` (Review, Merge). This file is setup, ruleset JSON, and how the critic posts the check.
+Authoritative workflow: root `AGENTS.md` (AI Dev Pipeline, In review). This file is setup, ruleset JSON, and how the Critic posts the check.
 
 ## Installed app (live values)
 
@@ -101,7 +101,7 @@ Use `Authorization: Bearer <installation_token>` for subsequent API calls (same 
 1. `GET /repos/MastersoftheRealm/RealmsRPG-Test/pulls/{pull_number}` → **`base.ref` must be `master`**. Else check **`failure`** (stacked / wrong base).
 2. **`head.sha`** must match the commit under review.
 3. Compare the PR diff to `AGENTS.md` [Risk by path](../../../AGENTS.md#risk-by-path): check **`failure`** if high-risk paths are touched without label **`high-risk`**, or if the label is present but the diff is not high-risk.
-4. Run `/audit` (`.cursor/commands/audit.md`): do **not** treat the writer’s PR description as evidence; grade constitution 1–15; run repro (+ optional `npm run critic:gate`).
+4. Run `/audit` (`.cursor/commands/audit.md`). Pass and fail rules are `AGENTS.md` (In review): do not treat the writer’s PR description as evidence; on a follow-up, recheck only what changed.
 5. `POST /repos/MastersoftheRealm/RealmsRPG-Test/check-runs` with at minimum:
 
 ```json

@@ -1762,7 +1762,6 @@ Every path below is a non-test source file. The checker fails if one is missing 
 - `src/lib/codex-persisted-contract.ts`
 - `src/lib/core-rules-server.ts`
 - `src/lib/creator-save-handoff.ts`
-- `src/lib/creature-chip-tier.ts`
 - `src/lib/crop-image.ts`
 - `src/lib/data-enrichment.ts`
 - `src/lib/empty.ts`
@@ -1978,8 +1977,6 @@ Every path below is a non-test source file. The checker fails if one is missing 
 - `derivePowerDisplay` calls `deriveComposedPowerDisplay`, and if that returns null it calls `derivePlainPowerDisplay`. `derivePlainPowerDisplay` calls `calculatePowerCosts`.
 - `calculateEmpoweredTechniqueCosts` calls `calculatePowerCosts` and `calculateTechniqueCosts`, then multiplies the power energy by `getTechniquePartEnergyContribution`. `calculateTechniqueCosts` writes that same base-plus-options sum again and does not call `getTechniquePartEnergyContribution`.
 - `buildEmpoweredAdvancedCalculationGroups` calls `buildPowerEnergySectionGroups` and `buildTechniqueEnergySectionGroups`. The technique breakdown imports `formatEnergyNumber` and `formatPercentagePartModifier` from the power breakdown. It keeps its own section id list: action, attack, damage, parts.
-- `abilityDefenseBonusesFromAbilities` calls `calculateDefenses`. `formulas.ts` imports the fallback numbers from `constants.ts`.
-
 ### Not read line by line
 
 - See **Health, energy, and cost math** for formula bodies. Character-check and path files listed under **Not read line by line** below are mapped in **Character-check and path math** when read.
@@ -3219,7 +3216,7 @@ No production file imports these names. A test import does not count. The file t
 - `src/app/(main)/admin/sources/actions.ts`: `addAdminCodexSourceMembership`
 - `src/app/(main)/admin/users/admin-users-directory-state.ts`: `tryApplyContinuationResult`
 - `src/app/(main)/creature-creator/creature-creator-library-selectables.ts`: `codexEquipmentAsLibraryItem`
-- `src/app/(main)/creature-creator/creature-movement.ts`: `isCreatureMovementControlFeatId`, `isCreatureMovementEffectFeat`, `isCreatureMovementPlainToggleFeatId`, `movementAfterBurrowLevel`, `movementAfterFlyLevel`, `movementAfterJumpLevel`, `movementAfterSwimLevel`, `movementDropdownFeats`, `movementToggleFeats`, `movementTravelSpeed`, `readSwimLevel`, `swimLevelCap`
+- `src/app/(main)/creature-creator/creature-movement.ts`: `isCreatureMovementControlFeatId`, `isCreatureMovementEffectFeat`, `isCreatureMovementPlainToggleFeatId`, `movementAfterBurrowLevel`, `movementAfterFlyLevel`, `movementAfterJumpLevel`, `movementAfterSwimLevel`, `movementDropdownFeats`, `movementToggleFeats`, `readSwimLevel`, `swimLevelCap`
 - `src/app/(main)/creature-creator/creature-senses.ts`: `isCreatureSensesControlFeatId`, `readDarkvisionLevel`, `readLifesenseLevel`, `senseControlDisplayValue`, `sensesAfterBuiltInLevel`, `sensesAfterDarkvisionLevel`, `sensesAfterLifesenseLevel`
 - `src/app/(main)/creature-creator/creature-creator-remove-section-confirm-placeholder.ts`: `REMOVE_SECTION_CONFIRM_CONFIRM_LABEL`, `REMOVE_SECTION_CONFIRM_DESCRIPTION`
 - `src/app/(main)/creature-creator/map-creature-inventory-rows.ts`: `creatureArmamentToSheetItem`
@@ -3571,7 +3568,6 @@ No production file imports these names. A test import does not count. The file t
 - `src/lib/character-persistence-server.ts`: `CharacterPatchResult` (type), `InventoryPatchApplyResult` (type)
 - `src/lib/character-sheet/add-modal-existing-ids.ts`: `AddModalEntityType` (type)
 - `src/lib/character-view-enrichment.ts`: `CharacterViewRefIds` (type)
-- `src/lib/creature-chip-tier.ts`: `replaceTieredCreatureChipValue`
 - `src/lib/character/build-creator-skills.ts`: `BuildCreatorSkillSaveRowsOptions` (type), `CreatorSkillCodexEntry` (type), `CreatorSkillSaveRow` (type)
 - `src/lib/character/character-relational-save-errors.ts`: `CharacterRelationalSaveLogIds` (type), `CharacterRelationalValidationPayload` (type)
 - `src/lib/character/character-size.ts`: `SpeciesSizeSource` (type)

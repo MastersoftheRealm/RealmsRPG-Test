@@ -31,7 +31,7 @@ Tables are listed in dependency-friendly order. **Columnar** = proper columns; *
 
 **Session writes (86e3jt562):** `authenticated` may INSERT `id`, `display_name`, `created_at`, `updated_at` and UPDATE `display_name`, `updated_at` on `user_profiles`. Username, email, `photo_url`, `last_username_change`, and `role` are written by the service role after the server checks the rules. `usernames` is SELECT-only for `authenticated`. Profile-picture storage INSERT/UPDATE also requires `role_policies.permissions.can_upload_profile_picture`. Applied on RealmsRPG-Test (was `sql/86e3jt562-profile-column-writes.sql`, deleted 2026-10-29).
 
-**Known pending database change (not applied) — profile picture Storage DELETE (86e3jtcdk; ClickUp [1dfe8wf2hr2](https://app.clickup.com/t/1dfe8wf2hr2)):** On live Test, policy `"Users can delete own profile picture"` on `storage.objects` allows authenticated DELETE on `{uid}.*` in bucket `profile-pictures` **without** `public.auth_can_upload_profile_picture()`, while INSERT/UPDATE on that bucket already require it. Proposed fix (was `sql/86e3jtcdk-profile-picture-delete-policy-proposed.sql`, deleted 2026-10-29; full text also in git history) — **requires Kadin explicit OK and a fresh backup before any production apply:**
+**Known pending database change (not applied) — profile picture Storage DELETE (86e3jtcdk; ClickUp [1dfe8wf2hr2](https://app.clickup.com/t/1dfe8wf2hr2)):** On live Test, policy `"Users can delete own profile picture"` on `storage.objects` allows authenticated DELETE on `{uid}.*` in bucket `profile-pictures` **without** `public.auth_can_upload_profile_picture()`, while INSERT/UPDATE on that bucket already require it. Proposed fix (was `sql/86e3jtcdk-profile-picture-delete-policy-proposed.sql`, deleted 2026-10-29; full text also in git history) — **requires Kadin explicit OK and a fresh backup before any production apply** (a PostgreSQL 17 `pg_dump` of schema and data in custom format that has been restore-tested, then uploaded to Drive Realms Restricted > Database Backups (folder `1trrTDJlbXBoKrJlDcTyQxlDvrHID_Mlp`, owner-only, with the sha256 recorded) before any database change — not a connector export or a data-only / CSV snapshot):
 
 ```sql
 drop policy if exists "Users can delete own profile picture" on storage.objects;
@@ -47,17 +47,9 @@ using (
 
 My Account remove uses `DELETE /api/upload/profile-picture` (service role for `photo_url`; session client may delete storage objects). Tightening DELETE RLS blocks direct Storage API abuse without breaking that route when the service role is used.
 
-**Known pending database change (not applied) — `auth_can_upload_profile_picture()` EXECUTE for anon (ClickUp [1dfe8wf2hu7](https://app.clickup.com/t/1dfe8wf2hu7)):** Live Test grants `EXECUTE` on `public.auth_can_upload_profile_picture()` to `anon` as well as `authenticated`; the repo file intended authenticated-only. Low risk to tighten. **Requires Kadin explicit OK and a fresh backup before any production apply:**
+**Applied (ClickUp [1dfe8wf2hu7](https://app.clickup.com/t/1dfe8wf2hu7)) — `auth_can_upload_profile_picture()` EXECUTE:** Live Test grants `EXECUTE` on `public.auth_can_upload_profile_picture()` to `authenticated` and `service_role` only; `anon` no longer has `EXECUTE`. The intended `REVOKE EXECUTE ... FROM anon` is already live.
 
-```sql
-REVOKE EXECUTE ON FUNCTION public.auth_can_upload_profile_picture() FROM anon;
-```
-
-**Known pending database change (not applied) — `codex_retired_ids` table grants (ClickUp [1dfe8wf2hu8](https://app.clickup.com/t/1dfe8wf2hu8)):** Live Test grants `ALL` on `public.codex_retired_ids` to `anon` and `authenticated`; intended posture is service-role writes only with scoped read if needed. Low risk to tighten. **Requires Kadin explicit OK and a fresh backup before any production apply:**
-
-```sql
-REVOKE ALL ON public.codex_retired_ids FROM anon, authenticated;
-```
+**Applied (ClickUp [1dfe8wf2hu8](https://app.clickup.com/t/1dfe8wf2hu8)) — `codex_retired_ids` table grants:** Live Test grants no privileges on `public.codex_retired_ids` to `anon` or `authenticated`. The intended `REVOKE ALL ... FROM anon, authenticated` is already live.
 
 ---
 
@@ -171,9 +163,10 @@ RPCs, and a temporary exact rollback mirror. After parity QA and deployment of
 the relational-only application, `characters-relational-contract.sql` verifies
 exact parity, replaces the remaining compatibility RPC bodies, and drops the
 legacy column atomically. The compatibility stage was applied to RealmsRPG-Test
-on 2026-11-08 after a fresh backup: all 71 characters reached exact parity, while
-`characters.data` and the rollback mirror trigger remain present. The contract/drop
-stage has not run. Realtime remains on `public.characters`; child writes touch the
+on 2026-11-08 after a fresh backup: all 71 characters reached exact parity.
+The contract/drop stage was applied on 2026-11-30 after a pre-contract backup (public-schema connector export at 10:20 PM ET, not a restore-tested PostgreSQL 17 `pg_dump`) and explicit approval, recorded as `20261201032113`:
+`characters.data` and the rollback mirror trigger are gone; all 71 character rows remain.
+Realtime remains on `public.characters`; child writes touch the
 parent lock timestamp. Direct
 authenticated child-table writes have no RLS policy and are denied; the
 security-definer persistence RPCs are the only write boundary.
