@@ -89,10 +89,7 @@ export function styleguideMobileScreenshotMasks(page: Page): Locator[] {
   return [page.locator('[aria-label="Notifications"]')];
 }
 
-/**
- * Chips › Category row must match the committed mobile baseline (Duration on line 1).
- */
-export async function assertStyleguideCategoryRowBaseline(page: Page): Promise<void> {
+function styleguideCategoryChip(page: Page, label: string): Locator {
   const chipsSection = page.locator('section', {
     has: page.getByRole('heading', { name: 'Chips', exact: true }),
   });
@@ -100,8 +97,141 @@ export async function assertStyleguideCategoryRowBaseline(page: Page): Promise<v
     .locator('.flex.flex-col.gap-2')
     .filter({ has: page.getByText('Category', { exact: true }) });
   const firstCategoryLine = categoryRow.locator(':scope > div > div').first();
-  const action = firstCategoryLine.getByText('Action', { exact: true });
-  const duration = firstCategoryLine.getByText('Duration', { exact: true });
+  return firstCategoryLine.getByText(label, { exact: true });
+}
+
+/** Mobile styleguide font wait. A hung woff2 must fail here, not at the 60s test timeout. */
+const STYLEGUIDE_CHIP_FONT_TIMEOUT_MS = 4_000;
+const STYLEGUIDE_CHIP_FONT_POLL_MS = 50;
+
+type ChipFontFace = { family: string; weight: string; status: string };
+
+type ChipFontProbe = {
+  loaded: boolean;
+  failed: boolean;
+  status: string;
+  check: boolean | string;
+  spec: string;
+  fontFamily: string;
+  fontWeight: string;
+  faces: ChipFontFace[];
+};
+
+/**
+ * Wait until a FontFace for the Category chip's computed family and weight has
+ * status "loaded". `document.fonts.check` is true for an unknown or errored
+ * family, so it is reported and never used as the pass condition. A matching
+ * face that has already failed throws immediately.
+ */
+async function waitForStyleguideChipFont(page: Page): Promise<void> {
+  const chip = styleguideCategoryChip(page, 'Action');
+  await chip.waitFor({ state: 'visible', timeout: 5_000 });
+  const deadline = Date.now() + STYLEGUIDE_CHIP_FONT_TIMEOUT_MS;
+  let probe: ChipFontProbe | undefined;
+
+  while (Date.now() < deadline) {
+    probe = await readChipFontProbe(chip);
+    if (probe.loaded) return;
+    if (probe.failed) {
+      throw new Error(formatChipFontFailure('Styleguide chip font failed to load.', probe));
+    }
+    await page.waitForTimeout(STYLEGUIDE_CHIP_FONT_POLL_MS);
+  }
+
+  probe = probe ?? (await readChipFontProbe(chip));
+  throw new Error(
+    formatChipFontFailure(
+      `Styleguide chip font was not loaded within ${STYLEGUIDE_CHIP_FONT_TIMEOUT_MS}ms.`,
+      probe,
+    ),
+  );
+}
+
+async function readChipFontProbe(chip: Locator): Promise<ChipFontProbe> {
+  return chip.evaluate((element) => {
+    function firstFamily(fontFamily: string): string {
+      const quoted = fontFamily.match(/^\s*(?:"([^"]*)"|'([^']*)'|([^,]*))/);
+      return (quoted?.[1] ?? quoted?.[2] ?? quoted?.[3] ?? '').trim();
+    }
+
+    function normalizeFamily(value: string): string {
+      return value.trim().replace(/^["']|["']$/g, '').trim().toLowerCase();
+    }
+
+    function weightMatches(faceWeight: string, computed: string): boolean {
+      const target = Number(computed);
+      if (!Number.isFinite(target)) return faceWeight.trim() === computed.trim();
+      const parts = faceWeight.trim().split(/\s+/).map(Number);
+      if (parts.length === 1 && Number.isFinite(parts[0])) return parts[0] === target;
+      const start = parts[0];
+      const end = parts[1];
+      if (
+        parts.length === 2 &&
+        start !== undefined &&
+        end !== undefined &&
+        Number.isFinite(start) &&
+        Number.isFinite(end)
+      ) {
+        return target >= start && target <= end;
+      }
+      return false;
+    }
+
+    const style = getComputedStyle(element);
+    const family = firstFamily(style.fontFamily);
+    const spec = `${style.fontWeight} ${style.fontSize} "${family}"`;
+    let check: boolean | string;
+    try {
+      check = document.fonts.check(spec);
+    } catch (err) {
+      check = err instanceof Error ? err.message : String(err);
+    }
+
+    const faces: ChipFontFace[] = [];
+    document.fonts.forEach((face) => {
+      faces.push({ family: face.family, weight: face.weight, status: face.status });
+    });
+
+    const wanted = normalizeFamily(family);
+    const matching = faces.filter(
+      (face) => normalizeFamily(face.family) === wanted && weightMatches(face.weight, style.fontWeight),
+    );
+    const loaded = matching.some((face) => face.status === 'loaded');
+    const loading = matching.some((face) => face.status === 'loading');
+    const failed = !loaded && !loading && matching.some((face) => face.status === 'error');
+
+    return {
+      loaded,
+      failed,
+      status: document.fonts.status,
+      check,
+      spec,
+      fontFamily: style.fontFamily,
+      fontWeight: style.fontWeight,
+      faces,
+    };
+  });
+}
+
+function formatChipFontFailure(reason: string, probe: ChipFontProbe): string {
+  const faces = probe.faces.map((face) => `${face.family} | ${face.weight} | ${face.status}`);
+  return [
+    reason,
+    `document.fonts.status: ${probe.status}`,
+    `document.fonts.check(${JSON.stringify(probe.spec)}): ${probe.check}`,
+    `chip font-family: ${probe.fontFamily}`,
+    `chip font-weight: ${probe.fontWeight}`,
+    'FontFace:',
+    ...(faces.length > 0 ? faces : ['(none)']),
+  ].join('\n');
+}
+
+/**
+ * Chips › Category row must match the committed mobile baseline (Duration on line 1).
+ */
+export async function assertStyleguideCategoryRowBaseline(page: Page): Promise<void> {
+  const action = styleguideCategoryChip(page, 'Action');
+  const duration = styleguideCategoryChip(page, 'Duration');
 
   const [actionBox, durationBox] = await Promise.all([
     action.boundingBox(),
@@ -126,19 +256,25 @@ export async function prepareDeterministicScreenshotPage(
   pageDef: { name: string; path: string },
   viewportName: string,
 ): Promise<void> {
-  await page.evaluate(() => (document as Document).fonts?.ready);
+  const mobileStyleguide = pageDef.name === 'styleguide' && viewportName === 'mobile';
+  // fonts.ready can already be fulfilled while the chip is still on the fallback,
+  // and it never times out. The mobile styleguide path waits on the FontFace instead.
+  if (!mobileStyleguide) {
+    await page.evaluate(() => (document as Document).fonts?.ready);
+  }
 
   if (pageDef.name === 'styleguide') {
     await page
       .getByRole('button', { name: STYLEGUIDE_THEME_TOGGLE })
       .waitFor({ state: 'visible', timeout: 15_000 });
 
-    if (viewportName === 'mobile') {
+    if (mobileStyleguide) {
       await page
         .locator('[aria-label="Notifications"]')
         .waitFor({ state: 'attached', timeout: 5_000 })
         .catch(() => {});
       await page.addStyleTag({ content: HIDE_SCREENSHOT_CHROME_CSS });
+      await waitForStyleguideChipFont(page);
       await waitForStableDocumentHeight(page);
       await assertStyleguideCategoryRowBaseline(page);
       return;
