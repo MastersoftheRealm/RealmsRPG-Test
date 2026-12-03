@@ -8,7 +8,9 @@ import {
   characterLockToken,
   characterTimestampsMatch,
   formatInventoryConflictOverwriteToast,
+  isOutOfOrderSaveResponse,
   isStaleCharacterWrite,
+  listAutosaveConflictRemoteOverwrites,
   listEquipmentConflictRemoteOverwrites,
   mergeRemotePreservingDirty,
   pickDirtyCharacterFields,
@@ -54,6 +56,24 @@ describe('characterTimestampsMatch', () => {
       false,
     );
     expect(characterTimestampsMatch(null, '2026-07-01T12:00:00.000Z')).toBe(false);
+  });
+});
+
+describe('isOutOfOrderSaveResponse', () => {
+  it('is true when the response token is strictly older than the cache', () => {
+    expect(isOutOfOrderSaveResponse('2026-01-03T00:00:00.000Z', '2026-01-02T00:00:00.000Z')).toBe(
+      true,
+    );
+  });
+
+  it('is false when tokens match or the response is newer', () => {
+    expect(isOutOfOrderSaveResponse('2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z')).toBe(
+      false,
+    );
+    expect(isOutOfOrderSaveResponse('2026-01-02T00:00:00.000Z', '2026-01-03T00:00:00.000Z')).toBe(
+      false,
+    );
+    expect(isOutOfOrderSaveResponse(undefined, '2026-01-02T00:00:00.000Z')).toBe(false);
   });
 });
 
@@ -329,10 +349,40 @@ describe('applyCharacterDirtyPatch / mergeRemotePreservingDirty', () => {
         ],
       },
     };
-    expect(listEquipmentConflictRemoteOverwrites(baseline.equipment, local.equipment, remote.equipment)).toEqual([
-      'description',
-    ]);
+    expect(
+      listEquipmentConflictRemoteOverwrites(baseline.equipment, local.equipment, remote.equipment),
+    ).toEqual(['description']);
     expect(formatInventoryConflictOverwriteToast(['description'])).toContain('description');
+  });
+
+  it('lists notes when both tabs edited the same top-level field (C1)', () => {
+    const baseline = { notes: 'start' };
+    const remote = { notes: 'tab-a' };
+    const local = { notes: 'tab-b' };
+    expect(listAutosaveConflictRemoteOverwrites(baseline, local, remote, ['notes'])).toEqual([
+      'notes',
+    ]);
+    expect(formatInventoryConflictOverwriteToast(['notes'])).toContain('notes');
+  });
+
+  it('C1 master-shaped sheet collector yields generic notes toast', () => {
+    const baseline = { notes: 'start' };
+    const remote = { notes: 'tab-a' };
+    const local = { notes: 'tab-b' };
+    const dirtyKeys = ['notes'];
+    const masterFields = (dirtyKeys as string[]).includes('equipment')
+      ? listEquipmentConflictRemoteOverwrites(
+          (baseline as Record<string, unknown>).equipment,
+          (local as Record<string, unknown>).equipment,
+          (remote as Record<string, unknown>).equipment,
+        )
+      : [];
+    expect(formatInventoryConflictOverwriteToast(masterFields)).not.toContain('notes');
+    expect(
+      formatInventoryConflictOverwriteToast(
+        listAutosaveConflictRemoteOverwrites(baseline, local, remote, dirtyKeys),
+      ),
+    ).toContain('notes');
   });
 
   it('keeps local description when remote only changed quantity', () => {
@@ -416,7 +466,9 @@ describe('applyCharacterDirtyPatch / mergeRemotePreservingDirty', () => {
       },
     };
     const merged = mergeRemotePreservingDirty(remote, local, ['equipment'], baseline);
-    expect((merged.equipment as { items: Array<{ quantity?: number }> }).items[0]?.quantity).toBe(0);
+    expect((merged.equipment as { items: Array<{ quantity?: number }> }).items[0]?.quantity).toBe(
+      0,
+    );
   });
 
   it('applies quantity delta from baseline onto remote during conflict merge', () => {

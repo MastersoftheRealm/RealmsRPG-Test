@@ -4,6 +4,7 @@ import { normalizeAgeAppearanceForSave } from '@/lib/character/appearance-age';
 import { computeMaxHealthEnergy } from '@/lib/game/calculations';
 import { dedupeByNormalizedId, dedupeEntityRefs } from '@/lib/game/dedupe-saved-parts';
 import { normalizeTempModifiers } from '@/lib/character/temp-modifiers';
+import { leanInventoryRowForCharacterSave } from '@/lib/character/inventory-row-clean';
 import { normalizeCharacterForSave } from '@/lib/character/schema-normalize';
 
 /**
@@ -404,9 +405,8 @@ export function cleanForSave(
     );
   }
 
-  // Clean up equipment — save { id, name, equipped?, quantity? } per item.
-  // description/damage/properties/cost/etc derived from codex/library on load.
-  // name kept as backward compat lookup key; id is primary lookup.
+  // Clean equipment rows for save: relational row snapshots (incl. stored cost); codex display
+  // fields (damage, properties, etc.) are re-attached in enrich-items on load.
   if (cleaned.equipment && typeof cleaned.equipment === 'object') {
     const equip = cleaned.equipment as {
       weapons?: unknown[] | undefined;
@@ -416,33 +416,7 @@ export function cleanForSave(
       inventory?: unknown[] | undefined; // Remove redundant inventory array
     };
 
-    const cleanItem = (item: unknown): Record<string, unknown> | null => {
-      if (typeof item === 'string') return { name: item };
-      if (item && typeof item === 'object') {
-        const i = item as Record<string, unknown>;
-        const clean: Record<string, unknown> = {};
-        if (i.id) clean.id = i.id;
-        if (typeof i.inventoryRowId === 'string' && i.inventoryRowId.trim()) {
-          clean.inventoryRowId = i.inventoryRowId.trim();
-          // Relational CAS reads `custom_type` as `type` on load (`inventory_row_cas_snapshot`).
-          if (typeof i.type === 'string') clean.type = i.type;
-        }
-        if (i.name) clean.name = i.name;
-        if (i.equipped) clean.equipped = true;
-        // Quantity 0 is stored. Quantity 1 stays omitted as the default.
-        if (i.quantity === 0 || (i.quantity && i.quantity !== 1)) clean.quantity = i.quantity;
-        // One-off custom inventory rows are not in codex/library — persist type + notes.
-        const idStr = i.id != null ? String(i.id) : '';
-        if (idStr.startsWith('custom-')) {
-          if (i.type) clean.type = i.type;
-          if (typeof i.description === 'string' && i.description.trim()) {
-            clean.description = i.description.trim();
-          }
-        }
-        return Object.keys(clean).length > 0 ? clean : null;
-      }
-      return null;
-    };
+    const cleanItem = leanInventoryRowForCharacterSave;
 
     if (Array.isArray(equip.weapons)) {
       equip.weapons = equip.weapons.map(cleanItem).filter(Boolean) as unknown[];

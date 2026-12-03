@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cleanForSave } from '@/lib/data-enrichment/clean-for-save';
 import {
+  applyInventoryPatchToEquipment,
   buildInventoryPatch,
   inventoryRowCasSnapshot,
   mergeInventoryCreatedRows,
@@ -141,6 +142,29 @@ describe('inventory patch', () => {
         equipped: true,
       },
     });
+    const updateItem = patch.ops[0]?.op === 'update' && 'item' in patch.ops[0]! ? patch.ops[0]!.item : {};
+    expect(updateItem).not.toHaveProperty('cost');
+  });
+
+  it('update op item omits cost key when row has no cost (does not send cost: null)', () => {
+    const tabA = {
+      equipment: {
+        items: [
+          {
+            inventoryRowId: HEALTH_ROW,
+            id: 'health-potion',
+            name: 'Health Potion',
+            quantity: 2,
+          },
+        ],
+      },
+    };
+    const patch = buildInventoryPatch(baseline.equipment, tabA.equipment);
+    const updateOp = patch.ops.find((op) => op.op === 'update');
+    expect(updateOp).toBeDefined();
+    if (updateOp && 'item' in updateOp) {
+      expect(updateOp.item).not.toHaveProperty('cost');
+    }
   });
 
   it('emits add op when a new item has no inventoryRowId yet', () => {
@@ -167,7 +191,12 @@ describe('inventory patch', () => {
         expect.objectContaining({
           op: 'add',
           bucket: 'items',
-          item: { id: 'grapple-rope', name: 'Grapple Rope', equipped: false, quantity: 1 },
+          item: {
+            id: 'grapple-rope',
+            name: 'Grapple Rope',
+            equipped: false,
+            quantity: 1,
+          },
           position: 2,
         }),
       ]),
@@ -311,9 +340,7 @@ describe('inventory patch', () => {
     const patch = buildInventoryPatch(
       { weapons: [] },
       {
-        weapons: [
-          { id: 'lib-bed-roll', name: 'Bed Roll', type: 'equipment', quantity: 1 },
-        ],
+        weapons: [{ id: 'lib-bed-roll', name: 'Bed Roll', type: 'equipment', quantity: 1 }],
       },
     );
     const addOp = patch.ops.find((op) => op.op === 'add');
@@ -477,5 +504,30 @@ describe('mergeInventoryCreatedRows', () => {
     ]) as typeof equipment;
     expect(merged.weapons[0]?.inventoryRowId).toBe(PROVISIONAL);
     expect(merged.weapons[1]?.inventoryRowId).toBeUndefined();
+  });
+
+  it('applyInventoryPatchToEquipment(null, addPatch) produces {} with row in bucket (M6)', () => {
+    const patch = buildInventoryPatch(null, {
+      items: [
+        {
+          inventoryRowId: HEALTH_ROW,
+          id: 'health-potion',
+          name: 'Health Potion',
+          quantity: 1,
+        },
+      ],
+    });
+    const next = applyInventoryPatchToEquipment(null, patch) as {
+      items: Array<Record<string, unknown>>;
+    };
+    expect(next).toEqual({
+      items: [
+        expect.objectContaining({
+          inventoryRowId: HEALTH_ROW,
+          id: 'health-potion',
+          name: 'Health Potion',
+        }),
+      ],
+    });
   });
 });
