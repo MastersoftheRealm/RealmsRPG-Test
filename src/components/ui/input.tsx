@@ -11,7 +11,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils/cn';
 
-export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string | undefined;
   error?: string | undefined;
   helperText?: string | undefined;

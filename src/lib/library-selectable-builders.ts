@@ -213,7 +213,7 @@ function selectableImageKind(itemType: LibraryItemType): ChoiceCardImageKind | n
   return null;
 }
 
-export type TechniqueColumnDisplay = {
+type TechniqueColumnDisplay = {
   energy: number;
   weaponName: string;
   tp: number;
@@ -221,7 +221,7 @@ export type TechniqueColumnDisplay = {
 };
 
 /** Collapsed power columns for add/load modals (Range is a chipFact at select density). */
-export type PowerColumnDisplay = {
+type PowerColumnDisplay = {
   energy: number | string;
   actionType: string;
   duration: string;
@@ -235,7 +235,7 @@ export type PowerColumnDisplay = {
  */
 export type PowerTechniqueBudgetKind = 'power' | 'technique';
 
-export interface PowerTechniqueBudgetFacts {
+interface PowerTechniqueBudgetFacts {
   energy?: number | undefined;
   tp: number;
   actionType: string;
@@ -364,7 +364,7 @@ function getPowerTechniqueBudgetColumns(facts: PowerTechniqueBudgetFacts): Colum
  * Guided L1 card + L2/L3 SelectableItem display from the shared budget derive path (TASK-691).
  * Title chips = Training Points; detail chips = Action Type + Energy.
  */
-export interface PowerTechniqueBudgetDisplay {
+interface PowerTechniqueBudgetDisplay {
   name: string;
   description?: string | undefined;
   energy?: number | undefined;

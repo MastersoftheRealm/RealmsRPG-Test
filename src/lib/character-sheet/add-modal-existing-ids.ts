@@ -1,7 +1,7 @@
 import type { EnrichedCharacterData } from '@/lib/data-enrichment';
 import type { Character, Item } from '@/types';
 
-export type AddModalEntityType =
+type AddModalEntityType =
   | 'power'
   | 'innate-power'
   | 'technique'

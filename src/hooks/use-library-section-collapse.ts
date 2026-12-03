@@ -18,7 +18,7 @@ export function librarySectionExpandedForCount(
   return expanded;
 }
 
-export type LibrarySectionSession = { expanded: boolean; userToggled: boolean };
+type LibrarySectionSession = { expanded: boolean; userToggled: boolean };
 
 const librarySectionSessions = new Map<string, LibrarySectionSession>();
 

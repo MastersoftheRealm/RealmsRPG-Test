@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { SearchInput } from '@/components/ui/search-input';
 import { FilterSection } from '../filters/filter-section';
 
-export interface UnifiedSelectionModalToolbarProps {
+interface UnifiedSelectionModalToolbarProps {
   searchQuery: string;
   onSearchChange: (value: string) => void;
   searchPlaceholder: string;

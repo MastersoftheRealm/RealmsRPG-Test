@@ -1,6 +1,6 @@
 import type { CreatureState } from './creature-creator-types';
 
-export type DamageModifierLists = Pick<CreatureState, 'resistances' | 'weaknesses' | 'immunities'>;
+type DamageModifierLists = Pick<CreatureState, 'resistances' | 'weaknesses' | 'immunities'>;
 
 /** Damage types already used as a resistance, weakness, or immunity. */
 export function takenDamageModifiers(creature: DamageModifierLists): string[] {

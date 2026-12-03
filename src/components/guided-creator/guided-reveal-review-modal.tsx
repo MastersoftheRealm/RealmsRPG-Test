@@ -41,7 +41,7 @@ function blockerDetail(blocker: GuidedRevealBlocker): string {
   return copy.chapterDetail(blocker.title);
 }
 
-export interface GuidedRevealReviewModalProps {
+interface GuidedRevealReviewModalProps {
   isOpen: boolean;
   blockers: readonly GuidedRevealBlocker[];
   onClose: () => void;

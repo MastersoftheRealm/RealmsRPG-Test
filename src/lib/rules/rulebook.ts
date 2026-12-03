@@ -1,6 +1,6 @@
 import chaptersJson from '@/content/rules/chapters.json';
 
-export type RulebookHeading = { id: string; title: string };
+type RulebookHeading = { id: string; title: string };
 
 export type RulebookChapterMeta = {
   slug: string;

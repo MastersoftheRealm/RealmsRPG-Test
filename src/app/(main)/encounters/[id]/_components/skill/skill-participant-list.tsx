@@ -10,7 +10,7 @@ import { Card, CardContent, EmptyState } from '@/components/ui';
 import type { SkillParticipant, SkillParticipantType } from '@/types/encounter';
 import { ParticipantCard, type CodexSkillOption } from './skill-participant-card';
 
-export interface SkillParticipantListProps {
+interface SkillParticipantListProps {
   sortedParticipants: SkillParticipant[];
   difficultyScore: number;
   codexSkills: CodexSkillOption[];

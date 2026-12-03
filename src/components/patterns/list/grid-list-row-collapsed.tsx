@@ -416,7 +416,7 @@ export function GridListRowCollapsed({
  * with the name; expanded fill is a separate grid row (TASK-702 / TASK-710).
  * Widths must match ListHeader spacers.
  */
-export interface GridListRowExternalChromeProps {
+interface GridListRowExternalChromeProps {
   disabled?: boolean | undefined;
   warningMessage?: string | undefined;
   rightSlot?: ReactNode | undefined;

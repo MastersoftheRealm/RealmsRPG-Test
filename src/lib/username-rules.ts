@@ -20,7 +20,7 @@ const USERNAME_BLOCKLIST = [
 const USERNAME_MIN_LEN = 3;
 const USERNAME_MAX_LEN = 24;
 
-export type UsernameValidationResult = { ok: true } | { ok: false; error: string };
+type UsernameValidationResult = { ok: true } | { ok: false; error: string };
 
 export function validateUsername(
   raw: string,

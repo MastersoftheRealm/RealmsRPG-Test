@@ -108,7 +108,7 @@ export interface EmpoweredTechniqueFormState {
   addWeapon: EmpoweredSavedWeapon | null;
 }
 
-export type EmpoweredLibraryRecord = {
+type EmpoweredLibraryRecord = {
   name?: string | undefined;
   description?: string | undefined;
   empoweredTechnique?: boolean | undefined;

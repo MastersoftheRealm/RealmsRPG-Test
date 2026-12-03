@@ -136,7 +136,7 @@ export function collectCharacterLibraryRefIds(characterData: unknown): OwnerLibr
 }
 
 /** IDs a stored character document needs resolved for a read-only sheet. */
-export interface CharacterViewRefIds {
+interface CharacterViewRefIds {
   powers: string[];
   techniques: string[];
   items: string[];

@@ -1,7 +1,7 @@
 import type { ChipData } from '@/components/patterns/list/grid-list-row-types';
 import { TP_COST_LABEL } from '@/lib/detail-option/compact-facts';
 
-export type DisplayPartChip = {
+type DisplayPartChip = {
   text: string;
   description?: string | undefined;
   finalTP?: number | undefined;

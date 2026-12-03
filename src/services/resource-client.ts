@@ -9,7 +9,7 @@
 
 import { apiFetch, apiFetchOrNull } from '@/lib/api-client';
 
-export interface ResourceClient<TFull, TSummary, TCreate, TUpdate> {
+interface ResourceClient<TFull, TSummary, TCreate, TUpdate> {
   list: () => Promise<TSummary[]>;
   get: (id: string) => Promise<TFull | null>;
   create: (data: TCreate) => Promise<string>;

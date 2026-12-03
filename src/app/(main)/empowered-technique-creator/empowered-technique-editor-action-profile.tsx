@@ -11,7 +11,7 @@ import {
 } from '@/lib/attack-mode';
 import type { EmpoweredTechniqueCreatorEditorProps } from './empowered-technique-editor-config';
 
-export type EmpoweredTechniqueEditorActionProfileProps = Pick<
+type EmpoweredTechniqueEditorActionProfileProps = Pick<
   EmpoweredTechniqueCreatorEditorProps,
   | 'actionDisplay'
   | 'actionType'

@@ -13,9 +13,6 @@ import { MixedSpeciesModal } from '@/components/patterns';
 import { useEditSpeciesModal, type EditSpeciesResult } from './use-edit-species-modal';
 import { EditSpeciesSpeciesStep } from './edit-species-species-step';
 import { EditSpeciesAncestryStep } from './edit-species-ancestry-step';
-
-export type { EditSpeciesResult };
-
 interface EditSpeciesModalProps {
   isOpen: boolean;
   onClose: () => void;

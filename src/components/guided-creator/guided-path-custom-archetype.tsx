@@ -33,7 +33,7 @@ const TYPE_TIP: Record<ArchetypeCategory, string> = {
   martial: guidedMartialPathTypeHelp,
 };
 
-export interface GuidedPathCustomArchetypeProps {
+interface GuidedPathCustomArchetypeProps {
   selectedType: ArchetypeCategory | null;
   powAbil: AbilityName | null;
   martAbil: AbilityName | null;

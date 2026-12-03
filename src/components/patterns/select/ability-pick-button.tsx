@@ -10,7 +10,7 @@ import { formatAbilityLabel } from '@/lib/constants/ability-effect-blurbs';
 import { getTooltipTextByPowerAbility } from '../../../../public/tooltip-text';
 import type { AbilityName } from '@/types';
 
-export interface AbilityPickButtonProps {
+interface AbilityPickButtonProps {
   variant: 'power' | 'martial';
   ability: AbilityName;
   selected: boolean;

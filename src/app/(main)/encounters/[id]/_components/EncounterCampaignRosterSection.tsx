@@ -4,7 +4,7 @@ import { Button } from '@/components/ui';
 import type { Encounter } from '@/types/encounter';
 import type { Campaign } from '@/types/campaign';
 
-export interface EncounterCampaignRosterSectionProps {
+interface EncounterCampaignRosterSectionProps {
   selectId: string;
   encounter: Encounter;
   setEncounter: React.Dispatch<React.SetStateAction<Encounter | null>>;

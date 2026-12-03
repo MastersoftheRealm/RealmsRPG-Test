@@ -41,7 +41,7 @@ interface RateLimitOptions {
   failClosed?: boolean | undefined;
 }
 
-export interface RateLimitResult {
+interface RateLimitResult {
   success: boolean;
   remaining: number;
   reset: number;

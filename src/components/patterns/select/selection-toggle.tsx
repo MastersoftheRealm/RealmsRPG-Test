@@ -9,11 +9,11 @@ import type { LucideIcon } from 'lucide-react';
 import { Check, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export type IconPairToggleSize = 'sm' | 'md' | 'lg';
+type IconPairToggleSize = 'sm' | 'md' | 'lg';
 
-export type IconPairToggleFloor = 'always' | 'coarse';
+type IconPairToggleFloor = 'always' | 'coarse';
 
-export interface IconPairToggleProps {
+interface IconPairToggleProps {
   pressed: boolean;
   onToggle: () => void;
   disabled?: boolean | undefined;

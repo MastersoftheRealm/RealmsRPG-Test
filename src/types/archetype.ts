@@ -127,7 +127,7 @@ interface ArchetypePathRecommendationsFields {
 export type ArchetypePathRecommendations =
   AllowUndefinedOptionals<ArchetypePathRecommendationsFields>;
 
-export type ArchetypePathLevel = ArchetypePathRecommendations & { level: number };
+type ArchetypePathLevel = ArchetypePathRecommendations & { level: number };
 
 interface ArchetypePathDataFields {
   level1?:

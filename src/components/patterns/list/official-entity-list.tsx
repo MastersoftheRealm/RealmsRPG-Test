@@ -35,14 +35,14 @@ import {
   type CatalogListingScope,
 } from '@/lib/library/catalog-listing';
 
-export interface OfficialEntityRow {
+interface OfficialEntityRow {
   id: string;
   name: string;
   description?: string | undefined;
   catalogListing?: CatalogListing | undefined;
 }
 
-export interface OfficialEntityListProps<TRow extends OfficialEntityRow, TItem> {
+interface OfficialEntityListProps<TRow extends OfficialEntityRow, TItem> {
   items: TItem[];
   isLoading: boolean;
   error: Error | null;

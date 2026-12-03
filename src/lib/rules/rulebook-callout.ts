@@ -1,6 +1,6 @@
 import { statusPanel } from '@/lib/ui/status-surface-classes';
 
-export type RulebookCalloutKind = 'note' | 'write-down' | 'example' | 'tip';
+type RulebookCalloutKind = 'note' | 'write-down' | 'example' | 'tip';
 
 export function classifyRulebookCallout(text: string): RulebookCalloutKind {
   const value = text.trim();

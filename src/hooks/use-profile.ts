@@ -12,12 +12,12 @@ import { getUserProfileAction } from '@/app/(auth)/actions';
 import type { AuthUser } from '@/types/auth';
 import { useAuth } from './use-auth';
 
-export interface ProfileDisplay {
+interface ProfileDisplay {
   username: string | null;
   photoUrl: string | null;
 }
 
-export type UserProfileActionResult = Awaited<ReturnType<typeof getUserProfileAction>>;
+type UserProfileActionResult = Awaited<ReturnType<typeof getUserProfileAction>>;
 
 /** Shared cache key for getUserProfileAction (Header + My Account). */
 function userProfileQueryKey(userId: string | undefined) {

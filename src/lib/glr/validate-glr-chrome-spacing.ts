@@ -20,7 +20,7 @@ import {
   GLR_ROW_LAYOUT_SOURCES,
 } from './glr-chrome-spacing-norms';
 
-export interface RowChromeFlags {
+interface RowChromeFlags {
   edit: boolean;
   delete: boolean;
   leftSlot: boolean;
@@ -476,7 +476,7 @@ export function validateCreatorEmbeddedGlrSource(relativePath: string, source: s
   return errors;
 }
 
-export interface GlrChromeSpacingScanResult {
+interface GlrChromeSpacingScanResult {
   errors: string[];
 }
 

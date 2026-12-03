@@ -86,7 +86,7 @@ export type TechniqueLibraryRecord = {
   targetedDefenses?: string[] | undefined;
 };
 
-export type TechniqueSavedPart = {
+type TechniqueSavedPart = {
   id: number | string;
   name: string;
   op_1_lvl: number;

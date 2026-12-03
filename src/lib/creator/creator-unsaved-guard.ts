@@ -65,7 +65,7 @@ export type CreatorBackHistory = {
   back: () => void;
 };
 
-export type CreatorBackLocation = {
+type CreatorBackLocation = {
   href: string;
 };
 

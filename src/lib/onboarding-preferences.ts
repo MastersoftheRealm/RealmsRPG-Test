@@ -8,11 +8,11 @@ export const TUTORIALS_ENABLED_KEY = 'realms_tutorials_enabled';
 export const SHEET_TOUR_KEY = 'realms_sheet_tour_status';
 export const TUTORIAL_MILESTONES_KEY = 'realms_tutorial_milestones';
 
-export type SheetTourStatus = 'pending' | 'completed' | 'dismissed_forever';
+type SheetTourStatus = 'pending' | 'completed' | 'dismissed_forever';
 
 export type TutorialMilestoneId = 'first_level_up' | 'first_ability_point' | 'first_library_slot';
 
-export type TutorialMilestones = Partial<Record<TutorialMilestoneId, true>>;
+type TutorialMilestones = Partial<Record<TutorialMilestoneId, true>>;
 
 function canUseStorage(): boolean {
   return typeof window !== 'undefined' && typeof localStorage !== 'undefined';

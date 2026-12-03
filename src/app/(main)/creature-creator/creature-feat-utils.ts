@@ -23,11 +23,11 @@ declare const playerCodexFeatIdBrand: unique symbol;
 declare const speciesTraitIdBrand: unique symbol;
 
 /** `codex_creature_feats.id`. Not interchangeable with a character feat id. */
-export type CreatureCodexFeatId = string & { readonly [creatureCodexFeatIdBrand]: true };
+type CreatureCodexFeatId = string & { readonly [creatureCodexFeatIdBrand]: true };
 /** `codex_feats.id`. Character and archetype feats share this table. */
-export type PlayerCodexFeatId = string & { readonly [playerCodexFeatIdBrand]: true };
+type PlayerCodexFeatId = string & { readonly [playerCodexFeatIdBrand]: true };
 /** Species trait id. Not a feat id from either feat table. */
-export type SpeciesTraitId = string & { readonly [speciesTraitIdBrand]: true };
+type SpeciesTraitId = string & { readonly [speciesTraitIdBrand]: true };
 
 export function creatureCodexFeatId(id: string | number): CreatureCodexFeatId {
   return String(id) as CreatureCodexFeatId;
@@ -41,7 +41,7 @@ export function speciesTraitId(id: string | number): SpeciesTraitId {
   return String(id) as SpeciesTraitId;
 }
 
-export type CatalogOwnedFeatIds = {
+type CatalogOwnedFeatIds = {
   creature: ReadonlySet<CreatureCodexFeatId>;
   player: ReadonlySet<PlayerCodexFeatId>;
   trait: ReadonlySet<SpeciesTraitId>;

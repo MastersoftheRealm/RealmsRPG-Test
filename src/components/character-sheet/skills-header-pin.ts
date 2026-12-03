@@ -6,7 +6,7 @@
  * The caller translates the title and filters together by this many pixels.
  */
 
-export interface SkillsHeaderPinInput {
+interface SkillsHeaderPinInput {
   /** Header border-box top in the viewport, before the pin translation. */
   naturalTop: number;
   headerHeight: number;

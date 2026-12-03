@@ -9,7 +9,7 @@ import { normalizeId } from '@/lib/utils/normalize-id';
  * Resolve a path or draft id to a stable catalog id when the library row exists.
  * Return undefined when the ref cannot be resolved (stale / still loading).
  */
-export type ResolvePowersTechniquesCanonicalId = (id: string) => string | undefined;
+type ResolvePowersTechniquesCanonicalId = (id: string) => string | undefined;
 
 /**
  * Path L1 ids stay visible (even while unresolved) so soft-seed and path cards remain stable.

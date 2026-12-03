@@ -11,7 +11,7 @@ import type { Encounter, SkillEncounterState, TrackedCombatant } from '@/types/e
 import type { Campaign } from '@/types/campaign';
 import { EncounterCampaignRosterSection } from '../EncounterCampaignRosterSection';
 
-export interface SkillSidebarProps {
+interface SkillSidebarProps {
   encounter: Encounter & { skillEncounter: SkillEncounterState };
   setEncounter: React.Dispatch<React.SetStateAction<Encounter | null>>;
   campaignsFull: Campaign[];

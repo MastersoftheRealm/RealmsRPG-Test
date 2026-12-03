@@ -12,7 +12,7 @@ import {
   libraryItemToTechniqueDocument,
 } from '@/lib/library-selectable-builders';
 
-export interface PublishedTrainingPoints {
+interface PublishedTrainingPoints {
   tp: number;
   /** False when the Codex list is empty or no part on the snapshot could be priced. */
   priced: boolean;

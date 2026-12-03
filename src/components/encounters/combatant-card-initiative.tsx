@@ -6,7 +6,7 @@ import { GripVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Combatant } from '@/types/encounter';
 
-export interface CombatantCardInitiativeProps {
+interface CombatantCardInitiativeProps {
   combatant: Combatant;
   isCurrentTurn: boolean;
   isEditingInitiative: boolean;

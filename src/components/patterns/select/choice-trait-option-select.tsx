@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { DescriptorChip, Button } from '@/components/ui';
 import { ChevronDown } from 'lucide-react';
 
-export interface ChoiceTraitOptionListPickerProps {
+interface ChoiceTraitOptionListPickerProps {
   parentTraitName: string;
   optionTraits: ChoiceTraitOptionSource[];
   value: string;

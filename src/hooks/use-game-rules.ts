@@ -392,7 +392,7 @@ function mergeCoreRules(dbRules: Record<string, unknown>): CoreRulesMap {
 const selectCoreRules = (data: Pick<CodexPayload, 'coreRules'>): CoreRulesMap =>
   mergeCoreRules(data.coreRules ?? {});
 
-export type GameRulesQueryOptions = {
+type GameRulesQueryOptions = {
   /**
    * Admin Core Rules editor: session GET with `includeUnlisted=1` (private, no-store) so
    * reload never serves a CDN-cached public payload.

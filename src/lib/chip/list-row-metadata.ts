@@ -216,7 +216,7 @@ function buildEntityMetadataDetailSections(opts: {
 }
 
 /** Values for ranked GLR facts that the density resolver placed on chips. */
-export interface GlrFactChipSource {
+interface GlrFactChipSource {
   actionType?: string | null | undefined;
   area?: string | number | null | undefined;
   abilityRequirement?: { name?: string | undefined; level?: number | undefined } | null | undefined;

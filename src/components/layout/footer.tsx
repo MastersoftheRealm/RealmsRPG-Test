@@ -22,7 +22,7 @@ const GROUPS = [
 type FooterVariant = 'full' | 'minimal';
 type FooterTone = 'default' | 'auth';
 
-export interface FooterProps {
+interface FooterProps {
   variant?: FooterVariant | undefined;
   /** Auth gradient shell — lighter link colors on dark gradient */
   tone?: FooterTone | undefined;

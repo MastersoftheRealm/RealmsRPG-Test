@@ -7,10 +7,7 @@ import { rowToItem } from '@/lib/library-columnar';
 import { normalizeArmamentKind } from '@/lib/library/official-item-list';
 import type { LibraryItem } from '@/types/library';
 
-export type OfficialArmamentCodexMergeItem = Pick<
-  LibraryItem,
-  'id' | 'type' | 'properties' | 'costs'
->;
+type OfficialArmamentCodexMergeItem = Pick<LibraryItem, 'id' | 'type' | 'properties' | 'costs'>;
 
 export function indexOfficialArmamentsForCodexEquipmentMerge(
   officialRows: Record<string, unknown>[],

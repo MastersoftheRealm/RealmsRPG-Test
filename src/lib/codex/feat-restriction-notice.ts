@@ -12,7 +12,7 @@ const DEFAULT_STATE_DURATION_LABEL = '1 minute';
 /** Shared State feat teaching copy for feat notices and list-filter help. */
 export const STATE_FEAT_RESTRICTION_NOTICE = `This is a State feat. Activate it with a Quick Action from your character sheet (Enter State); its effects last ${DEFAULT_STATE_DURATION_LABEL}. If you have multiple state feats, you can activate any or all of them with the same action.`;
 
-export type FeatRestrictionNoticeOpts = {
+type FeatRestrictionNoticeOpts = {
   /** Character level — used for default Enter State uses when the feat has no per-feat limit. */
   level?: number | undefined;
   /**
@@ -22,7 +22,7 @@ export type FeatRestrictionNoticeOpts = {
   omitLimitedUses?: boolean | undefined;
 };
 
-export type LimitedUseEntity = 'feat' | 'trait';
+type LimitedUseEntity = 'feat' | 'trait';
 
 function formatUsesCount(uses: number): string {
   return uses === 1 ? 'once' : `${uses} times`;

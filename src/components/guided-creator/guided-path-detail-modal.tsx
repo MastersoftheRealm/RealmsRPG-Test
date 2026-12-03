@@ -52,7 +52,7 @@ import { GUIDED_OVERVIEW_STYLES as o } from './guided-choice-styles';
 
 const detailCopy = GUIDED_CREATOR_COPY.steps.path.detail;
 
-export interface GuidedPathDetailModalProps {
+interface GuidedPathDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
   path: Archetype | null;

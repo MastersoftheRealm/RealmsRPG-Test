@@ -22,7 +22,7 @@ export function creatorPathWithoutEdit(href: string): string {
   return hrefWithoutSearchParam(href, 'edit');
 }
 
-export type CreatorEditClear = {
+type CreatorEditClear = {
   when: 'after-sentinel-pop' | 'now';
   href: string;
 };

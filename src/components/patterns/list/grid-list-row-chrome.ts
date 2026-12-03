@@ -196,7 +196,7 @@ export function countGridTemplateTracks(template?: string): number {
   return expandGridTemplateTokens(template).length;
 }
 
-export interface MobileCollapsedGridColumnsOptions {
+interface MobileCollapsedGridColumnsOptions {
   /** Full desktop template already including thumbnail track when present */
   resolvedGridColumns: string;
   hasThumbnailColumn: boolean;
@@ -222,7 +222,7 @@ export interface MobileCollapsedGridColumnsOptions {
  * Callers must apply this via a CSS variable + `max-lg:[grid-template-columns:…]`
  * class — not inline `style.gridTemplateColumns` (inline beats the media query).
  */
-export interface ExternalChromeFootprintInput {
+interface ExternalChromeFootprintInput {
   showRightSlot: boolean;
   onEdit?: boolean | undefined;
   onDelete?: boolean | undefined;

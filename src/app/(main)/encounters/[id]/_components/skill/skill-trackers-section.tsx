@@ -10,7 +10,7 @@ import { ValueStepper } from '@/components/patterns';
 import { SuccessFailureTracker } from './skill-success-failure-tracker';
 import type { SkillEncounterState } from '@/types/encounter';
 
-export interface SkillTrackersSectionProps {
+interface SkillTrackersSectionProps {
   derivedRollSuccesses: number;
   derivedRollFailures: number;
   additionalSuccesses: number;

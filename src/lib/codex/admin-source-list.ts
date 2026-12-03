@@ -55,7 +55,7 @@ const ADMIN_SOURCE_ROW_DETAIL_FIELD: Partial<
   codex_equipment: 'category',
 };
 
-export type AdminSourceRowDetail = {
+type AdminSourceRowDetail = {
   field: string;
   value: string;
 };
