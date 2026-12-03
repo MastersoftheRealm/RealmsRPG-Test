@@ -4,6 +4,7 @@ import type { TechniquePart } from '@/hooks/codex-types';
 import {
   computeEmpoweredTechniqueEnergyFromSaved,
   deriveTechniqueDisplay,
+  resolveEmpoweredTechniqueDisplayEnergy,
 } from '@/lib/calculators';
 import { dedupeEntityRefs } from '@/lib/game/dedupe-saved-parts';
 import type { PowerPart } from '@/hooks/codex-types';
@@ -37,20 +38,17 @@ export function enrichTechniques(
         libraryItem.empoweredTechnique === true ||
         libraryItem.empowered_technique === true ||
         (libraryItem.power != null && libraryItem.technique != null);
-      const empoweredComputed = isEmpowered
-        ? computeEmpoweredTechniqueEnergyFromSaved(libraryItem, powerPartsDb, techniquePartsDb)
-        : null;
-      const empoweredEnergy =
-        typeof empoweredComputed?.totalEnergy === 'number'
-          ? empoweredComputed.totalEnergy
-          : typeof libraryItem.totals?.energy === 'number'
-            ? libraryItem.totals.energy
-            : undefined;
-      const empoweredTP =
-        empoweredComputed?.trainingPoints ??
-        (typeof libraryItem.totals?.trainingPoints === 'number'
-          ? libraryItem.totals.trainingPoints
-          : undefined);
+      const codexReady = powerPartsDb.length > 0 && techniquePartsDb.length > 0;
+      const empoweredComputed =
+        isEmpowered && codexReady
+          ? computeEmpoweredTechniqueEnergyFromSaved(libraryItem, powerPartsDb, techniquePartsDb)
+          : null;
+      const empoweredDisplay =
+        isEmpowered && codexReady
+          ? resolveEmpoweredTechniqueDisplayEnergy(libraryItem, powerPartsDb, techniquePartsDb)
+          : undefined;
+      const empoweredEnergy = typeof empoweredDisplay === 'number' ? empoweredDisplay : undefined;
+      const empoweredTP = isEmpowered && codexReady ? empoweredComputed?.trainingPoints : undefined;
       // Extract first damage object if damage is an array
       const damageObj =
         Array.isArray(libraryItem.damage) && libraryItem.damage.length > 0

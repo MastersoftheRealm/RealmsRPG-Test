@@ -5,7 +5,10 @@
 import type { ChipData } from '@/components/patterns';
 import type { ColumnValue } from '@/components/patterns/list/grid-list-row';
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
-import { computeEmpoweredTechniqueEnergyFromSaved } from '@/lib/calculators';
+import {
+  computeEmpoweredTechniqueEnergyFromSaved,
+  resolveEmpoweredTechniqueDisplayEnergy,
+} from '@/lib/calculators';
 import type { LibraryTechnique } from '@/types/library';
 import { parseCatalogListing } from '@/lib/library/catalog-listing';
 import { formatEnergyStat } from '@/lib/calculators/power-calc';
@@ -69,6 +72,9 @@ export function buildOfficialTechniqueRows(
     const totals = empowered
       ? computeEmpoweredTechniqueEnergyFromSaved(t, powerPartsDb, partsDb)
       : null;
+    const empoweredEnergyDisplay = empowered
+      ? resolveEmpoweredTechniqueDisplayEnergy(t, powerPartsDb, partsDb)
+      : undefined;
     const damageStr = formatTechniqueDamage(doc.damage);
     const parts = empowered
       ? []
@@ -81,8 +87,8 @@ export function buildOfficialTechniqueRows(
       description: display.description,
       categories,
       category: formatPartCategoriesColumn(categories),
-      energy: empowered ? (totals?.totalEnergy ?? display.energy) : display.energy,
-      tp: empowered ? (totals?.trainingPoints ?? display.tp) : display.tp,
+      energy: empowered ? empoweredEnergyDisplay : display.energy,
+      tp: empowered ? (totals?.trainingPoints ?? 0) : display.tp,
       action: display.actionType,
       actionTypeRaw: t.actionType ?? display.actionType,
       isReaction: t.isReaction === true,

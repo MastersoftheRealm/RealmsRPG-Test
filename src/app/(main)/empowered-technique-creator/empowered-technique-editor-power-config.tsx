@@ -40,7 +40,13 @@ export function EmpoweredTechniqueEditorPowerConfig({
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-4">
           <SectionCostBadge en={sectionCosts.range.energyRaw} tp={sectionCosts.range.totalTP} />
-          <ValueStepper value={range.steps} onChange={onRangeStepsChange} label="Range:" min={0} />
+          <ValueStepper
+            value={range.steps}
+            onChange={onRangeStepsChange}
+            label="Range:"
+            min={0}
+            max={10}
+          />
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <SectionCostBadge en={sectionCosts.area.energyRaw} tp={sectionCosts.area.totalTP} />
@@ -68,6 +74,7 @@ export function EmpoweredTechniqueEditorPowerConfig({
                 onChange={(value) => onAreaChange((previous) => ({ ...previous, level: value }))}
                 label="Area Level:"
                 min={1}
+                max={10}
               />
               <Checkbox
                 checked={area.applyDuration ?? false}

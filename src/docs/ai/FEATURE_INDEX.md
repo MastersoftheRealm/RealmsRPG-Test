@@ -355,6 +355,8 @@ These siblings exist. The folder's `index.ts` does not `export ... from` them. T
 - `src/lib/calculators/action-type.ts` — exports `deriveActionType`. This is not `src/lib/utils/action-type.ts`.
 - `src/lib/calculators/dice-splits.ts`
 - `src/lib/calculators/empowered-technique-payload.ts`
+- `src/lib/calculators/empowered-saved-record.ts`
+- `src/lib/calculators/empowered-display-energy.ts`
 - `src/lib/calculators/power-creator-section-costs.ts`
 - `src/lib/calculators/part-training-points.ts`
 - `src/lib/calculators/power-composition.fixture.ts` — imported by tests, not by app pages.
@@ -894,6 +896,7 @@ Every path below is a non-test source file. The checker fails if one is missing 
 - `src/app/(main)/power-creator/page.tsx`
 - `src/app/(main)/power-creator/power-creator-bootstrap.ts`
 - `src/app/(main)/power-creator/creator-section-fork-drift.test.ts`
+- `src/app/(main)/power-creator/creator-stepper-caps.test.tsx`
 - `src/app/(main)/power-creator/power-creator-composition-band.tsx`
 - `src/app/(main)/power-creator/power-creator-composition.ts`
 - `src/app/(main)/power-creator/power-creator-constants.ts`

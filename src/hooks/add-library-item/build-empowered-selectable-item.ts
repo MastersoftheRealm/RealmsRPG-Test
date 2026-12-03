@@ -2,9 +2,9 @@ import type { SelectableItem } from '@/components/patterns/select/unified-select
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
 import type { UserTechnique } from '../use-user-library';
 import {
-  computeEmpoweredTechniqueEnergyFromSaved,
   formatPowerDamage,
   formatPowerRangeFromSteps,
+  resolveEmpoweredTechniqueDisplayEnergy,
 } from '@/lib/calculators';
 import { buildGlrFactDetailSections } from '@/lib/chip/list-row-metadata';
 import { resolveSurfaceLayout } from '@/lib/glr';
@@ -38,14 +38,13 @@ export function buildEmpoweredPowerSelectableItem(
     : [];
   const damageValue = formatPowerDamage(damageRows) || '-';
 
-  const computed =
-    codex?.powerPartsDb?.length && codex?.techniquePartsDb?.length
-      ? computeEmpoweredTechniqueEnergyFromSaved(item, codex.powerPartsDb, codex.techniquePartsDb)
-      : null;
-  const energyRaw = computed?.totalEnergy ?? totals.energy ?? powerData.energy ?? raw.energy;
+  const energyDisplay =
+    codex?.powerPartsDb && codex?.techniquePartsDb
+      ? resolveEmpoweredTechniqueDisplayEnergy(item, codex.powerPartsDb, codex.techniquePartsDb)
+      : '—';
   const energyValue =
-    typeof energyRaw === 'number' || (typeof energyRaw === 'string' && String(energyRaw).trim())
-      ? String(energyRaw)
+    typeof energyDisplay === 'number' || (typeof energyDisplay === 'string' && energyDisplay.trim())
+      ? String(energyDisplay)
       : '-';
   const durationValue = formatDurationDisplay(powerData.duration ?? raw.duration);
 

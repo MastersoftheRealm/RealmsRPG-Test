@@ -135,6 +135,8 @@ export {
   type EmpoweredTechniqueBuiltPayloads,
 } from './empowered-technique-payload';
 
+export { resolveEmpoweredTechniqueDisplayEnergy } from './empowered-display-energy';
+
 export {
   filterMechanicPartsBySection,
   mechanicPartsToSectionPayload,
