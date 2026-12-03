@@ -3269,7 +3269,6 @@ No production file imports these names. A test import does not count. The file t
 - `src/lib/admin-users-search.ts`: `buildAdminUsersIlikePattern`, `compareAdminUserProfilesForListing`, `profileMatchesAdminUserSearch`, `rolesMatchingAdminUserSearchQuery`
 - `src/lib/ancestry/ancestry-selection.ts`: `areSpeciesTraitChoicesComplete`
 - `src/lib/api-input-validation-scan.ts`: `collectInputValidationGaps`, `collectReExportedHandlerMethods`, `getHandlerMethod`, `handlerReadsJsonBody`, `handlerReadsQuery`, `handlerUsesRouteParams`, `splitHandlerChunks`
-- `src/lib/api-client.ts`: `ApiError`
 - `src/lib/api-mutation-guard-route-scan.ts`: `chunkInvokesMutationGuard`, `stripCommentsAndStringLiterals`
 - `src/lib/api-mutation-guard.ts`: `isApiMutationMethod`
 - `src/lib/api-validation.ts`: `readBodyWithLimit`
@@ -3294,7 +3293,7 @@ No production file imports these names. A test import does not count. The file t
 - `src/lib/character/prune-trait-sheet-state.ts`: `PruneTraitSheetStateCharacterInput` (type)
 - `src/lib/character/relational-lean-save.ts`: `RELATIONAL_SAVE_ENTRY_ALLOWLIST`
 - `src/test-helpers/inventory-cas-mock-server.ts`: `InventoryCasMockServer`, `InventoryCasMockRow` (type)
-- `src/lib/character/inventory-patch.ts`: `buildInventoryPatch`, `inventoryRowCasSnapshot`, `replaceEquipmentDirtyWithInventoryPatch`
+- `src/lib/character/inventory-patch.ts`: `buildInventoryPatch`, `replaceEquipmentDirtyWithInventoryPatch`
 - `src/lib/character/save-lock.ts`: `resetCharacterSaveLockForTests`
 - `src/lib/character/sheet-allocation-reset.ts`: `resetSheetSkillAllocationRows`
 - `src/lib/character/sheet-skills-display.ts`: `isCodexBaseSkill`
