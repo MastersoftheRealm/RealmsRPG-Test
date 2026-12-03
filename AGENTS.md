@@ -39,7 +39,7 @@ Exit depends on the kind of task:
 
 ### Plan
 
-A different agent from the one that did root cause writes a one-page plan in `plans/`. The ClickUp task links to it. The plan covers:
+A different agent from the one that did root cause writes a one-page plan on the ClickUp task (a Plan section in the task description or a plan comment). The plan covers:
 
 - a done-when list
 - the exact files that change
@@ -48,17 +48,17 @@ A different agent from the one that did root cause writes a one-page plan in `pl
 - a short plain-English note on what changes for players
 - the risk tier from [Risk by path](#risk-by-path)
 
-Exit: that plan is linked from the task.
+Exit: that plan is on the task.
 
 ### Plan approved
 
-The Critic approves every plan. That approval is the engineering sign-off. Most tasks have this one approver. Do not route an engineering-only plan to Kadin. He does not read code and cannot make an engineering call.
+The Critic approves every plan. The Critic reviews the plan on the task; the verdict is a task comment. That approval is the engineering sign-off. Most tasks have this one approver. Do not route an engineering-only plan to Kadin. He does not read code and cannot make an engineering call.
 
 A second approver is added only when the plan is high-risk under [Risk by path](#risk-by-path), a product decision, or a rules or game value. Kadin's approval is a product OK, never an engineering sign-off. A rules or game value waits for the Rules Balance Analyst before that OK.
 
 The Critic moves the task from Plan to Plan approved. For a high-risk plan, a product decision, or a rules or game value, Kadin moves it, after the Critic's approval is on the task. A failed plan review counts toward two strikes ([In review](#in-review)).
 
-Exit: the Critic's approval is on the task, and the status has moved. When the plan is one of those three kinds, Kadin's product OK is on the task too. Implementation waits for that exit.
+Exit: the Critic's approval is on the task, and the status has moved. When the plan is one of those three kinds, Kadin's product OK is on the task too. The approved plan text is pasted into the coding agent's launch prompt, because cloud agents have no ClickUp token. Implementation waits for that exit.
 
 ### In progress
 
