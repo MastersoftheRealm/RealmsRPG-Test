@@ -27,13 +27,19 @@ describe('library-selectable-builders (DEV-V-016 parity)', () => {
     const headers = getListHeaderColumns('power').map((c) => c.key);
     expect(headers).toEqual(['name', 'Energy', 'Action', 'Duration', 'Area']);
 
-    const cols = getItemColumns({ id: 'p1', name: 'Bolt' }, 'power', undefined, {
+    const powerDisplay = {
       energy: 2,
       actionType: 'Action',
       duration: 'Instant',
       damage: '2d6 Fire',
       area: 'Single',
-    });
+    };
+    const cols = getItemColumns(
+      { id: 'p1', name: 'Bolt' },
+      'power',
+      { energy: 0, weaponName: '-', tp: 0, actionType: '-' },
+      powerDisplay,
+    );
     expect(cols.map((c) => c.key)).toEqual(['Energy', 'Action', 'Duration', 'Area']);
     expect(getModalGridColumns('power')).toMatch(/minmax\(7\.75rem, 1\.3fr\)/);
     expect(getModalGridColumns('power')).not.toContain('minmax(0,');
@@ -45,12 +51,18 @@ describe('library-selectable-builders (DEV-V-016 parity)', () => {
     const headers = getListHeaderColumns('technique').map((c) => c.key);
     expect(headers).toEqual(['name', 'Action', 'Energy', 'Attack', 'Training Pts']);
 
-    const cols = getItemColumns({ id: 't1', name: 'Strike' }, 'technique', {
+    const techniqueDisplay = {
       energy: 3,
       weaponName: 'Weapon',
       tp: 4,
       actionType: 'Action',
-    });
+    };
+    const cols = getItemColumns(
+      { id: 't1', name: 'Strike' },
+      'technique',
+      techniqueDisplay,
+      { energy: 0, actionType: '-', duration: '-', damage: '-', area: '-' },
+    );
     expect(cols.map((c) => c.key)).toEqual(['Action', 'Energy', 'Attack', 'Training Pts']);
     expect(cols.find((c) => c.key === 'Action')?.value).toBe('Action');
     expect(cols.find((c) => c.key === 'Energy')?.value).toBe('3');
@@ -193,6 +205,8 @@ describe('library-selectable-builders (DEV-V-016 parity)', () => {
   });
 
   it('armor picker shows damage reduction from properties when armorValue is missing (86e3jzdu3)', () => {
+    const emptyTechnique = { energy: 0, weaponName: '-', tp: 0, actionType: '-' };
+    const emptyPower = { energy: 0, actionType: '-', duration: '-', damage: '-', area: '-' };
     const cols = getItemColumns(
       {
         id: 'a1',
@@ -201,14 +215,20 @@ describe('library-selectable-builders (DEV-V-016 parity)', () => {
         properties: [{ id: 1, name: 'Damage Reduction', op_1_lvl: 1 }],
       },
       'armor',
+      emptyTechnique,
+      emptyPower,
     );
     expect(cols.find((c) => c.key === 'armor')?.value).toBe('2');
   });
 
   it('armor picker shows dash when nothing defines damage reduction (86e3jzdu3)', () => {
+    const emptyTechnique = { energy: 0, weaponName: '-', tp: 0, actionType: '-' };
+    const emptyPower = { energy: 0, actionType: '-', duration: '-', damage: '-', area: '-' };
     const cols = getItemColumns(
       { id: 'a0', name: 'Cloth', type: 'armor', properties: [] },
       'armor',
+      emptyTechnique,
+      emptyPower,
     );
     expect(cols.find((c) => c.key === 'armor')?.value).toBe('-');
   });
@@ -655,12 +675,14 @@ describe('load modal column alignment (86e3jwurj)', () => {
   it('gives the header and the row the same rem tracks that fit the dialog', () => {
     for (const itemType of ['power', 'technique'] as const) {
       const headers = getListHeaderColumns(itemType);
+      const emptyTechnique = { energy: 0, weaponName: '-', tp: 0, actionType: '-' };
+      const emptyPower = { energy: 0, actionType: '-', duration: '-', damage: '-', area: '-' };
       const rowKeys = getItemColumns(
         { id: '1', name: 'Bolt' },
         itemType,
         itemType === 'technique'
           ? { energy: 1, weaponName: 'Weapon', tp: 1, actionType: 'Basic action' }
-          : undefined,
+          : emptyTechnique,
         itemType === 'power'
           ? {
               energy: 1,
@@ -669,7 +691,7 @@ describe('load modal column alignment (86e3jwurj)', () => {
               damage: '1d8 Acid',
               area: '1 target',
             }
-          : undefined,
+          : emptyPower,
       ).map((col) => col.key);
       expect(headers.map((col) => col.key)).toEqual(['name', ...rowKeys]);
 

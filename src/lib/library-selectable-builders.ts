@@ -224,6 +224,21 @@ export type PowerColumnDisplay = {
   area: string;
 };
 
+const EMPTY_TECHNIQUE_COLUMN_DISPLAY: TechniqueColumnDisplay = {
+  energy: 0,
+  weaponName: '-',
+  tp: 0,
+  actionType: '-',
+};
+
+const EMPTY_POWER_COLUMN_DISPLAY: PowerColumnDisplay = {
+  energy: 0,
+  actionType: '-',
+  duration: '-',
+  damage: '-',
+  area: '-',
+};
+
 /**
  * Shared Energy / TP / Action Type from derivePowerDisplay / deriveTechniqueDisplay.
  * Used by Add/Load modals and Guided creator (TASK-687 cleanup) — single derive path.
@@ -524,16 +539,16 @@ export function buildPowerTechniqueFilterableRow(
 export function getItemColumns(
   item: UserPower | UserTechnique | UserItem | EqItem,
   itemType: LibraryItemType,
-  techniqueDisplay?: TechniqueColumnDisplay,
-  powerDisplay?: PowerColumnDisplay,
+  techniqueDisplay: TechniqueColumnDisplay,
+  powerDisplay: PowerColumnDisplay,
 ): ColumnValue[] {
   if (itemType === 'power') {
     const values: Record<string, string> = {
-      Energy: String(asEnergyNumber(powerDisplay!.energy)),
-      Action: powerDisplay!.actionType || '-',
-      Duration: powerDisplay!.duration || '-',
-      Damage: powerDisplay!.damage || '-',
-      Area: powerDisplay!.area || '-',
+      Energy: String(asEnergyNumber(powerDisplay.energy)),
+      Action: powerDisplay.actionType || '-',
+      Duration: powerDisplay.duration || '-',
+      Damage: powerDisplay.damage || '-',
+      Area: powerDisplay.area || '-',
     };
     return loadPowerChrome.layout.columnFacts.map((id) => {
       const key = glrColumnKeyFor(id, 'power', 'select', 'usm');
@@ -548,10 +563,10 @@ export function getItemColumns(
   }
   if (itemType === 'technique') {
     const values: Record<string, string> = {
-      Action: techniqueDisplay!.actionType || '-',
-      Energy: String(techniqueDisplay!.energy ?? 0),
-      Attack: techniqueDisplay!.weaponName || '-',
-      'Training Pts': String(techniqueDisplay!.tp),
+      Action: techniqueDisplay.actionType || '-',
+      Energy: String(techniqueDisplay.energy ?? 0),
+      Attack: techniqueDisplay.weaponName || '-',
+      'Training Pts': String(techniqueDisplay.tp),
     };
     return selectTechniqueChrome.layout.columnFacts.map((id) => {
       const key = glrColumnKeyFor(id, 'technique', 'select', 'usm');
@@ -722,13 +737,13 @@ export function buildSelectableItem(
   itemType: LibraryItemType,
   codex: BuildSelectableItemCodex,
 ): SelectableItem {
-  let techniqueDisplay: TechniqueColumnDisplay | undefined;
+  let techniqueDisplay: TechniqueColumnDisplay = EMPTY_TECHNIQUE_COLUMN_DISPLAY;
   let detailSections: SelectableItem['detailSections'];
   const { powerPartsDb, techniquePartsDb, itemPropertiesDb } = codex;
 
   const effectiveType = itemType;
 
-  let powerDisplay: PowerColumnDisplay | undefined;
+  let powerDisplay: PowerColumnDisplay = EMPTY_POWER_COLUMN_DISPLAY;
   let composedDescription: string | undefined;
   if (itemType === 'power') {
     const p = item as UserPower;

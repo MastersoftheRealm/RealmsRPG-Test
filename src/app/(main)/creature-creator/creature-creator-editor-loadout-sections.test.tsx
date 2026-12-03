@@ -1,7 +1,12 @@
 // @vitest-environment happy-dom
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as formulas from '@/lib/game/formulas';
+import {
+  INNATE_ENERGY_TOTAL_WARNING,
+  INNATE_THRESHOLD_WARNING,
+} from '@/lib/character/innate-power-capacity';
 import type { TechniquePart } from '@/hooks/codex-types';
 import { PART_IDS } from '@/lib/id-constants';
 import { initialState } from './creature-creator-constants';
@@ -94,6 +99,10 @@ function rowByItemName(itemName: string): HTMLElement {
 }
 
 describe('CreatureCreatorEditorLoadoutSections grid columns', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('counts floored innate Energy in the remaining budget (saved energy 0 → 26 / 27)', () => {
     const creature: CreatureState = {
       ...initialState,
@@ -118,6 +127,86 @@ describe('CreatureCreatorEditorLoadoutSections grid columns', () => {
     render(<CreatureCreatorEditorLoadoutSections {...loadoutProps(creature)} />);
     expandSection('Powers');
     expect(screen.getByText(/Innate Energy:\s*26\s*\/\s*27/)).toBeTruthy();
+  });
+
+  it('warns when floored innate totals exceed Innate Energy (revert :100 budget array)', () => {
+    vi.spyOn(formulas, 'calculateArchetypeProgression').mockReturnValue({
+      archetype: 'power',
+      armamentProficiency: 3,
+      innateThreshold: 8,
+      innatePools: 1,
+      innateEnergy: 1,
+      bonusArchetypeFeats: 0,
+      availableMilestones: [],
+    });
+    const creature: CreatureState = {
+      ...initialState,
+      level: 1,
+      powerProficiency: 1,
+      enablePowers: true,
+      powers: [
+        {
+          id: 'a',
+          name: 'Innate A',
+          energy: 0,
+          innate: true,
+          action: 'Action',
+          duration: '-',
+          range: '-',
+          area: '-',
+          damage: '-',
+        },
+        {
+          id: 'b',
+          name: 'Innate B',
+          energy: 0,
+          innate: true,
+          action: 'Action',
+          duration: '-',
+          range: '-',
+          area: '-',
+          damage: '-',
+        },
+      ],
+    };
+    render(<CreatureCreatorEditorLoadoutSections {...loadoutProps(creature)} />);
+    expandSection('Powers');
+    expect(screen.getByText(INNATE_ENERGY_TOTAL_WARNING)).toBeTruthy();
+  });
+
+  it('marks an innate power over Threshold when saved energy 0 floors to 1 (revert :316)', () => {
+    vi.spyOn(formulas, 'calculateArchetypeProgression').mockReturnValue({
+      archetype: 'power',
+      armamentProficiency: 3,
+      innateThreshold: 0.5,
+      innatePools: 1,
+      innateEnergy: 10,
+      bonusArchetypeFeats: 0,
+      availableMilestones: [],
+    });
+    const creature: CreatureState = {
+      ...initialState,
+      level: 1,
+      powerProficiency: 1,
+      enablePowers: true,
+      powers: [
+        {
+          id: 'low-en',
+          name: 'Whisper',
+          energy: 0,
+          innate: true,
+          action: 'Action',
+          duration: '-',
+          range: '-',
+          area: '-',
+          damage: '-',
+        },
+      ],
+    };
+    render(<CreatureCreatorEditorLoadoutSections {...loadoutProps(creature)} />);
+    expandSection('Powers');
+    const rowShell = rowByItemName('Whisper').parentElement;
+    expect(rowShell?.getAttribute('title')).toBe(INNATE_THRESHOLD_WARNING);
   });
 
   it('shows 1 EN for a saved power snapshot with energy 0 (Fey Polymorph regression)', () => {

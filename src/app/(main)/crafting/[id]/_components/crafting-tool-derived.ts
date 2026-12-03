@@ -20,7 +20,7 @@ import type {
   CraftingItemRef,
   CraftingCustomBaseItem,
 } from '@/types/crafting';
-import { derivePowerDisplay, type PowerDocument } from '@/lib/calculators/power-calc';
+import { derivePowerDisplay, finalizePowerEnergy, type PowerDocument } from '@/lib/calculators/power-calc';
 import type { PowerPart } from '@/hooks/codex-types';
 import type { LibraryPower } from '@/types/library';
 import type { CraftingRules } from '@/types/core-rules';
@@ -121,7 +121,12 @@ export function resolveLiveCraftingPowerRef(
 ): CraftingPowerRef | null | undefined {
   if (!isEnhanced || !ref) return ref;
   const latest = powerOptions.find((p) => p.id === ref.id);
-  if (!latest) return ref;
+  if (!latest) {
+    return {
+      ...ref,
+      energyCost: finalizePowerEnergy(ref.energyCost ?? 0),
+    };
+  }
   if (
     latest.name === ref.name &&
     latest.energyCost === ref.energyCost &&

@@ -1,7 +1,6 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { finalizePowerEnergy } from '@/lib/calculators';
 import type { ColumnValue } from '@/components/patterns/list/grid-list-row-types';
 import { ListHeader } from '@/components/patterns/list/list-header';
 import { SectionHeader } from '@/components/patterns/chrome/section-header';
@@ -39,7 +38,7 @@ export function powerListFactCells(
     (col) => col.key !== 'name',
   );
   const values: Record<string, string | number> = {
-    energy: finalizePowerEnergy(row.energyCost ?? 0),
+    energy: row.energyCost ?? 0,
     action: row.actionType ?? '-',
     duration: row.duration ?? '-',
     area: row.area ?? '-',
@@ -69,7 +68,7 @@ export function techniqueListFactCells(
     { key: 'action', value: row.actionType ?? '-', align: 'center' as const },
     {
       key: 'energy',
-      value: finalizePowerEnergy(row.energyCost ?? 0),
+      value: row.energyCost ?? 0,
       align: 'center' as const,
     },
     { key: 'weapon', value: row.weaponName ?? '-', align: 'center' as const },

@@ -152,7 +152,7 @@ describe('TASK-915 PR A revert guards (Critic review 1)', () => {
     expect(cells.find((c) => c.key === 'energy')?.value).toBe(1);
     expect(cells.find((c) => c.key === 'tp')?.value).toBe(0);
     const powerCells = powerListFactCells(
-      { actionType: 'Basic', duration: '-', area: '-', damage: '-', energyCost: 0 },
+      { actionType: 'Basic', duration: '-', area: '-', damage: '-', energyCost: 1 },
       true,
     );
     expect(powerCells.find((c) => c.key === 'energy')?.value).toBe(1);

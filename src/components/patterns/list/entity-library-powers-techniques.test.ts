@@ -77,12 +77,16 @@ describe('techniqueListFactCells (entity browse production path)', () => {
     expect(cells.find((c) => c.key === 'tp')?.value).not.toBe('-');
   });
 
-  it('floors saved energyCost 0 to 1 EN (entity browse)', () => {
+  it('shows pre-floored energyCost from stat-block rows (floor lives in display-data builder)', () => {
     const cells = techniqueListFactCells(
-      { actionType: 'Basic', energyCost: 0, weaponName: '-', tp: 0 },
+      { actionType: 'Basic', energyCost: 1, weaponName: '-', tp: 0 },
       false,
     );
     expect(cells.find((c) => c.key === 'energy')?.value).toBe(1);
-    expect(cells.find((c) => c.key === 'energy')?.value).not.toBe('—');
+    const unfloored = techniqueListFactCells(
+      { actionType: 'Basic', energyCost: 0, weaponName: '-', tp: 0 },
+      false,
+    );
+    expect(unfloored.find((c) => c.key === 'energy')?.value).toBe(0);
   });
 });

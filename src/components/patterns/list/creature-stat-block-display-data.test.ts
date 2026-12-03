@@ -10,6 +10,7 @@ import {
   buildSkillRows,
   buildTechniquesForDisplay,
 } from './creature-stat-block-display-data';
+import { powerListFactCells } from './entity-library-powers-techniques';
 import type { LibraryTechnique } from '@/types/library';
 
 describe('buildPowersForDisplay energy', () => {
@@ -169,6 +170,27 @@ describe('buildPowersForDisplay energy', () => {
     );
     expect(chipNames).toContain(`Training Points ${live}`);
     expect(chipNames).not.toContain('Training Points 1');
+  });
+
+  it('floors legacy partless saved energy 0 to 1 for list cells (single floor in display-data)', () => {
+    const creature = {
+      id: 'c-zero',
+      name: 'Zero EN',
+      powers: [{ name: 'Empty Spark', energy: 0, action: 'Quick', duration: 'Instant' }],
+    } satisfies CreatureData;
+    const row = buildPowersForDisplay(creature, [], [], [])[0];
+    expect(row?.energyCost).toBe(1);
+    const cells = powerListFactCells(
+      {
+        energyCost: row!.energyCost,
+        actionType: row!.actionType,
+        duration: row!.duration,
+        area: row!.area,
+        damage: row!.damage,
+      },
+      true,
+    );
+    expect(cells.find((c) => c.key === 'energy')?.value).toBe(1);
   });
 
   it('shows a legacy partless snapshot’s saved energy, action, and duration', () => {
