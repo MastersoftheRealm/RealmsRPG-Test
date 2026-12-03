@@ -459,7 +459,4 @@ export const ABOUT_COPY = {
   ctas: {
     rules: 'Read the Core Rulebook',
   },
-  carousel: ABOUT_CAROUSEL_SLIDES,
-  diceAssets: ABOUT_DICE_ASSETS,
-  carouselCenterIndex: ABOUT_CAROUSEL_CENTER_INDEX,
 } as const;

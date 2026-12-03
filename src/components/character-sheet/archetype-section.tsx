@@ -93,7 +93,6 @@ interface ArchetypeSectionProps {
   onMilestoneChoiceChange?: ((level: number, choice: 'innate' | 'feat') => void) | undefined;
   // Unarmed Prowess props
   unarmedProwess?: number | undefined; // 0 = not selected, 1-5 = prowess level
-  onUnarmedProwessChange?: ((level: number) => void) | undefined;
   // Enriched equipment (from codex/library) — used instead of raw character.equipment
   enrichedWeapons?: EnrichedItem[] | undefined;
   enrichedShields?: EnrichedItem[] | undefined;
@@ -357,8 +356,6 @@ function ShieldsSection({
   character: Character;
   abilities: Abilities;
   martialProf: number;
-  onRollAttack?: ((name: string, bonus: number) => void) | undefined;
-  onRollDamage?: ((damageStr: string, bonus: number, titleOverride?: string) => void) | undefined;
   enrichedShields?: EnrichedItem[] | undefined;
 }) {
   const shields = enrichedShields || ((character.equipment?.shields || []) as Item[]);
@@ -657,8 +654,6 @@ export function ArchetypeSection({
         character={character}
         abilities={rollAbilities}
         martialProf={martialProf}
-        onRollAttack={rollContext?.canRoll !== false ? handleRollBonus : undefined}
-        onRollDamage={rollContext?.canRoll !== false ? handleRollDamage : undefined}
         enrichedShields={enrichedShields}
       />
 

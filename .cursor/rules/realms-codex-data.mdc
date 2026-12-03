@@ -8,7 +8,7 @@ alwaysApply: false
 
 Applies to `codex_*`, `core_rules`, and bulk edits to official library content. Approvals and the "Test is production" rule: root `AGENTS.md` **Database safety**.
 
-| Allowed without extra approval | Needs Kadin's explicit OK and a named backup before apply |
+| Allowed without extra approval | Needs Kadin's explicit OK and a fresh, restore-tested backup taken immediately before apply (`AGENTS.md`, Database safety) |
 |---|---|
 | `SELECT`, audits, counts, previews | `UPDATE`, `INSERT`, `DELETE` on official codex or `core_rules` |
 | Create, edit, or, during alpha, publish records prefixed `QA` or `QA Test` for a test. Delete them from official pages when the test is done | `execute_sql` / `apply_migration` that changes schema or permanent official rows |
@@ -27,4 +27,4 @@ If live data looks wrong, **report it**; never work around it in code (no hardco
 
 Terms match `src/docs/GAME_RULES.md` (e.g. **Skill Roll**). Game runner = RM.
 
-After an approved change: the live database is the source of truth; update `src/docs/SUPABASE_SCHEMA.md` and, when Kadin runs it, `npm run db:baseline:update`. Note the change on the PR and the ClickUp task. Rules-math or rules-value changes go to the Rules Balance Analyst before Kadin signs off; Editor handles Drive rulebook text only.
+After an approved change: the live database is the source of truth; update `src/docs/SUPABASE_SCHEMA.md` and, when Kadin runs it, `npm run db:baseline:update`. Note the change on the PR and the ClickUp task. Game-rule rulings are the Rules Balance Analyst's shared rulings log (`AGENTS.md`). Editor handles Drive rulebook text only.

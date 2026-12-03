@@ -9,7 +9,6 @@
 import { useEffect, useCallback, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { createClient } from '@/lib/supabase/client';
-import { buildAuthCaptchaOptions } from '@/lib/auth/captcha';
 import { shouldClearQueryCacheOnAuthEvent } from '@/lib/auth/should-clear-query-cache-on-auth-event';
 import { shouldIgnoreNullAuthSession } from '@/lib/auth/should-ignore-null-auth-session';
 import { useAuthStore } from '@/stores/auth-store';
@@ -35,15 +34,6 @@ function migrateGuestDataOnSignIn(): void {
     migrateGuestCharactersOnSignIn().catch((err) => {
       logClientError('use-auth: guest character migration failed', err);
     });
-  }
-}
-
-async function migrateGuestDataOnSignInAwait(): Promise<void> {
-  if (hasGuestEncountersToMigrate()) {
-    await migrateGuestEncountersOnSignIn();
-  }
-  if (hasGuestCharactersToMigrate()) {
-    await migrateGuestCharactersOnSignIn();
   }
 }
 
@@ -157,52 +147,6 @@ export function useAuth() {
     };
   }, [isClient, setUser, setError, setInitialized, setLoading, queryClient]);
 
-  const signIn = useCallback(
-    async (email: string, password: string) => {
-      setLoading(true);
-      clearError();
-      try {
-        const supabase = createClient();
-        const { data, error: err } = await supabase.auth.signInWithPassword({ email, password });
-        if (err) throw err;
-        setUser(toAuthUser(data.user));
-        await migrateGuestDataOnSignInAwait();
-        return data.user;
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'Failed to sign in';
-        setError(message);
-        throw err;
-      }
-    },
-    [setLoading, setError, setUser, clearError],
-  );
-
-  const signUp = useCallback(
-    async (email: string, password: string, displayName?: string, captchaToken?: string | null) => {
-      setLoading(true);
-      clearError();
-      try {
-        const supabase = createClient();
-        const { data, error: err } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            ...buildAuthCaptchaOptions(captchaToken ?? null),
-            data: { full_name: displayName, display_name: displayName },
-          },
-        });
-        if (err) throw err;
-        setUser(toAuthUser(data.user));
-        return data.user;
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'Failed to create account';
-        setError(message);
-        throw err;
-      }
-    },
-    [setLoading, setError, setUser, clearError],
-  );
-
   const signOut = useCallback(async () => {
     setLoading(true);
     clearError();
@@ -221,24 +165,6 @@ export function useAuth() {
       throw err;
     }
   }, [setLoading, setError, setUser, clearError]);
-
-  const resetPassword = useCallback(
-    async (email: string) => {
-      setLoading(true);
-      clearError();
-      try {
-        const supabase = createClient();
-        await supabase.auth.resetPasswordForEmail(email);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'Failed to send reset email';
-        setError(message);
-        throw err;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [setLoading, setError, clearError],
-  );
 
   const updateUserProfile = useCallback(
     async (updates: { displayName?: string | undefined; photoURL?: string | undefined }) => {
@@ -276,10 +202,7 @@ export function useAuth() {
     error,
     initialized,
     isAuthenticated: !!user,
-    signIn,
-    signUp,
     signOut,
-    resetPassword,
     updateUserProfile,
     clearError,
   };

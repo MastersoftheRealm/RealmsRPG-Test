@@ -1,6 +1,6 @@
 # Archived workflow docs (superseded Nov 2026)
 
-These files were the agent workflow before the Nov 2026 consolidation. They are kept for history only. **Do not follow them.** The current workflow is root `AGENTS.md`; the engineering checklist is `src/docs/ai/ARCHITECTURE_CONSTITUTION.md`.
+These files were the agent workflow before the Nov 2026 consolidation. They are kept for history only. **Do not follow them.** The current workflow is root `AGENTS.md` (AI Dev Pipeline, Kadin, Dec 1, 2026). The engineering checklist is `src/docs/ai/ARCHITECTURE_CONSTITUTION.md`.
 
 | Archived file | Was at | Replaced by |
 |---|---|---|

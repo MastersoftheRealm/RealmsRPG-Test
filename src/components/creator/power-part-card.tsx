@@ -62,7 +62,6 @@ interface SelectedPartLike {
 
 export interface PowerPartCardProps {
   selectedPart: SelectedPartLike;
-  _index: number;
   onRemove: () => void;
   onUpdate: (updates: Partial<SelectedPartLike>) => void;
   allParts: CreatorPart[];

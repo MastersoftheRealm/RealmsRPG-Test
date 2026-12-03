@@ -2,7 +2,7 @@
 
 > **Purpose:** Centralized game rules for AI agents and engineers. Use when implementing validation, caps, display logic, helpful subtext, and calculations. Parsed from the Core Rulebook.
 
-**Authority:** This file (`GAME_RULES.md`) for agent/engineer rules reference; live DB via `public.core_rules` (admin/codex); re-seed JSON in `data/core-rules/`.
+**Authority:** Live values are `public.core_rules`. Which source wins for a ruling or a value is root `AGENTS.md` (Sources of truth). This file is the terms and formulas reference. Re-seed JSON is `data/core-rules/`.
 **Code sources:** `src/lib/game/constants.ts`, `src/lib/game/formulas.ts`, `src/lib/game/calculations.ts`, `src/lib/game/skill-allocation.ts`, `src/lib/game/creator-constants.ts`
 
 ---

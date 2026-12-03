@@ -66,14 +66,6 @@ interface ColumnHeaderFields {
 
 export type ColumnHeader = AllowUndefinedOptionals<ColumnHeaderFields>;
 
-/** Filter option definition */
-export interface FilterOption {
-  key: string;
-  label: string;
-  type: 'select' | 'multiselect' | 'toggle';
-  options?: Array<{ value: string; label: string }> | undefined;
-}
-
 interface UnifiedSelectionModalPropsFields {
   // Basic modal props
   isOpen: boolean;

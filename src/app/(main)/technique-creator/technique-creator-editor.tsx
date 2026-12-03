@@ -273,7 +273,6 @@ export function TechniqueCreatorEditor({
               <PowerPartCard
                 key={idx}
                 selectedPart={sp}
-                _index={idx}
                 onRemove={() => onRemovePart(idx)}
                 onUpdate={(updates) => onUpdatePart(idx, updates)}
                 allParts={manualTechniqueParts(techniqueParts)}

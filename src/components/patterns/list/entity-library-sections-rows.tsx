@@ -61,7 +61,6 @@ export function renderInteractiveGridRows(
       }
       totalCost={item.totalTp && item.totalTp > 0 ? item.totalTp : undefined}
       costLabel={item.totalTp && item.totalTp > 0 ? TP_COST_LABEL : undefined}
-      requirements={item.requirements}
       innate={item.innate === true}
       hideInnateBadge={item.hideInnateBadge}
       leftSlot={item.leftSlot}

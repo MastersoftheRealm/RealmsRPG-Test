@@ -98,7 +98,6 @@ export const GridListRow = memo(function GridListRow({
   costLabel = 'TP',
   badges = [],
   showBadgesInName = false,
-  requirements,
   expandedContent,
   descriptionAfter,
   supplementalExpandedContent,
@@ -176,7 +175,6 @@ export const GridListRow = memo(function GridListRow({
     hasChips ||
     hasDetailSections ||
     expandedBadges.length > 0 ||
-    !!requirements ||
     !!expandedContent ||
     !!supplementalExpandedContent;
   const showActions = !!(onEdit || onDuplicate || onAddToLibrary);
@@ -512,8 +510,6 @@ export const GridListRow = memo(function GridListRow({
                 badges={expandedBadges}
                 totalCost={showExpandedTotalCost ? totalCost : undefined}
                 costLabel={costLabel}
-                requirements={requirements}
-                hasDetailSections={hasDetailSections}
                 expandedDetailSections={expandedDetailSections}
                 openDetailSections={openDetailSections}
                 setOpenDetailSections={setOpenDetailSections}
