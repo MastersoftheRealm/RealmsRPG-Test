@@ -6,10 +6,7 @@
 
 import { useMemo } from 'react';
 import { finalizePowerEnergy } from '@/lib/calculators';
-import {
-  publishedTechniqueTrainingPoints,
-  type TechniqueTrainingSnapshot,
-} from '@/lib/library/published-training-points';
+import { publishedTechniqueTrainingPoints } from '@/lib/library/published-training-points';
 import { useTechniqueParts } from '@/hooks';
 import { calculateArchetypeProgression } from '@/lib/game/formulas';
 import {

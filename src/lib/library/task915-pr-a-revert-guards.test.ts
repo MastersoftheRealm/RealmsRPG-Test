@@ -24,8 +24,6 @@ import { buildEmpoweredAdvancedCalculationGroups } from '@/lib/calculators/empow
 import { analyzePowerEnergy } from '@/lib/calculators/power-calc';
 import { analyzeTechniqueEnergy } from '@/lib/calculators/technique-energy-breakdown';
 import { calculateEmpoweredTechniqueCosts } from '@/lib/calculators/empowered-technique-calc';
-import { glrSurfaceDetailSections } from '@/lib/chip/list-row-metadata';
-
 const noAttackPart: TechniquePart = {
   id: String(PART_IDS.NO_ATTACK),
   name: 'No Attack',
