@@ -456,7 +456,7 @@ describe('resolvePowerComposition', () => {
     expect(bad.energyRaw).toBeCloseTo(-5);
     expect(res.shared!.rawEnergy).toBeGreaterThan(good.energyRaw);
     expect(res.structureEnergy).toBeCloseTo(good.energyRaw * 0.8 + bad.energyRaw * 0.2);
-    expect(res.energy).toBe(finalizePowerEnergy(res.structureEnergy, true));
+    expect(res.energy).toBe(finalizePowerEnergy(res.structureEnergy));
     const stunWithBuffFootprint = rawEnergy(
       { actionType: 'basic', parts: [stun], range: buffRange, area: buffArea },
       db,
@@ -491,7 +491,7 @@ describe('resolvePowerComposition', () => {
       parts: [{ id: 902, name: 'Blinded' }],
     });
     expect(mixed.structureEnergy).toBeCloseTo((3 * goodRaw) / 4 - (0.5 * badRaw) / 4);
-    expect(mixed.energy).toBe(finalizePowerEnergy(mixed.structureEnergy, true));
+    expect(mixed.energy).toBe(finalizePowerEnergy(mixed.structureEnergy));
     expect(mixed.variants.find((v) => v.id === 'slow')?.faces).toEqual([1, 2, 3]);
     const allNegative = resolvePowerComposition(
       {
@@ -503,11 +503,11 @@ describe('resolvePowerComposition', () => {
       },
       partsDb,
     )!;
-    expect(allNegative.energy).toBe(0);
+    expect(allNegative.energy).toBe(1);
     expect(mixed.selectedVariantId).toBeNull();
   });
 
-  it('an empty Randomize chassis with only bad faces publishes a dash', () => {
+  it('an empty Randomize chassis with only bad faces still floors published energy at 1 EN', () => {
     const res = resolvePowerComposition(
       {
         name: 'Only bad',
@@ -527,8 +527,8 @@ describe('resolvePowerComposition', () => {
       },
       partsDb,
     )!;
-    expect(res.energy).toBe(0);
-    expect(powerCompositionEnergyLines(res).at(-1)).toBe('Randomize total: —');
+    expect(res.energy).toBe(1);
+    expect(powerCompositionEnergyLines(res).at(-1)).toBe('Randomize total: 1 EN');
   });
 
   it('Modify official Freezing Wind is Shared once plus the Slow piece, from the Codex snapshot', () => {
@@ -582,9 +582,7 @@ describe('resolvePowerComposition', () => {
       '2 TP: Power Range (Opt1 2)',
       '4 TP: Slow (Opt1 2)',
     ]);
-    expect(resolved.energy).toBe(
-      finalizePowerEnergy(sharedOnly + resolved.variants[0]!.energyRaw, true),
-    );
+    expect(resolved.energy).toBe(finalizePowerEnergy(sharedOnly + resolved.variants[0]!.energyRaw));
     const pricedAsOneMinute = derivePlainPowerDisplay(
       {
         actionType: 'basic',
@@ -914,7 +912,7 @@ describe('resolvePowerComposition', () => {
     const sharedOnly = rawEnergy(shared, officialDb);
     expect(ownRange.variants[0]!.rangeEnergy).toBeCloseTo(rangeEnergy);
     expect(ownRange.variants[0]!.energyRaw).toBeCloseTo(partsEnergy + rangeEnergy);
-    expect(ownRange.energy).toBe(finalizePowerEnergy(sharedOnly + partsEnergy + rangeEnergy, true));
+    expect(ownRange.energy).toBe(finalizePowerEnergy(sharedOnly + partsEnergy + rangeEnergy));
     expect(ownRange.energy).toBe(36);
     expect(powerCompositionEnergyLines(ownRange).some((line) => line.includes('refund'))).toBe(
       false,
@@ -1079,7 +1077,7 @@ describe('resolvePowerComposition', () => {
     )!;
     expect(res.reverse?.rawEnergy).toBeCloseTo(4);
     expect(res.reverse?.discount).toBeCloseTo(2);
-    expect(res.energy).toBe(finalizePowerEnergy(rawEnergy(base) - 2, true));
+    expect(res.energy).toBe(finalizePowerEnergy(rawEnergy(base) - 2));
   });
 
   it('a Randomize face does not pay for Shared parts or another face’s range', () => {
@@ -1157,11 +1155,11 @@ describe('resolvePowerComposition', () => {
     expect(lines.some((line) => line.startsWith('Shared chassis'))).toBe(false);
     expect(lines.some((line) => line.startsWith('Bad: −2 EN'))).toBe(true);
     expect(lines.some((line) => line.includes('−4'))).toBe(false);
-    expect(res.shared?.display.energy).toBe(0);
+    expect(res.shared?.display.energy).toBe(1);
   });
 
-  it('an empty power publishes no energy until positive energy exists', () => {
-    expect(derivePlainPowerDisplay({ name: 'Blank', actionType: 'basic' }, partsDb).energy).toBe(0);
+  it('an empty power publishes 1 EN (universal floor)', () => {
+    expect(derivePlainPowerDisplay({ name: 'Blank', actionType: 'basic' }, partsDb).energy).toBe(1);
     const composed = resolvePowerComposition(
       {
         name: 'Blank choice',
@@ -1170,8 +1168,8 @@ describe('resolvePowerComposition', () => {
       },
       partsDb,
     )!;
-    expect(composed.energy).toBe(0);
-    expect(powerCompositionEnergyLines(composed).at(-1)).toBe('Choice total: —');
+    expect(composed.energy).toBe(1);
+    expect(powerCompositionEnergyLines(composed).at(-1)).toBe('Choice total: 1 EN');
   });
 
   it('official Choice chips show Shared plus that option, from the Codex snapshot', () => {
@@ -1203,14 +1201,12 @@ describe('resolvePowerComposition', () => {
       finalizePowerEnergy(
         (withRange.shared?.rawEnergy ?? 0) +
           Math.max(...withRange.variants.map((v) => v.energyRaw)),
-        true,
       ),
     );
     expect(damageOnly.energy).toBe(
       finalizePowerEnergy(
         (damageOnly.shared?.rawEnergy ?? 0) +
           Math.max(...damageOnly.variants.map((v) => v.energyRaw)),
-        true,
       ),
     );
     expect(withRange.energy).toBe(8);
@@ -1265,7 +1261,6 @@ describe('resolvePowerComposition', () => {
     expect(bolt.energy).toBe(
       finalizePowerEnergy(
         (bolt.shared?.rawEnergy ?? 0) + Math.max(...bolt.variants.map((v) => v.energyRaw)),
-        true,
       ),
     );
   });
@@ -1311,7 +1306,7 @@ describe('resolvePowerComposition', () => {
       db,
     )!;
     expect(res.variants[0]!.energyRaw).toBeCloseTo(extra);
-    expect(res.energy).toBe(finalizePowerEnergy(rawEnergy(shared, db) + extra, true));
+    expect(res.energy).toBe(finalizePowerEnergy(rawEnergy(shared, db) + extra));
   });
 
   it('Modify charges a bigger area only on that piece’s parts', () => {
@@ -1352,7 +1347,7 @@ describe('resolvePowerComposition', () => {
       db,
     )!;
     expect(res.variants[0]!.energyRaw).toBeCloseTo(extra);
-    expect(res.energy).toBe(finalizePowerEnergy(rawEnergy(shared, db) + extra, true));
+    expect(res.energy).toBe(finalizePowerEnergy(rawEnergy(shared, db) + extra));
   });
 
   it('Choice prices a longer, wider portion at that portion’s footprint', () => {
@@ -1406,7 +1401,7 @@ describe('resolvePowerComposition', () => {
       db,
     )!;
     expect(res.variants[0]!.energyRaw).toBeCloseTo(extra);
-    expect(res.energy).toBe(finalizePowerEnergy(rawEnergy(shared, db) + extra, true));
+    expect(res.energy).toBe(finalizePowerEnergy(rawEnergy(shared, db) + extra));
   });
 
   it('Randomize and Alternate do not add a second range charge', () => {
@@ -1634,7 +1629,6 @@ describe('resolvePowerComposition', () => {
     expect(res.energy).toBe(
       finalizePowerEnergy(
         (res.shared?.rawEnergy ?? 0) + Math.max(...res.variants.map((v) => v.energyRaw)),
-        true,
       ),
     );
     const chips = buildPowerVariantChips(res);

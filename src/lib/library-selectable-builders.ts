@@ -790,7 +790,7 @@ export function buildSelectableItem(
         facts: {
           range: display.range,
           category: categoryText && categoryText !== '—' ? categoryText : undefined,
-          trainingPoints: display.tp > 0 ? display.tp : undefined,
+          trainingPoints: display.tp,
           damage: damageLine || undefined,
         },
         extraSections: parts ? [parts] : undefined,

@@ -259,7 +259,7 @@ describe('buildTechniquesForDisplay saved snapshots', () => {
       [{ ...official, id: 'disarm' }],
       [],
     )[0];
-    expect(displayed?.energyCost).toBe(0);
+    expect(displayed?.energyCost).toBe(1);
     expect(displayed?.weaponName).toBe('Unarmed');
     expect(displayed?.tp).toBe(0);
   });
@@ -277,7 +277,7 @@ describe('buildTechniquesForDisplay saved snapshots', () => {
       [],
       [],
     )[0];
-    expect(displayed?.energyCost).toBe(0);
+    expect(displayed?.energyCost).toBe(1);
     expect(displayed?.tp).toBe(0);
     expect(displayed?.weaponName).toBe('Unarmed');
   });

@@ -342,7 +342,7 @@ export function mapPowerRows(
     );
     const composition = display.composition;
     const pickedVariant = composition ? selectedResolvedVariant(composition) : null;
-    const energyCost = display.energy > 0 ? display.energy : 0;
+    const energyCost = display.energy;
     const canUse = ctx.currentEnergy !== undefined && ctx.currentEnergy >= energyCost;
     const partChips = composition
       ? partChipsFromDisplay(display.partChips)
@@ -459,7 +459,7 @@ export function mapPowerRows(
         {
           category: categoryFactValue(categories),
           range: rangeValue,
-          trainingPoints: display.tp > 0 ? display.tp : undefined,
+          trainingPoints: display.tp,
         },
         partsSection ? [partsSection] : undefined,
       ),
@@ -519,16 +519,13 @@ export function mapTechniqueRows(
       }),
       ctx.techniquePartsDb as TechniquePart[],
     );
-    const energyCost = display.energy > 0 ? display.energy : 0;
+    const energyCost = display.energy;
     const canUse = ctx.currentEnergy !== undefined && ctx.currentEnergy >= energyCost;
     const partChips = partDataToChips(
       partsToPartData(tech.parts, ctx.techniquePartsDb, 'technique'),
     );
     const partsSection = partsProficienciesSection(partChips, 'technique');
-    const techTP = (tech as { tp?: number | undefined }).tp;
-    const storedTp =
-      typeof techTP === 'number' ? techTP : typeof techTP === 'string' ? parseFloat(techTP) : 0;
-    const totalTP = display.tp > 0 ? display.tp : storedTp;
+    const totalTP = display.tp;
     const actionDisplay =
       display.actionType || formatSavedActionTypeForDisplay(tech.actionType, techIsReaction);
     const categories = derivePartCategories(partsForCategories(tech.parts), ctx.techniquePartsDb);
@@ -549,7 +546,7 @@ export function mapTechniqueRows(
       {
         category: categoryFactValue(categories),
         damage: damageValue,
-        trainingPoints: totalTP > 0 ? totalTP : undefined,
+        trainingPoints: totalTP,
       },
       extraSections,
     );

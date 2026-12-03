@@ -62,7 +62,7 @@ export function buildEmpoweredPowerSelectableItem(
     entityType: 'power',
     facts: {
       range: rangeStr,
-      trainingPoints: display.tp > 0 ? display.tp : undefined,
+      trainingPoints: display.tp,
     },
     extraSections: partsSection ? [partsSection] : undefined,
   });

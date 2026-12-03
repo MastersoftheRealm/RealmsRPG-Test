@@ -21,7 +21,6 @@ import {
   derivePlainPowerDisplay,
   deriveStructuredDuration,
   finalizePowerEnergy,
-  formatEnergyStat,
   formatPowerRangeFromSteps,
   type DerivePowerDisplayOptions,
   type PartChipData,
@@ -551,20 +550,9 @@ function rawEnergyOf(doc: PowerDocument, partsDb: PowerPart[]): number {
   return calculatePowerCosts(buildPowerPartsPayloadForCost(doc, partsDb), partsDb).energyRaw;
 }
 
-function docHasPositiveFlatEnergy(doc: PowerDocument, partsDb: PowerPart[]): boolean {
-  return calculatePowerCosts(buildPowerPartsPayloadForCost(doc, partsDb), partsDb)
-    .hasPositiveEnergy;
-}
-
-/** One round-up at the end, with the 1 EN floor when positive flat EN was reduced below 1. */
-function finalizeCompositionEnergy(
-  raw: number,
-  docs: PowerDocument[],
-  partsDb: PowerPart[],
-): number {
-  const hasPositiveEnergy =
-    raw > 1e-9 || docs.some((doc) => docHasPositiveFlatEnergy(doc, partsDb));
-  return finalizePowerEnergy(raw, hasPositiveEnergy);
+/** One round-up at the end, with the universal 1 EN floor (Kadin, Dec 3, 2026). */
+function finalizeCompositionEnergy(raw: number): number {
+  return finalizePowerEnergy(raw);
 }
 
 /** Ceil a non-negative piece contribution for display; 0 extra stays 0 (the 1 EN floor is on the total). */
@@ -928,7 +916,7 @@ export function resolvePowerComposition(
     const variantRaw = sharedRaw + energyRaw;
     const energy =
       structure === 'choice'
-        ? finalizeCompositionEnergy(variantRaw, [chassis, doc], partsDb)
+        ? finalizeCompositionEnergy(variantRaw)
         : structure === 'modify'
           ? publishContribution(energyRaw)
           : structure === 'randomize'
@@ -1007,19 +995,8 @@ export function resolvePowerComposition(
     };
   }
 
-  const benefitDocs =
-    structure === 'randomize'
-      ? variants.filter((v) => v.polarity !== 'negative' && v.faces.length > 0).map((v) => v.doc)
-      : [
-          ...(shared ? [shared.doc] : []),
-          ...variants.filter((v) => v.polarity !== 'negative').map((v) => v.doc),
-        ];
-  const energyBeforeReverse = finalizeCompositionEnergy(structureEnergy, benefitDocs, partsDb);
-  const energy = finalizeCompositionEnergy(
-    structureEnergy - (reverse?.discount ?? 0),
-    benefitDocs,
-    partsDb,
-  );
+  const energyBeforeReverse = finalizeCompositionEnergy(structureEnergy);
+  const energy = finalizeCompositionEnergy(structureEnergy - (reverse?.discount ?? 0));
 
   const pricedVariants =
     structure === 'randomize' ? variants.filter((v) => v.faces.length > 0) : variants;
@@ -1232,8 +1209,7 @@ export function powerCompositionEnergyLines(res: PowerCompositionResolution): st
     res.structure === 'none'
       ? 'Total'
       : `${POWER_COMPOSITION_STRUCTURE_LABELS[res.structure]} total`;
-  const totalStat = formatEnergyStat(res.energy);
-  lines.push(`${totalLabel}: ${totalStat === '—' ? '—' : `${formatCost(res.energy)} EN`}`);
+  lines.push(`${totalLabel}: ${formatCost(res.energy)} EN`);
   return lines;
 }
 

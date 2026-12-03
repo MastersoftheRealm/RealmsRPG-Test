@@ -99,8 +99,8 @@ describe('default Add Part energy floor', () => {
         ],
         partsDb,
       );
-      expect(costs.totalEnergy, name).toBe(0);
-      expect(formatEnergyStat(costs.totalEnergy), name).toBe('—');
+      expect(costs.totalEnergy, name).toBe(1);
+      expect(formatEnergyStat(costs.totalEnergy), name).toBe(1);
     }
   });
 });

@@ -109,7 +109,7 @@ export function officialTechniqueDetailSections(row: OfficialTechniqueRow) {
       {
         category: row.category && row.category !== '—' ? row.category : undefined,
         damage: row.damage && row.damage !== '-' ? row.damage : undefined,
-        trainingPoints: row.tp > 0 ? row.tp : undefined,
+        trainingPoints: row.tp,
       },
       parts ? [parts] : undefined,
     ),

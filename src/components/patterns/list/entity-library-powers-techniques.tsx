@@ -219,7 +219,7 @@ export function TechniquesListSection({
                       align: 'center' as const,
                     },
                     { key: 'weapon', value: row.weaponName ?? '-', align: 'center' as const },
-                    { key: 'tp', value: row.tp ?? '-', align: 'center' as const },
+                    { key: 'tp', value: row.tp ?? 0, align: 'center' as const },
                   ];
                 },
                 compactRows,

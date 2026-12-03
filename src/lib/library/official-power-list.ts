@@ -144,7 +144,7 @@ export function officialPowerDetailSections(row: OfficialPowerRow) {
     powerVariantsDetailSection(row.composition),
     glrSurfaceDetailSections(
       'library-official-power',
-      { trainingPoints: row.tp > 0 ? row.tp : undefined },
+      { trainingPoints: row.tp },
       parts ? [parts] : undefined,
     ),
     targets,

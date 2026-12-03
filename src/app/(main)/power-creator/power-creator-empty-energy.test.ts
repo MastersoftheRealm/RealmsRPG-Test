@@ -28,10 +28,10 @@ function emptyCreatorPayload(partsDb: ReturnType<typeof loadRepoCodexParts>) {
 }
 
 describe('empty power creator energy display (86e3k01ja)', () => {
-  it('publishes dash energy for reset form with only default mechanics', () => {
+  it('publishes 1 EN for reset form with only default mechanics', () => {
     const partsDb = loadRepoCodexParts();
     const costs = calculatePowerCosts(emptyCreatorPayload(partsDb), partsDb);
-    expect(costs.totalEnergy).toBe(0);
-    expect(formatEnergyStat(costs.totalEnergy)).toBe('—');
+    expect(costs.totalEnergy).toBe(1);
+    expect(formatEnergyStat(costs.totalEnergy)).toBe(1);
   });
 });

@@ -371,7 +371,7 @@ export function CreatureCreatorEditorLoadoutSections({
             <div className="flex flex-col gap-1">
               {creature.techniques.map((tech) => {
                 const published = publishedTechniqueTrainingPoints(tech, techniquePartsDb);
-                const trainingPoints = published.priced ? published.tp : (tech.tp ?? '-');
+                const trainingPoints = published.priced ? published.tp : 0;
                 return (
                   <GridListRow
                     key={tech.id}

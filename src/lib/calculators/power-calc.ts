@@ -149,27 +149,16 @@ function partEnergyContribution(def: PowerPart, l1: number, l2: number, l3: numb
 }
 
 /**
- * True when the 1 EN floor should publish a number.
- * A positive flat, or a raw total still above 0, counts. No parts, only 0 EN
- * parts, a quick-only or duration-only multiplier, and No Attack alone do not.
+ * Final published Energy for powers, techniques, and empowered techniques:
+ * round up once, then floor at 1 EN (Kadin, Dec 3, 2026).
  */
-export function energyFloorApplies(hasPositiveEnergy: boolean, raw: number): boolean {
-  return hasPositiveEnergy || raw > 1e-9;
-}
-
-/**
- * Final published Energy: round up once.
- * The 1 EN floor applies only when positive energy was reduced below 1.
- * Otherwise an empty or non-positive cost publishes 0, which the UI shows as a dash.
- */
-export function finalizePowerEnergy(raw: number, hasPositiveEnergy = false): number {
-  if (!energyFloorApplies(hasPositiveEnergy, raw)) return 0;
+export function finalizePowerEnergy(raw: number): number {
   return Math.max(1, Math.ceil(raw - 1e-9));
 }
 
-/** Sidebar / column energy. 0 (no positive energy) is a dash. */
-export function formatEnergyStat(energy: number): string | number {
-  return energy < 1 ? '—' : energy;
+/** Sidebar / column energy after finalizePowerEnergy. */
+export function formatEnergyStat(energy: number): number {
+  return energy;
 }
 
 // =============================================================================
@@ -241,7 +230,7 @@ export function analyzePowerEnergy(
   const energyRaw =
     flat_normal * perc_all + (dur_all + 1) * flat_duration * perc_dur - flat_duration * perc_dur;
   const hasPositiveEnergy = positiveEnergy > 1e-9 || hasAttackPotencyIncreaseFloor;
-  const totalEnergy = finalizePowerEnergy(energyRaw, hasPositiveEnergy);
+  const totalEnergy = finalizePowerEnergy(energyRaw);
 
   return {
     lines,

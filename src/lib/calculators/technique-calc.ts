@@ -217,7 +217,7 @@ export function calculateTechniqueCosts(
 
   const energyRaw = sumNonPercentage * productPercentage;
   const hasPositiveEnergy = positiveEnergy > 1e-9;
-  const totalEnergy = finalizePowerEnergy(energyRaw, hasPositiveEnergy);
+  const totalEnergy = finalizePowerEnergy(energyRaw);
   return { totalEnergy, totalTP, tpSources, energyRaw, hasPositiveEnergy };
 }
 

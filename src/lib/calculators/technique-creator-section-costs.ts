@@ -31,7 +31,7 @@ export function combineTechniqueCostSlices(...slices: TechniqueCostResult[]): Te
   const totalTP = slices.reduce((sum, slice) => sum + slice.totalTP, 0);
   const tpSources = slices.flatMap((slice) => slice.tpSources);
   const hasPositiveEnergy = slices.some((slice) => slice.hasPositiveEnergy);
-  const totalEnergy = finalizePowerEnergy(energyRaw, hasPositiveEnergy);
+  const totalEnergy = finalizePowerEnergy(energyRaw);
   return { energyRaw, totalTP, tpSources, totalEnergy, hasPositiveEnergy };
 }
 
@@ -88,7 +88,7 @@ function withAttributedEnergy(
   return {
     ...tpSlice,
     energyRaw,
-    totalEnergy: finalizePowerEnergy(energyRaw, hasPositiveEnergy),
+    totalEnergy: finalizePowerEnergy(energyRaw),
     hasPositiveEnergy,
   };
 }
