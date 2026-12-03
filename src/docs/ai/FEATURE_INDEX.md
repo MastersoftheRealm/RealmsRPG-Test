@@ -3339,7 +3339,7 @@ No production file imports these names. A test import does not count. The file t
 - `src/lib/library-sync.ts`: `syncItemProperties`, `syncPowerParts`
 - `src/lib/library/catalog-listing.ts`: `catalogListingToSaveTarget`
 - `src/lib/library/character-filter-persistence.ts`: `LIBRARY_CHARACTER_FILTER_KEY`, `readPersistedLibraryCharacterFilterId`
-- `src/lib/library/empowered-technique-display.ts`: `buildEmpoweredPowerDocument`, `buildEmpoweredTechniqueDocument`, `deriveEmpoweredTechniqueDisplay`, `deriveEmpoweredTechniquePartChips`
+- `src/lib/library/empowered-technique-display.ts`: `buildEmpoweredPowerDocument`, `buildEmpoweredTechniqueDocument`, `deriveEmpoweredTechniquePartChips`
 - `src/lib/library/fetch-library-tab-counts.ts`: `LibraryCountsClient` (type)
 - `src/lib/library/power-technique-filters.ts`: `normalizeActionTypeFilterKey`
 - `src/lib/library/published-training-points.ts`: `publishedPowerTrainingPoints`
