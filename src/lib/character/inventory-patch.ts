@@ -17,7 +17,7 @@ const INVENTORY_PATCH_BUCKETS = [
 
 export type InventoryPatchBucket = (typeof INVENTORY_PATCH_BUCKETS)[number];
 
-type InventoryCasSnapshot = {
+export type InventoryCasSnapshot = {
   quantity: number;
   equipped: boolean;
   name: string;
@@ -26,7 +26,7 @@ type InventoryCasSnapshot = {
   cost: number | null;
 };
 
-type InventoryPatchOp =
+export type InventoryPatchOp =
   | {
       op: 'add';
       bucket: InventoryPatchBucket;
@@ -432,7 +432,7 @@ export function attachRelationalInventoryPatchToDirty(
   replaceEquipmentDirtyWithInventoryPatch(dirty, saveBaseline);
 }
 
-type InventoryPatchCreatedRow = {
+export type InventoryPatchCreatedRow = {
   inventoryRowId: string;
   bucket: InventoryPatchBucket;
   position: number;

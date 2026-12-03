@@ -9,7 +9,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getSession, requireLiveUser } from '@/lib/supabase/session';
 import { logApiError } from '@/lib/api-error';
 
-export type AdminSessionResult =
+type AdminSessionResult =
   | { ok: true; userId: string }
   | { ok: false; status: 401 | 403; body: { error: string } };
 
