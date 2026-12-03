@@ -2,7 +2,7 @@
 
 ## ClickUp
 - Task: <!-- id — link -->
-- Plan: <!-- plans/ file the task links to -->
+- Plan: <!-- on the ClickUp task (Plan section or plan comment) -->
 - Related: none | <!-- ids -->
 
 ## Result: REAL FIX | PATCH
