@@ -19,9 +19,9 @@ Stack: Next.js App Router, React, Tailwind, Supabase (no Prisma), Vercel. Repo `
 
 ## AI Dev Pipeline
 
-Kadin approved this pipeline on Dec 1, 2026. It is one ClickUp list, **AI Dev Pipeline** ([list](https://app.clickup.com/9017636492/v/l/li/1600280000004696)). ClickUp is the only work queue. Web Manager and ClickUp Manager keep the linked task current: status moves and the comments named below. Use the ClickUp MCP when it is connected; otherwise `CLICKUP_API_TOKEN` in `.env.local` or the cloud agent environment (API v2). Cloud agents have Kadin's key. Never print or commit the token.
+Kadin approved this pipeline on Dec 1, 2026. It is one ClickUp list, **AI Dev Pipeline** ([list](https://app.clickup.com/9017636492/v/l/li/1600280000004696)). ClickUp is the only work queue. Coding agents and the Critic keep the linked task current per [ClickUp (coding agents)](#clickup-coding-agents) and the status exits below. Web Manager launches cloud agents and handles PC-side queue work. ClickUp Manager is not in the coding loop. Use the ClickUp MCP when it is connected; otherwise `CLICKUP_API_TOKEN` in `.env.local` or the cloud agent environment (API v2). Cloud agents have Kadin's key. Never print or commit the token.
 
-The Critic does not change a task's status, except the move from Plan to [Plan approved](#plan-approved) when the Critic is the only approver. Kadin moves Plan to Plan approved only when his product OK is required there. The Critic does write the second-failure answer in [In review](#in-review). Each status below names its exit. Most statuses have one approver. Plan approved has one approver for most tasks, and two only when the plan changes something players notice or a rule or game value ([Plan approved](#plan-approved)).
+The Critic posts plan and PR review verdicts on the task as comments. The Critic changes status only for the move from Plan to [Plan approved](#plan-approved) when the Critic is the only approver. Kadin moves Plan to Plan approved only when his product OK is required there. The Critic does write the second-failure answer in [In review](#in-review) as a task comment. Each status below names its exit. Most statuses have one approver. Plan approved has one approver for most tasks, and two only when the plan changes something players notice or a rule or game value ([Plan approved](#plan-approved)).
 
 ### Reported
 
@@ -39,7 +39,7 @@ Exit depends on the kind of task:
 
 ### Plan
 
-A different agent from the one that did root cause writes a one-page plan on the ClickUp task (a Plan section in the task description or a plan comment). The plan covers:
+A different agent from the one that did root cause writes the one-page plan. Web Manager puts it in the task description once as the Plan section; later revisions are plan comments on the task. The plan covers:
 
 - a done-when list
 - the exact files that change
@@ -62,9 +62,9 @@ Exit: the Critic's approval is on the task, and the status has moved. When Kadin
 
 ### In progress
 
-The coding agent implements exactly the plan, one root cause per PR, and puts its run notes in the PR body. Start comment (Web Manager or ClickUp Manager): agent name, date/time (America/New_York), and model.
+The coding agent implements exactly the plan, one root cause per PR, and puts its run notes in the PR body. Start comment (coding agent): agent name, date/time (America/New_York), and model.
 
-Branch from current `origin/master`. Put the ClickUp id in the branch name (a platform prefix such as `cursor/` is fine). Never push `master`. One task, one branch, one PR. Fill in `.github/PULL_REQUEST_TEMPLATE.md`, open it as a draft so CI starts, and Web Manager or ClickUp Manager comments the PR link on the task.
+Branch from current `origin/master`. Put the ClickUp id in the branch name (a platform prefix such as `cursor/` is fine). Never push `master`. One task, one branch, one PR. Fill in `.github/PULL_REQUEST_TEMPLATE.md`, open it as a draft so CI starts, and the coding agent comments the PR link on the task.
 
 Make the smallest change that removes the root cause. Extend existing code; do not add a parallel helper. Delete what you replace. Update or delete doc text the change makes stale, in the same PR.
 
@@ -84,7 +84,7 @@ A database or API contract change includes a rollout matrix: each intermediate s
 
 The coding agent fixes what the Critic flags. The Critic rechecks only what changed. A new push has no passing **Realms Independent Critic** check until that check is posted on the new head.
 
-Two strikes counts failed plan reviews and failed PR reviews together. After the second failed review on the same task, the task returns to [Root cause](#root-cause). Web Manager or ClickUp Manager moves that status. The count does not reset when the task returns to Root cause, so the next failure after a warning warns Kadin again. The Critic warns Kadin in plain English and explores why it keeps failing: a wrong root cause, a wrong task framing, a missing test, or a process gap. That answer goes on the task before any more coding. A task must never loop silently.
+Two strikes counts failed plan reviews and failed PR reviews together. After the second failed review on the same task, the task returns to [Root cause](#root-cause). The coding agent moves that status. The count does not reset when the task returns to Root cause, so the next failure after a warning warns Kadin again. The Critic warns Kadin in plain English and explores why it keeps failing: a wrong root cause, a wrong task framing, a missing test, or a process gap. That answer goes on the task before any more coding. A task must never loop silently.
 
 On pass, the Critic posts **Realms Independent Critic** = success on that exact head, through the Realms Critic GitHub App. Setup, JWT, and the ruleset: [`src/docs/ai/REALMS_CRITIC_GITHUB_APP.md`](src/docs/ai/REALMS_CRITIC_GITHUB_APP.md). Writer sessions never post that check and never read `REALMS_CRITIC_APP_KEY_B64`. The PR base ref is `master`. The GitHub label `high-risk` matches the diff: check failure if a high-risk path or saving data is touched without the label, or the label is present and the diff is not high-risk. A **PATCH** merges only when Kadin accepts it in his own PR comment.
 
@@ -92,7 +92,7 @@ Nobody merges until required CI is green and **Realms Independent Critic** is su
 
 Writer bots still run as the repo owner until the account split. That split is Kadin's pending decision (same App doc). Repo Actions cannot satisfy the App check.
 
-Exit: the check on that head is success, and the PR has merged. Then move the task to Testing.
+Exit: the check on that head is success, and the PR has merged. The coding agent moves the task to Testing.
 
 ### Testing
 
@@ -108,7 +108,16 @@ QA signs off and moves the task here. Coding agents do not.
 
 ### Standing rules
 
-- Coding agents may only GET from ClickUp (read tasks and plans). Status moves, comments, descriptions, and assignee changes are for Web Manager and ClickUp Manager; the token can write.
+#### ClickUp (coding agents)
+
+Kadin, 2026-12-03. The API key can write; these rules still bind agents and the Critic.
+
+- **Coding agents** may GET the linked task, POST comments, and change its status. They must never PUT or edit a task's name, description, assignees, or custom fields. A coding-agent edit to the description fails Critic review.
+- **Web Manager** writes the plan into the task description once; later plan revisions are comments on the task.
+- **Coding agents** post their own progress and handoff updates as task comments and move their own task status as the pipeline exits say.
+- **Critic** posts its review verdicts as task comments and changes status only where this file assigns a move to the Critic.
+- **ClickUp Manager** is not in the coding loop (no relay of coding statuses or comments). Web Manager still launches cloud agents and does PC-side queue work.
+
 - WIP limit of 1–2 tasks each in Root cause and In progress.
 - Debt and leftovers go to ClickUp tasks, never TODOs in code. A cleanup of one tagged area lists every path it touches, ends smaller (or says why it cannot), adds behavior-locking tests first, adds no new shared helper unless that helper deletes at least two old copies, and adds no feature in the area being cleaned.
 - The cost per merged fix is a text line on the ClickUp task.

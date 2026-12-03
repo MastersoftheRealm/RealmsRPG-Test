@@ -10,7 +10,7 @@ New Cursor session or cloud agent. No commits on the PR branch from this session
 
 **Head SHA:** The verdict and the App check target the current PR head. A new commit needs a new check. On a follow-up, recheck only what changed.
 
-Do not treat the writer's PR description, run notes, or plan as evidence. Trace the code yourself. Do not move the ClickUp task, except Plan to Plan approved when `AGENTS.md` says this session makes that move. Do not quote an approval Kadin did not type.
+Do not treat the writer's PR description, run notes, or plan as evidence. Trace the code yourself. Post plan and PR review verdicts on the linked ClickUp task as comments. Move status only when `AGENTS.md` assigns that move to this Critic session (Plan to Plan approved when the Critic is the sole approver). Fail review if a coding agent edited the task description. Do not quote an approval Kadin did not type.
 
 ## Before posting the App check
 

@@ -73,7 +73,7 @@ Question for human: (HOLD only, one clear decision for Kadin — product what)
 - **HOLD FOR HUMAN:** missing or conflicting rule, product decision, PATCH veto, writer session, stale SHA, missing plan, missing rollout matrix. A `high-risk` label that does not match the diff is an App check **failure**, not HOLD (`AGENTS.md`, In review).
 - **PATCH veto:** cannot APPROVE. A PATCH merges only if Kadin accepts it in his own PR comment (`AGENTS.md`, In review).
 
-The critic never merges, pushes, changes GitHub settings, or writes to Drive or the database. The only ClickUp writes are the Plan to Plan approved move, when `AGENTS.md` assigns it to this session, and the second-failure answer. Green CI is not proof. The GitHub critic check is not proof without the critic having run the tests locally.
+The critic never merges, pushes, changes GitHub settings, or writes to Drive or the database. On ClickUp the critic posts verdict comments and changes status only when `AGENTS.md` assigns that move to the critic session; coding agents follow `AGENTS.md` [ClickUp (coding agents)](../../../AGENTS.md#clickup-coding-agents) (no task description edits by coding agents — that fails review). Green CI is not proof. The GitHub critic check is not proof without the critic having run the tests locally.
 
 ### For Kadin (plain language)
 
