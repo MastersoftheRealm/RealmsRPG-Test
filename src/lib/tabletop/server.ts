@@ -26,7 +26,7 @@ type SupabaseServerClient = Awaited<
   ReturnType<typeof import('@/lib/supabase/server').createClient>
 >;
 
-export type VttSceneRow = {
+type VttSceneRow = {
   id: string;
   campaign_id: string;
   encounter_id?: string | null;

@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { ValueStepper } from '@/components/patterns';
 import type { Combatant } from '@/types/encounter';
 
-export interface CombatantCardHeaderProps {
+interface CombatantCardHeaderProps {
   combatant: Combatant;
   isCurrentTurn: boolean;
   isDead: boolean;

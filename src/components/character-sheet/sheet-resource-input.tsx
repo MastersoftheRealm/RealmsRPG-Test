@@ -30,7 +30,7 @@ export function getHealthColor(current: number, max: number): 'green' | 'orange'
  * - Use stepper buttons with typed value (if not pressed Enter yet)
  * - No onChange (a viewer): the number is text. Typing cannot change it.
  */
-export type ResourceInputProps = {
+type ResourceInputProps = {
   label: string;
   current: number;
   max: number;

@@ -74,7 +74,7 @@ export function officialLibraryQueryPath(type: string, includeUnlisted: boolean)
   return includeUnlisted ? `${base}?includeUnlisted=1` : base;
 }
 
-export type ResolveCreatorSaveTargetOptions = {
+type ResolveCreatorSaveTargetOptions = {
   /** When false, loaded official rows save as a My Library copy (86e3kcduh). */
   canSaveToOfficial?: boolean | undefined;
 };

@@ -36,7 +36,7 @@ import type {
   SelectedTechniquePart,
 } from './empowered-technique-bootstrap';
 
-export type EmpoweredSectionCostSlice = {
+type EmpoweredSectionCostSlice = {
   energyRaw: number;
   totalTP: number;
 };

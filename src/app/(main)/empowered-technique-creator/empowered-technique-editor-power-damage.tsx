@@ -9,7 +9,7 @@ import { formatDamageTypeCanTargetHint } from '@/lib/game/targeted-defenses';
 import type { EmpoweredTechniqueCreatorEditorProps } from './empowered-technique-editor-config';
 import type { PowerPart, TechniquePart } from '@/hooks';
 
-export type EmpoweredTechniqueEditorPowerDamageProps = Pick<
+type EmpoweredTechniqueEditorPowerDamageProps = Pick<
   EmpoweredTechniqueCreatorEditorProps,
   'powerDamages' | 'onPowerDamagesChange' | 'powerDamageSummary' | 'sectionCosts'
 > & {

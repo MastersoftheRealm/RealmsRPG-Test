@@ -12,9 +12,6 @@ import type {
   SelectedTechniquePart,
 } from './empowered-technique-bootstrap';
 import type { EmpoweredSectionCosts } from './empowered-technique-cost-derivation';
-
-export type { EmpoweredSectionCosts };
-
 export type EmpoweredTechniqueCreatorEditorProps = {
   isAdmin: boolean;
   name: string;

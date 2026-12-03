@@ -28,7 +28,7 @@ import { l2GridColumnsForPhase, l2HeaderColumnsForPhase } from './guided-equipme
 
 const l2Copy = GUIDED_CREATOR_COPY.steps.loadout.phases.l2;
 
-export interface GuidedEquipmentL2ModalProps {
+interface GuidedEquipmentL2ModalProps {
   isOpen: boolean;
   phase: GuidedEquipmentPhase;
   draft: GuidedDraft;

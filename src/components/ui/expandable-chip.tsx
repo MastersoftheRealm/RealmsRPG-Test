@@ -397,7 +397,7 @@ function ChipHeaderContent({
   );
 }
 
-export interface ChipGroupProps extends React.HTMLAttributes<HTMLDivElement> {
+interface ChipGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   className?: string | undefined;
 }

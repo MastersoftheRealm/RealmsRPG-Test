@@ -44,7 +44,7 @@ export type GuidedEquipmentPhase = 'weapon' | 'armor' | 'gear';
 export type GuidedPowersPhase = 'innate' | 'powers' | 'techniques';
 
 /** Chapters shown in the rail. */
-export type GuidedChapterId =
+type GuidedChapterId =
   | 'foundation'
   | 'ancestry'
   | 'abilities'
@@ -65,7 +65,7 @@ export type GuidedSubStep =
   | 'powers-techniques'
   | 'reveal';
 
-export interface GuidedChapterMeta {
+interface GuidedChapterMeta {
   id: GuidedChapterId;
   title: string;
   subtitle: string;
@@ -116,7 +116,7 @@ export const GUIDED_CHAPTERS: GuidedChapterMeta[] = [
 export const GUIDED_SUBSTEP_ORDER: GuidedSubStep[] = GUIDED_CHAPTERS.flatMap((c) => c.subSteps);
 
 /** Path step catalog face: L1 = path cards; L3 = custom archetype (no distinct L2). */
-export type GuidedPathLayer = 'l1' | 'l3';
+type GuidedPathLayer = 'l1' | 'l3';
 
 export interface GuidedDraft {
   /** Chooser entry: guided = L1 faces; custom = deeper catalogs when no path id. */

@@ -10,14 +10,14 @@ import { normalizeId } from '@/lib/utils';
 
 export type LoadoutItemCategory = 'weapon' | 'armor' | 'equipment';
 
-export interface EquipmentLookupEntry {
+interface EquipmentLookupEntry {
   id: string;
   name: string;
   description?: string | undefined;
   category: LoadoutItemCategory;
 }
 
-export interface ResolvedLoadoutItem {
+interface ResolvedLoadoutItem {
   id: string;
   quantity: number;
   name: string;

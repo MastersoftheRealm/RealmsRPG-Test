@@ -632,7 +632,7 @@ export function toggleMovementFeat(
   return [...rest, codexCreatureFeatToCreatureFeat(feat)];
 }
 
-export type MovementSpeedLine = { label: string; value: string };
+type MovementSpeedLine = { label: string; value: string };
 
 /** Flying, swimming, burrow, and jump for the published block. Labels match the creator. */
 export function movementTravelLines(
@@ -689,7 +689,7 @@ export function isCreatureCreatorHiddenFeat(
   return false;
 }
 
-export type MovementToggleLine = { id: string; name: string; description?: string };
+type MovementToggleLine = { id: string; name: string; description?: string };
 
 /** Movement checkboxes and plain toggles stay off the feat list and show here by saved name and description. */
 export function movementToggleLines(

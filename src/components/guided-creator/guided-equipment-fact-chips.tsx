@@ -4,7 +4,7 @@ import { DescriptorChipWithTip } from '@/components/patterns';
 import type { ChipData } from '@/components/patterns/list/grid-list-row-types';
 import { cn } from '@/lib/utils';
 
-export interface GuidedFactChipRowProps {
+interface GuidedFactChipRowProps {
   chips: ChipData[];
   className?: string | undefined;
 }

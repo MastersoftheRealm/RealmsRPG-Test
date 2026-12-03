@@ -9,7 +9,7 @@ import { formatAttackModeCanTargetHint } from '@/lib/game/targeted-defenses';
 import type { SelectedTechniquePart } from './empowered-technique-bootstrap';
 import type { EmpoweredTechniqueCreatorEditorProps } from './empowered-technique-editor-config';
 
-export type EmpoweredTechniqueEditorTechniquePartsProps = Pick<
+type EmpoweredTechniqueEditorTechniquePartsProps = Pick<
   EmpoweredTechniqueCreatorEditorProps,
   | 'selectedTechniqueParts'
   | 'nonMechanicTechniqueParts'

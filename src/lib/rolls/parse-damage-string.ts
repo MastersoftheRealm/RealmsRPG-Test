@@ -4,7 +4,7 @@
  * label) only rolled the first NdM.
  */
 
-export type DamageRollGroup = {
+type DamageRollGroup = {
   count: number;
   size: number;
   modifier: number;

@@ -10,7 +10,7 @@ export const ONBOARDING_FLOATING_CARD_BASE_CLASS =
   'fixed z-tour left-4 right-4 max-w-[calc(100vw-2rem)] bottom-20 sm:right-20 md:left-4 md:right-auto md:bottom-8 md:w-96';
 
 /** Narrow pin for shared onboarding cards (LevelUpGuideCard — TASK-388 / #453). */
-export const ONBOARDING_FLOATING_CARD_NARROW_TOP_PIN_CLASS =
+const ONBOARDING_FLOATING_CARD_NARROW_TOP_PIN_CLASS =
   'max-[480px]:top-[max(0.75rem,env(safe-area-inset-top))] max-[480px]:bottom-auto';
 
 export const ONBOARDING_FLOATING_CARD_CLASS = `${ONBOARDING_FLOATING_CARD_BASE_CLASS} ${ONBOARDING_FLOATING_CARD_NARROW_TOP_PIN_CLASS}`;
@@ -26,7 +26,7 @@ export const SHEET_TOUR_NARROW_BOTTOM_PLACEMENT_CLASS =
 export type SheetTourNarrowAnchor = 'top' | 'bottom';
 
 /** Reserve space for bottom-docked tour card + mobile dock strip on narrow viewports. */
-export const SHEET_TOUR_NARROW_CHROME_RESERVE_PX = 220;
+const SHEET_TOUR_NARROW_CHROME_RESERVE_PX = 220;
 
 /** Section taller than the visible column — bottom-dock and scroll to section top (86e3jwkep). */
 export function isTallSheetTourTarget(targetHeight: number, viewportHeight: number): boolean {
@@ -87,7 +87,7 @@ export function sheetTourStepScrollBlockForViewport(
   return anchor === 'bottom' ? 'start' : 'end';
 }
 
-export function sheetTourStepScrollBlock(target?: HTMLElement | null): ScrollLogicalPosition {
+function sheetTourStepScrollBlock(target?: HTMLElement | null): ScrollLogicalPosition {
   if (typeof window === 'undefined') return 'center';
   if (!target) {
     return sheetTourStepScrollBlockForViewport(0, 0, window.innerHeight, window.innerWidth);

@@ -77,7 +77,7 @@ function useStickyAddFooter(
   }, [ready, label, onAdd, disabled, setChrome, handlerRef]);
 }
 
-export interface AddCombatantModalProps {
+interface AddCombatantModalProps {
   onClose: () => void;
   onAdd: (combatants: TrackedCombatant[]) => void;
   /** For skill mode, also provide onAddParticipants */

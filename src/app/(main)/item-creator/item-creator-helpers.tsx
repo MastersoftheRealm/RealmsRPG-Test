@@ -79,7 +79,7 @@ export const RARITY_REFERENCE = [
   { name: 'Ascended', ipRange: '16+', baseCost: 100000, currencyRange: '100,000+' },
 ];
 
-export type PropertyCostKind = 'IP' | 'TP' | 'C';
+type PropertyCostKind = 'IP' | 'TP' | 'C';
 
 /** Missing values are 0. A real 0 stays 0. A negative stays negative. */
 function finitePropertyCost(value: unknown): number {

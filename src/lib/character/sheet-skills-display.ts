@@ -21,7 +21,7 @@ export interface SheetDisplaySkill {
   catalogOnly?: boolean | undefined;
 }
 
-export interface CodexSkillRef {
+interface CodexSkillRef {
   id: string;
   name?: string | undefined;
   ability?: string | undefined;

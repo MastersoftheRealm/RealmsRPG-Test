@@ -37,7 +37,7 @@ export type GlrEntityType = 'power' | 'technique' | 'weapon' | 'armor' | 'shield
 
 export type GlrFactBand = 'primary' | 'secondary' | 'tertiary';
 
-export interface GlrEntityFactMeta {
+interface GlrEntityFactMeta {
   band: GlrFactBand;
   orderInBand: number;
   displayOrder: number;
@@ -45,7 +45,7 @@ export interface GlrEntityFactMeta {
   headerTrack?: string | undefined;
 }
 
-export interface GlrFactDef {
+interface GlrFactDef {
   id: GlrFactId;
   /** Dense browse header (typically uppercase). */
   headerLabel: string;

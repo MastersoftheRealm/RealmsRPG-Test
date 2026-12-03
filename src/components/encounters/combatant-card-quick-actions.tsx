@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-export interface CombatantCardResourceQuickActionsProps {
+interface CombatantCardResourceQuickActionsProps {
   variant: 'full' | 'compact';
   isLinkedToCharacter: boolean;
   onDamage?: ((amount: number) => void) | undefined;

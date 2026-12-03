@@ -36,7 +36,7 @@ export interface GlrSurfaceBinding {
   layoutOverrides?: GlrLayoutOverrides | undefined;
 }
 
-export const GLR_SURFACE_BINDINGS = {
+const GLR_SURFACE_BINDINGS = {
   'library-official-power': { entityType: 'power', mode: 'browse' },
   'library-official-technique': { entityType: 'technique', mode: 'browse' },
   'library-official-weapon': { entityType: 'weapon', mode: 'browse' },

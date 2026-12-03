@@ -79,7 +79,7 @@ export function useTabGroup(externalId?: string) {
   };
 }
 
-export interface TabContentPanelProps {
+interface TabContentPanelProps {
   tabGroupId: string;
   activeTab: string;
   /** Panel element id — use `useTabGroup().sharedPanelId` with `sharedTabPanelId` on TabNavigation */
@@ -139,7 +139,7 @@ interface TabNavigationProps {
 
 type OverflowListTag = 'nav' | 'ol';
 
-export interface TabNavOverflowScrollerProps {
+interface TabNavOverflowScrollerProps {
   /** Scrollport tag. Wizard rails may use `ol`; underline tabs and Legacy steps use `nav`. */
   as?: OverflowListTag | undefined;
   children: React.ReactNode;

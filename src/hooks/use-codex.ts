@@ -26,7 +26,7 @@ const DEFAULT_OPTIONS = {
   refetchOnMount: true,
 };
 
-export type CodexQueryOptions = {
+type CodexQueryOptions = {
   enabled?: boolean | undefined;
   /**
    * Admin Codex Editor / spreadsheet: session GET with `includeUnlisted=1` (private, no-store).

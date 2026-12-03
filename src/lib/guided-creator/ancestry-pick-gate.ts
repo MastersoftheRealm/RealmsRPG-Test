@@ -10,7 +10,7 @@
 import { hasRequiredMixedSpeciesSkills } from '@/lib/ancestry/ancestry-selection';
 import type { AncestryPickTask } from '@/lib/guided-creator/ancestry-pick-tasks';
 
-export interface AncestryPickGateInput {
+interface AncestryPickGateInput {
   task: AncestryPickTask | undefined;
   /** Unique combined parent skill options (0 for single species). */
   mixedSkillOptionCount: number;

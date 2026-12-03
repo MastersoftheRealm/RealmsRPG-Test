@@ -177,7 +177,7 @@ export const initialSpeciesFormState: SpeciesFormState = {
   imageUrl: null,
 };
 
-export interface SpeciesCreatorCache {
+interface SpeciesCreatorCache {
   form: SpeciesFormState;
   timestamp: number;
 }
@@ -414,7 +414,7 @@ export function resolveSpeciesEditForm(
   };
 }
 
-export type SpeciesCreatorEditPlan =
+type SpeciesCreatorEditPlan =
   | { type: 'use-draft' }
   | { type: 'wait' }
   | { type: 'replace'; form: SpeciesFormState; item: unknown }

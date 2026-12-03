@@ -11,7 +11,7 @@ import {
 import { resolvePathAbilityLabels, type PathAbilityChipRole } from '@/lib/game/path-ability-labels';
 import type { Archetype } from '@/types';
 
-export interface PathAbilityChipLabel {
+interface PathAbilityChipLabel {
   key: string;
   label: string;
   role: PathAbilityChipRole;

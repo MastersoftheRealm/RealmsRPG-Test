@@ -8,9 +8,9 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { GUIDED_SECTION_TITLE_CLASS } from './guided-choice-styles';
 
-export type GuidedSectionTitleLevel = 'h3' | 'h4' | 'div';
+type GuidedSectionTitleLevel = 'h3' | 'h4' | 'div';
 
-export interface GuidedSectionTitleProps {
+interface GuidedSectionTitleProps {
   children: ReactNode;
   /** Optional help beside the title (e.g. InfoTippy). */
   titleAddon?: ReactNode | undefined;

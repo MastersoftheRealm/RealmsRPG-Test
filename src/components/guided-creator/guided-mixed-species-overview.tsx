@@ -20,7 +20,7 @@ import { titleCase } from './guided-text';
 const copy = GUIDED_CREATOR_COPY.steps.ancestry.speciesOverview;
 const mixedCopy = GUIDED_CREATOR_COPY.steps.ancestry.mixedOverview;
 
-export interface GuidedMixedSpeciesOverviewProps {
+interface GuidedMixedSpeciesOverviewProps {
   speciesA: Species;
   speciesB: Species;
   selectedSize?: string | null | undefined;

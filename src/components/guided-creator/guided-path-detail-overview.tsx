@@ -26,7 +26,7 @@ import { GuidedOverviewSection } from './guided-overview-section';
 
 const copy = GUIDED_CREATOR_COPY.steps.path.detail;
 
-export interface GuidedPathDetailOverviewProps {
+interface GuidedPathDetailOverviewProps {
   path: Archetype;
   pathData: ArchetypePathData | undefined;
 }

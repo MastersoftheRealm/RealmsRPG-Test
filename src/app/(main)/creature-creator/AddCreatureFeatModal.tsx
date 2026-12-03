@@ -115,7 +115,7 @@ function featToSelectableItem(
   };
 }
 
-export interface AddCreatureFeatModalProps {
+interface AddCreatureFeatModalProps {
   isOpen: boolean;
   onClose: () => void;
   creature: CreatureState;

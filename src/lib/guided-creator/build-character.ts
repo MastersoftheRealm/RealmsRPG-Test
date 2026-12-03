@@ -58,7 +58,7 @@ interface CodexPropertyLike {
   op_1_tp?: number | undefined;
 }
 
-export interface BuildGuidedCharacterContext {
+interface BuildGuidedCharacterContext {
   archetype?: Archetype | undefined;
   pathData?: ArchetypePathData | undefined;
   species?: Species | null | undefined;

@@ -20,7 +20,7 @@ const VISIBILITY_OPTIONS: { value: CharacterVisibility; label: string }[] = [
   { value: 'public', label: 'Public (anyone can view)' },
 ];
 
-export type SpeedDisplayUnit = 'spaces' | 'feet' | 'meters';
+type SpeedDisplayUnit = 'spaces' | 'feet' | 'meters';
 
 const SPEED_DISPLAY_OPTIONS: { value: SpeedDisplayUnit; label: string }[] = [
   { value: 'spaces', label: 'Spaces (sp)' },
@@ -28,7 +28,7 @@ const SPEED_DISPLAY_OPTIONS: { value: SpeedDisplayUnit; label: string }[] = [
   { value: 'meters', label: 'Meters (m) (1 space = 1.5 m)' },
 ];
 
-export interface CharacterSheetSettingsModalProps {
+interface CharacterSheetSettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   visibility?: CharacterVisibility | undefined;

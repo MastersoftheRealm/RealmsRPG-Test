@@ -32,7 +32,7 @@ import { CreatureCreatorEditorLoadoutSections } from './creature-creator-editor-
 
 const EMPTY_SPECIES_SKILL_IDS = new Set<string>();
 
-export type CreatureCreatorStatsSlice = {
+type CreatureCreatorStatsSlice = {
   maxProficiencyPoints: number;
   hePool: number;
   maxHealth: number;

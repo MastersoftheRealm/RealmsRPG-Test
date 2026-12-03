@@ -15,9 +15,6 @@ import { EmpoweredTechniqueEditorPowerDamage } from './empowered-technique-edito
 import { EmpoweredTechniqueEditorPowerParts } from './empowered-technique-editor-power-parts';
 import { EmpoweredTechniqueEditorTechniqueParts } from './empowered-technique-editor-technique-parts';
 import { TargetedDefensesSection } from '@/components/creator';
-
-export type { EmpoweredTechniqueCreatorEditorProps };
-
 export function EmpoweredTechniqueCreatorEditor(props: EmpoweredTechniqueCreatorEditorProps) {
   return (
     <>

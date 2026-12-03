@@ -15,7 +15,7 @@ import type { ChipData } from '@/components/patterns/list/grid-list-row-types';
 import { descriptorChipVariantForGridList } from '@/lib/chip/grid-list-chip-utils';
 import { cn } from '@/lib/utils';
 
-export interface DescriptorChipWithTipProps {
+interface DescriptorChipWithTipProps {
   chip: ChipData;
   className?: string | undefined;
   /** DescriptorChip size — default sm for inline metadata. */

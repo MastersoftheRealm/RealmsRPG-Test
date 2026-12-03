@@ -4,7 +4,7 @@ import { useEffectivePortrait } from '@/hooks/use-effective-portrait';
 import { usePortraitFallbackUrl } from '@/hooks/use-portrait-fallback-url';
 import { cn } from '@/lib/utils';
 
-export interface PortraitThumbProps {
+interface PortraitThumbProps {
   portrait?: string | null | undefined;
   className?: string | undefined;
 }

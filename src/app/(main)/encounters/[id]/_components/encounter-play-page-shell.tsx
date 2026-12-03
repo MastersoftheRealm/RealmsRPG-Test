@@ -14,9 +14,9 @@ import { encounterAutosaveBody, persistEncounterSave } from '@/services/encounte
 import type { Encounter } from '@/types/encounter';
 import type { Campaign } from '@/types/campaign';
 
-export type EncounterPlayPageGatePhase = 'loading' | 'error' | 'initializing';
+type EncounterPlayPageGatePhase = 'loading' | 'error' | 'initializing';
 
-export type EncounterPlayPageShared = {
+type EncounterPlayPageShared = {
   setEncounter: Dispatch<SetStateAction<Encounter | null>>;
   campaignsFull: Campaign[];
   user: ReturnType<typeof useAuth>['user'];
@@ -32,7 +32,7 @@ export type EncounterPlayPageShared = {
   startEditingName: () => void;
 };
 
-export type EncounterPlayPageResult =
+type EncounterPlayPageResult =
   | (EncounterPlayPageShared & { gatePhase: 'ready'; encounter: Encounter })
   | (EncounterPlayPageShared & {
       gatePhase: EncounterPlayPageGatePhase;

@@ -9,7 +9,7 @@ export function itemCreatorTypeHref(kind: ArmamentLibraryKind): string {
   return `/item-creator?type=${kind}`;
 }
 
-export interface ArmamentKindChromeLabels {
+interface ArmamentKindChromeLabels {
   entitySingular: string;
   entityPlural: string;
   searchPlaceholder: string;

@@ -28,7 +28,7 @@ import {
   type LibraryEntityRowContext,
 } from './library-entity-rows';
 
-export type LibrarySectionRowsInput = {
+type LibrarySectionRowsInput = {
   powers: CharacterPower[];
   techniques: CharacterTechnique[];
   weapons: Item[];

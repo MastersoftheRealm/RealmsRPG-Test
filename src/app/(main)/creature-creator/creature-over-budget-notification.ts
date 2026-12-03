@@ -1,6 +1,6 @@
 import type { CreatureCreatorDerivedStats } from './creature-creator-derived-stats';
 
-export type CreatureOverBudgetNotification = {
+type CreatureOverBudgetNotification = {
   show: boolean;
   title: string;
 };

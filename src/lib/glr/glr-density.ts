@@ -18,7 +18,7 @@ export interface GlrLayoutFlags {
   mixedArmamentPhase?: boolean | undefined;
 }
 
-export interface GlrModeSpec {
+interface GlrModeSpec {
   /** Max data columns (name excluded). 0 = all chips (detail). */
   columnBudget: Record<GlrEntityType, number>;
   /**

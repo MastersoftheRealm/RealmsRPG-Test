@@ -102,7 +102,7 @@ export function floatingHelpPanelPointerClass(
   return interactive ? 'pointer-events-auto' : 'pointer-events-none';
 }
 
-export interface FloatingHelpPanelProps {
+interface FloatingHelpPanelProps {
   id?: string | undefined;
   refs: ReturnType<typeof useFloatingHelpPopover>['refs'];
   floatingStyles: CSSProperties;

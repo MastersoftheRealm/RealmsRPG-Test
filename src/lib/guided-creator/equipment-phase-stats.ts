@@ -35,7 +35,7 @@ import {
 import type { LoadoutItemCategory } from '@/lib/guided-creator/resolve-loadout-items';
 import type { ChipData } from '@/components/patterns/list/grid-list-row-types';
 
-export interface EquipmentPhaseCardStats {
+interface EquipmentPhaseCardStats {
   /** Collapsed string tags (legacy); prefer titleChips / detailChips. */
   tags: string[];
   /**
@@ -58,7 +58,7 @@ export interface EquipmentPhaseCardStats {
   factChips: ChipData[];
 }
 
-export interface BuildPhaseCardStatsInput {
+interface BuildPhaseCardStatsInput {
   category: LoadoutItemCategory;
   properties?: WeaponPropertyRef[] | undefined;
   damageLine?: string | undefined;

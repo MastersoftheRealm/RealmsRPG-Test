@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { useToast } from '@/components/ui';
 import { getErrorMessage } from '@/lib/api-client';
 
-export interface UseLibraryDuplicateConfirmOptions {
+interface UseLibraryDuplicateConfirmOptions {
   duplicateTitle: string;
   isPending: boolean;
   mutate: (id: string, handlers: { onSuccess: () => void; onError: (e: Error) => void }) => void;

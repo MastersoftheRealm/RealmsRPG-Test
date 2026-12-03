@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils';
 import { Button, Card } from '@/components/ui';
 import { ConfirmActionModal } from '@/components/patterns';
 
-export type CollapsibleSectionRemoveConfirmCopy = {
+type CollapsibleSectionRemoveConfirmCopy = {
   title: string;
   description: string;
   confirmLabel: string;

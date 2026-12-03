@@ -7,7 +7,7 @@ import * as React from 'react';
 import { cn } from '@/lib/utils/cn';
 import { cardVariants } from './card';
 
-export interface SelectionCardProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+interface SelectionCardProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   selected?: boolean | undefined;
 }
 
@@ -26,7 +26,7 @@ export function SelectionCard({
   );
 }
 
-export interface SelectionCardSurfaceProps extends React.HTMLAttributes<HTMLDivElement> {
+interface SelectionCardSurfaceProps extends React.HTMLAttributes<HTMLDivElement> {
   selected?: boolean | undefined;
 }
 

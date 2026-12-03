@@ -40,7 +40,7 @@ export interface EditSpeciesResult {
   skills: CharacterSkillRow[];
 }
 
-export type EditSpeciesStep = 'species' | 'ancestry';
+type EditSpeciesStep = 'species' | 'ancestry';
 
 interface UseEditSpeciesModalArgs {
   isOpen: boolean;

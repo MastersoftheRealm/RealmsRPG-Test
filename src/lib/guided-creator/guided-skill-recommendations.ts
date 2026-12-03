@@ -13,14 +13,14 @@ import {
   type GuidedCuratedSkillsResult,
 } from './curated-skills';
 
-export type GuidedSkillSuggestionKind = 'path-declined' | 'ability-match';
+type GuidedSkillSuggestionKind = 'path-declined' | 'ability-match';
 
-export interface GuidedSkillSuggestionBadge {
+interface GuidedSkillSuggestionBadge {
   label: string;
   color?: GridListBadgeColor | undefined;
 }
 
-export interface GuidedSkillSuggestion {
+interface GuidedSkillSuggestion {
   skillId: string;
   kinds: GuidedSkillSuggestionKind[];
   /** Tags for GuidedChoiceCard (plain labels). */
@@ -30,7 +30,7 @@ export interface GuidedSkillSuggestion {
   sortRank: number;
 }
 
-export interface BuildGuidedSkillSuggestionsOptions {
+interface BuildGuidedSkillSuggestionsOptions {
   codexSkills: Skill[];
   abilities: Abilities;
   declinedPathSkillIds: string[];
@@ -49,7 +49,7 @@ export interface BuildGuidedSkillSuggestionsOptions {
   includeAbilityMatches?: boolean | undefined;
 }
 
-export interface BuildGuidedSkillSuggestionsResult {
+interface BuildGuidedSkillSuggestionsResult {
   suggestions: GuidedSkillSuggestion[];
   curation: GuidedCuratedSkillsResult;
 }

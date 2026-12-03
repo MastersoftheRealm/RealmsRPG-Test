@@ -24,7 +24,7 @@ import { GUIDED_OVERVIEW_STYLES as o } from './guided-choice-styles';
 
 const detailCopy = GUIDED_CREATOR_COPY.steps.species.detail;
 
-export interface GuidedSpeciesDetailModalProps {
+interface GuidedSpeciesDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
   species: Species | null;

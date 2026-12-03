@@ -1,6 +1,6 @@
 type DuplicateScope = 'combatants' | 'participants';
 
-export type DuplicateCampaignCharacterReport = Partial<Record<DuplicateScope, string[]>>;
+type DuplicateCampaignCharacterReport = Partial<Record<DuplicateScope, string[]>>;
 
 interface EncounterCampaignCharacterLists {
   combatants?: readonly unknown[] | undefined;

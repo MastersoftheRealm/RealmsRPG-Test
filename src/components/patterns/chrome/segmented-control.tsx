@@ -7,7 +7,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-export interface SegmentedOption<T extends string = string> {
+interface SegmentedOption<T extends string = string> {
   value: T;
   label: string;
   /** Optional id for aria-labelledby / tab semantics */
@@ -18,7 +18,7 @@ export interface SegmentedOption<T extends string = string> {
   disabled?: boolean | undefined;
 }
 
-export interface SegmentedControlProps<T extends string> {
+interface SegmentedControlProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   options: SegmentedOption<T>[];

@@ -7,7 +7,7 @@ import type { NotesTabSectionId } from '@/types';
 
 export type { NotesTabSectionId };
 
-export type NotesTabSectionDef = { id: NotesTabSectionId; title: string };
+type NotesTabSectionDef = { id: NotesTabSectionId; title: string };
 
 export const NOTES_TAB_SECTION_DEFS: NotesTabSectionDef[] = [
   { id: 'physical', title: 'Physical Attributes & Movement' },

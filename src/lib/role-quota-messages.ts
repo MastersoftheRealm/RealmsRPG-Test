@@ -13,7 +13,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   admin: 'Admin',
 };
 
-export type RoleQuotaResource =
+type RoleQuotaResource =
   | 'characters'
   | 'campaigns'
   | 'custom_powers'
@@ -80,7 +80,7 @@ export function formatRoleQuotaExceededMessage(params: {
 
 export const ROLE_QUOTA_EXCEEDED_CODE = 'ROLE_QUOTA_EXCEEDED';
 
-export interface RoleQuotaExceededPayload {
+interface RoleQuotaExceededPayload {
   error: string;
   code: typeof ROLE_QUOTA_EXCEEDED_CODE;
   role: string;

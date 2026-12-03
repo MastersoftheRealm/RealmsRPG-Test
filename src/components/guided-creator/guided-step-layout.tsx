@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { GuidedStepFooter } from './guided-step-footer';
 import { useGuidedCreatorStore, type GuidedSubStep } from '@/stores/guided-creator-store';
 
-export interface GuidedStepLayoutProps {
+interface GuidedStepLayoutProps {
   subStep: GuidedSubStep;
   title: string;
   /** Optional help beside the title (e.g. InfoTippy). */

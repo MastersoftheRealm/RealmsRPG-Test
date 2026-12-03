@@ -56,7 +56,7 @@ function applyOfficialCatalogCommonFilters<T extends CatalogRowWithPath>(
   return result;
 }
 
-export type OfficialPowerTechniqueFilterableRow = CatalogRowWithPath & {
+type OfficialPowerTechniqueFilterableRow = CatalogRowWithPath & {
   categories?: string[] | undefined;
   energy?: string | number | null | undefined;
   tp?: number | null | undefined;
@@ -116,7 +116,7 @@ export function filterOfficialPowerTechniqueRows<T extends OfficialPowerTechniqu
   return sortItems(result);
 }
 
-export type OfficialArmamentFilterableRow = CatalogRowWithPath & {
+type OfficialArmamentFilterableRow = CatalogRowWithPath & {
   currency?: number | null | undefined;
   tp?: number | null | undefined;
   rarity?: string | null | undefined;
@@ -124,7 +124,7 @@ export type OfficialArmamentFilterableRow = CatalogRowWithPath & {
   properties?: WeaponPropertyRef[] | undefined;
 };
 
-export type OfficialArmamentRowFilters = {
+type OfficialArmamentRowFilters = {
   pathRecommendedIds?: ReadonlySet<string> | null;
   armament?: ArmamentFilterState;
   character?: ArmamentCharacterContext | null;

@@ -44,7 +44,7 @@ function PreviewChip({
   );
 }
 
-export interface CharacterPreviewPanelProps {
+interface CharacterPreviewPanelProps {
   className?: string | undefined;
   variant?: 'strip' | 'panel' | undefined;
 }

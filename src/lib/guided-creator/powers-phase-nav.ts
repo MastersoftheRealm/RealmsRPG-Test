@@ -6,7 +6,7 @@
 import type { ArchetypeCategory } from '@/types';
 import type { GuidedPowersPhase } from '@/stores/guided-creator-store';
 
-export interface PowersPhaseVisibility {
+interface PowersPhaseVisibility {
   includeInnate: boolean;
   includePowers: boolean;
   includeTechniques: boolean;

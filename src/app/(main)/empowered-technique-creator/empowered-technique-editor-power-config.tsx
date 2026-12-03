@@ -8,7 +8,7 @@ import { formatDurationFromTypeAndValue } from '@/lib/utils/duration';
 import { AREA_TYPES, DURATION_TYPES, DURATION_VALUES } from '@/lib/game/creator-constants';
 import type { EmpoweredTechniqueCreatorEditorProps } from './empowered-technique-editor-config';
 
-export type EmpoweredTechniqueEditorPowerConfigProps = Pick<
+type EmpoweredTechniqueEditorPowerConfigProps = Pick<
   EmpoweredTechniqueCreatorEditorProps,
   | 'rangeDisplay'
   | 'range'

@@ -28,9 +28,9 @@ import {
 } from './transformers';
 import type { CreatureState } from './creature-creator-types';
 
-export type CreatureFeatSourceLookup = FeatSourceLookup;
+type CreatureFeatSourceLookup = FeatSourceLookup;
 
-export type CreatureFeatRow = CreatureFeat & {
+type CreatureFeatRow = CreatureFeat & {
   typeLabel: string;
   levelMeta?:
     | {
