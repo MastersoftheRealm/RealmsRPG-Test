@@ -113,9 +113,9 @@ QA signs off and moves the task here. Coding agents do not.
 Kadin, 2026-12-03. The API key can write; these rules still bind agents and the Critic.
 
 - **Coding agents** may GET the linked task, POST comments, and change its status. They must never PUT or edit a task's name, description, assignees, or custom fields. A coding-agent edit to the description fails Critic review.
-- **Web Manager** writes the plan into the task description once; later plan revisions are comments on the task.
+- **Web Manager** writes the plan into the task description once; later plan revisions are comments on the task. After each description write or plan revision in the description, Web Manager posts a comment `ClickUp fingerprint: <hash>` using `node scripts/clickup-task-fingerprint.mjs <taskId>`. Only Web Manager fingerprint comments count; coding agents never post one.
 - **Coding agents** post their own progress and handoff updates as task comments and move their own task status as the pipeline exits say.
-- **Critic** posts its review verdicts as task comments and changes status only where this file assigns a move to the Critic.
+- **Critic** posts review verdicts as task comments, changes status only where this file assigns a move to the Critic, and at plan and PR review recomputes the fingerprint with that script. A mismatch with no later Web Manager fingerprint comment fails review unless a human (Kadin, Bob, or another team member) made the edit — then the Critic asks Kadin before failing.
 - **ClickUp Manager** is not in the coding loop (no relay of coding statuses or comments). Web Manager still launches cloud agents and does PC-side queue work.
 
 - WIP limit of 1–2 tasks each in Root cause and In progress.
