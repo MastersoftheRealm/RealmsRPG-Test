@@ -15,7 +15,7 @@ const INVENTORY_PATCH_BUCKETS = [
   'offHand',
 ] as const;
 
-type InventoryPatchBucket = (typeof INVENTORY_PATCH_BUCKETS)[number];
+export type InventoryPatchBucket = (typeof INVENTORY_PATCH_BUCKETS)[number];
 
 export type InventoryCasSnapshot = {
   quantity: number;
@@ -83,6 +83,30 @@ function readInventoryRowId(row: Record<string, unknown>): string | null {
   return null;
 }
 
+function equipmentHasInventoryRow(
+  equipment: unknown,
+  bucket: InventoryPatchBucket,
+  inventoryRowId: string,
+): boolean {
+  return readEquipmentBucket(equipment, bucket).some(
+    (row) => readInventoryRowId(row) === inventoryRowId,
+  );
+}
+
+/** Skip `add` ops when the detail cache already holds the row (replay-safe library saves). */
+export function filterIdempotentInventoryPatchOps(
+  equipment: unknown,
+  patch: InventoryPatchPayload,
+): InventoryPatchPayload {
+  const ops = patch.ops.filter((op) => {
+    if (op.op !== 'add') return true;
+    const rowId = op.inventoryRowId ?? readInventoryRowId(op.item);
+    if (!rowId) return true;
+    return !equipmentHasInventoryRow(equipment, op.bucket, rowId);
+  });
+  return { ops };
+}
+
 function newInventoryRowId(): string {
   return globalThis.crypto.randomUUID();
 }
@@ -94,10 +118,7 @@ function rowQuantity(row: Record<string, unknown>): number {
 }
 
 /** UI bucket labels are not stored in relational `custom_type` (prod codex rows use NULL). */
-function isUiBucketInventoryType(
-  type: string,
-  bucket: InventoryPatchBucket,
-): boolean {
+function isUiBucketInventoryType(type: string, bucket: InventoryPatchBucket): boolean {
   if (!type) return false;
   if (bucket === 'weapons') return type === 'weapon';
   if (bucket === 'armor') return type === 'armor';
@@ -441,8 +462,8 @@ export function applyInventoryPatchToEquipment(
   patch: InventoryPatchPayload,
 ): unknown {
   if (!patch.ops.length) return equipment;
-  if (!equipment || typeof equipment !== 'object') return equipment;
-  const equip: Record<string, unknown> = { ...(equipment as Record<string, unknown>) };
+  const equip: Record<string, unknown> =
+    equipment && typeof equipment === 'object' ? { ...(equipment as Record<string, unknown>) } : {};
 
   for (const op of patch.ops) {
     const bucket = op.bucket;
