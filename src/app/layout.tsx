@@ -23,14 +23,6 @@ const nunito = localFont({
   weight: '300 800',
 });
 
-// Body font - Nunito Sans for readability
-const nunitoSans = localFont({
-  src: './fonts/nunito-sans/NunitoSans-VariableFont.woff2',
-  display: 'swap',
-  variable: '--font-nunito-sans',
-  weight: '300 700',
-});
-
 // Display font - Nova Flat. Wired to --font-display in globals.css.
 const novaFlat = localFont({
   src: './fonts/nova-flat/NovaFlat.woff2',
@@ -93,7 +85,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${nunito.variable} ${nunitoSans.variable} ${novaFlat.variable}`}
+      className={`${nunito.variable} ${novaFlat.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-surface font-sans text-text-primary antialiased">
