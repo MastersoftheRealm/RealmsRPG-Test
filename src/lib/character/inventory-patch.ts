@@ -107,14 +107,6 @@ export function filterIdempotentInventoryPatchOps(
   return { ops };
 }
 
-export function inventoryCasExpectedMatchesRow(
-  row: Record<string, unknown>,
-  bucket: InventoryPatchBucket,
-  expected: InventoryCasSnapshot | Record<string, unknown>,
-): boolean {
-  return JSON.stringify(inventoryRowCasSnapshot(row, bucket)) === JSON.stringify(expected);
-}
-
 function newInventoryRowId(): string {
   return globalThis.crypto.randomUUID();
 }
@@ -224,8 +216,10 @@ function leanRowForPatchOp(
     out.description =
       typeof description === 'string' && description.trim().length > 0 ? description.trim() : null;
   }
-  const cost = normalized.cost;
-  out.cost = typeof cost === 'number' && Number.isFinite(cost) ? cost : null;
+  if (Object.prototype.hasOwnProperty.call(normalized, 'cost')) {
+    const cost = normalized.cost;
+    out.cost = typeof cost === 'number' && Number.isFinite(cost) ? cost : null;
+  }
   return out;
 }
 
@@ -480,17 +474,10 @@ export function applyInventoryPatchToEquipment(
     } else if (op.op === 'add') {
       const rowId = op.inventoryRowId ?? readInventoryRowId(op.item);
       const row: Record<string, unknown> = normalizeInventoryRowForRelational(
-        { ...op.item, ...(rowId ? { inventoryRowId: rowId } : {}) },
+        { ...op.item },
         bucket,
       );
       if (rowId) row.inventoryRowId = rowId;
-      if (!Object.prototype.hasOwnProperty.call(row, 'cost')) {
-        if (typeof op.item.cost === 'number' && Number.isFinite(op.item.cost)) {
-          row.cost = op.item.cost;
-        } else if (op.item.cost === null) {
-          row.cost = null;
-        }
-      }
       const position = Math.max(1, op.position ?? rows.length + 1);
       const index = Math.min(position - 1, rows.length);
       rows = [...rows.slice(0, index), row, ...rows.slice(index)];

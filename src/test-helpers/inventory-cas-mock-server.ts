@@ -4,7 +4,7 @@
 
 import { ApiError } from '@/lib/api-client';
 import {
-  inventoryCasExpectedMatchesRow,
+  inventoryRowCasSnapshot,
   type InventoryPatchBucket,
   type InventoryPatchPayload,
 } from '@/lib/character/inventory-patch';
@@ -69,11 +69,6 @@ export class InventoryCasMockServer {
           inventoryRowId: rowId,
           bucket: op.bucket,
         };
-        if (typeof op.item.cost === 'number' && Number.isFinite(op.item.cost)) {
-          row.cost = op.item.cost;
-        } else if (op.item.cost === null) {
-          row.cost = null;
-        }
         this.rows.set(rowId, row);
         continue;
       }
@@ -82,7 +77,10 @@ export class InventoryCasMockServer {
       if (!row) {
         throw new ApiError('inventory_cas_conflict', 409);
       }
-      if ('expected' in op && !inventoryCasExpectedMatchesRow(row, op.bucket, op.expected)) {
+      if (
+        'expected' in op &&
+        JSON.stringify(inventoryRowCasSnapshot(row, op.bucket)) !== JSON.stringify(op.expected)
+      ) {
         throw new ApiError('inventory_cas_conflict', 409);
       }
 

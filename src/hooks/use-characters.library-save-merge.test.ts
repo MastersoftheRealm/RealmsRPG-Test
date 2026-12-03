@@ -120,6 +120,44 @@ describe('mergeCharacterSaveResultIntoDetailQuery (library inventoryPatch only)'
     expect(weapons).toHaveLength(1);
   });
 
+  it('stale save does not replay inventoryPatch update onto newer local qty', () => {
+    const fresh = mergeCharacterSaveResultIntoDetailQuery(
+      beforeCache,
+      librarySaveResult as Parameters<typeof mergeCharacterSaveResultIntoDetailQuery>[1],
+    );
+    const knife = fresh!.character!.equipment!.weapons![0]!;
+    const withLocalQty: Parameters<typeof mergeCharacterSaveResultIntoDetailQuery>[0] = {
+      ...fresh,
+      character: {
+        ...(fresh!.character as Character),
+        updatedAt: '2026-01-03T00:00:00.000Z',
+        equipment: {
+          ...(fresh!.character as Character).equipment,
+          weapons: [{ ...knife, quantity: 5 }],
+        },
+      },
+    };
+    const staleUpdateReplay = mergeCharacterSaveResultIntoDetailQuery(withLocalQty, {
+      applied: {
+        inventoryPatch: {
+          ops: [
+            {
+              op: 'update' as const,
+              bucket: 'weapons' as const,
+              inventoryRowId: KNIFE_ROW,
+              expected: inventoryRowCasSnapshot(knife as Record<string, unknown>, 'weapons'),
+              item: { id: 'lib-knife', name: 'Knife', quantity: 1, equipped: false },
+            },
+          ],
+        },
+      },
+      updatedAt: '2026-01-02T00:00:00.000Z',
+    } as Parameters<typeof mergeCharacterSaveResultIntoDetailQuery>[1]);
+    const weapons = staleUpdateReplay?.character?.equipment?.weapons as Array<{ quantity?: number }>;
+    expect(weapons?.[0]?.quantity).toBe(5);
+    expect(staleUpdateReplay?.character?.updatedAt).toBe('2026-01-03T00:00:00.000Z');
+  });
+
   it('stale save merge does not clobber newer local qty or regress updatedAt (M3)', () => {
     const fresh = mergeCharacterSaveResultIntoDetailQuery(
       beforeCache,

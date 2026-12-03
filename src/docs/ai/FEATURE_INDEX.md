@@ -3269,6 +3269,7 @@ No production file imports these names. A test import does not count. The file t
 - `src/lib/admin-users-search.ts`: `buildAdminUsersIlikePattern`, `compareAdminUserProfilesForListing`, `profileMatchesAdminUserSearch`, `rolesMatchingAdminUserSearchQuery`
 - `src/lib/ancestry/ancestry-selection.ts`: `areSpeciesTraitChoicesComplete`
 - `src/lib/api-input-validation-scan.ts`: `collectInputValidationGaps`, `collectReExportedHandlerMethods`, `getHandlerMethod`, `handlerReadsJsonBody`, `handlerReadsQuery`, `handlerUsesRouteParams`, `splitHandlerChunks`
+- `src/lib/api-client.ts`: `ApiError`
 - `src/lib/api-mutation-guard-route-scan.ts`: `chunkInvokesMutationGuard`, `stripCommentsAndStringLiterals`
 - `src/lib/api-mutation-guard.ts`: `isApiMutationMethod`
 - `src/lib/api-validation.ts`: `readBodyWithLimit`

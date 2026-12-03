@@ -108,7 +108,7 @@ export function mergeCharacterSaveResultIntoDetailQuery(
       equipmentTouched = true;
     }
   }
-  if (!saveIsStale && created.length > 0) {
+  if (created.length > 0) {
     equipment = mergeInventoryCreatedRows(equipment, created) as Character['equipment'];
     equipmentTouched = true;
   }

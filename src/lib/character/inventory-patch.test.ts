@@ -140,9 +140,31 @@ describe('inventory patch', () => {
         name: 'Health Potion',
         quantity: 3,
         equipped: true,
-        cost: null,
       },
     });
+    const updateItem = patch.ops[0]?.op === 'update' && 'item' in patch.ops[0]! ? patch.ops[0]!.item : {};
+    expect(updateItem).not.toHaveProperty('cost');
+  });
+
+  it('update op item omits cost key when row has no cost (does not send cost: null)', () => {
+    const tabA = {
+      equipment: {
+        items: [
+          {
+            inventoryRowId: HEALTH_ROW,
+            id: 'health-potion',
+            name: 'Health Potion',
+            quantity: 2,
+          },
+        ],
+      },
+    };
+    const patch = buildInventoryPatch(baseline.equipment, tabA.equipment);
+    const updateOp = patch.ops.find((op) => op.op === 'update');
+    expect(updateOp).toBeDefined();
+    if (updateOp && 'item' in updateOp) {
+      expect(updateOp.item).not.toHaveProperty('cost');
+    }
   });
 
   it('emits add op when a new item has no inventoryRowId yet', () => {
@@ -174,7 +196,6 @@ describe('inventory patch', () => {
             name: 'Grapple Rope',
             equipped: false,
             quantity: 1,
-            cost: null,
           },
           position: 2,
         }),
