@@ -12,15 +12,6 @@ export {
   ABOUT_DICE_ASSETS,
   ABOUT_CAROUSEL_CENTER_INDEX,
 } from './about-copy';
-export type {
-  AboutInline,
-  AboutParagraph,
-  AboutListItem,
-  AboutCta,
-  AboutSlideBody,
-  AboutCarouselSlideCopy,
-  AboutIconKey,
-} from './about-copy';
 export { GUIDED_CREATOR_COPY } from './guided-creator-copy';
 export { FOOTER_COPY } from './footer-copy';
 export { NAV_COPY } from './nav-copy';
@@ -30,4 +21,3 @@ export { RESOURCES_COPY } from './resources-copy';
 export { PRIVACY_COPY } from './privacy-copy';
 export { TERMS_COPY } from './terms-copy';
 export { ARCHETYPE_CATEGORY_INFO } from './archetype-category-copy';
-export type { ArchetypeCategoryInfo } from './archetype-category-copy';

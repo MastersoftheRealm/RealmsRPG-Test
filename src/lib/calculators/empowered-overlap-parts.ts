@@ -7,9 +7,9 @@
  * No Attack and most shared combat reductions live there).
  */
 
-export type EmpoweredPartSide = 'power' | 'technique';
+type EmpoweredPartSide = 'power' | 'technique';
 
-export type EmpoweredPartCostCandidate = {
+type EmpoweredPartCostCandidate = {
   side: EmpoweredPartSide;
   part: {
     id: string | number;

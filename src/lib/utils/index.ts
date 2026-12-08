@@ -14,7 +14,6 @@ export {
   normalizeId,
   resolveNormalizedRefList,
 } from './normalize-id';
-export type { NormalizedIdRow } from './normalize-id';
 export * from './string';
 export * from './number';
 export { defined, isDefined } from './defined';

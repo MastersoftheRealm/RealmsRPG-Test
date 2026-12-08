@@ -77,12 +77,7 @@ export function expandedBodyClickShouldToggle(input: {
   return true;
 }
 
-export type {
-  ChipData,
-  ChipOptionData,
-  ColumnValue,
-  GridListRowProps,
-} from './grid-list-row-types';
+export type { ChipData, ColumnValue } from './grid-list-row-types';
 
 export const GridListRow = memo(function GridListRow({
   name,

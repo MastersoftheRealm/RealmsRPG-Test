@@ -6,7 +6,7 @@
 
 import type { ArchetypeCategory } from '@/types';
 
-export type ArchetypeCategoryInfo = {
+type ArchetypeCategoryInfo = {
   title: string;
   description: string;
 };

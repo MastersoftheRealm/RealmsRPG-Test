@@ -26,7 +26,7 @@ const DURATION_TYPE_RANK: Record<string, number> = Object.fromEntries(
   DURATION_TYPES.map((t, index) => [t.value, index]),
 );
 
-export type DurationDisplayInput =
+type DurationDisplayInput =
   | string
   | number
   | {

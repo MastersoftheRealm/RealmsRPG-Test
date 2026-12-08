@@ -61,7 +61,7 @@ export const PATH_FILTER_ALIAS = {
   ANY_POWERED_MARTIAL: '__path_filter_any_powered_martial__',
 } as const;
 
-export type PathFilterAliasId = (typeof PATH_FILTER_ALIAS)[keyof typeof PATH_FILTER_ALIAS];
+type PathFilterAliasId = (typeof PATH_FILTER_ALIAS)[keyof typeof PATH_FILTER_ALIAS];
 
 const PATH_FILTER_ALIAS_VALUES = new Set<string>(Object.values(PATH_FILTER_ALIAS));
 

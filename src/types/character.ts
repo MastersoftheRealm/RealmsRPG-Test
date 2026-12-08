@@ -39,7 +39,7 @@ interface CharacterTempModifiersFields {
 
 export type CharacterTempModifiers = AllowUndefinedOptionals<CharacterTempModifiersFields>;
 
-export type ProficiencyKind = 'power_part' | 'technique_part' | 'item_property' | 'custom';
+type ProficiencyKind = 'power_part' | 'technique_part' | 'item_property' | 'custom';
 
 interface CharacterProficiencyFields {
   kind: ProficiencyKind;
@@ -80,7 +80,7 @@ export type NotesTabSectionId =
   | 'customNotes';
 
 /** Character creation status */
-export type CharacterStatus = 'draft' | 'complete' | 'playing';
+type CharacterStatus = 'draft' | 'complete' | 'playing';
 
 /** Character visibility for sharing */
 export type CharacterVisibility = 'private' | 'campaign' | 'public';

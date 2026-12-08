@@ -180,7 +180,7 @@ interface ArchetypeFeatFields {
   level?: number | undefined;
 }
 
-export type ArchetypeFeat = AllowUndefinedOptionals<ArchetypeFeatFields>;
+type ArchetypeFeat = AllowUndefinedOptionals<ArchetypeFeatFields>;
 
 /** Archetype trait from database */
 interface ArchetypeTraitFields {
@@ -189,7 +189,7 @@ interface ArchetypeTraitFields {
   description?: string | undefined;
 }
 
-export type ArchetypeTrait = AllowUndefinedOptionals<ArchetypeTraitFields>;
+type ArchetypeTrait = AllowUndefinedOptionals<ArchetypeTraitFields>;
 
 /** Character's selected archetype data (lean: { id, type } saved, rest derived from codex) */
 interface CharacterArchetypeFields {

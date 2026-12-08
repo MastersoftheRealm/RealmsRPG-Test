@@ -34,8 +34,6 @@ type PropertyPayload = {
   op_3_lvl?: number | undefined;
 };
 
-export type { PartTpVariant } from '@/lib/calculators/part-training-points';
-
 function buildOptionEntries(
   def: Pick<CodexPowerPart, 'op_1_desc' | 'op_2_desc' | 'op_3_desc'>,
   levels: Pick<PartPayload, 'op_1_lvl' | 'op_2_lvl' | 'op_3_lvl'>,

@@ -8,7 +8,7 @@
 
 import { normalizeId } from '@/lib/utils/normalize-id';
 
-export type SavedPartLike = {
+type SavedPartLike = {
   id?: string | number | null | undefined;
   name?: string | null | undefined;
   op_1_lvl?: number | null | undefined;

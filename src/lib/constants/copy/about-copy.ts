@@ -45,7 +45,7 @@ export type AboutSlideBody = {
   ctas?: AboutCta[] | undefined;
 };
 
-export type AboutCarouselSlideCopy = {
+type AboutCarouselSlideCopy = {
   title: string;
   desktop: AboutSlideBody;
   mobile: AboutSlideBody;

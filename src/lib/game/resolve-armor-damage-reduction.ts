@@ -10,7 +10,7 @@ import {
 import { ARMOR_EXCEPTION_TYPES } from '@/lib/game/creator-constants';
 import { normalizeCreatureInventoryType } from '@/lib/game/creature-inventory';
 
-export type ArmorDrSource = {
+type ArmorDrSource = {
   damageReduction?: number | null | undefined;
   armorValue?: number | null | undefined;
   armor?: number | null | undefined;
@@ -47,7 +47,7 @@ function propertiesForDr(props: ArmorDrSource['properties']): ItemPropertyPayloa
  * record: type armor, built with the same properties. Currency is the stored
  * market cost (`currency`), then `currencyCost`, `gold_cost`, or `cost`.
  */
-export type CreatureArmorDrPiece = ArmorDrSource & {
+type CreatureArmorDrPiece = ArmorDrSource & {
   name?: string | null | undefined;
   type?: string | null | undefined;
   currency?: number | null | undefined;
@@ -169,7 +169,7 @@ export function standardArmorReducesDamageType(
   return !exceptions.some((exception) => exception.trim().toLowerCase() === key);
 }
 
-export type DamageReductionSource = 'armor' | 'other';
+type DamageReductionSource = 'armor' | 'other';
 
 /**
  * Damage Reduction for one instance.

@@ -16,7 +16,7 @@
 import { Pencil } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 
-export type EditState = 'normal' | 'has-points' | 'over-budget';
+type EditState = 'normal' | 'has-points' | 'over-budget';
 
 /** Shared paint for EditSectionToggle / TempModifierToggle (report 04 C3). */
 type SheetModeToggleColors = {

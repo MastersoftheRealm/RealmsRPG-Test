@@ -41,4 +41,4 @@ export {
   TERMS_COPY,
 } from './copy';
 
-export type { NavLink, ArchetypeCategoryInfo } from './copy';
+export type { NavLink } from './copy';

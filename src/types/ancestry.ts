@@ -7,7 +7,7 @@
 import type { AllowUndefinedOptionals } from '@/lib/utils/exact-optional';
 
 /** Size categories */
-export type SizeCategory = 'tiny' | 'small' | 'medium' | 'large' | 'huge' | 'gargantuan';
+type SizeCategory = 'tiny' | 'small' | 'medium' | 'large' | 'huge' | 'gargantuan';
 
 /** Character's selected ancestry data */
 interface CharacterAncestryFields {

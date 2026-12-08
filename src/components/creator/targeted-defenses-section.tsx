@@ -16,7 +16,7 @@ import {
 } from '@/lib/game/targeted-defenses';
 import type { AttackMode } from '@/lib/attack-mode';
 
-export type TargetedDefensesSectionProps = {
+type TargetedDefensesSectionProps = {
   selected: string[];
   onChange: (next: CanonicalTargetedDefense[]) => void;
   /** Selected creator parts only. */

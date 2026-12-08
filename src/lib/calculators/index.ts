@@ -7,13 +7,7 @@
 // Unified Mechanic Builder (shared by Power, Technique, and future Empowered Technique creators)
 export {
   buildMechanicParts,
-  type CreatorType,
   type MechanicPartResult,
-  type MechanicBuilderContext,
-  type ActionConfig,
-  type PowerDamageConfig,
-  type TechniqueDamageConfig,
-  type RangeConfig,
   type AreaConfig,
   type DurationConfig,
 } from './mechanic-builder';
@@ -21,7 +15,6 @@ export {
 export {
   POWER_CALC_SECTION_BY_NAME,
   POWER_DURATION_TYPE_PART_NAMES,
-  type PowerCalcSectionId,
 } from './power-mechanic-constants';
 
 // Power Calculator
@@ -39,14 +32,8 @@ export {
   formatAreaForDisplay,
   derivePowerDisplay,
   formatPowerDamage,
-  type DerivePowerDisplayOptions,
   type PowerPartPayload,
-  type PowerCostResult,
-  type PowerDisplayData,
-  type PartChipData,
   type PowerDocument,
-  type PowerEnergyAnalysis,
-  type PowerEnergyLine,
 } from './power-calc';
 
 // Power composition / built-in variants (ADR-0029)
@@ -83,8 +70,6 @@ export {
 export {
   buildPowerAdvancedCalculationGroups,
   formatDamageEnergyLabel,
-  type PowerAdvancedCalcGroup,
-  type PowerAdvancedCalcRow,
 } from './power-energy-breakdown';
 
 // Technique Calculator
@@ -93,23 +78,13 @@ export {
   computeActionTypeFromSelection as computeTechniqueActionTypeFromSelection,
   deriveTechniqueDisplay,
   formatTechniqueDamage,
-  type TechniquePart,
   type TechniquePartPayload,
-  type TechniqueCalcSectionId,
-  type TechniqueCostResult,
-  type TechniqueDisplayData,
-  type TechniqueChipData,
-  type TechniqueDocument,
 } from './technique-calc';
 
 export {
   analyzeTechniqueEnergy,
   buildTechniqueAdvancedCalculationGroups,
   TECHNIQUE_CALC_SECTION_BY_NAME,
-  type TechniqueAdvancedCalcGroup,
-  type TechniqueAdvancedCalcRow,
-  type TechniqueEnergyAnalysis,
-  type TechniqueEnergyLine,
 } from './technique-energy-breakdown';
 
 export {
@@ -122,22 +97,9 @@ export {
 export { noAttackCreatorWarning } from './no-attack-creator-warning';
 
 // Empowered Technique Calculator
-export {
-  calculateEmpoweredTechniqueCosts,
-  type EmpoweredTechniqueCostResult,
-  type CalculateEmpoweredTechniqueCostsInput,
-} from './empowered-technique-calc';
+export { calculateEmpoweredTechniqueCosts } from './empowered-technique-calc';
 
-export {
-  buildEmpoweredAdvancedCalculationGroups,
-  type EmpoweredAdvancedCalcGroup,
-  type BuildEmpoweredAdvancedCalculationGroupsInput,
-} from './empowered-energy-breakdown';
-
-export {
-  type EmpoweredPartSide,
-  type EmpoweredPartCostCandidate,
-} from './empowered-overlap-parts';
+export { buildEmpoweredAdvancedCalculationGroups } from './empowered-energy-breakdown';
 
 // Item Calculator
 export {
@@ -151,7 +113,6 @@ export {
   weaponRangeLegacyLevel,
   snapWeaponRangeSpaces,
   type WeaponRangeType,
-  type WeaponRangeConfig,
   deriveAgilityReductionFromProperties,
   deriveCriticalRangeIncreaseFromProperties,
   deriveShieldAmountFromProperties,
@@ -160,21 +121,8 @@ export {
   isGeneralProperty,
   isMechanicProperty,
   filterSavedItemPropertiesForList,
-  type ItemPropertyTpRow,
   type ItemPropertyPayload,
-  type ItemCalcSectionId,
-  type ItemCostResult,
-  type ItemMarketPricing,
-  type ItemStoredCostSums,
-  type RarityResult,
-  type ProficiencyInfo,
   type ItemDamage,
-  type ItemDocument,
-  type ItemDisplayData,
 } from './item-calc';
 
-export {
-  buildItemAdvancedCalculationGroups,
-  type ItemAdvancedCalcGroup,
-  type ItemAdvancedCalcRow,
-} from './item-cost-breakdown';
+export { buildItemAdvancedCalculationGroups } from './item-cost-breakdown';

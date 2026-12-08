@@ -5,10 +5,10 @@
  */
 
 // Core input components
-export { Button, type ButtonProps } from './button';
+export { Button } from './button';
 export { IconButton } from './icon-button';
 export { Input } from './input';
-export { Select, type SelectOption } from './select';
+export { Select } from './select';
 export { Checkbox } from './checkbox';
 export { Textarea } from './textarea';
 export { SearchInput } from './search-input';
@@ -28,12 +28,7 @@ export {
   type ChipProps,
   type DescriptorChipSize,
 } from './chip';
-export {
-  ExpandableChip,
-  ChipGroup,
-  type ExpandableChipProps,
-  type ExpandableChipOption,
-} from './expandable-chip';
+export { ExpandableChip, ChipGroup } from './expandable-chip';
 
 // Navigation components
 export {
@@ -41,7 +36,6 @@ export {
   TabContentPanel,
   TabNavOverflowScroller,
   useTabGroup,
-  type Tab,
 } from './tab-navigation';
 // Note: tabs.tsx (Tabs, TabsList, TabsTrigger, TabsContent) was removed - use TabNavigation instead
 

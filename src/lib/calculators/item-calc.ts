@@ -439,7 +439,7 @@ export function resolveItemMarketPricing(
   return { ...costs, currencyCost, rarity, resolvedFromProperties };
 }
 
-export type WeaponRangeConfig = {
+type WeaponRangeConfig = {
   type: WeaponRangeType;
   /** 0 when melee; otherwise a ladder value. */
   spaces: number;

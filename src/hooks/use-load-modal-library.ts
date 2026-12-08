@@ -52,7 +52,7 @@ import type {
   UserCreature,
 } from './use-user-library';
 
-export type LoadModalLibraryType =
+type LoadModalLibraryType =
   | 'power'
   | 'technique'
   | 'empowered-technique'
@@ -62,7 +62,7 @@ export type LoadModalLibraryType =
 
 export type LoadModalArmamentKind = 'weapon' | 'armor' | 'shield';
 
-export type UseLoadModalLibraryOptions = {
+type UseLoadModalLibraryOptions = {
   /**
    * Keep library rows fetching while the load modal is closed
    * (e.g. creature `?edit=` preload). Default false for species/creature;

@@ -76,7 +76,7 @@ export function applyAddedBaseSkills(
   return next;
 }
 
-export type SubSkillAddPayload = Skill & {
+type SubSkillAddPayload = Skill & {
   selectedBaseSkillId?: string | undefined;
   autoAddBaseSkill?: Skill | undefined;
 };

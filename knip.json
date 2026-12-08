@@ -34,7 +34,7 @@
   },
   "ignoreExportsUsedInFile": {
     "interface": true,
-    "type": true
+    "type": false
   },
   "tags": ["-lintignore"]
 }

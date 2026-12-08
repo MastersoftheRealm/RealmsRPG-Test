@@ -132,5 +132,3 @@ export function FilterSection({
     </div>
   );
 }
-
-export type { FilterSectionProps };

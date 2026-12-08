@@ -11,7 +11,7 @@ import {
 import { formatDurationDisplay, formatSavedActionTypeForDisplay } from '@/lib/utils';
 import { resolveListRowThumbnail } from '@/lib/list-row-image';
 
-export type EmpoweredSelectableCodex = {
+type EmpoweredSelectableCodex = {
   powerPartsDb: PowerPart[];
   techniquePartsDb: TechniquePart[];
 };

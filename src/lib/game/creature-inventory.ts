@@ -12,7 +12,7 @@ export type CreatureInventoryBuckets<T> = {
   equipment: T[];
 };
 
-export type CreatureInventorySource<T> = {
+type CreatureInventorySource<T> = {
   weapons?: T[] | null | undefined;
   armor?: T[] | null | undefined;
   shields?: T[] | null | undefined;

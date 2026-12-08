@@ -8,7 +8,7 @@ export function normalizeId(id: string | number | null | undefined): string {
     .toLowerCase();
 }
 
-export type NormalizedIdRow = {
+type NormalizedIdRow = {
   id?: string | number | null | undefined;
   docId?: string | number | null | undefined;
 };
