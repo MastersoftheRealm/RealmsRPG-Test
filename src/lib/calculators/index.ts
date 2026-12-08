@@ -152,7 +152,6 @@ export {
   snapWeaponRangeSpaces,
   type WeaponRangeType,
   type WeaponRangeConfig,
-  deriveDamageReductionFromProperties,
   deriveAgilityReductionFromProperties,
   deriveCriticalRangeIncreaseFromProperties,
   deriveShieldAmountFromProperties,
