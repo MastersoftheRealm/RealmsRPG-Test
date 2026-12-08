@@ -7,13 +7,12 @@
  */
 
 import type { EmailOtpType, User } from '@supabase/supabase-js';
-import { createServerClient } from '@supabase/ssr';
-import { createSupabaseAuthCookieMethods } from '@/lib/supabase/supabase-auth-cookies';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { createUserProfileAction } from '@/app/(auth)/actions';
 import { buildAuthRedirectUrl } from '@/lib/auth-redirect';
 import { sanitizeRedirectPath } from '@/lib/safe-redirect';
+import { createClient } from '@/lib/supabase/server';
 
 function getUsernameFromUser(user: User): string | undefined {
   const meta = user.user_metadata ?? {};
@@ -55,22 +54,9 @@ export async function GET(request: Request) {
     return failureRedirect;
   }
 
-  const cookieStore = await cookies();
+  await cookies();
   const successRedirect = NextResponse.redirect(buildAuthRedirectUrl(request, redirectTo));
-  const supabase = createServerClient(supabaseUrl, supabaseKey, {
-    cookies: createSupabaseAuthCookieMethods({
-      getAll: () => cookieStore.getAll(),
-      set: (name, value, options) => {
-        if (options === undefined) {
-          cookieStore.set(name, value);
-          successRedirect.cookies.set(name, value);
-        } else {
-          cookieStore.set(name, value, options);
-          successRedirect.cookies.set(name, value, options);
-        }
-      },
-    }),
-  });
+  const supabase = await createClient({ response: successRedirect });
 
   if (code) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);

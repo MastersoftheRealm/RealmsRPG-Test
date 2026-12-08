@@ -1,19 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { User } from '@supabase/supabase-js';
 
-const {
-  exchangeCodeForSession,
-  verifyOtp,
-  cookieSet,
-  createServerClient,
-  createUserProfileAction,
-} = vi.hoisted(() => ({
-  exchangeCodeForSession: vi.fn(),
-  verifyOtp: vi.fn(),
-  cookieSet: vi.fn(),
-  createServerClient: vi.fn(),
-  createUserProfileAction: vi.fn(),
-}));
+const { exchangeCodeForSession, verifyOtp, cookieSet, createClient, createUserProfileAction } =
+  vi.hoisted(() => ({
+    exchangeCodeForSession: vi.fn(),
+    verifyOtp: vi.fn(),
+    cookieSet: vi.fn(),
+    createClient: vi.fn(),
+    createUserProfileAction: vi.fn(),
+  }));
 
 vi.mock('next/headers', () => ({
   cookies: vi.fn(async () => ({
@@ -22,14 +17,16 @@ vi.mock('next/headers', () => ({
   })),
 }));
 
-vi.mock('@supabase/ssr', () => ({
-  createServerClient,
+vi.mock('@/lib/supabase/server', () => ({
+  createClient,
 }));
 
 vi.mock('@/app/(auth)/actions', () => ({
   createUserProfileAction,
 }));
 
+import { NextResponse } from 'next/server';
+import { createSupabaseAuthCookieMethods } from '@/lib/supabase/supabase-auth-cookies';
 import { GET } from './route';
 
 const originalEnv = process.env;
@@ -64,30 +61,51 @@ describe('GET /auth/confirm', () => {
       NEXT_PUBLIC_SUPABASE_URL: 'https://test.supabase.co',
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: 'test-publishable-key',
     };
-    createServerClient.mockImplementation(
-      (
-        _url: string,
-        _key: string,
-        options: {
-          cookies: {
-            setAll: (cookiesToSet: { name: string; value: string; options?: object }[]) => void;
-          };
+    createClient.mockImplementation(async (opts?: { response?: NextResponse }) => {
+      const response = opts?.response;
+      const store = {
+        getAll: () => [],
+        set: (name: string, value: string, options?: object) => {
+          cookieSet(name, value, options);
+          if (response) {
+            if (options === undefined) {
+              response.cookies.set(name, value);
+            } else {
+              response.cookies.set(name, value, options);
+            }
+          }
         },
-      ) => {
-        cookieAdapter = options.cookies;
-        return {
-          auth: {
-            exchangeCodeForSession,
-            verifyOtp,
-          },
-        };
-      },
-    );
+      };
+      cookieAdapter = createSupabaseAuthCookieMethods(store);
+      return {
+        auth: {
+          exchangeCodeForSession,
+          verifyOtp,
+        },
+      };
+    });
     createUserProfileAction.mockResolvedValue({ success: true });
   });
 
   afterEach(() => {
     process.env = originalEnv;
+  });
+
+  it('confirm redirect carries the session cookies set during verify', async () => {
+    exchangeCodeForSession.mockImplementation(async () => {
+      cookieAdapter.setAll([
+        { name: 'sb-auth-token', value: 'confirm-session', options: { path: '/' } },
+      ]);
+      return {
+        data: { user: confirmedUser({ username_display: 'ChosenName' }) },
+        error: null,
+      };
+    });
+
+    const response = await GET(confirmRequest('?code=pkce-code&next=%2F'));
+
+    expect(response.status).toBe(307);
+    expect(response.cookies.get('sb-auth-token')?.value).toBe('confirm-session');
   });
 
   it('exchanges a PKCE code and keeps the username chosen at sign-up', async () => {
@@ -134,7 +152,7 @@ describe('GET /auth/confirm', () => {
     const response = await GET(confirmRequest('?next=%2F'));
 
     expect(response.headers.get('location')).toBe('http://localhost/login?error=confirm');
-    expect(createServerClient).not.toHaveBeenCalled();
+    expect(createClient).not.toHaveBeenCalled();
     expect(createUserProfileAction).not.toHaveBeenCalled();
   });
 

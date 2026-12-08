@@ -18,9 +18,10 @@ Postgres rows. Generating types does not replace those.
 
 1. Check in `src/types/database.types.ts` from `npm run db:types`
    (`supabase gen types typescript --project-id <id> --schema public`).
-2. Parameterize every app factory with `Database`: browser, cookie server, service-role,
-   middleware, and auth callback. Do not add a fifth untyped `createClient` from
-   `@supabase/supabase-js` — use `createServiceRoleClient`.
+2. Parameterize every app factory with `Database`: service-role and any new factory.
+   Browser, cookie server, and middleware clients are still untyped (separate
+   follow-up on the AI Dev Pipeline). Do not add an untyped
+   `createClient` from `@supabase/supabase-js` — use `createServiceRoleClient`.
 3. Keep `Library*` / `Codex*` / document types. Mapping is
    `Tables<'official_powers'>` → `rowToItem()` → `LibraryPower`.
 4. `asLibraryCountsClient` stays: passing the full `SupabaseClient<Database>` into that
@@ -36,5 +37,6 @@ Postgres rows. Generating types does not replace those.
   regenerating the file is the schema-drift report.
 - Negative / follow-ups: JSONB columns are `Json`; mappers still parse. `noUncheckedIndexedAccess`
   landed as TASK-797 / ADR-0022. Zod-parse `/api/codex` is still a follow-up (report 10 P1-7).
+  Untyped browser/cookie/middleware Supabase clients remain (see decision §2).
 - Rejected alternatives: keep hand-written row types (they already drifted); generate
   without typing the client (no leverage).
