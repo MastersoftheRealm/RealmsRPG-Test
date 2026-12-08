@@ -34,6 +34,7 @@ import { enrichRowsWithBankImageUrls } from '@/lib/entity-image-enrich-server';
 import { validateUserLibraryWriteBody } from '@/lib/library-mutation-validation';
 import { isAdmin } from '@/lib/admin';
 import { USER_LIBRARY_COLUMNAR_TABLES } from '@/lib/library-columnar-keys';
+import { escapeIlikePattern } from '@/lib/ilike-pattern';
 
 const isColumnar = (t: string): t is ColumnarLibraryType =>
   COLUMNAR_LIBRARY_TYPES.includes(t as ColumnarLibraryType);
@@ -60,7 +61,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       const target = nameFilter.toLowerCase();
       if (isColumnar(type)) {
         // ilike narrows server-side (escape LIKE metacharacters); strict match in JS.
-        const pattern = nameFilter.replace(/[%_\\]/g, (c) => `\\${c}`);
+        const pattern = escapeIlikePattern(nameFilter);
         const { data: rows, error: dbError } = await supabase
           .from(USER_LIBRARY_COLUMNAR_TABLES[type])
           .select('id, name')

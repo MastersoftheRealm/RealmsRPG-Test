@@ -143,6 +143,45 @@ describe('GET /api/user/library/[type]', () => {
     expect(body[0]?.name).toBe('Column Name');
   });
 
+  it('columnar name lookup escapes ILIKE metacharacters without wrapping wildcards', async () => {
+    mockGetSession.mockResolvedValue({
+      user: { uid: 'user-1', email: 'user@example.com' },
+      error: null,
+    });
+
+    let ilikePattern: string | undefined;
+    mockCreateClient.mockResolvedValue({
+      from: vi.fn((table: string) => {
+        if (table !== 'user_powers') throw new Error(`Unexpected table: ${table}`);
+        return {
+          select: vi.fn(() => ({
+            eq: vi.fn(() => ({
+              ilike: vi.fn((_col: string, pattern: string) => {
+                ilikePattern = pattern;
+                return Promise.resolve({
+                  data: [{ id: 'p1', name: '50%_off\\' }],
+                  error: null,
+                });
+              }),
+            })),
+          })),
+        };
+      }),
+    } as never);
+
+    const name = '50%_off\\';
+    const response = await GET(
+      new NextRequest(`http://localhost/api/user/library/powers?name=${encodeURIComponent(name)}`),
+      { params: Promise.resolve({ type: 'powers' }) },
+    );
+
+    expect(response.status).toBe(200);
+    expect(ilikePattern).toBe('50\\%\\_off\\\\');
+    expect(ilikePattern?.startsWith('%')).toBe(false);
+    expect(ilikePattern?.endsWith('%')).toBe(false);
+    await expect(readJson(response)).resolves.toEqual([{ id: 'p1', name: '50%_off\\' }]);
+  });
+
   it('lists columnar powers through USER_LIBRARY_COLUMNAR_TABLES', async () => {
     mockGetSession.mockResolvedValue({
       user: { uid: 'user-1', email: 'user@example.com' },

@@ -9,6 +9,7 @@ import {
   speciesPublicSelect,
   type ColumnarLibraryType,
 } from '@/lib/library-columnar';
+import { OFFICIAL_LIBRARY_COLUMNAR_TABLES } from '@/lib/library-columnar-keys';
 import { officialLibraryCacheTag } from '@/lib/codex/cache-tags';
 import {
   CODEX_PUBLIC_ISR_SECONDS,
@@ -16,15 +17,7 @@ import {
 } from '@/lib/supabase/cached-public-read';
 import type { TypedSupabaseClient } from '@/lib/supabase/database';
 
-const OFFICIAL_TABLE_BY_TYPE = {
-  powers: 'official_powers',
-  techniques: 'official_techniques',
-  'empowered-techniques': 'official_empowered_techniques',
-  items: 'official_items',
-  creatures: 'official_creatures',
-} as const;
-
-type OfficialLibraryTable = (typeof OFFICIAL_TABLE_BY_TYPE)[ColumnarLibraryType];
+type OfficialLibraryTable = (typeof OFFICIAL_LIBRARY_COLUMNAR_TABLES)[ColumnarLibraryType];
 
 /** Direct Supabase read (no Data Cache). Use inside other cached loaders to avoid nested `unstable_cache`. */
 export async function queryOfficialColumnarRowsUncached(
@@ -32,7 +25,7 @@ export async function queryOfficialColumnarRowsUncached(
   type: ColumnarLibraryType,
   includeUnlisted: boolean,
 ): Promise<Record<string, unknown>[]> {
-  const table: OfficialLibraryTable = OFFICIAL_TABLE_BY_TYPE[type];
+  const table: OfficialLibraryTable = OFFICIAL_LIBRARY_COLUMNAR_TABLES[type];
   const columns = columnarViewSelect(type);
   const base = supabase.from(table).select(columns);
   const { data, error } = includeUnlisted ? await base : await base.eq('catalog_listing', 'listed');
@@ -45,7 +38,7 @@ export async function fetchOfficialColumnarRows(
   type: ColumnarLibraryType,
   includeUnlisted: boolean,
 ): Promise<Record<string, unknown>[]> {
-  const table: OfficialLibraryTable = OFFICIAL_TABLE_BY_TYPE[type];
+  const table: OfficialLibraryTable = OFFICIAL_LIBRARY_COLUMNAR_TABLES[type];
   const columns = columnarViewSelect(type);
   const listedOnly = !includeUnlisted;
   const tag = officialLibraryCacheTag(table, listedOnly);

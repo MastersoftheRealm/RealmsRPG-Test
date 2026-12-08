@@ -11,15 +11,8 @@ import {
   readCachedPublicDataWhenValid,
 } from '@/lib/supabase/cached-public-read';
 import type { TypedSupabaseClient } from '@/lib/supabase/database';
+import { OFFICIAL_LIBRARY_COLUMNAR_TABLES } from '@/lib/library-columnar-keys';
 import { fetchOfficialColumnarRows, fetchOfficialSpeciesRows } from '@/lib/official-library-server';
-
-const OFFICIAL_TABLE_BY_TYPE = {
-  powers: 'official_powers',
-  techniques: 'official_techniques',
-  'empowered-techniques': 'official_empowered_techniques',
-  items: 'official_items',
-  creatures: 'official_creatures',
-} as const;
 
 function sortLibraryItemsByName(items: Record<string, unknown>[]): void {
   items.sort((a, b) => {
@@ -96,7 +89,7 @@ export async function fetchCachedOfficialColumnarItems(
   type: ColumnarLibraryType,
   includeUnlisted: boolean,
 ): Promise<Record<string, unknown>[]> {
-  const table = OFFICIAL_TABLE_BY_TYPE[type];
+  const table = OFFICIAL_LIBRARY_COLUMNAR_TABLES[type];
   const listedOnly = !includeUnlisted;
   return readCachedPublicDataWhenValid(
     ['official-api-payload', type, `listedOnly=${listedOnly}`],
