@@ -7,7 +7,6 @@
  */
 
 import type { EmailOtpType, User } from '@supabase/supabase-js';
-import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { createUserProfileAction } from '@/app/(auth)/actions';
 import { buildAuthRedirectUrl } from '@/lib/auth-redirect';
@@ -54,7 +53,6 @@ export async function GET(request: Request) {
     return failureRedirect;
   }
 
-  await cookies();
   const successRedirect = NextResponse.redirect(buildAuthRedirectUrl(request, redirectTo));
   const supabase = await createClient({ response: successRedirect });
 

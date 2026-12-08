@@ -18,16 +18,7 @@ Postgres rows. Generating types does not replace those.
 
 1. Check in `src/types/database.types.ts` from `npm run db:types`
    (`supabase gen types typescript --project-id <id> --schema public`).
-2. Parameterize typed factories with `Database` where implemented: `createServiceRoleClient`
-   and `createPublicClient` in `lib/supabase/public-client.ts`. Auth callback and confirm
-   use the shared cookie `createClient` in `lib/supabase/server.ts` (not separate
-   route-local factories). Legacy untyped `createClient` exports remain on the browser
-   client (`lib/supabase/client.ts`), cookie-server `createClient` (`server.ts`), and
-   `lib/supabase/middleware.ts` until a dedicated follow-up task on the AI Dev Pipeline
-   (typing those three factories; scoped out of [1dfe8wf5dbv](https://app.clickup.com/t/1dfe8wf5dbv)
-   PR1). Do not add another
-   untyped `createClient` from `@supabase/supabase-js` for app code — use
-   `createServiceRoleClient`.
+2. Parameterize every app factory with `Database`. Typed today: `createServiceRoleClient` (`lib/supabase/server.ts`) and `createPublicClient` (`lib/supabase/public-client.ts`). Still untyped: the browser client (`lib/supabase/client.ts`), the cookie server `createClient` (`lib/supabase/server.ts`, also used by the auth callback and confirm routes) and middleware (`lib/supabase/middleware.ts`); typing them is a separate follow-up (ClickUp 1dfe8wf5n6q). Do not add another untyped `createClient` from `@supabase/supabase-js` for app code — use `createServiceRoleClient`.
 3. Keep `Library*` / `Codex*` / document types. Mapping is
    `Tables<'official_powers'>` → `rowToItem()` → `LibraryPower`.
 4. `asLibraryCountsClient` stays: passing the full `SupabaseClient<Database>` into that
