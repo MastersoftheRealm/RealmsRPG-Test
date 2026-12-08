@@ -5,7 +5,7 @@
  */
 
 import type { TechniquePart } from '@/hooks/codex-types';
-import { findByIdOrName } from '@/lib/id-constants';
+import { findByIdOrName } from '@/lib/utils';
 import { formatEnergyNumber, formatPercentagePartModifier } from './power-energy-breakdown';
 import { finalizePowerEnergy } from './power-calc';
 import { type TechniqueCalcSectionId, type TechniquePartPayload } from './technique-calc';

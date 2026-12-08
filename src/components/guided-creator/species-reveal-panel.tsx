@@ -15,9 +15,9 @@ import {
   type SummaryChipItem,
 } from '@/components/patterns';
 import { DescriptorChip } from '@/components/ui';
-import { useCodexSkills, findTraitByIdOrName, type Species, type Trait } from '@/hooks';
+import { useCodexSkills, type Species, type Trait } from '@/hooks';
 import { getChoiceOptionIds } from '@/lib/choice-trait';
-import { cn } from '@/lib/utils';
+import { cn, findByNormalizedId } from '@/lib/utils';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import {
   GUIDED_CHOICE_COMPACT_GRID_CLASS,
@@ -141,9 +141,7 @@ export function SpeciesRevealPanel({
   const speciesTraits = useMemo(() => {
     const ids = species.species_traits ?? [];
     if (!ids.length || !allTraits.length) return [];
-    return ids
-      .map((id) => findTraitByIdOrName(allTraits, id))
-      .filter((t): t is Trait => Boolean(t));
+    return ids.map((id) => findByNormalizedId(allTraits, id)).filter((t): t is Trait => Boolean(t));
   }, [species.species_traits, allTraits]);
 
   const { granted, choices } = useMemo(

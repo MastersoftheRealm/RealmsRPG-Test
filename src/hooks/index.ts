@@ -98,7 +98,6 @@ export { usePathListFilter } from './use-path-recommendation-index';
 
 // Codex utilities (trait/skill resolution) — use use-codex types
 export {
-  findTraitByIdOrName,
   resolveTraitIds,
   type Feat,
   type Skill,

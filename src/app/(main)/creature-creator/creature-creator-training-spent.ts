@@ -6,7 +6,7 @@ import {
   plainPowerProficiencyParts,
   resolvePowerComposition,
 } from '@/lib/calculators';
-import { findByIdOrName } from '@/lib/id-constants';
+import { findByIdOrName } from '@/lib/utils';
 import {
   resolveCreatureInventoryBuckets,
   creatureInventoryQuantityMultiplier,

@@ -159,3 +159,55 @@ describe('enrichPowers → buildRequiredProficiencies (composed powers, TASK-934
     expect(String(enriched?.damage)).not.toContain('Fire');
   });
 });
+
+describe('enrichPowers library id', () => {
+  it('uses the official row when the ref id is official and My Library has another row with the same name', () => {
+    const user = {
+      id: 'u1',
+      name: 'Fireball',
+      description: 'user-library-fireball',
+      parts: [],
+    } as unknown as UserPower;
+    const official = {
+      id: 'p1',
+      name: 'Fireball',
+      description: 'official-library-fireball',
+      parts: [],
+    } as unknown as UserPower;
+
+    const [enriched] = enrichPowers(
+      [{ id: 'p1', name: 'Fireball' } as CharacterPower],
+      [user],
+      partsDb,
+      [official],
+    );
+
+    expect(enriched?.libraryItem?.id).toBe('p1');
+    expect(enriched?.description).toBe('official-library-fireball');
+  });
+
+  it('keeps the user row when both libraries only match by the same name', () => {
+    const user = {
+      id: 'u1',
+      name: 'Fireball',
+      description: 'user-library-fireball',
+      parts: [],
+    } as unknown as UserPower;
+    const official = {
+      id: 'p1',
+      name: 'Fireball',
+      description: 'official-library-fireball',
+      parts: [],
+    } as unknown as UserPower;
+
+    const [enriched] = enrichPowers(
+      [{ id: 'missing', name: 'Fireball' } as CharacterPower],
+      [user],
+      partsDb,
+      [official],
+    );
+
+    expect(enriched?.libraryItem?.id).toBe('u1');
+    expect(enriched?.description).toBe('user-library-fireball');
+  });
+});

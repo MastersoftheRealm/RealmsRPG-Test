@@ -5,9 +5,10 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useTraits, findTraitByIdOrName, type Species, type Trait } from '@/hooks';
+import { useTraits, type Species, type Trait } from '@/hooks';
 import { getChoiceOptionIds, resolveChoiceOptionTraits } from '@/lib/choice-trait';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
+import { findByNormalizedId } from '@/lib/utils';
 import {
   guidedSpeciesDetailAncestryTraits,
   guidedSpeciesDetailCharacteristics,
@@ -40,7 +41,7 @@ interface SpeciesChoiceGroup {
 /** Resolve trait IDs without inventing “Trait not found” placeholders. */
 function resolveKnownTraits(ids: (string | number)[] | undefined, allTraits: Trait[]): Trait[] {
   if (!ids?.length || !allTraits.length) return [];
-  return ids.map((id) => findTraitByIdOrName(allTraits, id)).filter((t): t is Trait => Boolean(t));
+  return ids.map((id) => findByNormalizedId(allTraits, id)).filter((t): t is Trait => Boolean(t));
 }
 
 function buildSpeciesChoiceGroups(species: Species, allTraits: Trait[]): SpeciesChoiceGroup[] {

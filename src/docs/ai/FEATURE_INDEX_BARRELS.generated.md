@@ -147,7 +147,6 @@ Generated: 2026-12-08
 - campaignKeys
 - characterViewerId
 - fetchCampaignCharacterForEncounter
-- findTraitByIdOrName
 - getGameRulesFallback
 - invalidateCharacterLists
 - officialLibraryKeys

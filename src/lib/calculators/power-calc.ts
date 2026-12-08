@@ -7,7 +7,8 @@
 
 import type { PowerPart } from '@/hooks/codex-types';
 import { derivePowerAttackMode, type AttackMode } from '@/lib/attack-mode';
-import { PART_IDS, findByIdOrName } from '@/lib/id-constants';
+import { PART_IDS } from '@/lib/id-constants';
+import { findByIdOrName } from '@/lib/utils';
 import {
   computePartTrainingPoints,
   computePartTrainingPointsRaw,

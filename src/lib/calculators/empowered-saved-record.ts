@@ -7,7 +7,8 @@
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
 import { deriveEmpoweredAttackMode, type AttackMode } from '@/lib/attack-mode';
 import { dedupeSavedParts } from '@/lib/game/dedupe-saved-parts';
-import { findByIdOrName, PART_IDS } from '@/lib/id-constants';
+import { PART_IDS } from '@/lib/id-constants';
+import { findByIdOrName } from '@/lib/utils';
 import {
   calculateEmpoweredTechniqueCosts,
   type EmpoweredTechniqueCostResult,
