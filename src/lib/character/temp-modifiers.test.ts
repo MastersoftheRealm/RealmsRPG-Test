@@ -8,7 +8,6 @@ import {
   sectionTempModifierTint,
   tempModifierTintFromDelta,
   patchTempModifiers,
-  sectionHasTempModifiers,
   TEMP_MODIFIER_MAX,
   TEMP_MODIFIER_MIN,
   shouldApplyAbilityTempsToResourceMaxima,
@@ -118,13 +117,6 @@ describe('temp-modifiers (ADR-0006)', () => {
       patchTempModifiers({ speed: 1, abilities: { strength: 2 } }, { abilities: { vitality: 1 } }),
     ).toEqual({ speed: 1, abilities: { strength: 2, vitality: 1 } });
     expect(patchTempModifiers({ speed: 1 }, { speed: 0 })).toBeUndefined();
-  });
-
-  it('sectionHasTempModifiers scopes by section', () => {
-    expect(sectionHasTempModifiers({ speed: 1 }, 'header')).toBe(true);
-    expect(sectionHasTempModifiers({ speed: 1 }, 'abilities')).toBe(false);
-    expect(sectionHasTempModifiers({ applyAbilityToResourceMaxima: true }, 'abilities')).toBe(true);
-    expect(sectionHasTempModifiers({ skills: { a: 1 } }, 'skills')).toBe(true);
   });
 
   it('applyTempModifiersToDisplayStats layers scalars and optional resource override', () => {

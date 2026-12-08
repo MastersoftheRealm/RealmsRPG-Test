@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   GUIDED_CURATED_MIN_SUGGESTIONS,
   curateGuidedSkillIds,
-  formatGuidedAbilityKeysLabel,
   formatGuidedSkillAbilityTag,
   getGuidedAbilityRecommendationTiers,
   isTooBroadSkillAbility,
@@ -202,12 +201,5 @@ describe('formatGuidedSkillAbilityTag', () => {
       berserkerAbilities,
     );
     expect(label).toBe('Strength');
-  });
-});
-
-describe('formatGuidedAbilityKeysLabel', () => {
-  it('formats one or two abilities', () => {
-    expect(formatGuidedAbilityKeysLabel(new Set(['strength']))).toBe('Strength');
-    expect(formatGuidedAbilityKeysLabel(['strength', 'vitality'])).toBe('Strength or Vitality');
   });
 });

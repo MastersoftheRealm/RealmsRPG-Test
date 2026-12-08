@@ -18,15 +18,6 @@ export type LibraryItemType =
   | 'creatures'
   | 'species';
 
-export const LIBRARY_ITEM_TYPES = [
-  'powers',
-  'techniques',
-  'empowered-techniques',
-  'items',
-  'creatures',
-  'species',
-] as const satisfies readonly LibraryItemType[];
-
 export interface SavedPart {
   id?: number | undefined;
   name?: string | undefined;

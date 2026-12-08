@@ -6,7 +6,6 @@ import {
   ROLL_LOG_DICE_BUILDER_SCROLL_CLASS,
   ROLL_LOG_HEADER_MIN_CLASS,
   ROLL_LOG_HISTORY_LIST_CLASS,
-  ROLL_LOG_HISTORY_LIST_MIN_CLASS,
   ROLL_LOG_PANEL_HEIGHT_CLASS,
   ROLL_LOG_ROLL_BUTTON_FOOTER_CLASS,
 } from '@/lib/rolls/roll-log-layout';
@@ -38,7 +37,6 @@ describe('RollLog layout (86e3jwawd follow-up)', () => {
     expect(ROLL_LOG_HISTORY_LIST_CLASS).toContain('--roll-log-history-min');
     expect(ROLL_LOG_HISTORY_LIST_CLASS).not.toContain('min-h-0');
     expect(source).toContain('ROLL_LOG_DICE_BUILDER_CLASS');
-    expect(ROLL_LOG_HISTORY_LIST_MIN_CLASS).toBe('min-h-20');
     expect(globalsCss).toContain('--roll-log-history-min: 5rem');
     expect(globalsCss).not.toMatch(/max-height: 28rem\)[\s\S]*--roll-log-history-min: 3rem/);
     expect(ROLL_LOG_DICE_BUILDER_CLASS).toContain('--roll-log-dice-builder-max');

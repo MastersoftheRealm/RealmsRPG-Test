@@ -5,7 +5,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PowerPart } from '@/hooks/codex-types';
 import type { LibraryPower } from '@/types/library';
-import { combineGuidedTpBudgets } from '@/lib/guided-creator/loadout-tp';
 import { TRAINING_POINTS_COST_LABEL } from '@/lib/detail-option/compact-facts';
 import {
   buildPowersTechniquesL2Items,
@@ -139,7 +138,7 @@ describe('buildPowersTechniquesL2Items innate threshold', () => {
   });
 });
 
-describe('computeL2PowersTechniquesTpSpent + combineGuidedTpBudgets', () => {
+describe('computeL2PowersTechniquesTpSpent', () => {
   it('counts innate builder rows against the shared loadout budget', () => {
     const innateRows = buildPowersTechniquesL2Items({
       kind: 'powers',
@@ -156,12 +155,5 @@ describe('computeL2PowersTechniquesTpSpent + combineGuidedTpBudgets', () => {
     const loadoutSpent = 10;
     const totalSpent = computeL2PowersTechniquesTpSpent(innateRows, loadoutSpent);
     expect(totalSpent).toBe(20);
-
-    const combatOnly = totalSpent - loadoutSpent;
-    const combined = combineGuidedTpBudgets(
-      { spent: loadoutSpent, limit: 30, remaining: 20 },
-      combatOnly,
-    );
-    expect(combined).toEqual({ spent: 20, limit: 30, remaining: 10 });
   });
 });

@@ -53,14 +53,6 @@ export function prevPowersPhase(
   return phases[idx - 1] ?? null;
 }
 
-export function isLastPowersPhase(
-  current: GuidedPowersPhase,
-  visibility: PowersPhaseVisibility,
-): boolean {
-  const phases = visiblePowersPhases(visibility);
-  return phases[phases.length - 1] === current;
-}
-
 export function powersPhaseIndex(
   phase: GuidedPowersPhase,
   visibility: PowersPhaseVisibility,

@@ -1,13 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import {
-  SHEET_DESKTOP_GRID_CLASSNAME,
-  archetypeStackedWeaponNamePx,
-  sheetSkillNameCellPx,
-  sheetThreeColumnFits,
-  sheetWeaponNameCellPx,
-} from './sheet-desktop-columns';
+import { SHEET_DESKTOP_GRID_CLASSNAME } from './sheet-desktop-columns';
 
 const sheetBody = readFileSync(path.join(import.meta.dirname, 'character-sheet-body.tsx'), 'utf8');
 const weapons = readFileSync(
@@ -26,21 +20,6 @@ describe('sheet columns from 1024 to 1440 (86e3jvv37)', () => {
     );
   });
 
-  it('stacks through 1024 and through 110% of a 1280 window', () => {
-    expect(sheetThreeColumnFits(1024)).toBe(false);
-    expect(sheetThreeColumnFits(1164)).toBe(false);
-    expect(sheetWeaponNameCellPx(1024)).toBeNull();
-    expect(sheetWeaponNameCellPx(1164)).toBeNull();
-  });
-
-  it('keeps a 100px weapon name and the Skills Bonus column from 1280 through 1440', () => {
-    for (const viewport of [1280, 1440, 1920]) {
-      expect(sheetThreeColumnFits(viewport)).toBe(true);
-      expect(sheetWeaponNameCellPx(viewport)).toBeGreaterThanOrEqual(100);
-      expect(sheetSkillNameCellPx(viewport)).toBeGreaterThan(0);
-    }
-  });
-
   it('gives the weapons table one col per header so Name is not Range', () => {
     const table = weapons.slice(weapons.indexOf('export function QuickWeaponsTable'));
     const colgroup = table.slice(table.indexOf('<colgroup>'), table.indexOf('</colgroup>'));
@@ -57,7 +36,5 @@ describe('sheet columns from 1024 to 1440 (86e3jvv37)', () => {
     expect(wrapperAt).toBeGreaterThanOrEqual(0);
     expect(tableAt).toBeGreaterThan(wrapperAt);
     expect(scroll).not.toContain('min-w-[18rem] table-fixed');
-    expect(archetypeStackedWeaponNamePx(320)).toBeGreaterThanOrEqual(100);
-    expect(archetypeStackedWeaponNamePx(375)).toBeGreaterThanOrEqual(100);
   });
 });

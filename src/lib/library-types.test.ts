@@ -1,18 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { LIBRARY_ITEM_TYPES, type LibraryItemByType } from '../types/library';
+import type { LibraryItemByType } from '../types/library';
 
 describe('LibraryItemByType shape', () => {
-  it('defines all official/user library collection keys', () => {
-    const keys = LIBRARY_ITEM_TYPES;
-    expect(keys).toContain('powers');
-    expect(keys).toContain('techniques');
-    expect(keys).toContain('empowered-techniques');
-    expect(keys).toContain('items');
-    expect(keys).toContain('creatures');
-    expect(keys).toContain('species');
-    expect(keys.length).toBe(6);
-  });
-
   it('maps each library kind to a distinct item interface', () => {
     type Power = LibraryItemByType['powers'];
     type Technique = LibraryItemByType['techniques'];

@@ -4,12 +4,10 @@ import { initialState } from './creature-creator-constants';
 import {
   isCreatureSensesControlFeatId,
   migrateLegacySenseNames,
-  readLifesenseLevel,
+  readBuiltInSenseLevel,
   senseControlDisplayValue,
   senseFamilyCap,
   sensesAfterBuiltInLevel,
-  sensesAfterDarkvisionLevel,
-  sensesAfterLifesenseLevel,
   sensesControlFeatIdsFromNames,
   sensesSectionPointTotal,
   sensesToggleFeats,
@@ -62,7 +60,7 @@ describe('creature senses section helpers', () => {
   });
 
   it('steps darkvision through catalog tiers', () => {
-    const withDark = sensesAfterDarkvisionLevel(initialState, 2, catalog);
+    const withDark = sensesAfterBuiltInLevel(initialState, 'darkvision', 2, catalog);
     expect(withDark.senses).toContain('Darkvision II');
     expect(withDark.feats.map((f) => f.id)).toContain(String(CREATURE_FEAT_IDS.DARKVISION_II));
   });
@@ -121,12 +119,12 @@ describe('creature senses section helpers', () => {
         category: 'Senses',
       },
     ];
-    const withDark = sensesAfterDarkvisionLevel(initialState, 1, extended);
+    const withDark = sensesAfterBuiltInLevel(initialState, 'darkvision', 1, extended);
     const withBlind = {
       ...withDark,
       ...sensesAfterBuiltInLevel(withDark, 'blindsense', 1, extended),
     };
-    const withLife = sensesAfterLifesenseLevel(withBlind, 1, extended);
+    const withLife = sensesAfterBuiltInLevel(withBlind, 'lifesense', 1, extended);
     expect(withLife.feats.map((f) => f.id)).toContain(String(CREATURE_FEAT_IDS.LIFESENSE));
   });
 });
@@ -176,8 +174,8 @@ const lifesenseCatalog = [
 describe('mechanic-true sense families with catalog caps', () => {
   it('stores lifesense levels as tokens and shows catalog descriptions', () => {
     expect(senseFamilyCap(lifesenseCatalog, 'lifesense')).toBe(4);
-    const stepped = sensesAfterLifesenseLevel(initialState, 3, lifesenseCatalog);
-    expect(readLifesenseLevel(stepped.senses)).toBe(3);
+    const stepped = sensesAfterBuiltInLevel(initialState, 'lifesense', 3, lifesenseCatalog);
+    expect(readBuiltInSenseLevel(stepped.senses, 'lifesense')).toBe(3);
     expect(stepped.senses).toContain('lifesense:3');
     expect(stepped.feats.map((feat) => feat.id)).toEqual([String(CREATURE_FEAT_IDS.LIFESENSE_III)]);
     expect(senseControlDisplayValue(stepped.senses, 'lifesense', lifesenseCatalog)).toBe(
@@ -186,13 +184,15 @@ describe('mechanic-true sense families with catalog caps', () => {
   });
 
   it('does not offer a lifesense level above the last catalog row', () => {
-    const capped = sensesAfterLifesenseLevel(initialState, 99, lifesenseCatalog);
-    expect(readLifesenseLevel(capped.senses)).toBe(4);
+    const capped = sensesAfterBuiltInLevel(initialState, 'lifesense', 99, lifesenseCatalog);
+    expect(readBuiltInSenseLevel(capped.senses, 'lifesense')).toBe(4);
     expect(sensesControlFeatIdsFromNames(capped.senses, lifesenseCatalog)).toEqual([
       String(CREATURE_FEAT_IDS.LIFESENSE_IV),
     ]);
     expect(
-      sensesAfterLifesenseLevel(capped, 5, lifesenseCatalog).feats.map((feat) => feat.id),
+      sensesAfterBuiltInLevel(capped, 'lifesense', 5, lifesenseCatalog).feats.map(
+        (feat) => feat.id,
+      ),
     ).toEqual([String(CREATURE_FEAT_IDS.LIFESENSE_IV)]);
   });
 });

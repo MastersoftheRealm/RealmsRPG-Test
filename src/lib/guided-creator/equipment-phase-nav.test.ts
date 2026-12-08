@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  canCompleteEquipmentPhase,
-  canNavigateToEquipmentPhase,
   nextEquipmentPhase,
   prevEquipmentPhase,
   resolveEquipmentPhaseVisibility,
@@ -19,19 +17,6 @@ describe('equipment-phase-nav', () => {
   it('includes armor for martial paths', () => {
     expect(visibleEquipmentPhases('required')).toEqual(['weapon', 'armor', 'gear']);
     expect(nextEquipmentPhase('weapon', 'required')).toBe('armor');
-  });
-
-  it('allows zero weapon/armor/Equipment picks (optional phases)', () => {
-    const ctx = {
-      loadoutWeapons: [],
-      loadoutArmor: [],
-      recommendUnarmed: false,
-      unarmedProwess: 0,
-      armorMode: 'required' as const,
-    };
-    expect(canCompleteEquipmentPhase('weapon', ctx)).toBe(true);
-    expect(canCompleteEquipmentPhase('armor', ctx)).toBe(true);
-    expect(canCompleteEquipmentPhase('gear', ctx)).toBe(true);
   });
 
   it('omits weapon and armor when path has no options', () => {
@@ -123,17 +108,5 @@ describe('equipment-phase-nav', () => {
     ]) {
       expect(shouldShowPowerWeaponsHatch(context)).toBe(false);
     }
-  });
-
-  it('allows advancing to the next phase with zero selections', () => {
-    const ctx = {
-      loadoutWeapons: [],
-      loadoutArmor: [],
-      recommendUnarmed: false,
-      unarmedProwess: 0,
-      armorMode: 'required' as const,
-    };
-    expect(canNavigateToEquipmentPhase('armor', 'weapon', 'required', ctx)).toBe(true);
-    expect(canNavigateToEquipmentPhase('gear', 'armor', 'required', ctx)).toBe(true);
   });
 });

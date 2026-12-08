@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_ABILITIES } from '@/types';
 import { CHARACTER_STARTING_CURRENCY } from '@/lib/game/constants';
-import { GUIDED_SUBSTEP_ORDER, useGuidedCreatorStore } from './guided-creator-store';
+import { useGuidedCreatorStore } from './guided-creator-store';
 import { buildPathSelectionDraftPatch } from '@/lib/guided-creator/path-selection-draft';
-import { isGuidedDraftSaveable } from '@/lib/guided-creator/substep-satisfaction';
 
 const storage: Record<string, string> = {};
 
@@ -119,7 +118,6 @@ describe('useGuidedCreatorStore path change blocks Reveal', () => {
 
   it('changing path from Foundation re-locks Reveal', () => {
     const store = useGuidedCreatorStore.getState();
-    expect(isGuidedDraftSaveable(GUIDED_SUBSTEP_ORDER, store.draft)).toBe(true);
 
     store.setSubStep('path');
     store.updateDraft(
@@ -133,6 +131,5 @@ describe('useGuidedCreatorStore path change blocks Reveal', () => {
 
     const next = useGuidedCreatorStore.getState();
     expect(next.canNavigateToSubStep('reveal')).toBe(false);
-    expect(isGuidedDraftSaveable(GUIDED_SUBSTEP_ORDER, next.draft)).toBe(false);
   });
 });

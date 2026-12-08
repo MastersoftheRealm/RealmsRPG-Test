@@ -562,10 +562,6 @@ export function movementToggleFeats(catalog: readonly CodexCreatureFeat[]): Code
   return [...movementPlainToggleFeats(catalog), ...movementCheckboxFeats(catalog)];
 }
 
-export function movementDropdownFeats(catalog: readonly CodexCreatureFeat[]): CodexCreatureFeat[] {
-  return movementToggleFeats(catalog);
-}
-
 export function movementControlFeatIdsFromNames(
   movementTypes: readonly string[],
   catalog: readonly CodexCreatureFeat[],

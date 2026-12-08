@@ -8,7 +8,7 @@ import {
   columnsAlreadyShowTrainingPoints,
   columnsForMobileSummary,
   columnsWithoutDescriptionPreview,
-  dataColumnTrackCount,
+  descriptionColumnTrackCount,
 } from './grid-list-row-columns';
 
 describe('columnDisplayLabel (86e3jyh53)', () => {
@@ -136,9 +136,9 @@ describe('interactive header cells (TASK-909)', () => {
     ).not.toContain('truncate');
   });
 
-  it('sums data column spans for description-only name grid-column span', () => {
+  it('sums description column spans for the name grid-column span', () => {
     expect(
-      dataColumnTrackCount(
+      descriptionColumnTrackCount(
         [
           { key: 'description', value: 'x' },
           { key: 'uses', value: '1' },
@@ -146,6 +146,6 @@ describe('interactive header cells (TASK-909)', () => {
         ],
         [3, 1, 1],
       ),
-    ).toBe(5);
+    ).toBe(3);
   });
 });

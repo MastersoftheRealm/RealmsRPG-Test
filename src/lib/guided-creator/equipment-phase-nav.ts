@@ -2,7 +2,6 @@
  * Guided Loadout in-step phase navigation (weapon → armor? → Equipment).
  */
 
-import type { PathItemRecommendation } from '@/types/archetype';
 import type { ArchetypeCategory } from '@/types';
 import type { GuidedEquipmentPhase } from '@/stores/guided-creator-store';
 import {
@@ -15,14 +14,6 @@ export interface EquipmentPhaseVisibility {
   includeWeapon: boolean;
   /** Path has armor recommendations and armor mode is not `none`. */
   includeArmor: boolean;
-}
-
-interface EquipmentPhaseCompletionContext {
-  loadoutWeapons: PathItemRecommendation[];
-  loadoutArmor: PathItemRecommendation[];
-  recommendUnarmed: boolean;
-  unarmedProwess: number;
-  armorMode: ArmorStepMode;
 }
 
 export function shouldShowPowerWeaponsHatch({
@@ -116,33 +107,4 @@ export function equipmentPhaseIndex(
   visibility?: Partial<EquipmentPhaseVisibility>,
 ): number {
   return visibleEquipmentPhases(armorMode, visibility).indexOf(phase);
-}
-
-/**
- * Weapon, armor, and Equipment picks are optional (TASK-456).
- * Selection validation (hands, Currency, Training Points) still applies when items are chosen.
- */
-export function canCompleteEquipmentPhase(
-  phase: GuidedEquipmentPhase,
-  ctx: EquipmentPhaseCompletionContext,
-): boolean {
-  void phase;
-  void ctx;
-  return true;
-}
-
-export function canNavigateToEquipmentPhase(
-  target: GuidedEquipmentPhase,
-  current: GuidedEquipmentPhase,
-  armorMode: ArmorStepMode,
-  ctx: EquipmentPhaseCompletionContext,
-  visibility?: Partial<EquipmentPhaseVisibility>,
-): boolean {
-  const phases = visibleEquipmentPhases(armorMode, visibility);
-  const targetIdx = phases.indexOf(target);
-  const currentIdx = phases.indexOf(current);
-  if (targetIdx < 0 || currentIdx < 0) return false;
-  if (targetIdx <= currentIdx) return true;
-  if (!canCompleteEquipmentPhase(current, ctx)) return false;
-  return targetIdx === currentIdx + 1;
 }

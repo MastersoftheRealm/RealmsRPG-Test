@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CREATURE_FEAT_IDS } from '@/lib/id-constants';
 import { bootstrapCreatureState } from './creature-creator-bootstrap';
-import { readDarkvisionLevel } from './creature-senses';
+import { readBuiltInSenseLevel } from './creature-senses';
 
 const catalog = [
   {
@@ -30,7 +30,7 @@ describe('creature creator bootstrap sense migration', () => {
       rawItems,
       creatureFeatsCatalog: catalog,
     });
-    expect(readDarkvisionLevel(state.senses)).toBe(1);
+    expect(readBuiltInSenseLevel(state.senses, 'darkvision')).toBe(1);
     expect(state.senses).toContain('Unsettled note');
     expect(state.feats.map((feat) => feat.id)).toContain(String(CREATURE_FEAT_IDS.DARKVISION));
   });

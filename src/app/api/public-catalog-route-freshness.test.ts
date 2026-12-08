@@ -40,9 +40,10 @@ import { createServiceRoleClient } from '@/lib/supabase/server';
 import { requireLiveAdminSession } from '@/lib/admin';
 import { VERCEL_CACHE_TAG_HEADER } from '@/lib/api/public-cdn-cache';
 import {
-  codexListedGetCacheTags,
-  officialListedGetCacheTags,
-} from '@/lib/api/public-catalog-cache-invalidation';
+  codexListedPublicCdnTags,
+  officialListedPublicCdnTags,
+} from '@/lib/api/public-catalog-list-cache-tags';
+import { codexCollectionToPayloadKey } from '@/lib/codex/collection-to-payload-key';
 import { codexPublicCollectionCdnCacheTag } from '@/lib/codex/cache-tags';
 
 const mockCreatePublicClient = vi.mocked(createPublicClient);
@@ -106,7 +107,7 @@ describe('public catalog route freshness after writes', () => {
     const cacheTagHeader = get1.headers.get(VERCEL_CACHE_TAG_HEADER) ?? '';
     expect(cacheTagHeader.length).toBeGreaterThan(0);
     const getTags = cacheTagHeader.split(',').map((tag) => tag.trim());
-    const writeTags = officialListedGetCacheTags('official_powers');
+    const writeTags = officialListedPublicCdnTags('official_powers', 'powers');
     for (const tag of getTags) {
       expect(writeTags).toContain(tag);
     }
@@ -183,7 +184,9 @@ describe('public catalog route freshness after writes', () => {
     });
 
     baseHealth = 10;
-    const listedCodexTags = codexListedGetCacheTags('core_rules');
+    const listedCodexTags = codexListedPublicCdnTags(
+      new Set([codexCollectionToPayloadKey('core_rules')]),
+    );
     expect(cacheTag.split(',')).toContain(codexPublicCollectionCdnCacheTag('coreRules'));
     for (const tag of listedCodexTags) {
       vi.mocked(nextCache.updateTag)(tag);

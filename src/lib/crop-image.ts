@@ -12,9 +12,6 @@ import { extensionForImageMime } from '@/lib/validate-image';
 /** MIME type for all cropped upload outputs (alpha preserved). */
 export const CROPPED_IMAGE_MIME = 'image/png';
 
-/** Default filename extension for cropped blobs. */
-export const CROPPED_IMAGE_EXTENSION = extensionForImageMime(CROPPED_IMAGE_MIME);
-
 /** Build a File from a cropped blob using detected type/extension. */
 export function fileFromCroppedBlob(blob: Blob, baseName: string): File {
   const ext = extensionForImageMime(blob.type || CROPPED_IMAGE_MIME);

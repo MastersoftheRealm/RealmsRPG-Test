@@ -9,7 +9,7 @@ import {
   movementAfterWalkLevel,
   movementAfterJumpLevel,
   movementAfterSwimLevel,
-  movementDropdownFeats,
+  movementToggleFeats,
   movementControlFeatIdsFromNames,
   movementSectionPointTotal,
   movementToggleLines,
@@ -93,7 +93,7 @@ describe('creature movement section helpers', () => {
   it('treats Speedy and Flying as movement controls, not dropdown picks', () => {
     expect(isCreatureMovementControlFeatId(CREATURE_FEAT_IDS.SPEEDY)).toBe(true);
     expect(isCreatureMovementControlFeatId(CREATURE_FEAT_IDS.FLYING)).toBe(true);
-    expect(movementDropdownFeats(catalog).map((f) => f.id)).toEqual([
+    expect(movementToggleFeats(catalog).map((f) => f.id)).toEqual([
       String(CREATURE_FEAT_IDS.BOUNDING),
     ]);
   });
@@ -227,7 +227,7 @@ describe('creature movement section helpers', () => {
         withFourth.find((feat) => feat.id === '166'),
       ),
     ).toBe(true);
-    expect(movementDropdownFeats(withFourth).map((feat) => feat.id)).toEqual([
+    expect(movementToggleFeats(withFourth).map((feat) => feat.id)).toEqual([
       String(CREATURE_FEAT_IDS.BOUNDING),
     ]);
     expect(

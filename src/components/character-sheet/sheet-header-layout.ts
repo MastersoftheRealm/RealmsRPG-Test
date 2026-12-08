@@ -10,20 +10,6 @@
  * span full width with four compact tiles across.
  */
 
-import { sheetDesktopContentWidth } from './sheet-desktop-columns';
-
-/** `minmax(16rem, 1.1fr)` — Health/Energy row plus Action Points. */
-const SHEET_HEADER_RESOURCES_MIN_REM = 16;
-/** Middle vitals cluster: 2×2 LargeStatBlock at 6.25rem (+ gap). */
-const SHEET_HEADER_VITALS_CLUSTER_MIN_REM = 13.5;
-/** Portrait + minimum identity text beside it. */
-const SHEET_HEADER_IDENTITY_MIN_REM = 18;
-
-const RESOURCES_MIN_PX = SHEET_HEADER_RESOURCES_MIN_REM * 16;
-const VITALS_MIN_PX = SHEET_HEADER_VITALS_CLUSTER_MIN_REM * 16;
-const IDENTITY_MIN_PX = SHEET_HEADER_IDENTITY_MIN_REM * 16;
-const HEADER_COLUMN_GAP_PX = 20;
-
 export const SHEET_HEADER_GRID_CLASSNAME =
   'grid min-w-0 grid-cols-1 items-stretch gap-4 md:grid-cols-2 md:items-start md:gap-5 xl:grid-cols-[minmax(0,1.5fr)_auto_minmax(16rem,1.1fr)] xl:items-center xl:gap-6';
 
@@ -51,10 +37,4 @@ export function sheetHeaderVitalGridClass(vitalCount: number): string {
     return 'grid w-max max-w-full grid-cols-2 gap-2 sm:grid-cols-3 md:gap-2.5';
   }
   return 'grid w-max max-w-full grid-cols-2 gap-2 md:gap-2.5';
-}
-
-export function sheetHeaderThreeColumnFits(viewportPx: number): boolean {
-  if (viewportPx < 1280) return false;
-  const need = IDENTITY_MIN_PX + VITALS_MIN_PX + RESOURCES_MIN_PX + HEADER_COLUMN_GAP_PX * 2;
-  return sheetDesktopContentWidth(viewportPx) >= need;
 }

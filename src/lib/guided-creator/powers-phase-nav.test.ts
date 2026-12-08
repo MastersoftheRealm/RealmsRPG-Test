@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  isLastPowersPhase,
   nextPowersPhase,
   prevPowersPhase,
   resolvePowersPhaseVisibility,
@@ -14,7 +13,6 @@ describe('powers-phase-nav (TASK-756)', () => {
     expect(nextPowersPhase('innate', visibility)).toBe('powers');
     expect(nextPowersPhase('powers', visibility)).toBeNull();
     expect(prevPowersPhase('powers', visibility)).toBe('innate');
-    expect(isLastPowersPhase('powers', visibility)).toBe(true);
   });
 
   it('Martial is techniques only', () => {
@@ -22,7 +20,6 @@ describe('powers-phase-nav (TASK-756)', () => {
     expect(visiblePowersPhases(visibility)).toEqual(['techniques']);
     expect(nextPowersPhase('techniques', visibility)).toBeNull();
     expect(prevPowersPhase('techniques', visibility)).toBeNull();
-    expect(isLastPowersPhase('techniques', visibility)).toBe(true);
   });
 
   it('Powered-Martial walks innate → powers → techniques', () => {
@@ -31,8 +28,8 @@ describe('powers-phase-nav (TASK-756)', () => {
     expect(nextPowersPhase('innate', visibility)).toBe('powers');
     expect(nextPowersPhase('powers', visibility)).toBe('techniques');
     expect(prevPowersPhase('techniques', visibility)).toBe('powers');
-    expect(isLastPowersPhase('techniques', visibility)).toBe(true);
-    expect(isLastPowersPhase('powers', visibility)).toBe(false);
+    expect(nextPowersPhase('techniques', visibility)).toBeNull();
+    expect(nextPowersPhase('powers', visibility)).not.toBeNull();
   });
 
   it('unset type defaults to Power screens', () => {

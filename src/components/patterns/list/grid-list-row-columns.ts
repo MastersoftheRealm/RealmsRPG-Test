@@ -101,11 +101,3 @@ export function descriptionColumnTrackCount(
     return sum + (columnSpans?.[idx] ?? 1);
   }, 0);
 }
-
-/** Grid tracks consumed by data columns (respecting columnSpans). */
-export function dataColumnTrackCount(
-  columns: ColumnValue[],
-  columnSpans?: (number | undefined)[],
-): number {
-  return columns.reduce((sum, _col, idx) => sum + (columnSpans?.[idx] ?? 1), 0);
-}

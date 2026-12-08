@@ -7,10 +7,7 @@ import {
   computeGuidedRequiredTrainingSpent,
   computeGuidedTrainingPointsBudgetSpent,
 } from '@/lib/guided-creator/build-character';
-import {
-  guidedLoadoutTrainingPointsOverspendMessage,
-  sumGuidedListedCombatTrainingPoints,
-} from '@/lib/guided-creator/loadout-tp';
+import { guidedLoadoutTrainingPointsOverspendMessage } from '@/lib/guided-creator/loadout-tp';
 
 function minimalDraft(overrides: Partial<GuidedDraft> = {}): GuidedDraft {
   return {
@@ -88,18 +85,8 @@ describe('computeGuidedTrainingPointsBudgetSpent', () => {
     };
     const tpCostOf = (id: string) => listedTpById[id] ?? 0;
 
-    const listedChipTotal = sumGuidedListedCombatTrainingPoints(
-      {
-        powerIds: draft.powerIds,
-        techniqueIds: draft.techniqueIds,
-        innatePowerIds: draft.innatePowerIds,
-      },
-      tpCostOf,
-    );
-    expect(listedChipTotal).toBe(27);
-
     const deduped = computeGuidedRequiredTrainingSpent(draft, ctx);
-    expect(deduped).toBeLessThan(listedChipTotal);
+    expect(deduped).toBeLessThan(27);
 
     const poolSpent = computeGuidedTrainingPointsBudgetSpent(draft, ctx, 0, tpCostOf);
     expect(poolSpent).toBe(deduped);
@@ -125,17 +112,6 @@ describe('computeGuidedTrainingPointsBudgetSpent', () => {
     ];
     const ctx = { officialPowers, powerPartsDb: [range] };
     const tpCostOf = () => 14;
-
-    expect(
-      sumGuidedListedCombatTrainingPoints(
-        {
-          powerIds: draft.powerIds,
-          techniqueIds: draft.techniqueIds,
-          innatePowerIds: draft.innatePowerIds,
-        },
-        tpCostOf,
-      ),
-    ).toBe(14);
 
     const deduped = computeGuidedRequiredTrainingSpent(draft, ctx);
     const poolSpent = computeGuidedTrainingPointsBudgetSpent(draft, ctx, 0, tpCostOf);

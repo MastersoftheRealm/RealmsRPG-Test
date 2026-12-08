@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CROPPED_IMAGE_EXTENSION, CROPPED_IMAGE_MIME, fileFromCroppedBlob } from './crop-image';
+import { CROPPED_IMAGE_MIME, fileFromCroppedBlob } from './crop-image';
 
 describe('crop-image', () => {
   it('exports PNG as the cropped upload format (alpha preserved)', () => {
     expect(CROPPED_IMAGE_MIME).toBe('image/png');
-    expect(CROPPED_IMAGE_EXTENSION).toBe('png');
   });
 
   it('builds upload filenames from blob type', () => {

@@ -8,8 +8,7 @@
  * a capital letter, the earlier `localeCompare` string wins (`CORE` before `Core`).
  * An empty list is Core.
  *
- * `CODEX_SOURCE_WHITESPACE_CODE_POINTS` is the ES `\s` set (no `u` flag), which
- * is the same set `String.trim` removes. Must stay aligned with
+ * `sources.test.ts` locks the ES `\s` whitespace code-point set against
  * `public.collapse_codex_source_name` in the database.
  */
 
@@ -31,13 +30,6 @@ const CODEX_SOURCE_NAME_MAX_LENGTH = 100;
  * It cannot also be a content-pack name.
  */
 const CODEX_SOURCE_FILTER_ALL = 'all';
-
-/** ES WhiteSpace + LineTerminator. Keep in lockstep with the open-sources SQL function. */
-export const CODEX_SOURCE_WHITESPACE_CODE_POINTS: readonly number[] = [
-  0x0009, 0x000a, 0x000b, 0x000c, 0x000d, 0x0020, 0x00a0, 0x1680, 0x2000, 0x2001, 0x2002, 0x2003,
-  0x2004, 0x2005, 0x2006, 0x2007, 0x2008, 0x2009, 0x200a, 0x2028, 0x2029, 0x202f, 0x205f, 0x3000,
-  0xfeff,
-];
 
 export function collapseCodexSourceName(raw: string): string {
   return raw.trim().replace(/\s+/g, ' ');

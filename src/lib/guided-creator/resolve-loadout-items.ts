@@ -4,8 +4,7 @@
 
 import type { CodexEquipmentItem } from '@/types/codex';
 import type { LibraryItem } from '@/types/library';
-import type { PathItemRecommendation, PathLoadout } from '@/types/archetype';
-import { flattenLoadoutEntries } from '@/lib/game/loadout-entries';
+import type { PathItemRecommendation } from '@/types/archetype';
 import { normalizeId } from '@/lib/utils';
 
 export type LoadoutItemCategory = 'weapon' | 'armor' | 'equipment';
@@ -102,16 +101,6 @@ export function resolveEquipmentRef(
   };
 }
 
-export function resolveLoadoutItems(
-  loadout: PathLoadout,
-  lookup: Map<string, EquipmentLookupEntry>,
-  unresolvedLabel = 'Unknown item',
-): ResolvedLoadoutItem[] {
-  return flattenLoadoutEntries(loadout).map((ref) =>
-    resolveEquipmentRef(ref, lookup, unresolvedLabel),
-  );
-}
-
 /** Phased weapon+armor buckets when present; otherwise legacy `armaments`. */
 export function draftArmamentRefs(draft: {
   loadoutWeapons?: PathItemRecommendation[] | undefined;
@@ -135,41 +124,6 @@ export function resolveDraftArmaments(
   unresolvedLabel = 'Unknown item',
 ): ResolvedLoadoutItem[] {
   return draftArmamentRefs(draft).map((ref) => resolveEquipmentRef(ref, lookup, unresolvedLabel));
-}
-
-export function loadoutDraftFromSelection(
-  loadout: PathLoadout,
-  lookup?: Map<string, EquipmentLookupEntry>,
-): {
-  loadoutWeapons: PathItemRecommendation[];
-  loadoutArmor: PathItemRecommendation[];
-  equipment: PathItemRecommendation[];
-  armaments: PathItemRecommendation[];
-} {
-  const loadoutWeapons: PathItemRecommendation[] = [];
-  const loadoutArmor: PathItemRecommendation[] = [...(loadout.armor ?? [])];
-  const armorIds = new Set(loadoutArmor.map((ref) => normalizeId(String(ref.id))));
-
-  for (const ref of loadout.armaments ?? []) {
-    const key = normalizeId(String(ref.id));
-    const category = lookup?.get(key)?.category;
-    // Live path kits often nest armor inside `armaments[]` (no separate `armor` field).
-    if (category === 'armor') {
-      if (!armorIds.has(key)) {
-        loadoutArmor.push(ref);
-        armorIds.add(key);
-      }
-      continue;
-    }
-    loadoutWeapons.push(ref);
-  }
-
-  return {
-    loadoutWeapons,
-    loadoutArmor,
-    equipment: loadout.equipment ?? [],
-    armaments: [...loadoutWeapons, ...loadoutArmor],
-  };
 }
 
 /**
@@ -240,23 +194,6 @@ export function mergeLoadoutArmaments(draft: {
   loadoutArmor: PathItemRecommendation[];
 }): PathItemRecommendation[] {
   return [...draft.loadoutWeapons, ...draft.loadoutArmor];
-}
-
-export function groupResolvedItemsByCategory(
-  items: ResolvedLoadoutItem[],
-): Array<{ id: 'weapons' | 'armor' | 'gear'; label: string; items: ResolvedLoadoutItem[] }> {
-  const weapons = items.filter((i) => i.category === 'weapon');
-  const armor = items.filter((i) => i.category === 'armor');
-  const gear = items.filter((i) => i.category === 'equipment');
-  const groups: Array<{
-    id: 'weapons' | 'armor' | 'gear';
-    label: string;
-    items: ResolvedLoadoutItem[];
-  }> = [];
-  if (weapons.length > 0) groups.push({ id: 'weapons', label: 'Weapons', items: weapons });
-  if (armor.length > 0) groups.push({ id: 'armor', label: 'Armor', items: armor });
-  if (gear.length > 0) groups.push({ id: 'gear', label: 'Equipment', items: gear });
-  return groups;
 }
 
 export function inventoryTypeForResolvedItem(

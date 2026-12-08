@@ -72,13 +72,6 @@ export function getDuplicateCampaignCharactersByScope(
   return report;
 }
 
-export function hasDuplicateCampaignCharacters(
-  encounter: EncounterCampaignCharacterLists | null | undefined,
-): boolean {
-  const report = getDuplicateCampaignCharactersByScope(encounter);
-  return Boolean(report.combatants?.length || report.participants?.length);
-}
-
 export function formatDuplicateCampaignCharacterMessage(
   report: DuplicateCampaignCharacterReport,
 ): string {

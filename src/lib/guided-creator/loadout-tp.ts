@@ -160,20 +160,6 @@ export function trainingPointLimitFromRecommendedAbilities(
   return getTrainingPointLimit(1, highest, rules);
 }
 
-/**
- * Combine equipment loadout spend with powers/techniques spend against the same TP limit.
- * `combatTpSpent` is the sum of selected power/technique Training Points (part totals),
- * including innate powers (they spend TP like regular Powers).
- */
-export function combineGuidedTpBudgets(
-  loadout: { spent: number; limit: number; remaining: number },
-  combatTpSpent: number,
-): { spent: number; limit: number; remaining: number } {
-  const combat = Math.max(0, Math.floor(Number(combatTpSpent) || 0));
-  const spent = loadout.spent + combat;
-  return { spent, limit: loadout.limit, remaining: loadout.limit - spent };
-}
-
 /** True when adding `addTp` would exceed the shared Training Points budget. */
 export function wouldExceedSharedTp(
   spent: number,
@@ -210,21 +196,4 @@ export function guidedTrainingPointsPointStatusInputs(
   const total = Math.max(0, Math.floor(Number(limit)) || 0);
   const spentN = Math.max(0, Math.floor(Number(spent)) || 0);
   return { total, spent: spentN, remaining: total - spentN };
-}
-
-/** Listed Training Points on power/technique/innate picks (guided catalog chips). */
-export function sumGuidedListedCombatTrainingPoints(
-  combatIds: { powerIds: string[]; techniqueIds: string[]; innatePowerIds: string[] },
-  tpCostOf: (id: string) => number,
-): number {
-  const uniqueIds = new Set([
-    ...combatIds.powerIds,
-    ...combatIds.techniqueIds,
-    ...combatIds.innatePowerIds,
-  ]);
-  let total = 0;
-  for (const id of uniqueIds) {
-    total += Math.max(0, Math.floor(tpCostOf(id) || 0));
-  }
-  return total;
 }
