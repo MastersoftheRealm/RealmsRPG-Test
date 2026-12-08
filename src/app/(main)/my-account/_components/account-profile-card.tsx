@@ -9,6 +9,7 @@ import type { AccountProfile } from '@/hooks';
 import { cn } from '@/lib/utils';
 import { Button, Card, Spinner } from '@/components/ui';
 import { ExpandableImage } from '@/components/patterns';
+import { MAX_IMAGE_UPLOAD_LABEL } from '@/lib/validate-image';
 import { formatMemberSince, type AccountMessage } from './account-helpers';
 
 export const PROFILE_PICTURE_UPLOAD_DENIED =
@@ -87,7 +88,7 @@ export function AccountProfileCard({
           </div>
           <p className="mt-1 text-xs text-text-secondary">
             {canUploadProfilePicture
-              ? 'JPG, PNG, GIF, or WebP. Max 5MB.'
+              ? `JPG, PNG, GIF, or WebP. Max ${MAX_IMAGE_UPLOAD_LABEL}.`
               : PROFILE_PICTURE_UPLOAD_DENIED}
           </p>
           {pictureMessage && (

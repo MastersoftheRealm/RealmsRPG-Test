@@ -8,6 +8,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireLiveAdminSession } from '@/lib/admin';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import {
+  IMAGE_TOO_LARGE_MESSAGE,
+  MAX_IMAGE_UPLOAD_BYTES,
   detectImageMime,
   extensionForImageMime,
   validateImageMagicBytes,
@@ -24,8 +26,6 @@ import { syncRealmsImageCacheUrls } from '@/lib/realms-image-consumers';
 import { fetchRealmsImageById } from '@/lib/realms-images-server';
 
 export const dynamic = 'force-dynamic';
-
-const MAX_SIZE = 5 * 1024 * 1024;
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -64,8 +64,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
     if (!file.type.startsWith('image/')) {
       return NextResponse.json({ error: 'Must be an image file' }, { status: 400 });
     }
-    if (file.size > MAX_SIZE) {
-      return NextResponse.json({ error: 'Image must be less than 5MB' }, { status: 400 });
+    if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+      return NextResponse.json({ error: IMAGE_TOO_LARGE_MESSAGE }, { status: 400 });
     }
     if (!(await validateImageMagicBytes(file))) {
       return NextResponse.json({ error: 'Invalid image file' }, { status: 400 });
