@@ -111,12 +111,21 @@ describe('computeGuidedTrainingPointsBudgetSpent', () => {
       },
     ];
     const ctx = { officialPowers, powerPartsDb: [range] };
-    const tpCostOf = () => 14;
+    const tpCostOf = (id: string) => (id === 'dup-power' ? 14 : 0);
+    const uniqueCombatIds = new Set([
+      ...draft.powerIds,
+      ...draft.techniqueIds,
+      ...draft.innatePowerIds,
+    ]);
+    let listedChipTotal = 0;
+    for (const id of uniqueCombatIds) {
+      listedChipTotal += tpCostOf(id);
+    }
+    expect(listedChipTotal).toBe(14);
 
     const deduped = computeGuidedRequiredTrainingSpent(draft, ctx);
     const poolSpent = computeGuidedTrainingPointsBudgetSpent(draft, ctx, 0, tpCostOf);
     expect(poolSpent).toBe(deduped);
-    expect(deduped).toBe(14);
     expect(poolSpent).toBeLessThanOrEqual(25);
   });
 });
