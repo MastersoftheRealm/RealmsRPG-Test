@@ -82,11 +82,6 @@ function getSharedRedis(): Redis | null {
   return sharedRedis;
 }
 
-/** True when Upstash/Vercel KV credentials are configured. */
-export function isDurableRateLimitEnabled(): boolean {
-  return getSharedRedis() !== null;
-}
-
 let warnedMissingDurableBackend = false;
 
 function warnMissingDurableBackendOnce(): void {

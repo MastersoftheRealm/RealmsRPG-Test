@@ -7,9 +7,6 @@
 export const ROLL_LOG_HISTORY_LIST_CLASS =
   'roll-log-history min-h-[var(--roll-log-history-min)] flex-1 basis-0 overflow-y-auto bg-surface-alt p-2';
 
-/** @deprecated Asserted in tests as the default history min (5rem at all viewports). */
-export const ROLL_LOG_HISTORY_LIST_MIN_CLASS = 'min-h-20';
-
 /** Header row height when Personal vs Campaign tabs switch (Clear placeholder in campaign mode). */
 export const ROLL_LOG_HEADER_MIN_CLASS = 'min-h-14';
 

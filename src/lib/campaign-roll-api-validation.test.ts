@@ -2,10 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { campaignRollCreateSchema } from './api-validation';
 import { CHARACTER_NAME_MAX_LENGTH } from './character/character-name-limit';
 import { CREATOR_NAME_MAX_LENGTH } from './creator/creator-text-limits';
-import {
-  CAMPAIGN_ROLL_DAMAGE_TITLE_SUFFIX,
-  CAMPAIGN_ROLL_TITLE_MAX_LENGTH,
-} from './rolls/campaign-roll-limits';
+import { CAMPAIGN_ROLL_TITLE_MAX_LENGTH } from './rolls/campaign-roll-limits';
 import { ROLL_LOG_BUILDER_DICE_POOL_MAX } from './rolls/die';
 
 function maxRandomizeCampaignRollTitle(): string {
@@ -33,7 +30,7 @@ describe('campaignRollCreateSchema (API-012 / LIB1-007)', () => {
   });
 
   it('accepts damage title with a max-length item name plus suffix', () => {
-    const title = `${'x'.repeat(CREATOR_NAME_MAX_LENGTH)}${CAMPAIGN_ROLL_DAMAGE_TITLE_SUFFIX}`;
+    const title = `${'x'.repeat(CREATOR_NAME_MAX_LENGTH)} damage`;
     expect(title.length).toBeGreaterThan(CHARACTER_NAME_MAX_LENGTH);
     const result = campaignRollCreateSchema.safeParse({
       characterId: 'char-1',

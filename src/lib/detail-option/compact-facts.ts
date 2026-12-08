@@ -183,17 +183,6 @@ export function formatRangeFact(range: string | number | null | undefined): stri
   return `Range ${raw}`;
 }
 
-/** Standalone Spaces value — e.g. "3 Spaces". */
-export function formatSpacesFact(spaces: string | number | null | undefined): string | undefined {
-  if (isBlank(spaces)) return undefined;
-  const raw = String(spaces).trim();
-  if (/^\d+$/.test(raw)) {
-    const n = Number(raw);
-    return `${n} ${n === 1 ? 'Space' : 'Spaces'}`;
-  }
-  return capitalizeSpacesTerm(raw);
-}
-
 /**
  * Capitalized Action Type **value** only (Quick Action, Basic Reaction, Long (3 AP), …).
  * Use for desc chips and GridListRow **cells** when the column header already says Action Type.

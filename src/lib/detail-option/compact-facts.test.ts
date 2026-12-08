@@ -23,7 +23,6 @@ import {
   formatAgilityReductionFact,
   formatHandednessFact,
   formatRangeFact,
-  formatSpacesFact,
   formatTrainingPointsFact,
   formatWeaponAbilityFact,
   formatWeaponAbilityFactFromProperties,
@@ -114,9 +113,6 @@ describe('compact-facts formatters', () => {
     expect(formatRangeFact('16 spaces')).toBe('Range 16 Spaces');
     expect(formatRangeFact('Melee')).toBeUndefined();
     expect(formatRangeFact(null)).toBeUndefined();
-    expect(formatSpacesFact(3)).toBe('3 Spaces');
-    expect(formatSpacesFact(1)).toBe('1 Space');
-    expect(formatSpacesFact('4 spaces')).toBe('4 Spaces');
   });
 
   it('formats Action Type value vs labeled fact (chip vs column)', () => {

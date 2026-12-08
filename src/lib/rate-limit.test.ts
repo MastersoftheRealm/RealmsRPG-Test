@@ -40,19 +40,6 @@ describe('rate-limit', () => {
     process.env = envSnapshot;
   });
 
-  it('isDurableRateLimitEnabled returns false when Redis env is unset', async () => {
-    const { isDurableRateLimitEnabled } = await import('./rate-limit');
-    expect(isDurableRateLimitEnabled()).toBe(false);
-  });
-
-  it('isDurableRateLimitEnabled returns true when Upstash env is configured', async () => {
-    process.env.UPSTASH_REDIS_REST_URL = 'https://example.upstash.io';
-    process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
-
-    const { isDurableRateLimitEnabled } = await import('./rate-limit');
-    expect(isDurableRateLimitEnabled()).toBe(true);
-  });
-
   it('uses in-memory limiting when Redis env is missing', async () => {
     const { rateLimit } = await import('./rate-limit');
     const limiter = rateLimit({ interval: 60_000, limit: 2, prefix: 'test-memory' });

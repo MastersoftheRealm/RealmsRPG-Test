@@ -8,12 +8,7 @@
 import { apiFetch } from '@/lib/api-client';
 import { officialLibraryQueryPath } from '@/lib/library/catalog-listing';
 import type { LibraryTabCounts } from '@/lib/library/library-tab-counts';
-import type {
-  LibraryItemByType,
-  LibraryItemType,
-  LibraryRow,
-  LibrarySaveBody,
-} from '@/types/library';
+import type { LibraryItemType, LibraryRow, LibrarySaveBody } from '@/types/library';
 
 const API_BASE = '/api/user/library';
 
@@ -132,5 +127,3 @@ export async function saveToOfficialLibrary(
   });
   return result.id;
 }
-
-export type { LibraryItemByType, LibraryItemType, LibraryRow, LibrarySaveBody };

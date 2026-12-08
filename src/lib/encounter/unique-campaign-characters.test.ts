@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   filterDuplicateCampaignCharacterEntries,
   getDuplicateCampaignCharactersByScope,
-  hasDuplicateCampaignCharacters,
 } from './unique-campaign-characters';
 import type { Encounter, SkillParticipant, TrackedCombatant } from '@/types/encounter';
 
@@ -66,7 +65,6 @@ describe('unique campaign characters in encounters', () => {
       },
     };
 
-    expect(hasDuplicateCampaignCharacters(encounter)).toBe(true);
     expect(getDuplicateCampaignCharactersByScope(encounter)).toEqual({
       combatants: ['char-1'],
       participants: ['char-2'],

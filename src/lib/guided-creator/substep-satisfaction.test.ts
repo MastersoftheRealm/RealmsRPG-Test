@@ -6,7 +6,6 @@ import { buildPathSelectionDraftPatch } from '@/lib/guided-creator/path-selectio
 import { buildGuidedSingleSpeciesDraftPatch } from '@/lib/guided-creator/species-selection-draft';
 import {
   canOpenGuidedSubStep,
-  isGuidedDraftSaveable,
   isGuidedSubStepSatisfied,
 } from '@/lib/guided-creator/substep-satisfaction';
 
@@ -64,15 +63,13 @@ function saveableDraft(overrides: Partial<GuidedDraft> = {}): GuidedDraft {
 }
 
 describe('guided sub-step satisfaction', () => {
-  it('a complete draft is saveable and Reveal is reachable', () => {
+  it('a complete draft leaves Reveal reachable', () => {
     const draft = saveableDraft();
-    expect(isGuidedDraftSaveable(GUIDED_SUBSTEP_ORDER, draft)).toBe(true);
     expect(canOpenGuidedSubStep('reveal', GUIDED_SUBSTEP_ORDER, draft)).toBe(true);
   });
 
   it('changing path after Reveal clears dependents and blocks Reveal', () => {
     const before = saveableDraft();
-    expect(isGuidedDraftSaveable(GUIDED_SUBSTEP_ORDER, before)).toBe(true);
 
     const patch = buildPathSelectionDraftPatch('path-a', {
       id: 'path-b',
@@ -88,7 +85,6 @@ describe('guided sub-step satisfaction', () => {
     expect(isGuidedSubStepSatisfied('character-feat', after)).toBe(false);
     expect(isGuidedSubStepSatisfied('reveal', after)).toBe(false);
     expect(canOpenGuidedSubStep('reveal', GUIDED_SUBSTEP_ORDER, after)).toBe(false);
-    expect(isGuidedDraftSaveable(GUIDED_SUBSTEP_ORDER, after)).toBe(false);
   });
 
   it('changing species after Reveal clears ancestry and blocks Reveal', () => {
@@ -103,19 +99,16 @@ describe('guided sub-step satisfaction', () => {
     expect(isGuidedSubStepSatisfied('ancestry', after)).toBe(false);
     expect(isGuidedSubStepSatisfied('reveal', after)).toBe(false);
     expect(canOpenGuidedSubStep('reveal', GUIDED_SUBSTEP_ORDER, after)).toBe(false);
-    expect(isGuidedDraftSaveable(GUIDED_SUBSTEP_ORDER, after)).toBe(false);
   });
 
   it('treats Reveal as satisfied with a blank name when Health/Energy are allocated', () => {
     const draft = saveableDraft({ name: '  ' });
     expect(isGuidedSubStepSatisfied('reveal', draft)).toBe(true);
-    expect(isGuidedDraftSaveable(GUIDED_SUBSTEP_ORDER, draft)).toBe(true);
   });
 
   it('negative remaining Currency fails loadout and blocks Reveal', () => {
     const draft = saveableDraft({ currency: -25 });
     expect(isGuidedSubStepSatisfied('loadout', draft)).toBe(false);
     expect(canOpenGuidedSubStep('reveal', GUIDED_SUBSTEP_ORDER, draft)).toBe(false);
-    expect(isGuidedDraftSaveable(GUIDED_SUBSTEP_ORDER, draft)).toBe(false);
   });
 });

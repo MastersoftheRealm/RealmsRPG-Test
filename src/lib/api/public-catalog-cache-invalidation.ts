@@ -23,11 +23,6 @@ import type { CodexCollection } from '@/lib/codex/collections';
 import { codexCollectionToPayloadKey } from '@/lib/codex/collection-to-payload-key';
 import type { CodexPayloadKey } from '@/types/codex';
 import { CODEX_PAYLOAD_KEYS } from '@/types/codex';
-import {
-  codexListedPublicCdnTags,
-  officialListedPublicCdnTags,
-} from '@/lib/api/public-catalog-list-cache-tags';
-
 const OFFICIAL_TABLE_TO_ROUTE_TYPE: Record<string, string> = {
   official_powers: 'powers',
   official_techniques: 'techniques',
@@ -121,17 +116,4 @@ function officialWriteTags(table: string): string[] {
 /** After official library write inside a route handler. */
 export function invalidateOfficialLibraryPublicCachesFromRouteHandler(table: string): void {
   expireTagsFromRouteHandler(officialWriteTags(table));
-}
-
-/** Tags attached to listed GET responses for this official table (for route-level freshness tests). */
-export function officialListedGetCacheTags(table: string): string[] {
-  const routeType = OFFICIAL_TABLE_TO_ROUTE_TYPE[table];
-  if (!routeType) return [];
-  return uniqueTags(officialListedPublicCdnTags(table, routeType));
-}
-
-/** Tags attached to listed GET responses for a codex collection (for route-level freshness tests). */
-export function codexListedGetCacheTags(collection: CodexCollection): string[] {
-  const payloadKey = codexCollectionToPayloadKey(collection);
-  return uniqueTags(codexListedPublicCdnTags(new Set([payloadKey])));
 }

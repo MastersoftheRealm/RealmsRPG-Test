@@ -14,14 +14,17 @@ import {
   officialLibraryWriteCacheTags,
   officialPublicRouteCdnCacheTag,
 } from '@/lib/codex/cache-tags';
-import { codexPayloadCacheTags } from '@/lib/api/public-catalog-list-cache-tags';
 import {
-  codexListedGetCacheTags,
+  codexListedPublicCdnTags,
+  codexPayloadCacheTags,
+  officialListedPublicCdnTags,
+} from '@/lib/api/public-catalog-list-cache-tags';
+import { codexCollectionToPayloadKey } from '@/lib/codex/collection-to-payload-key';
+import {
   codexWritePurgeCacheTags,
   invalidateCodexApiAfterSourceRenameFromServerAction,
   invalidateCodexCollectionPublicCachesFromServerAction,
   invalidateOfficialLibraryPublicCachesFromRouteHandler,
-  officialListedGetCacheTags,
   officialWritePurgeCacheTags,
 } from './public-catalog-cache-invalidation';
 
@@ -54,7 +57,7 @@ describe('public-catalog-cache-invalidation', () => {
   });
 
   it('listed GET cache tags are a subset of official route handler purge tags', () => {
-    const listedTags = officialListedGetCacheTags('official_powers');
+    const listedTags = officialListedPublicCdnTags('official_powers', 'powers');
     const writeTags = officialWritePurgeCacheTags('official_powers');
     expect(writeTags.length).toBeGreaterThan(listedTags.length);
     for (const tag of listedTags) {
@@ -67,7 +70,9 @@ describe('public-catalog-cache-invalidation', () => {
   });
 
   it('listed codex GET cache tags are a subset of server-action purge tags for a collection', () => {
-    const listedTags = codexListedGetCacheTags('core_rules');
+    const listedTags = codexListedPublicCdnTags(
+      new Set([codexCollectionToPayloadKey('core_rules')]),
+    );
     const writeTags = codexWritePurgeCacheTags('core_rules', 'core_rules');
     for (const tag of listedTags) {
       expect(writeTags).toContain(tag);

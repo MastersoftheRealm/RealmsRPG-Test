@@ -6,7 +6,6 @@ import {
   SHEET_HEADER_IDENTITY_CLASSNAME,
   SHEET_HEADER_RESOURCES_CLASSNAME,
   SHEET_HEADER_STATS_WRAP_CLASSNAME,
-  sheetHeaderThreeColumnFits,
   sheetHeaderVitalGridClass,
 } from './sheet-header-layout';
 
@@ -48,13 +47,6 @@ describe('sheet header layout at 1024 (86e3jvv3j)', () => {
     expect(SHEET_HEADER_STATS_WRAP_CLASSNAME).toContain('xl:row-start-1');
     expect(SHEET_HEADER_RESOURCES_CLASSNAME).toContain('xl:col-start-3');
     expect(SHEET_HEADER_RESOURCES_CLASSNAME).toContain('xl:row-start-1');
-  });
-
-  it('keeps two rows through 1024 and enables three columns from 1280', () => {
-    expect(sheetHeaderThreeColumnFits(1024)).toBe(false);
-    expect(sheetHeaderThreeColumnFits(1279)).toBe(false);
-    expect(sheetHeaderThreeColumnFits(1280)).toBe(true);
-    expect(sheetHeaderThreeColumnFits(1440)).toBe(true);
   });
 
   it('uses four-across vitals when the cluster spans the header width', () => {

@@ -75,15 +75,3 @@ export function canOpenGuidedSubStep(
   if (targetIdx <= 0) return true;
   return order.slice(0, targetIdx).every((step) => isGuidedSubStepSatisfied(step, draft));
 }
-
-/**
- * Save gate for "Create character" — every sub-step, including Reveal's Health/Energy
- * allocation. Blank names are allowed; `buildGuidedCharacterPayload` applies the default.
- * Callers add the rules-dependent `remaining === 0` check.
- */
-export function isGuidedDraftSaveable(
-  order: readonly GuidedSubStep[],
-  draft: GuidedDraft,
-): boolean {
-  return order.every((step) => isGuidedSubStepSatisfied(step, draft));
-}

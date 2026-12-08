@@ -217,36 +217,6 @@ export function hasAnyTempModifiers(mods: CharacterTempModifiers | undefined): b
   return normalizeTempModifiers(mods) !== undefined;
 }
 
-/** True when any ability/defense/skill/scalar temp in the given maps is non-zero. */
-export function sectionHasTempModifiers(
-  mods: CharacterTempModifiers | undefined,
-  section: 'header' | 'abilities' | 'skills',
-): boolean {
-  if (!mods) return false;
-  if (section === 'header') {
-    return SCALAR_KEYS.some((key) => getScalarTempModifier(mods, key) !== 0);
-  }
-  if (section === 'abilities') {
-    if (mods.abilities) {
-      for (const key of ABILITY_KEYS) {
-        if (getAbilityTempModifier(mods, key) !== 0) return true;
-      }
-    }
-    if (mods.defenses) {
-      for (const key of DEFENSE_KEYS) {
-        if (getDefenseTempModifier(mods, key) !== 0) return true;
-      }
-    }
-    return mods.applyAbilityToResourceMaxima === true;
-  }
-  if (mods.skills) {
-    for (const delta of Object.values(mods.skills)) {
-      if (typeof delta === 'number' && delta !== 0) return true;
-    }
-  }
-  return false;
-}
-
 /**
  * Apply scalar temps (+ optional resource-maxima override) for sheet display.
  * Callers that opt into ability→resource maxima must pass precomputed override

@@ -285,14 +285,6 @@ export function readBuiltInSenseLevel(senses: readonly string[], kind: BuiltInSe
   return readFamilyLevel(senses, family.legacyNames, family.token);
 }
 
-export function readDarkvisionLevel(senses: readonly string[]): number {
-  return readBuiltInSenseLevel(senses, 'darkvision');
-}
-
-export function readLifesenseLevel(senses: readonly string[]): number {
-  return readBuiltInSenseLevel(senses, 'lifesense');
-}
-
 export function sensesAfterBuiltInLevel(
   creature: Pick<CreatureState, 'senses' | 'feats'>,
   kind: BuiltInSenseKind,
@@ -316,22 +308,6 @@ export function sensesAfterBuiltInLevel(
     );
   }
   return { senses, feats };
-}
-
-export function sensesAfterDarkvisionLevel(
-  creature: Pick<CreatureState, 'senses' | 'feats'>,
-  level: number,
-  catalog: readonly CodexCreatureFeat[],
-): Pick<CreatureState, 'senses' | 'feats'> {
-  return sensesAfterBuiltInLevel(creature, 'darkvision', level, catalog);
-}
-
-export function sensesAfterLifesenseLevel(
-  creature: Pick<CreatureState, 'senses' | 'feats'>,
-  level: number,
-  catalog: readonly CodexCreatureFeat[],
-): Pick<CreatureState, 'senses' | 'feats'> {
-  return sensesAfterBuiltInLevel(creature, 'lifesense', level, catalog);
 }
 
 export function sensesToggleFeats(catalog: readonly CodexCreatureFeat[]): CodexCreatureFeat[] {
