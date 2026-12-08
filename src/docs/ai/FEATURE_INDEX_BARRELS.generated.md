@@ -2,14 +2,12 @@
 
 > **Do not edit by hand.** Run `npm run tasks:generate-index` after changing barrel exports.
 
-Generated: 2026-12-03
+Generated: 2026-12-08
 
 ## `src/components/patterns/index.ts`
 
 - ABILITY_CONSTRAINTS
-- ABILITY_DISPLAY_ORDER
 - ABILITY_INFO
-- ABILITY_ORDER
 - AbilityPickButton
 - AbilityScoreGrid
 - AddSkillModal

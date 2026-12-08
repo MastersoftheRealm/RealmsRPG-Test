@@ -6,7 +6,7 @@ import type {
   PathItemRecommendation,
   PathLoadout,
 } from '@/types/archetype';
-import type { AbilityName } from '@/types/abilities';
+import { ABILITY_ORDER, isAbilityName, type AbilityName } from '@/types/abilities';
 import { normalizeId } from '@/lib/utils/normalize-id';
 
 export type { PathGuidanceAudience };
@@ -76,15 +76,6 @@ export function seedFeatGroupsFromFlatFeats(
   };
   return mergeFeatGuidanceGroups(existingGroups, [seeded]);
 }
-
-const ABILITY_NAMES: AbilityName[] = [
-  'strength',
-  'vitality',
-  'agility',
-  'acuity',
-  'intelligence',
-  'charisma',
-];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -164,7 +155,7 @@ export function parseRecommendedAbilities(
 ): Partial<Record<AbilityName, number>> | undefined {
   if (!isRecord(value)) return undefined;
   const result: Partial<Record<AbilityName, number>> = {};
-  for (const ability of ABILITY_NAMES) {
+  for (const ability of ABILITY_ORDER) {
     const raw = value[ability];
     if (raw == null) continue;
     const num = Number(raw);
@@ -337,7 +328,7 @@ export function codexWriteRecommendedAbilitiesError(value: unknown): string | nu
     return 'level1_recommended_abilities must be a JSON object';
   }
   for (const [key, raw] of Object.entries(value)) {
-    if (!ABILITY_NAMES.includes(key as AbilityName)) {
+    if (!isAbilityName(key)) {
       return `level1_recommended_abilities contains unsupported key: ${key}`;
     }
     if (raw == null) continue;

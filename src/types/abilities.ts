@@ -4,15 +4,7 @@
  * Core ability score types for characters and creatures
  */
 
-/** The six core ability scores */
-export type AbilityName =
-  | 'strength'
-  | 'vitality'
-  | 'agility'
-  | 'acuity'
-  | 'intelligence'
-  | 'charisma';
-
+/** The six core ability scores. This object is the only key literal. */
 export const ABILITIES = {
   strength: 'strength',
   vitality: 'vitality',
@@ -20,7 +12,12 @@ export const ABILITIES = {
   acuity: 'acuity',
   intelligence: 'intelligence',
   charisma: 'charisma',
-};
+} as const;
+export type AbilityName = (typeof ABILITIES)[keyof typeof ABILITIES];
+export const ABILITY_ORDER: readonly AbilityName[] = Object.freeze(Object.values(ABILITIES));
+export function isAbilityName(value: string): value is AbilityName {
+  return (ABILITY_ORDER as readonly string[]).includes(value);
+}
 
 /** Ability scores object */
 export interface Abilities {

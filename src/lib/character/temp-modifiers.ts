@@ -5,7 +5,12 @@
  * Not a GAME_RULES term — see ADR-0006 for cascade + tint contract.
  */
 
-import type { Abilities, AbilityName, DefenseName } from '@/types/abilities';
+import {
+  ABILITY_ORDER,
+  type Abilities,
+  type AbilityName,
+  type DefenseName,
+} from '@/types/abilities';
 import type { CharacterTempModifiers } from '@/types/character';
 
 export type TempModifierScalarKey =
@@ -29,15 +34,6 @@ const SCALAR_KEYS: TempModifierScalarKey[] = [
   'damageReduction',
   'criticalRange',
   'terminal',
-];
-
-const ABILITY_KEYS: AbilityName[] = [
-  'strength',
-  'vitality',
-  'agility',
-  'acuity',
-  'intelligence',
-  'charisma',
 ];
 
 const DEFENSE_KEYS: DefenseName[] = [
@@ -200,7 +196,7 @@ export function sectionTempModifierTint(
   if (section === 'header') {
     for (const key of SCALAR_KEYS) note(getScalarTempModifier(mods, key));
   } else if (section === 'abilities') {
-    for (const key of ABILITY_KEYS) note(getAbilityTempModifier(mods, key));
+    for (const key of ABILITY_ORDER) note(getAbilityTempModifier(mods, key));
     for (const key of DEFENSE_KEYS) note(getDefenseTempModifier(mods, key));
   } else if (mods.skills) {
     for (const delta of Object.values(mods.skills)) {

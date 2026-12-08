@@ -12,6 +12,7 @@ alwaysApply: false
 
 | Need | Import from |
 |------|-------------|
+| Six ability keys, order, display names, abbreviations | Keys and order: ABILITIES / ABILITY_ORDER / isAbilityName in src/types/abilities.ts. Names and abbreviations: ABILITY_DISPLAY_NAMES / ABILITY_ABBR in src/lib/game/constants.ts. Skill dropdowns: ABILITY_OPTIONS / ABILITY_FILTER_OPTIONS in src/lib/constants/skills.ts. Do not declare another six-key array or map. |
 | List rows (expandable) | `@/components/patterns` → GridListRow |
 | List row entity thumb (44px, click preview) | `@/components/patterns` → **ListRowThumbnail**; pass via `GridListRow` **`thumbnail`** prop — resolve with `resolveListRowThumbnail` / `resolveSpeciesListRowThumbnail` from `@/lib/list-row-image.ts` (see `guide/03-entity-card-art.md`) |
 | Click-to-enlarge any inline image | `@/components/patterns` → **ExpandableImage** — species art, portraits, choice cards, list thumbs; see `guide/03-entity-card-art.md` |

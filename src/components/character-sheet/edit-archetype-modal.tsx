@@ -18,7 +18,6 @@ import { resolveArchetypeDisplayName } from '@/lib/game/archetype-display';
 import { formatAbilityLabel } from '@/lib/constants/ability-effect-blurbs';
 import { ARCHETYPE_CATEGORY_INFO } from '@/lib/constants/copy';
 import {
-  ARCHETYPE_ABILITY_OPTIONS,
   PATH_CATEGORY_GROUPS,
   buildPathSwitchResult,
   canSaveForgeAbilities,
@@ -30,7 +29,13 @@ import {
   resolveLeanArchetypeIdForForgeSave,
 } from '@/lib/game/archetype-edit';
 import { isPathCharacter } from '@/components/character-sheet/archetype-path-identity';
-import type { Character, ArchetypeCategory, AbilityName, Archetype } from '@/types';
+import {
+  ABILITY_ORDER,
+  type Character,
+  type ArchetypeCategory,
+  type AbilityName,
+  type Archetype,
+} from '@/types';
 
 const PATH_SWITCH_WARNING =
   'Changing your archetype path updates your identity and abilities. Existing feats, powers, techniques, armaments, and equipment may no longer match the new path. Nothing is removed automatically. Review your sheet afterward.';
@@ -373,7 +378,7 @@ export function EditArchetypeModal({
                   <div>
                     <h4 className="mb-2 text-xs font-medium text-power-fg">Power Ability</h4>
                     <div className="flex flex-wrap gap-2">
-                      {ARCHETYPE_ABILITY_OPTIONS.map((ability) => (
+                      {ABILITY_ORDER.map((ability) => (
                         <AbilityPickButton
                           key={`power-${ability}`}
                           variant="power"
@@ -389,7 +394,7 @@ export function EditArchetypeModal({
                   <div>
                     <h4 className="mb-2 text-xs font-medium text-martial-fg">Martial Ability</h4>
                     <div className="flex flex-wrap gap-2">
-                      {ARCHETYPE_ABILITY_OPTIONS.map((ability) => (
+                      {ABILITY_ORDER.map((ability) => (
                         <AbilityPickButton
                           key={`martial-${ability}`}
                           variant="martial"
@@ -405,7 +410,7 @@ export function EditArchetypeModal({
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  {ARCHETYPE_ABILITY_OPTIONS.map((ability) => (
+                  {ABILITY_ORDER.map((ability) => (
                     <AbilityPickButton
                       key={ability}
                       variant={selectedType === 'power' ? 'power' : 'martial'}

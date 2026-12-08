@@ -10,26 +10,8 @@ import { cn, formatBonus } from '@/lib/utils';
 import { DecrementButton, IncrementButton } from '@/components/patterns/select/value-stepper';
 import { WordHelpTip } from '@/components/patterns/help/info-tippy';
 import { getAbilityHelp } from '../../../../public/tooltip-text';
-import type { Abilities, AbilityName } from '@/types';
-
-export const ABILITY_DISPLAY_ORDER: AbilityName[] = [
-  'strength',
-  'vitality',
-  'agility',
-  'acuity',
-  'intelligence',
-  'charisma',
-];
-
-/** Display names for the six abilities. `shortName` kept on the exported shape for callers that want abbr; the grid always shows `name` (TASK-566). */
-const ABILITY_DISPLAY_INFO: Record<AbilityName, { name: string; shortName: string }> = {
-  strength: { name: 'Strength', shortName: 'STR' },
-  vitality: { name: 'Vitality', shortName: 'VIT' },
-  agility: { name: 'Agility', shortName: 'AGI' },
-  acuity: { name: 'Acuity', shortName: 'ACU' },
-  intelligence: { name: 'Intelligence', shortName: 'INT' },
-  charisma: { name: 'Charisma', shortName: 'CHA' },
-};
+import { ABILITY_ORDER, type Abilities, type AbilityName } from '@/types';
+import { ABILITY_DISPLAY_NAMES } from '@/lib/game/constants';
 
 interface AbilityScoreGridProps {
   abilities: Abilities;
@@ -48,7 +30,7 @@ interface AbilityScoreGridProps {
    * Edit mode ignores compact (steppers need default space).
    */
   density?: 'default' | 'compact' | undefined;
-  /** When set, only render these abilities (order follows ABILITY_DISPLAY_ORDER). */
+  /** When set, only render these abilities (order follows ABILITY_ORDER). */
   onlyAbilities?: AbilityName[] | undefined;
   className?: string | undefined;
 }
@@ -188,8 +170,8 @@ export function AbilityScoreGrid({
   const isCompact = density === 'compact' && !isEdit;
   const hybrid = isHybridPath(powerAbility, martialAbility);
   const abilityOrder = onlyAbilities?.length
-    ? ABILITY_DISPLAY_ORDER.filter((ability) => onlyAbilities.includes(ability))
-    : ABILITY_DISPLAY_ORDER;
+    ? ABILITY_ORDER.filter((ability) => onlyAbilities.includes(ability))
+    : ABILITY_ORDER;
 
   return (
     <div
@@ -206,7 +188,7 @@ export function AbilityScoreGrid({
     >
       {abilityOrder.map((ability) => {
         const value = abilities[ability] ?? 0;
-        const info = ABILITY_DISPLAY_INFO[ability];
+        const name = ABILITY_DISPLAY_NAMES[ability];
         const highlight = getPathAbilityHighlight(
           ability,
           powerAbility,
@@ -234,13 +216,13 @@ export function AbilityScoreGrid({
               {/* Name is WordHelpTip (focusable); score carries ability context — no tile aria-label. */}
               <WordHelpTip
                 content={getAbilityHelp(ability)}
-                label={`About ${info.name}`}
+                label={`About ${name}`}
                 className={cn(
                   'w-full min-w-0 justify-center px-0.5 text-center leading-tight font-semibold tracking-wide text-text-secondary uppercase',
                   isCompact ? 'text-[10px] sm:text-xs' : 'text-sm',
                 )}
               >
-                {info.name}
+                {name}
               </WordHelpTip>
 
               <div className="flex items-center justify-center">
@@ -257,7 +239,7 @@ export function AbilityScoreGrid({
                           'min-w-[2.5rem] text-center text-xl leading-none font-bold tabular-nums',
                           abilityValueClass(value),
                         )}
-                        aria-label={`${info.name} ${formatBonus(value)}`}
+                        aria-label={`${name} ${formatBonus(value)}`}
                       >
                         {formatBonus(value)}
                       </span>
@@ -290,7 +272,7 @@ export function AbilityScoreGrid({
                       isCompact && 'text-lg',
                       abilityValueClass(value),
                     )}
-                    aria-label={`${info.name} ${formatBonus(value)}`}
+                    aria-label={`${name} ${formatBonus(value)}`}
                   >
                     {formatBonus(value)}
                   </span>

@@ -19,7 +19,6 @@ import {
   PointStatus,
   TempModifierToggle,
   ABILITY_INFO,
-  ABILITY_ORDER,
   ABILITY_CONSTRAINTS,
   DefenseStatTile,
   SHEET_ABILITY_MAX,
@@ -36,12 +35,13 @@ import {
   getEffectiveAbilities,
   sectionTempModifierTint,
 } from '@/lib/character/temp-modifiers';
-import type {
-  Abilities,
-  AbilityName,
-  CharacterTempModifiers,
-  DefenseName,
-  DefenseSkills,
+import {
+  ABILITY_ORDER,
+  type Abilities,
+  type AbilityName,
+  type CharacterTempModifiers,
+  type DefenseName,
+  type DefenseSkills,
 } from '@/types';
 import { AbilityStatTile } from './ability-stat-tile';
 import { SheetAllocationResetButton } from './sheet-allocation-reset-button';

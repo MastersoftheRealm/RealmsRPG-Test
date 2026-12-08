@@ -4,26 +4,9 @@
  */
 
 import type { DescriptorChipVariant } from '@/lib/chip/descriptor-chip-variants';
-import type { Abilities, AbilityName, ArchetypeCategory } from '@/types';
+import { ABILITY_ORDER, type Abilities, type AbilityName, type ArchetypeCategory } from '@/types';
+import { ABILITY_ABBR } from '@/lib/game/constants';
 import { cn } from '@/lib/utils';
-
-export const PREVIEW_ABILITY_ORDER: AbilityName[] = [
-  'strength',
-  'vitality',
-  'agility',
-  'acuity',
-  'intelligence',
-  'charisma',
-];
-
-const PREVIEW_ABILITY_ABBR: Record<AbilityName, string> = {
-  strength: 'STR',
-  vitality: 'VIT',
-  agility: 'AGI',
-  acuity: 'ACU',
-  intelligence: 'INT',
-  charisma: 'CHA',
-};
 
 type PreviewAbilityHighlight = 'power' | 'martial' | null;
 
@@ -115,12 +98,12 @@ export function buildPreviewAbilityChips(
 ): PreviewAbilityChip[] {
   const { powAbil, martAbil } = resolvePreviewArchetypeAbilities(archetypeContext ?? {});
 
-  return PREVIEW_ABILITY_ORDER.map((ability) => {
+  return ABILITY_ORDER.map((ability) => {
     const value = Number(abilities?.[ability] ?? 0) || 0;
     const highlight = resolvePreviewAbilityHighlight(ability, powAbil, martAbil);
     return {
       ability,
-      abbr: PREVIEW_ABILITY_ABBR[ability],
+      abbr: ABILITY_ABBR[ability],
       value,
       display: formatPreviewAbilityValue(value),
       highlight,

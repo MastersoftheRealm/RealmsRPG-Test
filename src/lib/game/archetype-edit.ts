@@ -8,15 +8,6 @@ import { applyPathProficiencyForLevel } from '@/lib/game/archetype-display';
 import { resolvePathAbilityLabels } from '@/lib/game/path-ability-labels';
 import type { AbilityName, Archetype, ArchetypeCategory, Character } from '@/types';
 
-export const ARCHETYPE_ABILITY_OPTIONS: AbilityName[] = [
-  'strength',
-  'vitality',
-  'agility',
-  'acuity',
-  'intelligence',
-  'charisma',
-];
-
 export type PathCategoryGroup = 'power' | 'powered-martial' | 'martial';
 
 export const PATH_CATEGORY_GROUPS: PathCategoryGroup[] = ['power', 'powered-martial', 'martial'];

@@ -2,18 +2,8 @@
  * One-click suggested ability arrays for path-guided character creation.
  */
 
-import type { Abilities, AbilityName } from '@/types';
-import { DEFAULT_ABILITIES } from '@/types';
+import { ABILITY_ORDER, DEFAULT_ABILITIES, type Abilities, type AbilityName } from '@/types';
 import { calculateAbilityPoints, calculateAbilityScoreCost } from '@/lib/game/formulas';
-
-const ALL_ABILITIES: AbilityName[] = [
-  'strength',
-  'vitality',
-  'agility',
-  'acuity',
-  'intelligence',
-  'charisma',
-];
 
 /**
  * Builds a suggested point-buy array prioritizing path primary (+2) and secondary (+1).
@@ -43,7 +33,7 @@ export function buildSuggestedAbilityArray(
   let spent = Object.values(next).reduce((s, v) => s + calculateAbilityScoreCost(v || 0), 0);
   while (spent < totalPoints) {
     let progressed = false;
-    for (const ability of [primary, secondary, ...ALL_ABILITIES].filter(Boolean) as AbilityName[]) {
+    for (const ability of [primary, secondary, ...ABILITY_ORDER].filter(Boolean) as AbilityName[]) {
       if (next[ability] >= 3) continue;
       const cost = calculateAbilityScoreCost(next[ability] + 1);
       if (spent + cost > totalPoints) continue;

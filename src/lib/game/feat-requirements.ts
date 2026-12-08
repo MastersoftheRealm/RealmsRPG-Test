@@ -15,7 +15,12 @@
  * in sync — "learn once, use forever".
  */
 
-import type { Abilities, DefenseName } from '@/types/abilities';
+import {
+  isAbilityName,
+  type Abilities,
+  type AbilityName,
+  type DefenseName,
+} from '@/types/abilities';
 import type { DefenseSkills } from '@/types/skills';
 import type { CharacterTempModifiers } from '@/types/character';
 import {
@@ -102,17 +107,8 @@ function normalizeReqKey(input: string): string {
     .replace(/[\s_-]+/g, '');
 }
 
-function isAbilityReqKey(
-  key: string,
-): key is 'strength' | 'vitality' | 'agility' | 'acuity' | 'intelligence' | 'charisma' {
-  return (
-    key === 'strength' ||
-    key === 'vitality' ||
-    key === 'agility' ||
-    key === 'acuity' ||
-    key === 'intelligence' ||
-    key === 'charisma'
-  );
+function isAbilityReqKey(key: string): key is AbilityName {
+  return isAbilityName(key);
 }
 
 type DefenseReqKey =

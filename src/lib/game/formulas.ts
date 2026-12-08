@@ -8,7 +8,7 @@
  * When provided, DB-stored values are used. Otherwise, constants.ts fallbacks apply.
  */
 
-import type { EntityType, Abilities } from '@/types';
+import { isAbilityName, type EntityType, type Abilities } from '@/types';
 import type { ArchetypeCategory, ProficiencyDerivedArchetype } from '@/types';
 import type { CoreRulesMap, ArchetypeConfigRules } from '@/types/core-rules';
 import {
@@ -604,15 +604,6 @@ export function calculateRemainingInnateEnergy(
 // Skill Helpers
 // =============================================================================
 
-const ABILITY_MAP: Record<string, keyof Abilities> = {
-  strength: 'strength',
-  vitality: 'vitality',
-  agility: 'agility',
-  acuity: 'acuity',
-  intelligence: 'intelligence',
-  charisma: 'charisma',
-};
-
 /**
  * Normalize linked abilities to an array of ability keys (keyof Abilities).
  * Exported for UI (e.g. ability selector for multi-ability skills).
@@ -624,9 +615,7 @@ export function getLinkedAbilityKeys(
   const arr = Array.isArray(linkedAbilities)
     ? linkedAbilities
     : linkedAbilities.split(',').map((a) => a.trim());
-  return arr
-    .map((a) => ABILITY_MAP[a.toLowerCase()])
-    .filter((key): key is keyof Abilities => !!key);
+  return arr.map((a) => a.toLowerCase()).filter(isAbilityName);
 }
 
 /**

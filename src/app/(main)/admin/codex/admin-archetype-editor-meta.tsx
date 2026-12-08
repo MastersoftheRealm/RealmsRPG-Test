@@ -3,7 +3,7 @@
 import { Input } from '@/components/ui';
 import { AdminCodexCopySourceBanner } from './admin-codex-copy-source-banner';
 import { AdminCodexSourceField } from './admin-codex-source-field';
-import { ABILITY_OPTIONS } from './admin-archetype-path-form';
+import { ABILITY_ORDER } from '@/types';
 import type { AdminArchetypeEditorProps } from './admin-archetype-editor-config';
 
 type AdminArchetypeEditorMetaProps = Pick<
@@ -60,7 +60,7 @@ export function AdminArchetypeEditorMeta({
             aria-label="Primary archetype ability"
           >
             <option value="">Not set</option>
-            {ABILITY_OPTIONS.map((ability) => (
+            {ABILITY_ORDER.map((ability) => (
               <option key={ability} value={ability}>
                 {ability.charAt(0).toUpperCase() + ability.slice(1)}
               </option>
@@ -78,7 +78,7 @@ export function AdminArchetypeEditorMeta({
             aria-label="Secondary archetype ability"
           >
             <option value="">Not set</option>
-            {ABILITY_OPTIONS.map((ability) => (
+            {ABILITY_ORDER.map((ability) => (
               <option key={ability} value={ability}>
                 {ability.charAt(0).toUpperCase() + ability.slice(1)}
               </option>

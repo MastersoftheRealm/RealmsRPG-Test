@@ -45,6 +45,7 @@ import {
   getTotalSkillPoints,
   resolveSkillAllocationRules,
 } from './skill-allocation';
+import { ABILITY_ORDER } from '@/types';
 import type { DefenseSkills } from '@/types/skills';
 import { DEFAULT_DEFENSE_SKILLS } from '@/types/skills';
 
@@ -105,15 +106,6 @@ export const FEAT_CATALOG_PATCH_TRIGGER_KEYS = [
 ] as const;
 
 const FEAT_CATALOG_PATCH_KEYS = new Set<string>(FEAT_CATALOG_PATCH_TRIGGER_KEYS);
-
-const ABILITY_KEYS = [
-  'strength',
-  'vitality',
-  'agility',
-  'acuity',
-  'intelligence',
-  'charisma',
-] as const;
 
 const DEFENSE_KEYS = [
   'might',
@@ -216,7 +208,7 @@ function archetypeChoicesFromCandidate(
 }
 
 function abilityPointsSpent(abilities: Record<string, unknown>, rules?: Rules): number {
-  return ABILITY_KEYS.reduce((sum, key) => {
+  return ABILITY_ORDER.reduce((sum, key) => {
     const score = toFiniteNumber(abilities[key]) ?? 0;
     return sum + calculateAbilityScoreCost(score, rules);
   }, 0);
@@ -545,7 +537,7 @@ export function findCharacterLegalityViolations(
     addAbilityOverBudget(level, warnings, spent, budget);
 
     const floor = budgetRules?.ABILITY_RULES?.min ?? ABILITY_LIMITS.MIN;
-    const belowFloor = ABILITY_KEYS.filter((key) => (toFiniteNumber(abilities[key]) ?? 0) < floor);
+    const belowFloor = ABILITY_ORDER.filter((key) => (toFiniteNumber(abilities[key]) ?? 0) < floor);
     if (belowFloor.length > 0) {
       warnings.push({
         code: 'ability_below_floor',

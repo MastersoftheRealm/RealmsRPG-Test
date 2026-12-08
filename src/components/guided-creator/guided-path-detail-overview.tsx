@@ -6,19 +6,14 @@
 
 import { useMemo } from 'react';
 import { DescriptorChip } from '@/components/ui';
-import {
-  AbilityScoreGrid,
-  ABILITY_DISPLAY_ORDER,
-  InfoTippy,
-  SummaryChipList,
-} from '@/components/patterns';
+import { AbilityScoreGrid, InfoTippy, SummaryChipList } from '@/components/patterns';
 import { useCodexSkills, useGameRules } from '@/hooks';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import { speciesSkillToSummaryChipItem } from '@/lib/chip/species-skill-chips';
 import { buildPathAbilityChipLabels } from '@/lib/guided-creator/path-ability-labels';
 import { getArmamentMax } from '@/lib/game/formulas';
 import { cn } from '@/lib/utils';
-import { DEFAULT_ABILITIES, type Abilities } from '@/types';
+import { ABILITY_ORDER, DEFAULT_ABILITIES, type Abilities } from '@/types';
 import type { Archetype, ArchetypePathData } from '@/types/archetype';
 import { armamentProficiencyHelp, guidedArchetypeAbilityHelp } from '../../../public/tooltip-text';
 import { GUIDED_CHOICE_STYLES, GUIDED_OVERVIEW_STYLES as o } from './guided-choice-styles';
@@ -42,7 +37,7 @@ export function GuidedPathDetailOverview({ path, pathData }: GuidedPathDetailOve
   const recommendedAbilitiesGrid = useMemo(() => {
     const raw = level1?.recommended_abilities;
     if (!raw) return null;
-    const onlyAbilities = ABILITY_DISPLAY_ORDER.filter((ability) => raw[ability] != null);
+    const onlyAbilities = ABILITY_ORDER.filter((ability) => raw[ability] != null);
     if (onlyAbilities.length === 0) return null;
     const abilities: Abilities = { ...DEFAULT_ABILITIES };
     for (const ability of onlyAbilities) {

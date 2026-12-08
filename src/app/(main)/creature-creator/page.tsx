@@ -27,16 +27,9 @@ import { Alert, LoadingState } from '@/components/ui';
 import { Skull } from 'lucide-react';
 import { RollLog, RollProvider } from '@/components/rolls';
 import { formatListCellLabel } from '@/lib/utils';
-
-const CREATURE_ABILITY_ABBRS = {
-  strength: 'STR',
-  vitality: 'VIT',
-  agility: 'AGI',
-  acuity: 'ACU',
-  intelligence: 'INT',
-  charisma: 'CHA',
-} as const;
 import { formatCreatureLevel } from '@/lib/game';
+import { ABILITY_ABBR } from '@/lib/game/constants';
+import { ABILITY_ORDER } from '@/types';
 import {
   creatorPublishSaveAsCopyActions,
   creatorToolbarSaveAsCopyHandler,
@@ -304,10 +297,8 @@ function CreatureCreatorContent() {
               color: 'bg-surface-alt border border-border-light',
             },
           ]}
-          abilitiesChips={(
-            ['strength', 'vitality', 'agility', 'acuity', 'intelligence', 'charisma'] as const
-          ).map((k) => ({
-            abbr: CREATURE_ABILITY_ABBRS[k],
+          abilitiesChips={ABILITY_ORDER.map((k) => ({
+            abbr: ABILITY_ABBR[k],
             value: creature.abilities[k],
           }))}
           statRows={[

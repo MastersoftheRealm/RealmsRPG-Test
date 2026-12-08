@@ -9,6 +9,7 @@ import {
   type PartTpVariant,
 } from '@/lib/calculators/part-training-points';
 import { DEFENSE_DISPLAY_NAMES } from '@/lib/game/constants';
+import type { AbilityName } from '@/types';
 import type { CreatureAbilities, CreatureDefenses } from './creature-stat-block-types';
 import type { CodexPowerPart, CodexTechniquePart } from '@/types/codex';
 
@@ -21,25 +22,8 @@ export function isListedSavedCreatureSkill(skill: { proficient?: boolean | undef
   return skill.proficient !== false;
 }
 
-export const REALMS_ABILITY_ORDER = [
-  'strength',
-  'vitality',
-  'agility',
-  'acuity',
-  'intelligence',
-  'charisma',
-] as const;
-export const REALMS_ABILITY_ABBR: Record<(typeof REALMS_ABILITY_ORDER)[number], string> = {
-  strength: 'STR',
-  vitality: 'VIT',
-  agility: 'AGI',
-  acuity: 'ACU',
-  intelligence: 'INT',
-  charisma: 'CHA',
-};
-
 export const DEFENSES_BY_ABILITY: Array<{
-  ability: (typeof REALMS_ABILITY_ORDER)[number];
+  ability: AbilityName;
   defenseKey: keyof CreatureDefenses;
   abbr: string;
   label: string;
@@ -79,10 +63,7 @@ export function formatArchetype(power = 0, martial = 0): string {
   return 'None';
 }
 
-export function getAbilityValue(
-  abilities: CreatureAbilities,
-  key: (typeof REALMS_ABILITY_ORDER)[number],
-): number {
+export function getAbilityValue(abilities: CreatureAbilities, key: AbilityName): number {
   const direct = abilities[key];
   if (typeof direct === 'number') return direct;
   const legacy = Object.entries(LEGACY_ABILITY_MAP).find(([, mapped]) => mapped === key)?.[0];

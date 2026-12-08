@@ -1,15 +1,11 @@
-import { ABILITY_LIMITS, DEFENSE_DISPLAY_NAMES } from '@/lib/game/constants';
+import {
+  ABILITY_ABBR,
+  ABILITY_DISPLAY_NAMES,
+  ABILITY_LIMITS,
+  DEFENSE_DISPLAY_NAMES,
+} from '@/lib/game/constants';
 import { cn } from '@/lib/utils';
 import type { Abilities, AbilityName, DefenseSkills } from '@/types';
-
-export const ABILITY_ORDER: AbilityName[] = [
-  'strength',
-  'vitality',
-  'agility',
-  'acuity',
-  'intelligence',
-  'charisma',
-];
 
 /** Sheet tip touch: hug on fine pointer; Standard min-h (no min-w) on coarse — ADR-0023. */
 const SHEET_TIP_TOUCH_CLASS =
@@ -44,12 +40,36 @@ export const ABILITY_INFO: Record<
   AbilityName,
   { name: string; shortName: string; defenseKey: keyof DefenseSkills }
 > = {
-  strength: { name: 'Strength', shortName: 'STR', defenseKey: 'might' },
-  vitality: { name: 'Vitality', shortName: 'VIT', defenseKey: 'fortitude' },
-  agility: { name: 'Agility', shortName: 'AGI', defenseKey: 'reflex' },
-  acuity: { name: 'Acuity', shortName: 'ACU', defenseKey: 'discernment' },
-  intelligence: { name: 'Intelligence', shortName: 'INT', defenseKey: 'mentalFortitude' },
-  charisma: { name: 'Charisma', shortName: 'CHA', defenseKey: 'resolve' },
+  strength: {
+    name: ABILITY_DISPLAY_NAMES.strength,
+    shortName: ABILITY_ABBR.strength,
+    defenseKey: 'might',
+  },
+  vitality: {
+    name: ABILITY_DISPLAY_NAMES.vitality,
+    shortName: ABILITY_ABBR.vitality,
+    defenseKey: 'fortitude',
+  },
+  agility: {
+    name: ABILITY_DISPLAY_NAMES.agility,
+    shortName: ABILITY_ABBR.agility,
+    defenseKey: 'reflex',
+  },
+  acuity: {
+    name: ABILITY_DISPLAY_NAMES.acuity,
+    shortName: ABILITY_ABBR.acuity,
+    defenseKey: 'discernment',
+  },
+  intelligence: {
+    name: ABILITY_DISPLAY_NAMES.intelligence,
+    shortName: ABILITY_ABBR.intelligence,
+    defenseKey: 'mentalFortitude',
+  },
+  charisma: {
+    name: ABILITY_DISPLAY_NAMES.charisma,
+    shortName: ABILITY_ABBR.charisma,
+    defenseKey: 'resolve',
+  },
 };
 
 export const DEFENSE_INFO: Record<keyof DefenseSkills, { name: string; shortName: string }> = {

@@ -50,13 +50,12 @@ import { AddSkillModal } from '../select/add-skill-modal';
 import { AddSubSkillModal } from '../select/add-sub-skill-modal';
 import {
   DefenseStatTile,
-  ABILITY_ORDER,
   ABILITY_INFO,
   ABILITY_CONSTRAINTS,
   SHEET_STAT_GRID_CLASS,
 } from '../stat-tiles';
 import { Button, Spinner, Alert, Card, PageHeader, TableScroll } from '@/components/ui';
-import type { Abilities, DefenseSkills } from '@/types';
+import { ABILITY_ORDER, type Abilities, type DefenseSkills } from '@/types';
 import { CREATURE_SUB_SKILL_HIGHEST_ABILITY_LABEL } from '@/app/(main)/creature-creator/creature-sub-skill-highest-ability-label';
 
 export interface DefenseBonusesCardProps {

@@ -6,7 +6,7 @@
 
 // Abilities
 export type { AbilityName, Abilities, DefenseName, DefenseBonuses } from './abilities';
-export { DEFAULT_ABILITIES } from './abilities';
+export { DEFAULT_ABILITIES, ABILITY_ORDER, isAbilityName } from './abilities';
 
 // Archetype
 export type {

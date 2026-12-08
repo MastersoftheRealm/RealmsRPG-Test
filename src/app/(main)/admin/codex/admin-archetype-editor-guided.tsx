@@ -2,11 +2,8 @@
 
 import { ValueStepper, ChipSelect } from '@/components/patterns';
 import type { Level1ArmorStep } from '@/lib/game/archetype-path';
-import {
-  ABILITY_OPTIONS,
-  RECOMMENDED_ABILITY_MAX,
-  labelForAbility,
-} from './admin-archetype-path-form';
+import { ABILITY_ORDER } from '@/types';
+import { RECOMMENDED_ABILITY_MAX, labelForAbility } from './admin-archetype-path-form';
 import { PathQuantityRow } from './admin-archetype-path-rows';
 import type { AdminArchetypeEditorProps } from './admin-archetype-editor-config';
 
@@ -119,7 +116,7 @@ export function AdminArchetypeEditorGuided({
           0 to skip the recommendation.
         </p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {ABILITY_OPTIONS.map((ability) => {
+          {ABILITY_ORDER.map((ability) => {
             const value = form.guidedRecommendedAbilities[ability] ?? 0;
             const abilityLabel = labelForAbility(ability);
             return (

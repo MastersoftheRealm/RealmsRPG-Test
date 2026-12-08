@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { ABILITY_ORDER } from '@/types';
 import {
   buildPreviewAbilityChips,
   formatPreviewAbilityValue,
-  PREVIEW_ABILITY_ORDER,
   resolvePreviewArchetypeAbilities,
   shouldShowPreviewAbilityChips,
 } from './preview-ability-summary';
@@ -23,7 +23,7 @@ describe('preview-ability-summary (TASK-686, TASK-694)', () => {
       intelligence: 0,
       charisma: 0,
     });
-    expect(chips.map((c) => c.ability)).toEqual(PREVIEW_ABILITY_ORDER);
+    expect(chips.map((c) => c.ability)).toEqual([...ABILITY_ORDER]);
     expect(chips).toHaveLength(6);
     expect(chips.find((c) => c.ability === 'strength')?.display).toBe('+2');
     expect(chips.find((c) => c.ability === 'vitality')?.display).toBe('0');

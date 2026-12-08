@@ -26,7 +26,8 @@ import {
   AbilityScoreGrid,
   WordHelpTip,
 } from '@/components/patterns';
-import type { AbilityName, Abilities } from '@/types';
+import { ABILITY_ORDER, type AbilityName, type Abilities } from '@/types';
+import { ABILITY_ABBR, ABILITY_DISPLAY_NAMES } from '@/lib/game/constants';
 import { calculateAbilityScoreCost, getAbilityIncreaseCost } from '@/lib/game/formulas';
 import { getAbilityHelp } from '../../../public/tooltip-text';
 
@@ -71,33 +72,6 @@ export function abilityNextCostVisible(
 ): boolean {
   return increaseCost > 1 && value < maxAbility;
 }
-
-const ABILITY_ORDER: AbilityName[] = [
-  'strength',
-  'vitality',
-  'agility',
-  'acuity',
-  'intelligence',
-  'charisma',
-];
-
-const ABILITY_INFO: Record<AbilityName, { name: string; shortName: string; description: string }> =
-  {
-    strength: {
-      name: 'Strength',
-      shortName: 'STR',
-      description: 'Physical power and melee damage',
-    },
-    vitality: { name: 'Vitality', shortName: 'VIT', description: 'Health and endurance' },
-    agility: { name: 'Agility', shortName: 'AGI', description: 'Speed, reflexes, and finesse' },
-    acuity: { name: 'Acuity', shortName: 'ACU', description: 'Perception and ranged accuracy' },
-    intelligence: {
-      name: 'Intelligence',
-      shortName: 'INT',
-      description: 'Knowledge and mental power',
-    },
-    charisma: { name: 'Charisma', shortName: 'CHA', description: 'Social influence and presence' },
-  };
 
 export function AbilityScoreEditor({
   abilities,
@@ -179,7 +153,8 @@ export function AbilityScoreEditor({
         <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {ABILITY_ORDER.map((ability) => {
             const value = abilities[ability] || 0;
-            const info = ABILITY_INFO[ability];
+            const name = ABILITY_DISPLAY_NAMES[ability];
+            const shortName = ABILITY_ABBR[ability];
             const isPowerAbility = powerAbility === ability;
             const isMartialAbility = martialAbility === ability;
             const isLegacyHighlight =
@@ -214,10 +189,10 @@ export function AbilityScoreEditor({
                   <div className="mb-2 text-center">
                     <WordHelpTip
                       content={getAbilityHelp(ability)}
-                      label={`About ${info.name}`}
+                      label={`About ${name}`}
                       className="text-sm font-bold text-text-primary capitalize"
                     >
-                      {compact ? info.shortName : info.name}
+                      {compact ? shortName : name}
                     </WordHelpTip>
                   </div>
 
@@ -227,7 +202,7 @@ export function AbilityScoreEditor({
                         onClick={() => onAbilityChange(ability, value - 1)}
                         disabled={!canDec}
                         size={compact ? 'sm' : 'md'}
-                        title={`Decrease ${info.name} ability score`}
+                        title={`Decrease ${name} ability score`}
                       />
                     )}
 
@@ -252,8 +227,8 @@ export function AbilityScoreEditor({
                         size={compact ? 'sm' : 'md'}
                         title={
                           abilityNextCostVisible(increaseCost, value, maxAbility)
-                            ? `Increase ${info.name} ability score (cost: ${increaseCost} points)`
-                            : `Increase ${info.name} ability score`
+                            ? `Increase ${name} ability score (cost: ${increaseCost} points)`
+                            : `Increase ${name} ability score`
                         }
                       />
                     )}
@@ -272,12 +247,6 @@ export function AbilityScoreEditor({
                     </p>
                   )}
                 </div>
-
-                {!compact && (
-                  <p className="mt-1.5 line-clamp-2 min-h-[2.5rem] px-1 text-center text-xs text-text-muted">
-                    {info.description}
-                  </p>
-                )}
               </div>
             );
           })}

@@ -21,7 +21,7 @@ import {
   SkillRow,
   TempModifierToggle,
 } from '@/components/patterns';
-import { ABILITY_ABBR } from '@/lib/constants/skills';
+import { ABILITY_ABBR } from '@/lib/game/constants';
 import { Button, Card } from '@/components/ui';
 import {
   calculateSkillBonusWithProficiency,
@@ -49,7 +49,7 @@ import {
   type SheetDisplaySkill,
 } from '@/lib/character/sheet-skills-display';
 import { useCodexSkills, useGameRules } from '@/hooks';
-import type { Abilities, CharacterTempModifiers } from '@/types';
+import type { Abilities, AbilityName, CharacterTempModifiers } from '@/types';
 import { skillsHeaderPinOffset } from './skills-header-pin';
 import { SheetAllocationResetButton } from './sheet-allocation-reset-button';
 
@@ -602,7 +602,9 @@ export function SkillsSection({
                   rollContext?.rollSkill?.(
                     skill.name,
                     bonus,
-                    skill.ability ? ABILITY_ABBR[skill.ability.toLowerCase()] : undefined,
+                    skill.ability
+                      ? ABILITY_ABBR[skill.ability.toLowerCase() as AbilityName]
+                      : undefined,
                   )
                 }
                 isSpeciesSkill={isFromSpecies}
