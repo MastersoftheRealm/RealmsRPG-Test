@@ -15,7 +15,7 @@ import {
   EquipmentListSection,
   type SortState,
 } from '@/components/patterns';
-import { armamentProficiencyHelp } from '../../../public/tooltip-text';
+import { armamentProficiencyHelp } from '@/lib/tooltips/tooltip-text';
 import { calculateArmamentProficiency } from '@/lib/game/formulas';
 import { formatGroupedInteger } from '@/lib/utils/number';
 import { currencyDraftOnBlur, currencyDraftOnEnter } from './currency-field-commit';

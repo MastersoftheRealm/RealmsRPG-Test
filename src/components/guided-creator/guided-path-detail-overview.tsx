@@ -15,7 +15,7 @@ import { getArmamentMax } from '@/lib/game/formulas';
 import { cn } from '@/lib/utils';
 import { ABILITY_ORDER, DEFAULT_ABILITIES, type Abilities } from '@/types';
 import type { Archetype, ArchetypePathData } from '@/types/archetype';
-import { armamentProficiencyHelp, guidedArchetypeAbilityHelp } from '../../../public/tooltip-text';
+import { armamentProficiencyHelp, guidedArchetypeAbilityHelp } from '@/lib/tooltips/tooltip-text';
 import { GUIDED_CHOICE_STYLES, GUIDED_OVERVIEW_STYLES as o } from './guided-choice-styles';
 import { GuidedOverviewSection } from './guided-overview-section';
 

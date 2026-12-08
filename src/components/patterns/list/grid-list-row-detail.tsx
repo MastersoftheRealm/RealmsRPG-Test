@@ -12,7 +12,7 @@ import {
   propertiesProficienciesItemHelp,
   propertiesProficienciesShieldHelp,
   propertiesProficienciesWeaponHelp,
-} from '../../../../public/tooltip-text';
+} from '@/lib/tooltips/tooltip-text';
 import { InfoTippy } from '../help/info-tippy';
 
 export function partsPropertiesHelpContent(key: PartsPropertiesHelpKey): ReactNode {

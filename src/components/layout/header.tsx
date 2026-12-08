@@ -24,7 +24,7 @@ import type { AuthUser } from '@/types/auth';
 import { ThemeToggle } from '@/components/patterns/chrome/theme-toggle';
 import { InfoTippy } from '@/components/patterns/help/info-tippy';
 import { IconButton } from '@/components/ui';
-import { navbarCodex, navbarLibrary } from '../../../public/tooltip-text';
+import { navbarCodex, navbarLibrary } from '@/lib/tooltips/tooltip-text';
 import { NAV_COPY, type NavLink } from '@/lib/constants/site-copy';
 import { LOGIN_REDIRECT_SESSION_KEY } from '@/lib/auth/auth-page-client';
 
