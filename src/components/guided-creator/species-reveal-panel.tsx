@@ -32,17 +32,17 @@ import {
 import { resolveChoiceCardImage } from './guided-choice-image';
 import { usePlaceholderTheme } from '@/hooks/use-placeholder-theme';
 import { getTraitRestrictionNotice } from '@/lib/codex/feat-restriction-notice';
+import { getSpeciesSizeOptions } from '@/lib/ancestry/species-size-options';
 import { GuidedChoiceCard } from './guided-choice-card';
 import { GuidedTraitOptionList } from './guided-trait-option-list';
 import { GuidedTraitRestrictionNotice } from './guided-restriction-notice';
 import { GuidedOverviewSection } from './guided-overview-section';
 import { GuidedSectionTitle } from './guided-section-title';
 import { titleCase } from './guided-text';
-import { getSpeciesSizeOptions } from './guided-species-utils';
 
 const copy = GUIDED_CREATOR_COPY.steps.ancestry.speciesOverview;
 
-export interface SpeciesRevealPanelProps {
+interface SpeciesRevealPanelProps {
   species: Species;
   allTraits: Trait[];
   className?: string | undefined;

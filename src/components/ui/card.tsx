@@ -24,7 +24,7 @@ export const cardVariants = cva('rounded-xl bg-surface text-text-primary', {
   },
 });
 
-export interface CardProps
+interface CardProps
   extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof cardVariants> {}
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(

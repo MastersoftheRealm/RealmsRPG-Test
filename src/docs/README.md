@@ -20,10 +20,10 @@ Then, as needed:
 | Topic | Doc |
 |-------|-----|
 | Component locations, patterns | [`ai/AGENT_GUIDE.md`](./ai/AGENT_GUIDE.md) |
-| Does this feature exist? | [`ai/FEATURE_INDEX.md`](./ai/FEATURE_INDEX.md) |
+| Shared barrel export names | [`ai/FEATURE_INDEX_BARRELS.generated.md`](./ai/FEATURE_INDEX_BARRELS.generated.md). Not an existence map. Existence stays the root [`AGENTS.md`](../../AGENTS.md) sources row. |
 | Work queue & task history | **ClickUp** (repo task-queue archives removed; see git history) |
 | DB tables / columns | [`SUPABASE_SCHEMA.md`](./SUPABASE_SCHEMA.md) |
-| Game rules, formulas, caps | [`GAME_RULES.md`](./GAME_RULES.md) |
+| Game rules, formulas, caps | [`GAME_RULES.md`](./GAME_RULES.md) for terms. Live values and which source wins: root [`AGENTS.md`](../../AGENTS.md) |
 | Data flow, enrichment | [`ARCHITECTURE.md`](./ARCHITECTURE.md) |
 | Codex/library caching | [`DATA_HANDLING.md`](./DATA_HANDLING.md) |
 | Design tokens, components | [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) |

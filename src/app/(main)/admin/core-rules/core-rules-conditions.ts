@@ -29,7 +29,7 @@ export type ConditionEditorRow = {
   leveled: boolean;
 };
 
-export type ConditionsEditorShape = 'lists' | 'flat';
+type ConditionsEditorShape = 'lists' | 'flat';
 
 export type ConditionsEditorModel = {
   shape: ConditionsEditorShape;

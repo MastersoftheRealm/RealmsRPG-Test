@@ -14,8 +14,6 @@ import {
   type PowerCalcSectionId,
 } from './power-mechanic-constants';
 import {
-  energyFloorApplies,
-  formatEnergyStat,
   formatPowerRangeFromSteps,
   type PowerEnergyAnalysis,
   type PowerEnergyLine,
@@ -213,7 +211,6 @@ function buildTotalsGroup(analysis: PowerEnergyAnalysis): PowerAdvancedCalcGroup
     hasDurationParts,
     energyRaw,
     totalEnergy,
-    hasPositiveEnergy,
     lines,
   } = analysis;
 
@@ -266,10 +263,8 @@ function buildTotalsGroup(analysis: PowerEnergyAnalysis): PowerAdvancedCalcGroup
     });
   }
 
-  const publishesEnergy = energyFloorApplies(hasPositiveEnergy, energyRaw);
-  const needsRoundUp =
-    publishesEnergy && totalEnergy > 0 && !nearlyEqual(energyRaw, totalEnergy) && energyRaw > 0;
-  const clampedToMinimum = publishesEnergy && energyRaw < 1;
+  const needsRoundUp = totalEnergy > 0 && !nearlyEqual(energyRaw, totalEnergy) && energyRaw > 0;
+  const clampedToMinimum = energyRaw < 1;
 
   if (clampedToMinimum) {
     rows.push({ label: 'Combined Energy', value: formatEnergyNumber(energyRaw) });
@@ -284,7 +279,7 @@ function buildTotalsGroup(analysis: PowerEnergyAnalysis): PowerAdvancedCalcGroup
 
   rows.push({
     label: 'Energy Cost',
-    value: publishesEnergy ? formatEnergyNumber(totalEnergy) : String(formatEnergyStat(0)),
+    value: formatEnergyNumber(totalEnergy),
   });
 
   return { title: 'Combined Energy', rows };

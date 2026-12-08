@@ -13,7 +13,7 @@ import type { Campaign } from '@/types/campaign';
 import type { NewCombatantForm } from './combat-encounter-helpers';
 import { EncounterCampaignRosterSection } from '../EncounterCampaignRosterSection';
 
-export interface CombatAddSidebarProps {
+interface CombatAddSidebarProps {
   encounter: Encounter;
   setEncounter: React.Dispatch<React.SetStateAction<Encounter | null>>;
   campaignsFull: Campaign[];

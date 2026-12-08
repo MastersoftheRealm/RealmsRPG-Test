@@ -8,7 +8,7 @@ import { Button, Card } from '@/components/ui';
 import type { Encounter } from '@/types/encounter';
 import { encounterAfterAutoSortToggle } from './combat-encounter-helpers';
 
-export interface CombatRoundControlsProps {
+interface CombatRoundControlsProps {
   encounter: Encounter;
   setEncounter: React.Dispatch<React.SetStateAction<Encounter | null>>;
   onStartCombat: () => void;

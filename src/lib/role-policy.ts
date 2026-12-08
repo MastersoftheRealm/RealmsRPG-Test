@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/server';
 import type { Json, Tables, TypedSupabaseClient } from '@/lib/supabase/database';
 import { ROLE_LIMITS, type RoleLimits, type UserRole } from './role-limits';
 
-export interface RolePolicy extends RoleLimits {
+interface RolePolicy extends RoleLimits {
   role: UserRole;
   permissions: Record<string, unknown>;
 }

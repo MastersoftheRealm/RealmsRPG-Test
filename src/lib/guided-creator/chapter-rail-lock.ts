@@ -9,7 +9,7 @@ import {
 } from '@/lib/guided-creator/substep-satisfaction';
 import type { GuidedDraft, GuidedSubStep } from '@/stores/guided-creator-store';
 
-export type GuidedChapterRailRef = {
+type GuidedChapterRailRef = {
   title: string;
   subSteps: readonly GuidedSubStep[];
 };

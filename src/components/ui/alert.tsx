@@ -31,7 +31,7 @@ const alertIcons = {
   danger: XCircle,
 };
 
-export interface AlertProps
+interface AlertProps
   extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof alertVariants> {
   title?: string | undefined;
   onDismiss?: (() => void) | undefined;

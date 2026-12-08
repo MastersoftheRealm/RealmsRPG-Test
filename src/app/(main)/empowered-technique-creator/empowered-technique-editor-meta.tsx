@@ -9,7 +9,7 @@ import {
 } from '@/components/creator/creator-text-fields';
 import type { EmpoweredTechniqueCreatorEditorProps } from './empowered-technique-editor-config';
 
-export type EmpoweredTechniqueEditorMetaProps = Pick<
+type EmpoweredTechniqueEditorMetaProps = Pick<
   EmpoweredTechniqueCreatorEditorProps,
   | 'isAdmin'
   | 'name'

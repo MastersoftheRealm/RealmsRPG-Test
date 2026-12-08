@@ -10,7 +10,7 @@ import type { Species, Trait } from '@/hooks';
 import type { NamedIdOption } from '@/lib/ancestry/ancestry-selection';
 import { AlertTriangle, Sparkles, Star, Heart } from 'lucide-react';
 
-export interface EditSpeciesAncestryStepProps {
+interface EditSpeciesAncestryStepProps {
   draftAncestry: CharacterAncestry;
   isMixed: boolean;
   allTraits: Trait[] | undefined;

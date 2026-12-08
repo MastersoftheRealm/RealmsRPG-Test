@@ -22,7 +22,7 @@ import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
 
 export type PowersTechniquesKind = 'powers' | 'techniques';
 
-export interface PowerTechniqueCardFacts {
+interface PowerTechniqueCardFacts {
   name: string;
   description?: string | undefined;
   /** Title-adjacent budget descriptors (Training Points only). */

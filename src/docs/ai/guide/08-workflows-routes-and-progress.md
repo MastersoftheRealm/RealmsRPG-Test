@@ -23,7 +23,7 @@ The record is the ClickUp task and the PR. Status moves are in root `AGENTS.md`.
 | Open work | **ClickUp** (root `AGENTS.md`) |
 | Done / changelog (history) | ClickUp comments and git history |
 | Raw feedback (history) | ClickUp comments / Drive |
-| Game rules | `src/docs/GAME_RULES.md` — terminology, formulas, display conventions |
+| Game rules | `AGENTS.md` (Sources of truth) |
 | Codebase audits (history) | git history (repo audit snapshots removed) |
 | **Performance & edge usage** | `src/docs/PERFORMANCE_AND_EDGE.md` — Vercel CDN/edge requests, proxy matcher, cache headers, prefetch, polling; checklist for new public APIs and hooks. Web Analytics ops: `DEPLOYMENT_AND_SECRETS_SUPABASE.md` Step 3b. |
 | **Responsive UX** | `src/docs/MOBILE_UX.md` (ADR-0023) — six-width contracts, tiered touch targets, full-screen modals, dense-layout strategy. When adding a new page or modal, follow MOBILE_UX.md and the Agent checklist there. |
@@ -37,10 +37,10 @@ The record is the ClickUp task and the PR. Status moves are in root `AGENTS.md`.
 
 ## Creating New Tasks
 
-File new tasks in **ClickUp** via Clickup Manager (or directly on Kadin's orders). Do not recreate repo task-queue markdown files.
-Create tasks when: audits reveal issues; implementation uncovers follow-up work; complex work needs phase breakdown.
-Set `priority`, `status: not-started`, `related_files`, and clear `acceptance_criteria`.
+File new tasks in the ClickUp list **AI Dev Pipeline**. Statuses and what Reported must contain: root `AGENTS.md`. Do not recreate repo task-queue markdown files.
+Create tasks when: audits reveal issues; implementation uncovers follow-up work; complex work needs a breakdown.
+Set priority and a clear done-when when the task reaches Plan. A new report starts at Reported.
 
 ## Scripts
 
-- `npm run tasks:validate` — Doc/path checks (`tasks:validate-docs`, index, shared/ui allowlist)
+- `npm run tasks:validate` — runs doc links, the barrel --check and the shared/ui allowlist. Barrel names use `tasks:generate-index`.

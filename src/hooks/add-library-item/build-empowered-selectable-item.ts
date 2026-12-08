@@ -4,7 +4,10 @@ import type { UserTechnique } from '../use-user-library';
 import { formatPowerDamage, formatPowerRangeFromSteps } from '@/lib/calculators/power-calc';
 import { buildGlrFactDetailSections } from '@/lib/chip/list-row-metadata';
 import { resolveSurfaceLayout } from '@/lib/glr';
-import { empoweredTechniquePartsSection } from '@/lib/library/empowered-technique-display';
+import {
+  deriveEmpoweredTechniqueDisplay,
+  empoweredTechniquePartsSection,
+} from '@/lib/library/empowered-technique-display';
 import { formatDurationDisplay, formatSavedActionTypeForDisplay } from '@/lib/utils';
 import { resolveListRowThumbnail } from '@/lib/list-row-image';
 
@@ -19,7 +22,11 @@ export function buildEmpoweredPowerSelectableItem(
 ): SelectableItem {
   const raw = item as unknown as Record<string, unknown>;
   const powerData = (raw.power as Record<string, unknown> | undefined) ?? {};
-  const totals = (raw.totals as Record<string, unknown> | undefined) ?? {};
+  const display = deriveEmpoweredTechniqueDisplay(
+    item,
+    codex?.powerPartsDb ?? [],
+    codex?.techniquePartsDb ?? [],
+  );
   const actionType = String(raw.actionType ?? '');
   const isReaction = raw.isReaction === true;
   const action = formatSavedActionTypeForDisplay(actionType, isReaction);
@@ -34,12 +41,8 @@ export function buildEmpoweredPowerSelectableItem(
     : [];
   const damageValue = formatPowerDamage(damageRows) || '-';
 
-  const energyRaw = totals.energy ?? powerData.energy ?? raw.energy;
-  const energyValue =
-    typeof energyRaw === 'number' || (typeof energyRaw === 'string' && energyRaw.trim())
-      ? String(energyRaw)
-      : '-';
-  const durationValue = formatDurationDisplay(powerData.duration ?? raw.duration);
+  const energyValue = String(display.energy);
+  const durationValue = formatDurationDisplay(display.savedDuration);
 
   const rangeSteps = (powerData.range as { steps?: number | undefined } | undefined)?.steps;
   const rangeStr =
@@ -55,7 +58,7 @@ export function buildEmpoweredPowerSelectableItem(
     entityType: 'power',
     facts: {
       range: rangeStr,
-      trainingPoints: Number(totals.trainingPoints ?? 0) || undefined,
+      trainingPoints: display.tp,
     },
     extraSections: partsSection ? [partsSection] : undefined,
   });

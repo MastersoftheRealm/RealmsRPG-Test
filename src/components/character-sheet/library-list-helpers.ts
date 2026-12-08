@@ -85,7 +85,7 @@ type ArmorScalarFields = Item & {
   critRange?: number | undefined;
 };
 
-export interface ArmorItemCombatStats {
+interface ArmorItemCombatStats {
   damageReduction: number;
   criticalRangeIncrease: number;
 }
@@ -143,7 +143,7 @@ export function buildPlayArmorRowColumns(
   ];
 }
 
-export interface EquippedArmorQuickRef {
+interface EquippedArmorQuickRef {
   damageReduction: number;
   /** Stacked Critical Range +1 from equipped armor (0 when armor does not modify crit). */
   criticalRangeIncrease: number;

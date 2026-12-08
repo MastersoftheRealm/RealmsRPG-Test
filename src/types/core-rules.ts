@@ -71,7 +71,7 @@ export interface ArchetypeConfigRules {
   trainingPointBonus: number;
 }
 
-export interface ArchetypeProgressionEntry {
+interface ArchetypeProgressionEntry {
   level: number;
   [key: string]: number;
 }
@@ -140,7 +140,7 @@ export interface ConditionsRules {
 // ─── Sizes ────────────────────────────────────────────────────────────────
 
 /** Full size category definition (used in game rules reference). Not to be confused with the SizeCategory union type in ancestry.ts. */
-export interface SizeCategoryDef {
+interface SizeCategoryDef {
   value: string;
   label: string;
   height: string;
@@ -160,7 +160,7 @@ export interface SizesRules {
 
 // ─── Rarities ─────────────────────────────────────────────────────────────
 
-export interface RarityTier {
+interface RarityTier {
   name: string;
   currencyMin: number;
   currencyMax: number | null;
@@ -247,14 +247,14 @@ export interface ConsumableEnhancedTableRow {
   timeUnit: 'hours' | 'days';
 }
 
-export interface MultipleUseEnergyRow {
+interface MultipleUseEnergyRow {
   partialRecovery: number | 'permanent';
   fullRecovery: number | 'permanent';
   adjustedEnergyPercent: number;
 }
 
 /** Optional: reduce time by increasing difficulty (+2 DS per step, -5 days, -1 success; max 5 steps; or halve time once if < 5 days) */
-export interface OptionalReduceTimeByDifficulty {
+interface OptionalReduceTimeByDifficulty {
   dsIncreasePerStep: number;
   daysReductionPerStep: number;
   successesReductionPerStep: number;
@@ -263,7 +263,7 @@ export interface OptionalReduceTimeByDifficulty {
 }
 
 /** Optional: reduce time by increasing cost (+50% cost per step, -5 days, -1 success; max 5 steps; or halve time once if < 5 days) */
-export interface OptionalReduceTimeByCost {
+interface OptionalReduceTimeByCost {
   costIncreasePercentPerStep: number;
   daysReductionPerStep: number;
   successesReductionPerStep: number;
@@ -272,7 +272,7 @@ export interface OptionalReduceTimeByCost {
 }
 
 /** Optional: reduce difficulty by spending more time (+1 day common / consumable common–rare, or +5 days other; -1 DS, +1 success) */
-export interface OptionalReduceDifficultyByTime {
+interface OptionalReduceDifficultyByTime {
   additionalDaysCommon: number;
   additionalDaysOther: number;
   dsReduction: number;
@@ -280,7 +280,7 @@ export interface OptionalReduceDifficultyByTime {
 }
 
 /** Optional: reduce difficulty by spending more resources (+25% cost per step, -2 DS; max 4 steps) */
-export interface OptionalReduceDifficultyByCost {
+interface OptionalReduceDifficultyByCost {
   costIncreasePercent: number;
   dsReduction: number;
   maxSteps: number;

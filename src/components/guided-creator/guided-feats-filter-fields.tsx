@@ -19,7 +19,7 @@ import {
 import { STATE_FEAT_RESTRICTION_NOTICE } from '@/lib/codex/feat-restriction-notice';
 import type { StateFeatFilterMode } from '@/lib/guided-creator/feats-l2';
 
-export interface GuidedFeatsFilterFieldsProps {
+interface GuidedFeatsFilterFieldsProps {
   categories: string[];
   selectedCategories: string[];
   onAddCategory: (value: string) => void;

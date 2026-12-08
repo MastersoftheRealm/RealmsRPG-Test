@@ -22,7 +22,7 @@ import type {
 import { apiFetch } from '@/lib/api-client';
 import { userLibraryKeys } from '@/hooks/use-user-library';
 
-export type EnhancedItemsScope = 'user' | 'official';
+type EnhancedItemsScope = 'user' | 'official';
 
 export type {
   OfficialEnhancedItem,

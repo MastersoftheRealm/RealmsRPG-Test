@@ -8,7 +8,7 @@ import {
   getTraitRestrictionNotice,
 } from '@/lib/codex/feat-restriction-notice';
 
-export interface GuidedRestrictionNoticeProps {
+interface GuidedRestrictionNoticeProps {
   notice: string;
   className?: string | undefined;
 }
@@ -30,7 +30,7 @@ export function GuidedRestrictionNotice({ notice, className }: GuidedRestriction
   );
 }
 
-export interface GuidedFeatRestrictionNoticeProps {
+interface GuidedFeatRestrictionNoticeProps {
   feat: Pick<Feat, 'state_feat'> & Partial<Pick<Feat, 'uses_per_rec' | 'rec_period'>>;
   /** Guided creator builds level-1 characters by default. */
   level?: number | undefined;
@@ -53,7 +53,7 @@ export function GuidedFeatRestrictionNotice({
   return <GuidedRestrictionNotice notice={notice} className={className} />;
 }
 
-export interface GuidedTraitRestrictionNoticeProps {
+interface GuidedTraitRestrictionNoticeProps {
   trait: Pick<Trait, 'uses_per_rec' | 'rec_period'>;
   className?: string | undefined;
 }

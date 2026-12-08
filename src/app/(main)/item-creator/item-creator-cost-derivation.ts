@@ -36,7 +36,7 @@ import {
   WEAPON_ABILITY_REQUIREMENTS,
 } from './item-creator-helpers';
 
-export type ItemSectionCostSlice = {
+type ItemSectionCostSlice = {
   totalIP: number;
   totalTP: number;
   totalCurrency: number;

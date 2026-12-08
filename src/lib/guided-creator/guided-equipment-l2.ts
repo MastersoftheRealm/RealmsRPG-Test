@@ -43,7 +43,7 @@ import type { ItemProperty } from '@/hooks/codex-types';
 
 const gearBrowseChrome = glrListChrome({ entityType: 'gear', mode: 'browse' }, { sortable: true });
 
-export interface GuidedEquipmentL2ItemData {
+interface GuidedEquipmentL2ItemData {
   ref: PathItemRecommendation;
   category: 'weapon' | 'armor' | 'equipment';
   row: EligibleEquipmentRow;
@@ -408,7 +408,7 @@ export function computeL2CurrencySpent(
   return arms + selectedSpend;
 }
 
-export interface ApplyL2Result {
+interface ApplyL2Result {
   ok: boolean;
   message?: string | undefined;
   partial?: Partial<GuidedDraft> | undefined;

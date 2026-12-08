@@ -11,7 +11,7 @@ export const REMOVE_SECTION_CONFIRM_DESCRIPTION =
   'This section will be hidden. Your items in it are kept.';
 
 /** Section titles already used on CollapsibleSection (do not invent new names). */
-export type CreatureCreatorOptionalSectionDisplayName = 'Powers' | 'Techniques' | 'Inventory';
+type CreatureCreatorOptionalSectionDisplayName = 'Powers' | 'Techniques' | 'Inventory';
 
 export function creatureCreatorOptionalSectionRemoveConfirm(
   sectionDisplayName: CreatureCreatorOptionalSectionDisplayName,

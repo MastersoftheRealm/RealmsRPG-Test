@@ -17,7 +17,7 @@ type CountQueryResult<T> = {
 };
 
 /** Thenable + chainable `.eq()` — matches the PostgREST builder used by both count routes. */
-export type LibraryCountQuery<T> = PromiseLike<CountQueryResult<T>> & {
+type LibraryCountQuery<T> = PromiseLike<CountQueryResult<T>> & {
   eq: (column: string, value: string) => LibraryCountQuery<T>;
 };
 
@@ -35,7 +35,7 @@ export function asLibraryCountsClient(client: unknown): LibraryCountsClient {
   return client as LibraryCountsClient;
 }
 
-export type LibraryCountTables = {
+type LibraryCountTables = {
   powers: string;
   techniques: string;
   empoweredTechniques: string;

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import type { SelectableItem } from './unified-selection-modal-types';
 
-export interface UnifiedSelectionModalFooterProps {
+interface UnifiedSelectionModalFooterProps {
   selectedItems: SelectableItem[];
   selectedCount: number;
   itemLabel: string;

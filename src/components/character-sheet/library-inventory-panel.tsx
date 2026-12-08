@@ -31,7 +31,7 @@ import { librarySectionVisibleOutsideEdit } from '@/lib/character-library-sectio
 import { LibrarySectionVisibilityToggle } from './library-section-visibility-toggle';
 import { cn } from '@/lib/utils';
 
-export type LibraryInventoryPanelProps = {
+type LibraryInventoryPanelProps = {
   currency: number;
   onCurrencyChange?: ((value: number) => void) | undefined;
   martialProficiency?: number | undefined;

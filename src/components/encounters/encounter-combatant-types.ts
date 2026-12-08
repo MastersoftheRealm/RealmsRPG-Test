@@ -7,9 +7,9 @@
  */
 
 import type { DragEvent } from 'react';
-import type { Combatant, CombatantCondition, CombatantType, ConditionDef } from '@/types/encounter';
+import type { Combatant, ConditionDef } from '@/types/encounter';
 
-export type { Combatant, CombatantCondition, CombatantType, ConditionDef };
+export type { ConditionDef };
 
 export interface CombatantCardProps {
   combatant: Combatant;

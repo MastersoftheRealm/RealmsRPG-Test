@@ -44,7 +44,7 @@ type PropertyLike = {
   op_1_c?: number | null | undefined;
 };
 
-export type SyncIssueCode =
+type SyncIssueCode =
   | 'missing_part'
   | 'missing_property'
   | 'missing_option_1'
@@ -53,7 +53,7 @@ export type SyncIssueCode =
   | 'definitions_changed'
   | 'never_synced';
 
-export interface SyncIssue {
+interface SyncIssue {
   code: SyncIssueCode;
   itemName?: string | undefined;
   refId?: string | undefined;
@@ -61,7 +61,7 @@ export interface SyncIssue {
   message: string;
 }
 
-export interface SyncResult<T> {
+interface SyncResult<T> {
   value: T;
   issues: SyncIssue[];
   hasDrift: boolean;

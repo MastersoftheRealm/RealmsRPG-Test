@@ -27,7 +27,7 @@ import {
   resolvePowProf,
 } from '@/lib/character/schema-normalize';
 
-export type SheetEditNotificationSeverity = 'none' | 'overspent' | 'unspent' | 'mixed' | 'level-up';
+type SheetEditNotificationSeverity = 'none' | 'overspent' | 'unspent' | 'mixed' | 'level-up';
 
 export interface SheetEditNotification {
   show: boolean;
@@ -35,7 +35,7 @@ export interface SheetEditNotification {
   title: string;
 }
 
-export interface SheetPointPools {
+interface SheetPointPools {
   abilityRemaining: number;
   skillRemaining: number;
   heRemaining: number;
@@ -61,7 +61,7 @@ function sumFeatSlotUsage(feats: FeatRef[], featLevelById: Map<string, number>):
   return feats.reduce((sum, feat) => sum + (featLevelById.get(String(feat.id)) ?? 1), 0);
 }
 
-export interface ComputeSheetPointPoolsArgs {
+interface ComputeSheetPointPoolsArgs {
   character: Character;
   characterSpeciesSkills: string[];
   featsDb: CodexFeatLike[];

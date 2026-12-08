@@ -10,7 +10,7 @@ import {
 } from '@/lib/ancestry/ancestry-selection';
 import { resolveTraitIds, type Species, type Trait, type Skill } from '@/hooks';
 
-export type AncestryPickPhase =
+type AncestryPickPhase =
   | 'species-trait-option'
   | 'mixed-species-trait-a'
   | 'mixed-species-trait-b'
@@ -38,7 +38,7 @@ export type AncestryPickSpeciesInput = Pick<
   'species_traits' | 'characteristics' | 'ancestry_traits' | 'flaws'
 >;
 
-export interface BuildAncestryPickTasksInput {
+interface BuildAncestryPickTasksInput {
   species: AncestryPickSpeciesInput;
   allTraits: Trait[];
   /** Truthy id grants bonus ancestry-trait-2; null/'' omit it. */
@@ -111,7 +111,7 @@ export function buildAncestryPickTasks({
   return list;
 }
 
-export interface BuildMixedAncestryPickTasksInput {
+interface BuildMixedAncestryPickTasksInput {
   speciesA: Species;
   speciesB: Species;
   allTraits: Trait[];

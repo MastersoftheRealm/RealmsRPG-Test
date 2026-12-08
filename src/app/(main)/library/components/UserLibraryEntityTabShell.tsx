@@ -74,7 +74,7 @@ type UserLibraryEntityTabShellBasicProps = UserLibraryEntityTabShellBaseProps & 
   labels: LibraryEntityTabBasicLabels;
 };
 
-export type UserLibraryEntityTabShellProps =
+type UserLibraryEntityTabShellProps =
   | UserLibraryEntityTabShellSyncProps
   | UserLibraryEntityTabShellBasicProps;
 

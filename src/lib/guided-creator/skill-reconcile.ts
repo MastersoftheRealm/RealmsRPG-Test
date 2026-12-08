@@ -23,11 +23,11 @@ import type { CoreRulesMap } from '@/types/core-rules';
 import type { GuidedSpeciesContext } from './guided-species-resolve';
 
 /** `Set` and `Map` both satisfy this, so callers can reuse an existing codex index. */
-export interface SkillIdIndex {
+interface SkillIdIndex {
   has: (id: string) => boolean;
 }
 
-export interface PrunedSkillAllocations {
+interface PrunedSkillAllocations {
   skills: Record<string, number>;
   /** Allocation keys with no codex match, in encounter order. */
   removedIds: string[];
@@ -57,7 +57,7 @@ export function pruneUnresolvedSkillAllocations(
 }
 
 /** Ids a step may add as defaults (species / path grants) that the codex cannot resolve. */
-export interface GuidedSkillPointBudget {
+interface GuidedSkillPointBudget {
   skillMeta: Map<string, { isSubSkill: boolean }>;
   speciesSkillIds: Set<string>;
   allocationsWithDefaults: Record<string, number>;

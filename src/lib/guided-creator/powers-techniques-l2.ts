@@ -146,7 +146,7 @@ export function buildPowersTechniquesL2Items(opts: {
         {
           category: row.category && row.category !== '—' ? row.category : undefined,
           damage: row.damage && row.damage !== '-' ? row.damage : undefined,
-          trainingPoints: row.tp > 0 ? row.tp : undefined,
+          trainingPoints: row.tp,
         },
         section ? [section] : undefined,
       );
@@ -194,7 +194,7 @@ export function buildPowersTechniquesL2Items(opts: {
         {
           category: row.category && row.category !== '—' ? row.category : undefined,
           range: row.range,
-          trainingPoints: row.tp > 0 ? row.tp : undefined,
+          trainingPoints: row.tp,
         },
         [...(section ? [section] : []), ...(variantsSection ? [variantsSection] : [])],
       );

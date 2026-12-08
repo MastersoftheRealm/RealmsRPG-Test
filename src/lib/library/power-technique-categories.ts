@@ -6,14 +6,14 @@
 
 export const DAMAGE_CATEGORY = 'Damage';
 
-export interface PartCategorySource {
+interface PartCategorySource {
   id?: string | number | null | undefined;
   name?: string | null | undefined;
   category?: string | null | undefined;
   mechanic?: boolean | null | undefined;
 }
 
-export interface PartCategoryDbRow {
+interface PartCategoryDbRow {
   id?: string | number | null | undefined;
   name?: string | null | undefined;
   category?: string | null | undefined;

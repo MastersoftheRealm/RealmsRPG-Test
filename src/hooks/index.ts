@@ -5,7 +5,7 @@
  */
 
 // Auth
-export { useAuth, useAuthStore } from './use-auth';
+export { useAuth } from './use-auth';
 export { useAdmin } from './use-admin';
 export { useCreatorSave } from './use-creator-save';
 export type {
@@ -30,7 +30,7 @@ export type {
   UseAddLibraryItemDataOptions,
   UseAddLibraryItemDataReturn,
 } from './use-add-library-item-data';
-export { useProfile, useAccountProfile, type AccountProfile } from './use-profile';
+export { useAccountProfile, type AccountProfile } from './use-profile';
 export { useIsClient } from './use-is-client';
 
 // Campaigns

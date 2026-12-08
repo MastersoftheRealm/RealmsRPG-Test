@@ -21,7 +21,7 @@ import type { ReactNode } from 'react';
 
 type ChipVariant = NonNullable<VariantProps<typeof chipVariants>['variant']>;
 
-export interface SummaryItem {
+interface SummaryItem {
   /** Label for the resource */
   label: string;
   /** Remaining/available points */
@@ -32,7 +32,7 @@ export interface SummaryItem {
   variant?: 'default' | 'success' | 'warning' | 'danger' | 'info' | undefined;
 }
 
-export interface CostStat {
+interface CostStat {
   /** Label below the value */
   label: string;
   /** The stat value */
@@ -45,7 +45,7 @@ export interface CostStat {
   help?: ReactNode | undefined;
 }
 
-export interface StatRow {
+interface StatRow {
   /** Left-side label */
   label: string;
   /** Right-side value */
@@ -54,7 +54,7 @@ export interface StatRow {
   valueColor?: string | undefined;
 }
 
-export interface BreakdownList {
+interface BreakdownList {
   /** Section title */
   title: string;
   /** List items (can be strings or objects with label and optional detail) */

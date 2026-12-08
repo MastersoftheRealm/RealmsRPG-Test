@@ -69,13 +69,6 @@ export function calculateDefenses(
   return { defenseBonuses, defenseScores };
 }
 
-/** Ability-derived Defense Bonus only (no skill-point allocation). */
-export function abilityDefenseBonusesFromAbilities(
-  abilities: Partial<Abilities>,
-): Partial<Record<keyof DefenseSkills, number>> {
-  return calculateDefenses(abilities, {}).defenseBonuses;
-}
-
 // =============================================================================
 // Combat Stats
 // =============================================================================
@@ -108,9 +101,7 @@ const SLOW_WALK_LEVEL: Record<string, number> = {
 const WALK_LEVEL_TOKEN = /^walk:([+-]?\d+)$/;
 
 /** Signed Speedy/Slow level. Positive is Speedy, negative is Slow. */
-export function creatureWalkLevel(
-  movementTypes: readonly string[] | null | undefined,
-): number {
+export function creatureWalkLevel(movementTypes: readonly string[] | null | undefined): number {
   let explicit: number | null = null;
   for (const name of movementTypes ?? []) {
     const token = WALK_LEVEL_TOKEN.exec(name);

@@ -45,7 +45,7 @@ import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 const ptCopy = GUIDED_CREATOR_COPY.steps.powersTechniques;
 const l2Copy = ptCopy.l2;
 
-export interface GuidedPowersTechniquesL2ModalProps {
+interface GuidedPowersTechniquesL2ModalProps {
   isOpen: boolean;
   kind: PowersTechniquesKind;
   mode: PowersTechniquesL2Mode;

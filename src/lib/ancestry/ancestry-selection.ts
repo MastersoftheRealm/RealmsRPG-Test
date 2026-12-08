@@ -8,7 +8,7 @@ import { speciesSkillToSummaryChipItem } from '@/lib/chip/species-skill-chips';
 import { resolveTraitIds, type Species, type Skill, type Trait } from '@/hooks';
 import type { CharacterAncestry } from '@/types';
 
-export type AncestryTraitBuckets = {
+type AncestryTraitBuckets = {
   speciesTraits: Trait[];
   ancestryTraits: Trait[];
   flaws: Trait[];

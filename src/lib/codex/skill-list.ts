@@ -32,7 +32,7 @@ export const ADD_SUB_SKILL_HEADER_COLUMNS = [
   { key: 'base', label: 'BASE' },
 ];
 
-export interface SkillFilterOptions {
+interface SkillFilterOptions {
   abilities: string[];
   baseSkills: string[];
 }

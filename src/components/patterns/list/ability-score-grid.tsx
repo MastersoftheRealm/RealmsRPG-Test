@@ -31,7 +31,7 @@ const ABILITY_DISPLAY_INFO: Record<AbilityName, { name: string; shortName: strin
   charisma: { name: 'Charisma', shortName: 'CHA' },
 };
 
-export interface AbilityScoreGridProps {
+interface AbilityScoreGridProps {
   abilities: Abilities;
   powerAbility?: AbilityName | undefined;
   martialAbility?: AbilityName | undefined;

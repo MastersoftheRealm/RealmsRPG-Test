@@ -12,7 +12,7 @@ import {
 import { GUIDED_OVERVIEW_STYLES as o } from './guided-choice-styles';
 
 export type GuidedDetailOptionItem = DetailOptionItem;
-export type GuidedDetailOptionListProps = DetailOptionListProps;
+type GuidedDetailOptionListProps = DetailOptionListProps;
 
 export function GuidedDetailOptionList({
   mutedClassName = o.bodySecondary,

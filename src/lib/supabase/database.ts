@@ -8,16 +8,37 @@
  * `PublicTableName` union to `never` on insert/update.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database, Json } from '@/types/database.types';
-
-export type {
-  Database,
-  Enums,
+import type { MergeDeep } from 'type-fest';
+import type {
+  Database as DatabaseGenerated,
   Json,
   Tables,
   TablesInsert,
-  TablesUpdate,
 } from '@/types/database.types';
+
+/**
+ * App Database type. `database.types.ts` stays purely generated (`npm run db:types`).
+ * `supabase gen types` never marks function Args nullable (only optional when SQL has a DEFAULT),
+ * so nullable CAS tokens are restored here. Import `Database` from this module, not from the
+ * generated file, so there is a single source of truth.
+ */
+export type Database = MergeDeep<
+  DatabaseGenerated,
+  {
+    public: {
+      Functions: {
+        join_campaign_character_relational: {
+          Args: { p_expected_updated_at: string | null };
+        };
+        add_campaign_character_relational: {
+          Args: { p_expected_updated_at: string | null };
+        };
+      };
+    };
+  }
+>;
+
+export type { Json, Tables, TablesInsert };
 
 export type TypedSupabaseClient = SupabaseClient<Database>;
 export type PublicTableName = keyof Database['public']['Tables'];
@@ -34,7 +55,7 @@ type DynamicResult<T> = PromiseLike<{
   count?: number | null | undefined;
 }>;
 
-export type DynamicTableFilter<T = Record<string, unknown>[] | null> = DynamicResult<T> & {
+type DynamicTableFilter<T = Record<string, unknown>[] | null> = DynamicResult<T> & {
   eq: (column: string, value: unknown) => DynamicTableFilter<T>;
   neq: (column: string, value: unknown) => DynamicTableFilter<T>;
   in: (column: string, values: readonly unknown[]) => DynamicTableFilter<T>;
@@ -50,7 +71,7 @@ export type DynamicTableFilter<T = Record<string, unknown>[] | null> = DynamicRe
   single: () => DynamicTableFilter<Record<string, unknown> | null>;
 };
 
-export type DynamicTableQuery = {
+type DynamicTableQuery = {
   select: (
     columns?: string,
     options?: { count?: 'exact' | undefined; head?: boolean | undefined },

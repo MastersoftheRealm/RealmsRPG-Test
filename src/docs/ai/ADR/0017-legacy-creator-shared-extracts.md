@@ -17,6 +17,6 @@ Move the five modules to kebab-case files under `src/components/patterns/` (chro
 
 ## Consequences
 
-- Positive: Correct layer for cross-surface chrome; FEATURE_INDEX / unification table list the shared barrel; TASK-794 folder split can move these with the rest of `shared/`.
+- Positive: Correct layer for cross-surface chrome; the unification table lists the shared barrel; TASK-794 folder split can move these with the rest of `shared/`.
 - Negative / follow-ups: Allowlist grew by five public files. Remaining report 02 SHARED file (`mixed-species-skill-picker.tsx`) extracted in ADR-0018 / TASK-820. After ADR-0019 these modules live under `src/components/patterns/` (not `shared/`).
 - Rejected alternatives: Compat re-exports from `character-creator/` (wrong dependency direction — same as ADR-0008). Migrating MixedSpeciesModal onto USM (product exception).

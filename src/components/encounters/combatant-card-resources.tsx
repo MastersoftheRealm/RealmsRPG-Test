@@ -13,7 +13,7 @@ import { getHealthBarColor } from './combatant-card-helpers';
  */
 export const COMBATANT_RESOURCE_NUMBER_INPUT_CLASS = 'w-[calc(4ch+2rem)] shrink-0';
 
-export interface CombatantCardResourcesProps {
+interface CombatantCardResourcesProps {
   combatant: Combatant;
   variant: 'full' | 'compact';
   linkedResourcesReadOnly: boolean;

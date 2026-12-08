@@ -82,7 +82,7 @@ export interface ItemDamageConfig {
   type: string;
 }
 
-export interface ItemAbilityRequirement {
+interface ItemAbilityRequirement {
   id: number;
   name: string;
   level: number;

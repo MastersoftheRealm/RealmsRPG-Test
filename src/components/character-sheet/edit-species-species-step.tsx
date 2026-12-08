@@ -20,7 +20,7 @@ function activateOnEnterOrSpace(e: KeyboardEvent, action: () => void) {
   }
 }
 
-export interface EditSpeciesSpeciesStepProps {
+interface EditSpeciesSpeciesStepProps {
   allSpecies: Species[];
   userSpeciesIds: Set<string>;
   draftAncestry: CharacterAncestry | null;

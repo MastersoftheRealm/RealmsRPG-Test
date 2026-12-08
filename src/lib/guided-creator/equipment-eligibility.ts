@@ -133,7 +133,7 @@ export function filterEligibleEquipment(
   return rows.filter((row) => isEligibleForGuidedEquipmentL2(row, ctx));
 }
 
-export interface WeaponHandValidation {
+interface WeaponHandValidation {
   valid: boolean;
   message?: string | undefined;
 }

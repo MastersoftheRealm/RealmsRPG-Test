@@ -71,7 +71,7 @@ export const FEAT_SELECTABLE_HEADER_COLUMNS = CODEX_FEAT_HEADER_COLUMNS.map((h) 
   sortable: true,
 }));
 
-export interface FeatSelectableColumnOptions {
+interface FeatSelectableColumnOptions {
   /** Creator eligibility already hides feats above level 1, so its catalog can omit this column. */
   omitRequiredLevel?: boolean | undefined;
 }
@@ -167,7 +167,7 @@ export function featSelectDetailSections(
   );
 }
 
-export interface FeatFilterOptions {
+interface FeatFilterOptions {
   levels: number[];
   abilities: string[];
   categories: string[];
@@ -189,7 +189,7 @@ export interface FeatListFilters {
   rulesSources: string[];
 }
 
-export interface FilterFeatsOptions {
+interface FilterFeatsOptions {
   character?: Character | undefined;
   showUnqualified?: boolean | undefined;
   skills?: CodexSkillForFeat[] | undefined;

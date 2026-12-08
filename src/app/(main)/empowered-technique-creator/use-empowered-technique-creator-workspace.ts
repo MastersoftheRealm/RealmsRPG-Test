@@ -18,8 +18,8 @@ import {
   useCreatorEditDraftDecision,
   useCreatorEditMissNotice,
 } from '@/lib/library/use-creator-edit-draft';
-import { dedupeSavedParts } from '@/lib/game/dedupe-saved-parts';
 import type { AreaConfig, DurationConfig } from '@/lib/calculators';
+import { buildEmpoweredTechniqueSavePayload } from '@/lib/calculators/empowered-saved-record';
 import { EXCLUDED_PARTS } from '@/app/(main)/power-creator/power-creator-constants';
 import { attackModeColumnLabel, type AttackMode } from '@/lib/attack-mode';
 import {
@@ -98,6 +98,7 @@ export function useEmpoweredTechniqueCreatorWorkspace({
   const [targetedDefenses, setTargetedDefenses] = useState<string[]>(
     initialFormState.targetedDefenses,
   );
+  const [addWeapon, setAddWeapon] = useState(initialFormState.addWeapon);
   const sessionCacheKey = useMemo(
     () => creatorSessionCacheKey(CACHE_KEY, editId, editReplacesDraft),
     [editId, editReplacesDraft],
@@ -193,6 +194,7 @@ export function useEmpoweredTechniqueCreatorWorkspace({
     setImageId(null);
     setImageUrl(null);
     setTargetedDefenses([]);
+    setAddWeapon(null);
     clearCreatorSessionDraft(CACHE_KEY, editId, editReplacesDraft);
   }, [editId, editReplacesDraft]);
 
@@ -213,6 +215,7 @@ export function useEmpoweredTechniqueCreatorWorkspace({
     setImageId(next.imageId);
     setImageUrl(next.imageUrl);
     setTargetedDefenses(next.targetedDefenses);
+    setAddWeapon(next.addWeapon);
   }, []);
 
   const suggestionSelectedParts = useMemo(
@@ -224,95 +227,55 @@ export function useEmpoweredTechniqueCreatorWorkspace({
     [selectedPowerParts, selectedPowerAdvancedParts, selectedTechniqueParts],
   );
 
-  const getPayload = useCallback(() => {
-    const powerPartsToSave = selectedPowerParts.map((selected) => ({
-      id: Number(selected.part.id),
-      name: selected.part.name,
-      op_1_lvl: selected.op_1_lvl,
-      op_2_lvl: selected.op_2_lvl,
-      op_3_lvl: selected.op_3_lvl,
-      applyDuration: selected.applyDuration,
-    }));
-    const powerAdvancedToSave = selectedPowerAdvancedParts.map((selected) => ({
-      id: Number(selected.part.id),
-      name: selected.part.name,
-      op_1_lvl: selected.op_1_lvl,
-      op_2_lvl: selected.op_2_lvl,
-      op_3_lvl: selected.op_3_lvl,
-      applyDuration: selected.applyDuration,
-      isAdvanced: true,
-    }));
-    const techniquePartsToSave = selectedTechniqueParts.map((selected) => ({
-      id: Number(selected.part.id),
-      name: selected.part.name,
-      op_1_lvl: selected.op_1_lvl,
-      op_2_lvl: selected.op_2_lvl,
-      op_3_lvl: selected.op_3_lvl,
-    }));
-
-    return {
-      name: name.trim(),
-      data: {
-        name: name.trim(),
-        description: description.trim(),
-        empoweredTechnique: true,
+  const getPayload = useCallback(
+    () =>
+      buildEmpoweredTechniqueSavePayload({
+        name,
+        description,
         actionType,
         isReaction,
         attackMode,
-        ...(targetedDefenses.length > 0 ? { targetedDefenses } : {}),
-        ...(imageId ? { imageId } : {}),
-        ...(imageUrl ? { imageUrl } : {}),
-        power: {
-          parts: powerPartsToSave,
-          mechanics: powerAdvancedToSave,
-          autoMechanics: dedupeSavedParts(powerMechanicParts),
-          damage: powerDamages.filter((damage) => damage.type !== 'none' && damage.amount > 0),
-          range,
-          area,
-          duration,
-          addWeaponPowerPart: attackModePowerPart,
-        },
-        technique: {
-          parts: techniquePartsToSave,
-          additionalDamage:
-            techniqueDamage.amount > 0
-              ? [{ amount: techniqueDamage.amount, size: techniqueDamage.size }]
-              : [],
-          autoMechanics: dedupeSavedParts([
-            ...techniqueDamageMechanicParts,
-            ...(attackModeTechniquePart ? [attackModeTechniquePart] : []),
-          ]),
-        },
-        totals: {
-          energy: costs.totalEnergy,
-          trainingPoints: costs.totalTP,
-        },
-      },
-    };
-  }, [
-    actionType,
-    attackModePowerPart,
-    attackModeTechniquePart,
-    area,
-    attackMode,
-    targetedDefenses,
-    costs.totalEnergy,
-    costs.totalTP,
-    description,
-    duration,
-    isReaction,
-    imageId,
-    imageUrl,
-    name,
-    powerDamages,
-    powerMechanicParts,
-    range,
-    selectedPowerAdvancedParts,
-    selectedPowerParts,
-    selectedTechniqueParts,
-    techniqueDamage,
-    techniqueDamageMechanicParts,
-  ]);
+        targetedDefenses,
+        imageId,
+        imageUrl,
+        powerDamages,
+        techniqueDamage,
+        range,
+        area,
+        duration,
+        selectedPowerParts,
+        selectedPowerAdvancedParts,
+        selectedTechniqueParts,
+        powerMechanicParts,
+        techniqueDamageMechanicParts,
+        attackModePowerPart,
+        attackModeTechniquePart,
+        addWeapon,
+      }),
+    [
+      actionType,
+      addWeapon,
+      attackModePowerPart,
+      attackModeTechniquePart,
+      area,
+      attackMode,
+      targetedDefenses,
+      description,
+      duration,
+      isReaction,
+      imageId,
+      imageUrl,
+      name,
+      powerDamages,
+      powerMechanicParts,
+      range,
+      selectedPowerAdvancedParts,
+      selectedPowerParts,
+      selectedTechniqueParts,
+      techniqueDamage,
+      techniqueDamageMechanicParts,
+    ],
+  );
   const draftSnapshot = JSON.stringify(getPayload());
   const { isDirty: unsavedDirty, acceptDraft } = useCreatorDraftDirty(draftSnapshot);
 

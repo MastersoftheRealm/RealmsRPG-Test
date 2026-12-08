@@ -77,7 +77,7 @@ export function pickInnateFillIds(
   return picked;
 }
 
-export type InnateSelectionWarnReason = 'threshold' | 'energy';
+type InnateSelectionWarnReason = 'threshold' | 'energy';
 
 type InnateSelectionBlockReason = 'tp';
 

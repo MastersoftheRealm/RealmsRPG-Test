@@ -9,7 +9,7 @@ import { formatAttackModeCanTargetHint } from '@/lib/game/targeted-defenses';
 import type { SelectedTechniquePart } from './empowered-technique-bootstrap';
 import type { EmpoweredTechniqueCreatorEditorProps } from './empowered-technique-editor-config';
 
-export type EmpoweredTechniqueEditorTechniquePartsProps = Pick<
+type EmpoweredTechniqueEditorTechniquePartsProps = Pick<
   EmpoweredTechniqueCreatorEditorProps,
   | 'selectedTechniqueParts'
   | 'nonMechanicTechniqueParts'
@@ -76,7 +76,6 @@ export function EmpoweredTechniqueEditorTechniqueParts({
               <PowerPartCard
                 key={`technique-part-${index}`}
                 selectedPart={{ ...selected, applyDuration: false }}
-                _index={index}
                 onRemove={() => onRemoveTechniquePart(index)}
                 onUpdate={(updates) =>
                   onUpdateTechniquePart(index, updates as Partial<SelectedTechniquePart>)

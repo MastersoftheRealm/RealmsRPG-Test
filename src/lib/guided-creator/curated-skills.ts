@@ -18,7 +18,7 @@ export const GUIDED_CURATED_MIN_SUGGESTIONS = 4;
 
 const ABILITY_KEYS = Object.values(ABILITIES) as (keyof Abilities)[];
 
-export interface GuidedCuratedSkillsOptions {
+interface GuidedCuratedSkillsOptions {
   codexSkills: Skill[];
   abilities: Abilities;
   archetypeType: ArchetypeCategory | null;

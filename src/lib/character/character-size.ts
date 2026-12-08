@@ -12,7 +12,7 @@ import {
 import type { Species } from '@/hooks';
 import type { CharacterAncestry } from '@/types';
 
-export type SpeciesSizeSource = {
+type SpeciesSizeSource = {
   id?: string | number | undefined;
   name?: string | null | undefined;
   size?: string | null | undefined;

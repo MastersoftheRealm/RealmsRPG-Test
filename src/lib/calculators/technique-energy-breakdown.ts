@@ -7,7 +7,7 @@
 import type { TechniquePart } from '@/hooks/codex-types';
 import { findByIdOrName } from '@/lib/id-constants';
 import { formatEnergyNumber, formatPercentagePartModifier } from './power-energy-breakdown';
-import { energyFloorApplies, finalizePowerEnergy, formatEnergyStat } from './power-calc';
+import { finalizePowerEnergy } from './power-calc';
 import { type TechniqueCalcSectionId, type TechniquePartPayload } from './technique-calc';
 
 export type { TechniqueCalcSectionId };
@@ -54,7 +54,6 @@ export interface TechniqueEnergyAnalysis {
   productPercentage: number;
   energyRaw: number;
   totalEnergy: number;
-  hasPositiveEnergy: boolean;
 }
 
 export interface TechniqueAdvancedCalcRow {
@@ -133,7 +132,6 @@ export function analyzeTechniqueEnergy(
 ): TechniqueEnergyAnalysis {
   let sumNonPercentage = 0;
   let productPercentage = 1;
-  let positiveEnergy = 0;
   const lines: TechniqueEnergyLine[] = [];
 
   partsPayload.forEach((pl) => {
@@ -153,7 +151,6 @@ export function analyzeTechniqueEnergy(
       productPercentage *= energyContribution;
     } else {
       sumNonPercentage += energyContribution;
-      if (energyContribution > 1e-9) positiveEnergy += energyContribution;
     }
 
     lines.push({
@@ -167,8 +164,7 @@ export function analyzeTechniqueEnergy(
   });
 
   const energyRaw = sumNonPercentage * productPercentage;
-  const hasPositiveEnergy = positiveEnergy > 1e-9;
-  const totalEnergy = finalizePowerEnergy(energyRaw, hasPositiveEnergy);
+  const totalEnergy = finalizePowerEnergy(energyRaw);
 
   return {
     lines,
@@ -176,7 +172,6 @@ export function analyzeTechniqueEnergy(
     productPercentage,
     energyRaw,
     totalEnergy,
-    hasPositiveEnergy,
   };
 }
 
@@ -253,10 +248,8 @@ function buildTotalsGroup(analysis: TechniqueEnergyAnalysis): TechniqueAdvancedC
     }
   }
 
-  const publishesEnergy = energyFloorApplies(analysis.hasPositiveEnergy, energyRaw);
-  const needsRoundUp =
-    publishesEnergy && totalEnergy > 0 && !nearlyEqual(energyRaw, totalEnergy) && energyRaw > 0;
-  const clampedToMinimum = publishesEnergy && energyRaw < 1;
+  const needsRoundUp = totalEnergy > 0 && !nearlyEqual(energyRaw, totalEnergy) && energyRaw > 0;
+  const clampedToMinimum = energyRaw < 1;
 
   if (clampedToMinimum) {
     rows.push({ label: 'Combined Energy', value: formatEnergyNumber(energyRaw) });
@@ -271,7 +264,7 @@ function buildTotalsGroup(analysis: TechniqueEnergyAnalysis): TechniqueAdvancedC
 
   rows.push({
     label: 'Energy Cost',
-    value: publishesEnergy ? formatEnergyNumber(totalEnergy) : String(formatEnergyStat(0)),
+    value: formatEnergyNumber(totalEnergy),
   });
 
   return { title: 'Combined Energy', rows };

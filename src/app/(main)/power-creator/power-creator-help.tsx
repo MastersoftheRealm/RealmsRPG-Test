@@ -43,7 +43,7 @@ const POWER_CREATOR_TIPS = {
   reverse: { content: powerCreatorReverseHelp, label: 'Reverse effects help' },
 } as const;
 
-export type PowerCreatorHelpTopic = keyof typeof POWER_CREATOR_TIPS;
+type PowerCreatorHelpTopic = keyof typeof POWER_CREATOR_TIPS;
 
 export function PowerCreatorHelp({
   topic,

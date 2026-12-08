@@ -41,7 +41,7 @@ export interface CoreRulesNumberOptions {
   integer?: boolean | undefined;
 }
 
-export type CoreRulesNumberResult = { ok: true; value: number } | { ok: false; message: string };
+type CoreRulesNumberResult = { ok: true; value: number } | { ok: false; message: string };
 
 function coreRulesNumberFloorMessage(min: number): string {
   return `Enter ${min} or greater.`;

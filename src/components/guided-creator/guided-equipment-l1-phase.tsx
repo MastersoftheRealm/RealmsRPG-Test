@@ -67,7 +67,7 @@ function selectedQuantity(phase: GuidedEquipmentPhase, draft: GuidedDraft, itemI
   return list.find((r) => normalizeId(r.id) === key)?.quantity ?? 1;
 }
 
-export interface GuidedEquipmentL1PhaseProps {
+interface GuidedEquipmentL1PhaseProps {
   phase: GuidedEquipmentPhase;
   draft: GuidedDraft;
   pool: PathItemRecommendation[];

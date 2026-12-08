@@ -8,7 +8,7 @@ import { PORTRAIT_SAVE_UPLOAD_FALLBACK, uploadCharacterPortraitFromDataUrl } fro
 import { getErrorMessage } from '@/lib/api-client';
 import type { Character } from '@/types';
 
-export type PersistFinishedCharacterResult = {
+type PersistFinishedCharacterResult = {
   id: string;
   mode: 'local' | 'account';
   portraitWarning?: string | undefined;

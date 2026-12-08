@@ -5,6 +5,7 @@
 
 import type { SelectableItem } from '@/components/patterns';
 import { buildEmpoweredPowerSelectableItem } from '@/hooks/add-library-item/build-empowered-selectable-item';
+import { deriveEmpoweredTechniqueDisplay } from '@/lib/library/empowered-technique-display';
 import type { ItemProperty, UserPower, UserTechnique, UserItem } from '@/hooks';
 import { equipmentCurrency } from '@/lib/codex/equipment-list';
 import { buildSelectableItem } from '@/lib/library-selectable-builders';
@@ -55,7 +56,7 @@ export function buildArmamentLibraryList(
 }
 
 /** Codex equipment row the creature Equipment tab can turn into a library item. */
-export type CreatureCodexEquipmentRow = {
+type CreatureCodexEquipmentRow = {
   id: string;
   name?: string | undefined;
   description?: string | undefined;
@@ -72,7 +73,7 @@ export type CreatureCodexEquipmentRow = {
 };
 
 /** Library item plus catalog price fields the equipment columns already read. */
-export type CreatureEquipmentLibraryItem = UserItem & {
+type CreatureEquipmentLibraryItem = UserItem & {
   currency?: number | undefined;
   gold_cost?: number | undefined;
   category?: string | undefined;
@@ -182,9 +183,13 @@ export function buildEmpoweredTechniqueSelectableItems(
       techniquePartsDb: techniquePartsDb ?? [],
     });
     const powerData = technique.power ?? {};
-    const totals = technique.totals ?? {};
-    const energy = totals.energy ?? 0;
-    const tp = totals.trainingPoints ?? 0;
+    const displayCosts = deriveEmpoweredTechniqueDisplay(
+      technique,
+      powerPartsDb ?? [],
+      techniquePartsDb ?? [],
+    );
+    const energy = displayCosts.energy;
+    const tp = displayCosts.tp;
     const actionCol = empowered.columns?.find((c) => c.key === 'Action');
     const damageCol = empowered.columns?.find((c) => c.key === 'Damage');
     const areaCol = empowered.columns?.find((c) => c.key === 'Area');
@@ -214,9 +219,7 @@ export function buildEmpoweredTechniqueSelectableItems(
           energy,
           tp,
           action: actionCol?.value ?? '-',
-          duration: String(
-            (powerData.duration as Record<string, unknown> | undefined)?.type ?? '-',
-          ),
+          duration: displayCosts.savedDuration?.type ?? '-',
           range: String((powerData.range as Record<string, unknown> | undefined)?.steps ?? '-'),
           area: areaCol?.value ?? '-',
           damage: damageCol?.value ?? '-',

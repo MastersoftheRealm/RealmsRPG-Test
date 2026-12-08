@@ -30,7 +30,7 @@ import { useSheetResourceActions } from './use-sheet-resource-actions';
 import { useSheetFeatActions } from './use-sheet-feat-actions';
 import { useSheetSkillIdentityActions } from './use-sheet-skill-identity-actions';
 
-export interface UseCharacterSheetActionsArgs {
+interface UseCharacterSheetActionsArgs {
   character: Character | null;
   setCharacter: React.Dispatch<React.SetStateAction<Character | null>>;
   calculatedStats: CharacterSheetStats | null;

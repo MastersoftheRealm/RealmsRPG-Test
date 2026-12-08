@@ -13,7 +13,7 @@ import {
   officialImageFieldAuthzError,
 } from '@/lib/library-image-write';
 
-export type LibraryWriteValidationMode = 'create' | 'patch';
+type LibraryWriteValidationMode = 'create' | 'patch';
 
 export function validateUserLibraryWriteBody(
   type: string,

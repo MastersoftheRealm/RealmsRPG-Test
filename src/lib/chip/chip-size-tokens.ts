@@ -2,7 +2,7 @@ import type { VariantProps } from 'class-variance-authority';
 import type { chipVariants } from '@/components/ui/chip';
 import type { ExpandableChipShellSize } from './expandable-chip-shell';
 
-export type ChipVariantSize = NonNullable<VariantProps<typeof chipVariants>['size']>;
+type ChipVariantSize = NonNullable<VariantProps<typeof chipVariants>['size']>;
 
 /**
  * Canonical collapsed size when descriptor, expandable, and pill chips share an entity row

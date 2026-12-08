@@ -15,7 +15,7 @@ import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 
 const shellCopy = GUIDED_CREATOR_COPY.shell;
 
-export interface GuidedCreatorPageShellProps {
+interface GuidedCreatorPageShellProps {
   title?: string | undefined;
   subtitle?: ReactNode | undefined;
   /** Tighter gradient header inside the creator flow. */

@@ -15,7 +15,7 @@ import { codexKeys, patchAdminCodexCollectionRow } from '@/hooks/use-codex';
 import { AdminCodexDeleteModals, useAdminCodexDelete } from './use-admin-codex-delete';
 import { resolveAdminCodexSaveTargetId } from './admin-codex-save-target';
 
-export type AdminCodexNamedEntity = {
+type AdminCodexNamedEntity = {
   id: string;
   name?: string | undefined;
   updated_at?: string | undefined;

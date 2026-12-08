@@ -14,7 +14,7 @@ import {
   guidedNavProgressClassName,
 } from '@/components/patterns/guided-choice/guided-nav-button-styles';
 
-export interface GuidedStepFooterProps {
+interface GuidedStepFooterProps {
   onBack?: (() => void) | undefined;
   onContinue?: (() => void) | undefined;
   continueLabel?: string | undefined;

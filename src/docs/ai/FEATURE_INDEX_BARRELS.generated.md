@@ -1,9 +1,8 @@
 # FEATURE_INDEX — barrel inventory (generated)
 
 > **Do not edit by hand.** Run `npm run tasks:generate-index` after changing barrel exports.
-> Curated narrative map: [`FEATURE_INDEX.md`](FEATURE_INDEX.md).
 
-Generated: 2026-11-09
+Generated: 2026-12-03
 
 ## `src/components/patterns/index.ts`
 
@@ -95,7 +94,6 @@ Generated: 2026-11-09
 - TabSummarySection
 - TechniquesListSection
 - TempModifierToggle
-- ThemeToggle
 - TraitSection
 - type AbilityRequirement
 - type CharacterFilterProps
@@ -194,7 +192,6 @@ Generated: 2026-11-09
 - useAddOfficialToLibrary
 - useAdmin
 - useAuth
-- useAuthStore
 - useAutoSave
 - useCampaign
 - useCampaignCharacterEncounters
@@ -250,7 +247,6 @@ Generated: 2026-11-09
 - usePatchOfficialCatalogListing
 - usePathListFilter
 - usePowerParts
-- useProfile
 - userSpeciesToSpecies
 - useSaveCraftingSession
 - useSaveEncounter
@@ -268,5 +264,3 @@ Generated: 2026-11-09
 - useUserPowers
 - useUserSpecies
 - useUserTechniques
-
-## `src/services/index.ts`

@@ -47,16 +47,14 @@ function isEnergyFact(col: ColumnValue): boolean {
 /**
  * True when a column has a real value to paint. Empty / `-` / `—` / `none` stay off
  * the row (collapsed header, mobile summary, and expanded body).
- * Energy is the exception: a dash is the empty-cost stat and stays visible.
  */
 export function columnHasDisplayValue(col: ColumnValue): boolean {
   const value = col.value;
   if (value == null) return false;
-  if (isEnergyFact(col)) {
-    if (typeof value === 'string') return value.trim().length > 0;
-    return true;
+  if (typeof value === 'string' || typeof value === 'number') {
+    if (isEnergyFact(col) && typeof value === 'number') return true;
+    return !isBlank(value);
   }
-  if (typeof value === 'string' || typeof value === 'number') return !isBlank(value);
   return true;
 }
 

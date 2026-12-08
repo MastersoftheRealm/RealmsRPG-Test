@@ -25,9 +25,9 @@ const PREVIEW_ABILITY_ABBR: Record<AbilityName, string> = {
   charisma: 'CHA',
 };
 
-export type PreviewAbilityHighlight = 'power' | 'martial' | null;
+type PreviewAbilityHighlight = 'power' | 'martial' | null;
 
-export interface PreviewArchetypeAbilityContext {
+interface PreviewArchetypeAbilityContext {
   draftPowAbil?: AbilityName | null | undefined;
   draftMartAbil?: AbilityName | null | undefined;
   archetypePowAbil?: AbilityName | null | undefined;
@@ -44,7 +44,7 @@ export function formatPreviewAbilityValue(value: number): string {
   return '0';
 }
 
-export interface PreviewAbilityChip {
+interface PreviewAbilityChip {
   ability: AbilityName;
   abbr: string;
   value: number;

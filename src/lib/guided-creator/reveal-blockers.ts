@@ -15,7 +15,7 @@ export type GuidedRevealBlocker =
   | { kind: 'skillPoints'; remaining: number; subStep: 'skills' }
   | { kind: 'chapter'; chapterId: string; title: string; subStep: GuidedSubStep };
 
-export type GuidedChapterRef = {
+type GuidedChapterRef = {
   id: string;
   title: string;
   subSteps: readonly GuidedSubStep[];

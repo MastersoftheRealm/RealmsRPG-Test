@@ -68,13 +68,18 @@ describe('website bugs batch 19 — power creator save/load', () => {
   });
 
   it('load modal power rows keep action and name readable and chip damage (86e3jwurj)', () => {
-    const cols = getItemColumns({ id: 'p1', name: 'Bolt' }, 'power', undefined, {
-      energy: 2,
-      actionType: 'Long (4 AP) Reaction',
-      duration: '30 Minutes (Focus)',
-      damage: '2d6 Fire',
-      area: 'Single',
-    });
+    const cols = getItemColumns(
+      { id: 'p1', name: 'Bolt' },
+      'power',
+      { energy: 0, weaponName: '-', tp: 0, actionType: '-' },
+      {
+        energy: 2,
+        actionType: 'Long (4 AP) Reaction',
+        duration: '30 Minutes (Focus)',
+        damage: '2d6 Fire',
+        area: 'Single',
+      },
+    );
     expect(cols.find((c) => c.key === 'Duration')?.allowMultiline).toBe(true);
     expect(cols.find((c) => c.key === 'Action')?.allowMultiline).toBe(true);
     expect(cols.map((c) => c.key)).not.toContain('Damage');

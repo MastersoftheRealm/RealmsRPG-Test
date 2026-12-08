@@ -98,7 +98,6 @@ export function PowerCreatorEditorPowerParts({
               <PowerPartCard
                 key={idx}
                 selectedPart={sp}
-                _index={idx}
                 onRemove={() => onRemovePart(idx)}
                 onUpdate={(updates) => onUpdatePart(idx, updates as Partial<SelectedPart>)}
                 allParts={nonMechanicParts}
@@ -151,7 +150,6 @@ export function PowerCreatorEditorPowerParts({
               <PowerPartCard
                 key={idx}
                 selectedPart={sp}
-                _index={idx}
                 onRemove={() => onRemoveAdvancedPart(idx)}
                 onUpdate={(updates) => onUpdateAdvancedPart(idx, updates as Partial<AdvancedPart>)}
                 allParts={mechanicPartsForList}

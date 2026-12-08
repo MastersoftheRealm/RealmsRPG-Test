@@ -59,11 +59,10 @@ Use semantic tokens, not raw colors: `bg-surface`, `bg-background`, `bg-surface-
 
 Before creating **any** new component, hook, service, API route, or util, confirm it doesn't already exist:
 
-1. Check `src/docs/ai/FEATURE_INDEX.md` (feature → file map).
-2. Grep the barrels: `src/components/patterns/index.ts`, `src/components/ui/index.ts`, `src/hooks/index.ts`, `src/services/index.ts`.
-3. Grep `src/lib/` for calculators/formulas/utils by keyword.
-4. If something similar exists, **extend it with a prop/variant** rather than forking a parallel copy.
-5. New patterns/ui file or zustand store → Architect path (`ARCHITECTURE_CONSTITUTION.md` + ADR or owner ack).
+1. Grep the barrels: `src/components/patterns/index.ts`, `src/components/ui/index.ts`, `src/hooks/index.ts`. Export names: `src/docs/ai/FEATURE_INDEX_BARRELS.generated.md`.
+2. Grep `src/lib/` for calculators/formulas/utils by keyword.
+3. If something similar exists, **extend it with a prop/variant** rather than forking a parallel copy.
+4. New patterns/ui file or zustand store → Architect path (`ARCHITECTURE_CONSTITUTION.md` + ADR or owner ack).
 
 This is the main guardrail against re-implementation — e.g. do not fork another My Library tab; use `UserLibraryEntityTabShell` under `library/components/` (ADR-0001).
 

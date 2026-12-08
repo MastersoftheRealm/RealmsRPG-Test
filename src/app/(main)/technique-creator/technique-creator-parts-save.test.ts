@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { TechniquePart } from '@/hooks';
+import type { PowerPart, TechniquePart } from '@/hooks';
 import { calculateTechniqueCosts } from '@/lib/calculators/technique-calc';
 import {
   techniqueLibraryRecordToFormState,
@@ -176,5 +176,31 @@ describe('empowered technique reload keeps the saved technique part (86e3jpq36)'
     );
     expect(reloaded?.selectedTechniqueParts[0]?.part.id).toBe('211');
     expect(reloaded?.selectedTechniqueParts[0]?.selectedCategory).toBe('Actions');
+  });
+
+  it('keeps the saved power part id when an earlier row has the same name', () => {
+    const vitality = {
+      id: '40',
+      name: 'Brace',
+      category: 'Vitality',
+      mechanic: false,
+    } as PowerPart;
+    const actions = {
+      id: '211',
+      name: 'Brace',
+      category: 'Actions',
+      mechanic: false,
+    } as PowerPart;
+    const reloaded = empoweredLibraryRecordToFormState(
+      {
+        name: 'QA empowered',
+        empoweredTechnique: true,
+        power: { parts: [{ id: 211, name: 'Brace', op_1_lvl: 0, op_2_lvl: 0, op_3_lvl: 0 }] },
+      },
+      [vitality, actions],
+      [],
+    );
+    expect(reloaded?.selectedPowerParts[0]?.part.id).toBe('211');
+    expect(reloaded?.selectedPowerParts[0]?.selectedCategory).toBe('Actions');
   });
 });

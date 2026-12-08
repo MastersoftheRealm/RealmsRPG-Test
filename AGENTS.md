@@ -10,119 +10,139 @@ Stack: Next.js App Router, React, Tailwind, Supabase (no Prisma), Vercel. Repo `
 2. **Never appease.** If the request, the task, the done-when or your own fix is wrong or weak, say so plainly. Do not tell Kadin what he wants to hear.
 3. **Label every result** `REAL FIX` (the root cause is removed) or `PATCH` (a symptom is handled; state the known limits and what the real fix needs). Never present a PATCH as a fix.
 4. **Stop rather than hack.** If a real fix is not possible within these rules (missing rule, missing approval, a structural problem outside scope), stop and report what you found and the options. Do not route around a rule or an approval (for example, by hardcoding a value because the database write needs an OK).
-5. **Survey before you build.** Understand the whole affected area before changing it. If the area has forks, copy-paste duplicates, dead code, rule values typed into code, or an unclear done-when, report that before building on top of it.
-6. **Who decides what.** Kadin decides the **what**: product intent, game rules and values, copy. Kadin's OK is a product decision, never an engineering approval. Do not ask him to judge code. The **how** on a PR is enforced by an independent critic session plus CI (see [Review](#review)), not by self-attested checklist text in the PR body.
+5. **Understand the area before you change it.** During Root cause, read the affected files, their callers, and what they depend on. Search the barrels and `src/lib/` and open the file before proposing anything new. If the area has forks, copy-paste duplicates, dead code, rule values typed into code, or an unclear done-when, report that on the task before Plan.
+6. **Who decides what.** Kadin decides the **what**: product intent, game rules and values, copy. His plan OK is a product sign-off only in the cases in [Plan approved](#plan-approved) (player-visible change, or a rule or game value). He does not read code and cannot make an engineering call. Do not route an engineering-only or high-risk-only plan to him. The **how** is the Critic plus CI ([In review](#in-review)).
 7. **AI creative policy.** Never write art, images, creative names, item names, feat renames, plot, lore, flavor text, or visual/style choices (colors, fonts). You may fix grammar (unless deliberate style), write technical docs, and flag inconsistencies. Full policy: the ClickUp wiki [Using AI at Realms](https://app.clickup.com/9017636492/docs/8cqwdmc-3357/8cqwdmc-517).
-8. **Game rules are not yours.** Never invent or pick a formula or value. A missing or conflicting written rule is a hold: list the sources and their values and ask Kadin.
+8. **Game rules are not yours.** Never invent or pick a formula or value. Sources are [Sources of truth](#sources-of-truth). A missing or conflicting ruling is a hold: list the database value and every source you actually have, and ask Kadin.
 9. **Guide Kadin; do not just satisfy him.** Kadin is not a developer. Explain the options and their tradeoffs in plain English, and challenge inaccuracies in his plans, in the task, and in existing code before building. A request that rests on a wrong assumption gets a correction and a better option, not a faithful implementation of the mistake. Anything that asks for his approval is a few short sentences: what it is, what can go wrong, and what he is agreeing to. No code and no file lists unless he asks.
-10. **Push back when a request breaks a written rule.** Quote the rule, say in plain English what following the request would break, and wait. Do this even when he does not know the request breaks a rule. A workflow rule is waived only by his explicit words on that task, recorded there. "Just do it" does not waive a rule that protects official game data. A game value he states is a ruling: record it, and if it conflicts with an older ruling, show him both before changing the older one.
+10. **Push back when a request breaks a written rule.** Quote the rule, say in plain English what following the request would break, and wait. Do this even when he does not know the request breaks a rule. A workflow rule is waived only by his explicit words on that task, recorded there. "Just do it" does not waive a rule that protects official game data. A game value he states is a ruling. If it conflicts with an older ruling, show him both before changing the older one. Do not record that ruling in `DECISIONS.md` or in a new repo file. Rulings belong in the [Realms Rulings Log](https://docs.google.com/document/d/1BkoBpSIBwxlyAzR-sVLlrUMctlax9825pJgiERcKkS8/edit).
 
-## Workflow
+## AI Dev Pipeline
 
-### Phase 1 — Survey (read-only, always)
+Kadin approved this pipeline on Dec 1, 2026. It is one ClickUp list, **AI Dev Pipeline** ([list](https://app.clickup.com/9017636492/v/l/li/1600280000004696)). ClickUp is the only work queue. Coding agents and the Critic keep the linked task current per [ClickUp (coding agents)](#clickup-coding-agents) and the status exits below. Web Manager launches cloud agents and handles PC-side queue work. ClickUp Manager is not in the coding loop. Use the ClickUp MCP when it is connected; otherwise `CLICKUP_API_TOKEN` in `.env.local` or the cloud agent environment (API v2). Cloud agents have Kadin's key. Never print or commit the token.
 
-1. Read the ClickUp task, its latest comments, and `src/docs/ai/DECISIONS.md` for rulings on the topic. Writers and reviewers read the **same** sources.
-2. Read every file in the affected area, its callers and what it depends on. Search the barrels and `src/lib/` and open the file before proposing anything new. `src/docs/ai/FEATURE_INDEX.md` may only give you a path. A sentence in that index is not proof the helper exists or behaves that way.
-3. Write the survey in plain English on the ClickUp task (or the draft PR):
-   - **Root cause** (traced through the real code path, not guessed).
-   - **Area health:** forks, duplicates, dead code, rule literals, missing tests, unclear done-when.
-   - **Proposed fix**, labelled REAL FIX or PATCH, with what it deletes or consolidates.
-   - **Done when**, **out of scope**, and **risk by path** (see [Risk by path](#risk-by-path)).
-   - **Questions for Kadin** (what), if any.
-4. **Sign-off before Phase 2** is required when any of these apply: a [high-risk path](#risk-by-path), a game value or rule, a product question, a new shared module/component/store/API contract, a PATCH, or more than 10 files / 300 changed lines. Kadin signs off the what. Otherwise the survey goes into the PR body and the critic checks it when required (see [Review](#review)).
-5. **Plan before code (Kadin, Nov 20, 2026).** Before Phase 2, any change that matches any row in [Risk by path](#risk-by-path) or touches **saves or autosave**, **sign-in or auth**, **database** work (SQL, RPCs, RLS, grants), or **payments** needs a **one-page plan** on the task or draft PR: what must always stay true, failure cases, files touched, tests (max one page). The independent critic **plan pass** (`/audit`, separate session) must pass before implementation. When the rollout matrix applies (Review), include rollout sketch in the plan or brief.
-6. **Briefs stay short (Critic recommendations; Kadin approved starting, Nov 20, 2026):** goal, what must stay true, done-when — whenever a brief or plan is required above.
+The Critic posts plan and PR review verdicts on the task as comments. The Critic changes status only for the move from Plan to [Plan approved](#plan-approved) when the Critic is the only approver. Kadin moves Plan to Plan approved only when his product OK is required there. The Critic does write the second-failure answer in [In review](#in-review) as a task comment. Each status below names its exit. Most statuses have one approver. Plan approved has one approver for most tasks, and two only when the plan changes something players notice or a rule or game value ([Plan approved](#plan-approved)).
 
-### Phase 2 — Build
+### Reported
 
-1. One task, one branch, one PR. Branch from current `origin/master`; include the ClickUp id in the branch name (a platform prefix such as `cursor/` is fine). Never push `master`. Put the same task id and link in the PR **ClickUp** section (`.github/PULL_REQUEST_TEMPLATE.md`).
-2. When coding starts, move the linked ClickUp task to **in progress** and add the one-line start comment (see [ClickUp](#clickup)). Use the ClickUp MCP when it is connected; otherwise `CLICKUP_API_TOKEN` in `.env.local` (API v2). Never print the token.
-3. Write a test that **fails before** the fix and **passes after**, from the repro, when feasible. The failure must be the **behavioral** bug (wrong save, dropped write, wrong value), not a missing symbol or unapplied migration. **Real-path saves (Kadin, Nov 20, 2026):** tests for saving data must go through the **real hook or route** against the **canonical** `sql/` rules (pgTAP) or a mock that enforces the **same checks as production** (e.g. CAS fields); each fix's test must fail on the old code for that real reason. Database tests run against the **canonical** `sql/` (or migration) files the PR ships, not a hand-copied DDL in the test. Collection or ordered-list writes also need coverage for **add, edit, remove, reorder**, and at least one **mixed** scenario when feasible (or say why not in the PR). Run it locally; CI runs the rest.
-4. Make the smallest change that removes the root cause. Extend existing code; do not add a parallel helper. Delete what you replace.
-5. Update or delete any doc text your change makes stale, in the same PR.
-6. Fill in `.github/PULL_REQUEST_TEMPLATE.md` completely. Open the PR as a draft so CI starts; comment on the ClickUp task with the PR link.
+Where it was seen, and the evidence. No proposed fix. Exit: that note is on the task.
 
-### Review
+### Root cause
 
-Writer prep and critic enforcement are separate. Self-attested "APPROVE" text in a PR does **not** satisfy review (writer self-approval never counts).
+An agent or bot finds the cause and its scope, one-off or widespread. A widespread cause becomes **one** parent fix task, and the symptom tasks are linked to it.
 
-**One reviewer per PR (Critic recommendations; Kadin approved starting, Nov 20, 2026).** **PR Reviewer**, **QA** (preview/testing on the ClickUp task), and the independent **Critic** (`/audit`) do not all review the same PR — assign **one** independent review path (today `/audit` is the critic gate; writer prep does not count). **Critic** `/audit` and the **`Realms Independent Critic`** App check apply when the PR matches any row in [Risk by path](#risk-by-path) or touches **saves or autosave**, **sign-in or auth**, **database** (SQL, RPCs, RLS, grants), or **payments**. **Copy-only** and **UI-only** PRs that match **no** [Risk by path](#risk-by-path) row need **CI only** (no critic session). When critic review applies, only the GitHub check **`Realms Independent Critic`** on the **PR head SHA** counts — posted by the **Realms Critic GitHub App** on the **implementation head SHA after the code exists** (not by Actions on the PR branch). **Until the GitHub ruleset changes**, the ruleset still requires that App check on **every** PR; **CI-only** for UI/copy PRs is **not in effect** yet (do not change CI or settings to match this doc alone).
+Exit depends on the kind of task:
 
-| Step | Command / phase | Role | Counts for merge? |
-|------|-----------------|------|-------------------|
-| 1 | Phase 2 build | **Writer** | — |
-| 2 | `/audit` + `/remediate` loop on own work | **Writer** (prep) | No — same-session notes only |
-| 3 | `/audit` on exact head SHA | **Critic** (new session; `.cursor/commands/audit.md`) | Yes — after posting the GitHub check |
-| 4 | Kadin product OK + merge | **Kadin** | Yes — human merge click |
+- A bug exits when a test reproduces it through the real code path and fails on `master` for the stated reason. What that test must cover is `src/docs/ai/ARCHITECTURE_CONSTITUTION.md` item 5.
+- A feature exits with a written problem statement plus an acceptance test that fails because the feature is absent. That test is written test-first.
+- A docs-only or process-only task exits with a one-line problem statement that the Critic agrees with. No test is needed.
 
-**Typical writer loop is two self-audit↔remediate cycles** before handoff; there is **no hard stop** at two for writer prep.
+### Plan
 
-**Two strikes (Critic recommendations; Kadin approved starting, Nov 20, 2026).** If the independent critic returns **`REQUEST CHANGES` twice** on the same PR line of work, **stop patching** and return to the **plan** (new critic plan pass before more code). If a **third or later** critic `/audit` still blocks after replan, the critic **must** warn Kadin in plain language (options, split, revert, stop).
+A different agent from the one that did root cause writes the one-page plan. Web Manager puts it in the task description as the Plan section and snapshots whenever it writes the description ([ClickUp (coding agents)](#clickup-coding-agents)); later plan revisions are plan comments on the task. The plan covers:
 
-`/cleanup` is removed. The writer pass after critic **REQUEST CHANGES** is `/remediate` only.
+- a done-when list
+- the exact files that change
+- what is shared versus duplicated
+- the data-loss paths (unsaved edits, two tabs, offline)
+- a short plain-English note on what changes for players
+- the risk tier from [Risk by path](#risk-by-path)
 
-**Enforcement (GitHub App + ruleset)**
+Exit: that plan is on the task.
 
-Setup, JWT, ruleset JSON, and bypass details: [`src/docs/ai/REALMS_CRITIC_GITHUB_APP.md`](src/docs/ai/REALMS_CRITIC_GITHUB_APP.md). Kadin applies the ruleset; agents do not create Apps, secrets, or GitHub settings.
+### Plan approved
 
-1. **Check name:** `Realms Independent Critic`. Ruleset requires this check from the **Realms Critic GitHub App**’s **integration id** (= App ID). Repo Actions and repo secrets **cannot** satisfy that required check once the ruleset is active (they are not a forged in-repo critic workflow). They do **not** stop an owner-session bot from changing GitHub settings outside that path — see **Writer bots and owner access** below.
-2. **App private key (interim)** — In Kadin’s Personal Cursor runtime secret **`REALMS_CRITIC_APP_KEY_B64`** (details in `REALMS_CRITIC_GITHUB_APP.md`). Writer agents on that account can **technically read** it until the planned **account split** (write-only bot GitHub account + critic-only Cursor account); then generate a new key and delete this one. Must **not** be in repo secrets or committed `.env`. **Writer agents must never use or read it** — doing so breaks the workflow; only the independent critic session may use it to post the App check.
-3. **Void on push:** After a new push, the **PR head SHA** has no critic success until the App posts a check for that SHA.
-4. **Critic procedure:** Separate session → `/audit` (do not use writer PR text as evidence) → run repro (+ optional `npm run critic:gate`) → App check on **current PR head**.
-5. **High-risk label** `high-risk`: The critic **independently** compares the PR diff to [Risk by path](#risk-by-path) and posts check **failure** when high-risk paths are touched but the label is missing, or when the label is present but the diff is not high-risk. (While bots act as owner, who applied the label is not enforceable — the diff is the gate.)
+The Critic approves every plan. The Critic reviews the plan on the task; the verdict is a task comment. That approval is the engineering sign-off. Most tasks have this one approver. Do not route an engineering-only or high-risk-only plan to Kadin. He does not read code and cannot make an engineering call.
 
-**Writer bots and owner access (pending):** This gate is meant to bind **writer** agents to critic + CI once writers **no longer** use Kadin’s **owner/admin** GitHub/Cursor credentials. **Today** writer bots run as **owner** and could edit or delete the ruleset until the **account split** (writer bots moved off admin/owner rights). That split is **Kadin’s pending decision** (`REALMS_CRITIC_GITHUB_APP.md`).
+Kadin's product OK is the second approver only when the plan changes something players notice, or a rule or game value. It is never an engineering sign-off. High risk under [Risk by path](#risk-by-path) alone does not need his plan OK. A rule or game value waits for the Rules Balance Analyst before that OK.
 
-**Critic rules (same checklist; enforced by the job + verdict)**
+The Critic moves the task from Plan to Plan approved when the Critic is the only approver, including high-risk-only plans, after the Critic's approval is on the task. When Kadin's product OK is required, Kadin moves it after the Critic's approval and the one-line plain-English note on what players will notice from the Critic. A failed plan review counts toward two strikes ([In review](#in-review)).
 
-1. **Independence:** Critic session did not write commits on the PR branch. Never read the writer's survey as evidence; trace the code. Model routing: `.cursor/commands/audit.md`.
-2. **Tests:** Critic **runs** repro and gate tests; green CI alone is not enough. Confirm behavioral repro failure (not missing symbol); SQL tests use **canonical** `sql/` files.
-3. **Rollout matrix** (database or API contract changes): each intermediate state saves or **fails loud**; no silent dropped writes; include rollback SQL.
-4. **High-risk PRs** must carry the GitHub label `high-risk` when [Risk by path](#risk-by-path) matches; the critic enforces label ↔ diff consistency (see enforcement §5). Include the **plan or brief** before code when high-risk or plan-first (Phase 1).
-5. Checklist misses block critic **approve** (constitution items 1–15). **PATCH veto:** merge only if Kadin accepts PATCH in his own PR comment.
-6. Rules-math or rules-value PRs: Rules Balance Analyst ruling before Kadin signs off.
+Exit: the Critic's approval is on the task, and the status has moved. When Kadin's product OK is required, it is on the task too. The coding agent launch prompt carries the ClickUp task id; the agent reads the task and its plan from ClickUp. Implementation waits for that exit.
 
-### Merge
+### In progress
 
-The merge button is not a code review. Kadin does not read code; his click is product OK where required, not a substitute for checks.
+The coding agent implements exactly the plan, one root cause per PR, and puts its run notes in the PR body. The PR body records the **model used** and the **number of review rounds** (0 on first open). Start comment (coding agent): agent name, date/time (America/New_York), and model.
 
-**Required before merge to `master`:** PR **base ref is `master`** (critic posts **failure** otherwise); all required CI checks green; **`Realms Independent Critic` = success** on the **PR head SHA** (ruleset still requires this on every PR until settings align with [Review](#review)); unaccepted PATCH veto satisfied.
+Branch from current `origin/master`. Put the ClickUp id in the branch name (a platform prefix such as `cursor/` is fine). Never push `master`. One task, one branch, one PR. Fill in `.github/PULL_REQUEST_TEMPLATE.md`, open it as a draft so CI starts, and the coding agent comments the PR link on the task.
 
-**Stacked PRs:** Ruleset `strict_required_status_checks_policy` does **not** enforce GitHub stack merge order. Still: do not merge out of stack order (e.g. #601); do not merge without a critic check on the **current** head SHA; never admin-bypass stack merge blocks.
+Make the smallest change that removes the root cause. Extend existing code; do not add a parallel helper. Delete what you replace. Update or delete doc text the change makes stale, in the same PR.
 
-- **Standard-risk:** Kadin or the Bug and Audit Fixes bot may merge when checks pass. Kadin does not have to read the diff.
-- **High-risk** (paths in the table, including workflow/critic files): apply label `high-risk`, complete design brief + rollout evidence, Kadin's explicit product OK on the PR for data/rule changes, then merge. Agents never merge.
-- **Schema or official data:** Kadin presses merge after backup + plain-language acceptance on the PR. Required checks are never skipped.
-- An agent quoting "Kadin approved" is not an approval. PATCH acceptance counts only as his own comment on the PR or task.
+Exit: the draft PR matches the plan and required CI is green.
 
-**Collin Morrison** (`@CollinMorrison` on GitHub) is **not** in the review workflow. He is listed only as a **ruleset bypass actor** so merges from his account are not blocked by the critic check (Kadin, Nov 19, 2026). Everyone else, including admins and bots using Kadin's account, needs the critic check unless bypass is explicitly configured in the ruleset.
+### In review
 
-### Technical debt (Critic recommendations; Kadin approved starting, Nov 20, 2026)
+The Critic is the only reviewer. Required CI is green before review starts. A red head goes back to the coding agent with the failing check.
 
-Debt is tracked as **tagged ClickUp tasks by area**, not in new repo docs. **Cleanup PRs:** one area only; **list every path or module touched** in the PR; end **smaller** or justify why not; add **behavior-locking tests first**; add **no new shared helper** unless it **deletes at least two** old copies; **no features** in the area being cleaned.
+There are two tiers, high-risk and standard. The tier is [Risk by path](#risk-by-path). The Dec 1 examples of high risk are DB, auth and permissions, saving data, and merge and CI gates. Those examples do not drop any other row in that table. Saving data is high risk even when the diff matches no row.
 
-### ClickUp
+A standard review still requires, at minimum: the four verdicts (valid reasons, the problem correctly identified, the root cause, and best practice versus a patch); for a fix, a test that fails on `master`; and, for any SQL touched, the live read-only checks of grants, `SECURITY DEFINER`, and `search_path`. High-risk adds the full checklist, `src/docs/ai/ARCHITECTURE_CONSTITUTION.md` items 1–15, plus the data-loss trace.
 
-ClickUp is the only work queue. **Coding agents must keep the linked task current** — status moves and workflow comments — for every task they implement. Status detail: `.cursor/rules/realms-tasks.mdc`. ClickUp MCP (preferred when connected in Cursor) or `CLICKUP_API_TOKEN` in `.env.local` (API v2). Never print the token.
+Do not treat the PR body or the plan as proof; trace the code. The Critic session must not have written commits on the PR branch. Model pairing is [Models](#models). Command: `.cursor/commands/audit.md`.
 
-**Status order:** **to do** → **in progress** → **in review** → **testing** → **complete** (humans only).
+A database or API contract change includes a rollout matrix: each intermediate state saves or fails loud, there is no silent dropped write, and the rollback SQL is in the PR.
 
-| When | ClickUp update |
-|------|----------------|
-| Phase 2 starts | **in progress** + one-line comment: agent name, date/time (America/New_York), model |
-| Phase 1 survey (when it goes on the task, not only the PR) | Survey comment on the task |
-| Draft PR opened | Comment with PR link; task id must match PR **ClickUp** section |
-| **`Realms Independent Critic` success** on head SHA + green CI | **in review** (writer — not the critic during `/audit`) |
-| Merge | **testing** + QA steps comment when the change is user-facing |
-| Stop with no PR | **to do** + short reason |
+The coding agent fixes what the Critic flags. The Critic rechecks only what changed. A new push has no passing **Realms Independent Critic** check until that check is posted on the new head.
 
-Stopping with no PR returns the task to **to do**. Already fixed on master: no branch, move to **testing** with evidence. Covered or superseded: stays **to do** with a comment. A vague task is split by whoever filed it, or stays **to do** with a comment; do not invent the split. Agents never move **complete**. Do not write `ACTIVE_TASKS.md`, `AI_TASK_QUEUE.md` or `AI_CHANGELOG.md`, and do not put `TASK-###` in commit subjects.
+Two strikes counts failed plan reviews and failed PR reviews together. After the second failed review on the same task, work pauses. The Critic decides and records the decision on the ClickUp task: either (a) back to planning, because the root cause was not found, or (b) keep iterating with the same agent, because the root is correct and only fixes remain. The count does not reset across that pause, so a later failure after a warning warns Kadin again. The Critic warns Kadin in plain English and explores why it keeps failing: a wrong root cause, a wrong task framing, a missing test, or a process gap. That answer goes on the task before any more coding. A task must never loop silently.
 
-Priority order: urgent, high, normal, low; skip tasks with unfinished dependencies. Assign Bob (`95261690`; legally James Owenby) only for high-importance or obvious visual QA.
+On pass, the Critic posts **Realms Independent Critic** = success on that exact head, through the Realms Critic GitHub App. Setup, JWT, and the ruleset: [`src/docs/ai/REALMS_CRITIC_GITHUB_APP.md`](src/docs/ai/REALMS_CRITIC_GITHUB_APP.md). Writer sessions never post that check and never read `REALMS_CRITIC_APP_KEY_B64`. The PR base ref is `master`. The GitHub label `high-risk` matches the diff: check failure if a high-risk path or saving data is touched without the label, or the label is present and the diff is not high-risk. A **PATCH** merges only when Kadin accepts it in his own PR comment.
+
+Nobody merges until required CI is green and **Realms Independent Critic** is success on the current head. Required checks are never skipped or admin-bypassed. Before merging, the merger lists files changed on `master` since the PR's merge base (for example `git diff --name-only $(git merge-base HEAD origin/master)..origin/master`). If any of those files are also in the PR — update the branch from `master` and let CI rerun on the new head first; otherwise merge as-is. GitHub does not require the branch to be up to date with `master` for merge. After that, a bot may merge a PR that is not high-risk, and Kadin merges high-risk PRs. Coding agents do not merge. Schema or official data still needs the backup and plain-language acceptance in [Database safety](#database-safety). Do not merge out of stack order, and do not admin-bypass a stack block. Collin Morrison (`@CollinMorrison` on GitHub) is not in the review workflow. He is listed only as a ruleset bypass actor so merges from his account are not blocked by the critic check (Kadin, Nov 19, 2026). Everyone else, including admins and bots using Kadin's account, needs the critic check unless bypass is explicitly configured in the ruleset. An agent quoting "Kadin approved" is not an approval. If `master` CI goes red after a merge, fix forward or revert that merge before merging anything else.
+
+Writer bots still run as the repo owner until the account split. That split is Kadin's pending decision (same App doc). Repo Actions cannot satisfy the App check.
+
+Exit: the check on that head is success, and the PR has merged. The coding agent moves the task to Testing.
+
+### Testing
+
+Merged and live, waiting on QA. User-facing work gets QA steps on the task. QA moves the task to [Complete](#complete) on sign-off. If a fix fails on prod, QA, or the bot that found the failure, moves the task to [Root cause](#root-cause), linked to the failed fix. No other bot moves a task out of Testing.
+
+### Cancelled
+
+Blocked work, work already fixed on `master`, work superseded by another task or PR, a duplicate, and a stop with no PR use this existing status. The person stopping the work moves it. Exit: a required note on the task says why. When another task or PR supersedes this one, or this task is a duplicate, the note links to it. No other status is added.
+
+### Complete
+
+QA signs off and moves the task here. Coding agents do not.
+
+### Standing rules
+
+#### ClickUp (coding agents)
+
+Kadin, 2026-12-03 (typed concern, 10:09 AM ET). The snapshot baseline rule is the Critic's 10:16 AM ET proposal, which Kadin agreed to (relayed by the Critic). The API key can write; these rules still bind agents and the Critic.
+
+- **Coding agents** may GET the linked task, POST comments, and change its status with PUT `/task/{id}` using a body that contains only `status`. They never send `name`, `description`, `markdown_description`, `assignees`, or `custom_fields`, and never use an MCP `update_task` (or equivalent) that sets any of those. A coding-agent edit to the description fails Critic review.
+- **Web Manager** writes the plan into the task description; later plan revisions are comments on the task. Whenever it writes the description, it saves the full task GET JSON (with `markdown_description`) under `/workspace/clickup-snapshots/<taskId>/` on Web Manager's box; the latest file there is the baseline. A missing snapshot fails closed: Web Manager takes one before the Critic reviews.
+- **Coding agents** post their own progress and handoff updates as task comments and move their own task status as the pipeline exits say.
+- **Critic** posts review verdicts as task comments, changes status only where this file assigns a move to the Critic, and at plan and PR review diffs against that snapshot baseline. A mismatch never goes to Kadin. The Plan section in the live description must match the snapshot Plan section exactly; additions elsewhere in the description are fine. The Critic reviews the PR against the snapshot plan, not the live description. If Plan baseline content is gone, fail review; Web Manager restores only the lost sections, or posts the lost text as a comment — never a whole-description replace.
+- **ClickUp Manager** is not in the coding loop (no relay of coding statuses or comments). Web Manager still launches cloud agents and does PC-side queue work.
+
+- WIP limit of 1–2 tasks each in Root cause and In progress.
+- Debt and leftovers go to ClickUp tasks, never TODOs in code. A cleanup of one tagged area lists every path it touches, ends smaller (or says why it cannot), adds behavior-locking tests first, adds no new shared helper unless that helper deletes at least two old copies, and adds no feature in the area being cleaned.
+- The cost per merged fix is a text line on the ClickUp task.
+- Cloud agents never use fast models. No agent uses a slug ending in `-fast` ([Models](#models)).
+- Rules rulings come from the [Realms Rulings Log](https://docs.google.com/document/d/1BkoBpSIBwxlyAzR-sVLlrUMctlax9825pJgiERcKkS8/edit), not `DECISIONS.md`. `DECISIONS.md` is for website and code decisions only.
+- Rule values come from the database, not hard-coded constants.
+
+#### Implementation priority order
+
+Kadin, 2026-12-03. When picking or sequencing work among otherwise-ready tasks, prefer this order before relying on ClickUp field priority alone. This order is for the coding agent choosing what to work on next; ClickUp priorities are not re-ranked to match it—the agent picking up the next task applies the order itself.
+
+1. Anything that makes AI-agent coding cleaner, more consistent, higher quality, and easier (docs, `AGENTS.md`, workflow).
+2. Simplifying the codebase: remove duplicates; improve consistency and unification; correct docs and reports (fix inconsistencies that would confuse an AI or a developer); drop unused or unneeded code, practices, tests, and dependencies.
+3. Real foundational issues: forked or un-unified components; code that does not make sense or has no clear reason to exist; patches; over- and under-engineering; unneeded dependencies. Not nits.
+4. Remaining high-priority items: data sensitivity, security, sign-in issues, bugs.
+5. Inaccuracies (for example, hard-coded values that belong in `core_rules`).
+6. Nits and everything else.
+
+Database fixes happen as needed throughout, following Collin's lead (his branch and his earlier stable fix merges). Live security items stay at step 4 (alpha, known testers only). Before open signup or beta they are re-raised to Kadin for scheduling.
+
+ClickUp field priority: urgent, high, normal, low. Skip tasks with unfinished dependencies. Assign Bob (`95261690`; legally James Owenby) only for high-importance or obvious visual QA. Do not write `ACTIVE_TASKS.md`, `AI_TASK_QUEUE.md`, or `AI_CHANGELOG.md`, and do not put `TASK-###` in commit subjects.
 
 ## Risk by path
 
-A PR is **high-risk** if it touches any path below. Apply the GitHub label **`high-risk`**. High-risk needs Kadin's product OK where a product or rule decision is involved, plus critic check + CI. Changes to **workflow / critic enforcement** files are always high-risk (paragraph edits cannot weaken the gate).
+A PR is **high-risk** when it touches a path in the table, or when it changes how player data is saved (including autosave). Anything else is **standard**. The plan records that tier. High-risk gets the full Critic review in [In review](#in-review). Standard gets the standard review there. Apply the GitHub label **`high-risk`** when the diff is high-risk. Changes to workflow or critic-enforcement files are always high-risk. Paragraph edits cannot weaken the gate.
 
 There are no public players. A change that breaks play for alpha testers on the team is acceptable. The harm that matters is corrupting official codex, `core_rules`, or schema, because the team builds the game in that database. Review effort follows that harm.
 
@@ -142,19 +162,19 @@ The paths a PR touches decide its risk. A checkbox does not.
 
 - There is one database and the team builds the game in it. A separate test database does not exist yet. Cloud agents would use one if its keys were in their environment; Kadin would not run it himself. Until that exists, agents use this database under the limits below.
 - **QA rows.** Records prefixed `QA` or `QA Test` may be created, edited, and, during alpha, published on official pages for a test. Delete them from those pages when the test is done. They stay QA content (`DECISIONS.md`, QA / accounts).
-- **Official codex, `core_rules`, and schema.** Kadin's explicit OK, the SQL shown in the PR, and a named backup before apply. Agents draft the SQL and apply it after that OK. A CSV export in Drive is a content snapshot: name the file and its date. It can restore rows. It cannot restore table structure, so a schema change needs a Supabase backup, not only a CSV.
+- **Official codex, `core_rules`, and schema.** Kadin's explicit OK, the SQL shown in the PR, and a fresh, restore-tested backup taken immediately before apply. That backup is a PostgreSQL 17 `pg_dump` of schema and data in custom format that has been restore-tested, then uploaded to Drive Realms Restricted > Database Backups (folder `1trrTDJlbXBoKrJlDcTyQxlDvrHID_Mlp`, owner-only, with the sha256 recorded) before any database change — not a connector export or a data-only / CSV snapshot. Agents draft the SQL and apply it after that OK. A CSV export in Drive is a content snapshot: name the file and its date. It can restore rows. It cannot restore table structure, so a schema change needs that `pg_dump`, not only a CSV.
 - SELECT-only reads are allowed. Details for codex edits: `.cursor/rules/realms-codex-data.mdc`.
 - Every `CREATE TABLE` in `public` enables RLS, adds policies and grants explicitly in the same file. Copy `sql/_TEMPLATE_new_table.sql`.
 
 ## Definition of done
 
-- The done-when is met, or the gap is stated on the task.
+- The plan's done-when is met, or the gap is stated on the task.
 - The result is labelled REAL FIX or PATCH, honestly.
-- A test that failed before passes after for the **behavioral** bug (or the PR says why that was not feasible).
-- **`Realms Independent Critic`** check **success** on the final head SHA (ruleset may require this even when Review would be CI-only); plan-first / high-risk work had critic plan pass before code when required.
+- For a fix, the test failed on `master` for the stated reason and passes after.
+- **`Realms Independent Critic`** is success on the final head SHA.
 - Nothing new duplicates existing code; replaced code is deleted.
 - Stale docs are updated in the same PR.
-- CI is green. User-facing work has QA steps on the ClickUp task.
+- Required CI is green. User-facing work has QA steps on the task. QA sign-off is Complete.
 
 ## Sources of truth
 
@@ -162,12 +182,14 @@ One fact, one place. Other docs link; they do not restate.
 
 | Topic | Authority |
 |---|---|
-| Workflow (this) | `AGENTS.md` |
+| Workflow (this file) | `AGENTS.md` |
 | Engineering standards and review checklist | `src/docs/ai/ARCHITECTURE_CONSTITUTION.md` |
-| Settled product rulings, open rule conflicts | `src/docs/ai/DECISIONS.md`. Coding agents follow the repo. The Editor copies new rulings to Drive. |
-| Game terms and formulas | `src/docs/GAME_RULES.md`; live values in the `core_rules` table. A newer ruling in `DECISIONS.md` wins. Drive rulebook text that still disagrees is flagged for the Editor, not followed over the repo. |
+| Website and code decisions | `src/docs/ai/DECISIONS.md` |
+| Game-rule rulings | [Realms Rulings Log](https://docs.google.com/document/d/1BkoBpSIBwxlyAzR-sVLlrUMctlax9825pJgiERcKkS8/edit). Do not use `DECISIONS.md` for rulings. |
+| Live rule values | The `core_rules` table. Not hard-coded constants. |
+| Game terms and formulas | `src/docs/GAME_RULES.md`. When that file and the database disagree, the database is the value and the doc is flagged. Drive rulebook text that disagrees is flagged for the Editor. |
 | Schema | `src/docs/SUPABASE_SCHEMA.md` |
-| Does it already exist? | The barrels and `src/lib/` (open the file). `src/docs/ai/FEATURE_INDEX.md` is a path map only. |
+| Does it already exist? | The barrels and `src/lib/` (open the file). Export names: `src/docs/ai/FEATURE_INDEX_BARRELS.generated.md`. |
 | Areas not to copy from | `DEFERRED.md` |
 | UI, responsive, accessibility | `src/docs/MOBILE_UX.md`, `src/docs/DESIGN_SYSTEM.md`, `src/docs/ACCESSIBILITY.md` (UI rules attach automatically for `.tsx`) |
 | Component patterns | `src/docs/ai/AGENT_GUIDE.md` and its `guide/` appendices |
@@ -176,10 +198,15 @@ One fact, one place. Other docs link; they do not restate.
 
 ## How to test
 
+- Before every push, run `npm run typecheck` and `npm run tasks:validate`. Red CI from a check that can run locally counts as an iteration against the agent ([In review](#in-review)).
 - Locally: run the regression test for your change, e.g. `npx vitest run path/to/file.test.ts`.
 - CI runs typecheck, lint (with ratchets), the unit suite, the dependency audit, doc and SQL checks, the production build, and visual/accessibility Playwright suites. The pre-push hook does nothing; CI is the gate.
 - Layout changes: `npm run verify:responsive`.
 
 ## Models
 
-Never use a slug ending in `-fast`. Writer: `composer-2.5`, one system, scope tight enough to survey. Critic (`/audit`): the other of `grok-4.7-high` and `composer-2.5` — never the writer, never `-fast`, and always a **separate session or agent** from the writer (`.cursor/commands/audit.md`). If the task crosses systems, stop and split it. If High misses inside that same scope, use `grok-4.7-xhigh` or a larger context on the same model, and note it on the task. Do not start Claude or GPT. Do not redo the same bug on the same model.
+Kadin, 2026-12-03 (2:34 PM ET). Never use a slug ending in `-fast`. Cloud agents never use a fast model.
+
+Investigation, root cause, and plan writing: `grok-4.7-high`. Implementation defaults to `composer-2.5`, one system, scope tight enough to survey. Use `grok-4.7-medium` for high-risk or wide multi-file implementation, or when the Critic returns a task to planning. Fixes after a failed review stay on the same agent and model. Never use `grok-4.7-xhigh` unless the Critic asks.
+
+Critic (`/audit`): `grok-4.7-high`, or `composer-2.5` when the writer implemented on `grok-4.7-high`; a different session from the writer, never `-fast` (`.cursor/commands/audit.md`). If the task crosses systems, stop and split it. Do not start Claude or GPT.

@@ -29,7 +29,7 @@ import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 
 const l2Copy = GUIDED_CREATOR_COPY.steps.featsL2;
 
-export interface GuidedFeatsL2ModalProps {
+interface GuidedFeatsL2ModalProps {
   isOpen: boolean;
   featType: 'archetype' | 'character';
   feats: Feat[];

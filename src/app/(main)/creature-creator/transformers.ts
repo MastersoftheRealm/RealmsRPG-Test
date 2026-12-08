@@ -11,11 +11,7 @@ import type { UserPower, UserTechnique, UserItem } from '@/hooks/use-user-librar
 import type { PowerComposition } from '@/lib/calculators/power-composition';
 import type { CreatureFeat as CodexCreatureFeat, ItemProperty } from '@/hooks/codex-types';
 import type { PowerPart, TechniquePart } from '@/hooks';
-import {
-  derivePowerDisplay,
-  formatEnergyStat,
-  formatPowerDamage,
-} from '@/lib/calculators/power-calc';
+import { derivePowerDisplay, formatPowerDamage } from '@/lib/calculators/power-calc';
 import { libraryItemToPowerDocument } from '@/lib/library-selectable-builders';
 import { composedPowerDamage } from '@/lib/calculators/power-composition';
 import { powerVariantsDetailSection, withPowerReverseNote } from '@/lib/power-variant-chips';
@@ -101,7 +97,7 @@ export function labelCreatureFeatSource(source: CreatureFeatSourceType | undefin
   return CREATURE_FEAT_SOURCE_LABELS[source];
 }
 
-export type FeatCatalogKind = 'creature' | 'player' | 'trait';
+type FeatCatalogKind = 'creature' | 'player' | 'trait';
 
 /** Codex tables use separate id sequences. The same number can exist in more than one. */
 export type FeatSourceLookup = {
@@ -270,7 +266,7 @@ export function transformUserPowerToDisplayItem(
     : power.description;
 
   const stats: ItemStat[] = [
-    { label: 'Energy', value: formatEnergyStat(display.energy ?? 0) },
+    { label: 'Energy', value: display.energy ?? 0 },
     { label: 'Action', value: display.actionType },
     { label: 'Damage', value: damageStr || '-' },
     { label: 'Area', value: display.area && display.area !== '-' ? display.area : '-' },
@@ -347,7 +343,7 @@ export function transformUserTechniqueToDisplayItem(
   );
 
   const stats: ItemStat[] = [
-    { label: 'Energy', value: formatEnergyStat(display.energy ?? 0) },
+    { label: 'Energy', value: display.energy ?? 0 },
     { label: 'Action', value: display.actionType },
     { label: 'Attack', value: display.weaponName || '-' },
     { label: 'Training Pts', value: display.tp },

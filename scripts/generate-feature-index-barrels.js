@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Generate FEATURE_INDEX_BARRELS.generated.md from patterns/ui/hooks/services barrels.
- * Curated FEATURE_INDEX.md stays human-authored; this file is the machine-checked inventory.
+ * Generate FEATURE_INDEX_BARRELS.generated.md from the patterns, ui, and hooks barrels.
+ * This script writes the barrel inventory. The output is not hand-edited.
  *
  * Usage:
  *   node scripts/generate-feature-index-barrels.js          # write file
@@ -17,7 +17,6 @@ const barrels = [
   'src/components/patterns/index.ts',
   'src/components/ui/index.ts',
   'src/hooks/index.ts',
-  'src/services/index.ts',
 ];
 
 function parseBarrelExports(fileRel) {
@@ -46,7 +45,6 @@ const lines = [
   '# FEATURE_INDEX — barrel inventory (generated)',
   '',
   '> **Do not edit by hand.** Run `npm run tasks:generate-index` after changing barrel exports.',
-  '> Curated narrative map: [`FEATURE_INDEX.md`](FEATURE_INDEX.md).',
   '',
   `Generated: ${new Date().toISOString().slice(0, 10)}`,
   '',

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui';
 import type { SelectedPowerPart } from './empowered-technique-bootstrap';
 import type { EmpoweredTechniqueCreatorEditorProps } from './empowered-technique-editor-config';
 
-export type EmpoweredTechniqueEditorPowerPartsProps = Pick<
+type EmpoweredTechniqueEditorPowerPartsProps = Pick<
   EmpoweredTechniqueCreatorEditorProps,
   | 'selectedPowerParts'
   | 'nonMechanicPowerParts'
@@ -84,7 +84,6 @@ export function EmpoweredTechniqueEditorPowerParts({
               <PowerPartCard
                 key={`power-part-${index}`}
                 selectedPart={selected}
-                _index={index}
                 onRemove={() => onRemovePowerPart(index)}
                 onUpdate={(updates) =>
                   onUpdatePowerPart(index, updates as Partial<SelectedPowerPart>)
@@ -124,7 +123,6 @@ export function EmpoweredTechniqueEditorPowerParts({
               <PowerPartCard
                 key={`power-mechanic-${index}`}
                 selectedPart={selected}
-                _index={index}
                 onRemove={() => onRemovePowerAdvancedPart(index)}
                 onUpdate={(updates) =>
                   onUpdatePowerAdvancedPart(index, updates as Partial<SelectedPowerPart>)

@@ -1,20 +1,10 @@
 ---
-description: ClickUp task order — when agents must write, status moves, and what not to write
+description: ClickUp task order — the pipeline lives in AGENTS.md
 alwaysApply: true
 ---
 
 # Task order
 
-ClickUp is the only queue. Bob = `95261690` (James Owenby). **Coding agents must update ClickUp** per `AGENTS.md` (**ClickUp**).
-
-1. File task; vague → **to do** + comment.
-2. **to do → in progress** on Phase 2 start; stop without PR → **to do**.
-3. Branch from `origin/master`; ClickUp id in branch + PR.
-4. Draft PR; comment link on task.
-5. Writer: self `/audit` + `/remediate`. **Critic** (new session): `/audit`, run tests, post **Realms Critic GitHub App** check on PR head (`.cursor/commands/audit.md`). Critic does not move ClickUp during `/audit`.
-6. `/remediate` after critic **REQUEST CHANGES**.
-7. App check **success** + green CI → **in review**; Kadin merges when required.
-8. Agents do not merge. Merge → **testing** if user-facing.
-9. Humans → **complete**.
+ClickUp is the only queue. Bob = `95261690` (James Owenby). The statuses, owners, exits, and required comments are root `AGENTS.md` ([AI Dev Pipeline](../../AGENTS.md#ai-dev-pipeline)). Implementation sequencing when choosing work: [AGENTS.md § Standing rules — Implementation priority order](../../AGENTS.md#implementation-priority-order). Coding agents and the Critic keep tasks current per [ClickUp (coding agents)](../../AGENTS.md#clickup-coding-agents); ClickUp Manager is out of the coding loop.
 
 Do not write `ACTIVE_TASKS.md`, `AI_TASK_QUEUE.md`, `AI_CHANGELOG.md`, or `TASK-###` in commit subjects.

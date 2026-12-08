@@ -10,7 +10,7 @@ import {
   type AdminArchetypeEditorProps,
 } from './admin-archetype-editor-config';
 
-export type AdminArchetypeEditorProgressionProps = Pick<
+type AdminArchetypeEditorProgressionProps = Pick<
   AdminArchetypeEditorProps,
   'form' | 'setForm' | 'optionsByField' | 'getFeatOptionsForLevel' | 'featById'
 >;

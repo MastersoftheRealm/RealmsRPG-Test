@@ -4,7 +4,7 @@ import { buildCodexChangelogPersistPayload } from '@/lib/codex-changelog-display
 import { asDbJson } from '@/lib/supabase/database';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 
-export type CodexChangeOperation = 'create' | 'update' | 'delete';
+type CodexChangeOperation = 'create' | 'update' | 'delete';
 
 type JsonLike = Record<string, unknown> | null;
 

@@ -2,14 +2,12 @@
 
 ## ClickUp
 - Task: <!-- id — link -->
+- Plan: <!-- on the ClickUp task (Plan section or plan comment) -->
 - Related: none | <!-- ids -->
 
 ## Result: REAL FIX | PATCH
 
-## Root cause
-<!-- file:line -->
-
-## Survey findings
+## Run notes
 
 ## Done when
 -
@@ -17,19 +15,16 @@
 ## Out of scope
 -
 
-## Design brief (high-risk only)
-<!-- n/a | content -->
+## Rollout matrix (database or API contract only)
+<!-- n/a | each state saves or fails loud; rollback SQL. Rule: AGENTS.md In review -->
 
-## Rollout matrix (DB/API contract only)
-<!-- n/a -->
-
-## Test that fails before and passes after
+## Test that fails on master
 
 ## Risk by path
-- Risk: <!-- standard | high — paths from AGENTS.md table only -->
-- [ ] Label `high-risk` applied when Risk by path matches (critic checks label against diff)
+- Risk: <!-- high-risk | standard — AGENTS.md Risk by path, including saving data -->
+- [ ] Label `high-risk` applied when the tier is high (Critic checks the label against the diff)
 - CI / workflow changes: <!-- describe or "none" -->
-- Kadin product OK: <!-- comment link | not needed -->
+- Kadin product OK: <!-- comment link only when the plan changes something players notice or a rule or game value; otherwise not needed. High-risk alone does not need plan OK. A rules or game value waits for the Rules Balance Analyst. See AGENTS.md Plan approved -->
 
 ## Stack / merge order
 - [ ] No GitHub stack-order block (merge bottom-up; do not bypass)
@@ -39,6 +34,3 @@
 - App check: <!-- link to Realms Independent Critic on this SHA | pending -->
 
 ## For Kadin (plain language)
-
-## Checks (writer prep)
-- [ ] Self `/audit` + `/remediate`; did **not** post App check from writer session

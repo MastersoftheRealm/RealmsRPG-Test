@@ -5,7 +5,7 @@ import { Button, Modal } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import type { SelectableItem } from './unified-selection-modal-types';
 
-export interface UnifiedSelectionModalLeavePromptProps {
+interface UnifiedSelectionModalLeavePromptProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;

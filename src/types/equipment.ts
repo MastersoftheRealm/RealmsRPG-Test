@@ -23,7 +23,7 @@ export type DamageType =
   | 'psychic';
 
 /** Damage entry for items */
-export interface DamageEntry {
+interface DamageEntry {
   amount?: number | string | undefined;
   size?: number | string | undefined;
   type?: string | undefined;

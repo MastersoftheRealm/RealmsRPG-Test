@@ -5,7 +5,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { formatEnergyStat } from '@/lib/calculators';
+import { finalizePowerEnergy } from '@/lib/calculators';
 import { publishedTechniqueTrainingPoints } from '@/lib/library/published-training-points';
 import { useTechniqueParts } from '@/hooks';
 import { calculateArchetypeProgression } from '@/lib/game/formulas';
@@ -97,7 +97,7 @@ export function CreatureCreatorEditorLoadoutSections({
     );
     const innateEnergies = creature.powers
       .filter((p) => p.innate === true)
-      .map((p) => p.energy ?? 0);
+      .map((p) => finalizePowerEnergy(p.energy ?? 0));
     return {
       innateEnergyMax: progression.innateEnergy,
       innateThreshold: progression.innateThreshold,
@@ -231,7 +231,7 @@ export function CreatureCreatorEditorLoadoutSections({
               {innateBudget.innateEnergyMax -
                 creature.powers
                   .filter((p) => p.innate === true)
-                  .reduce((sum, p) => sum + (p.energy ?? 0), 0)}{' '}
+                  .reduce((sum, p) => sum + finalizePowerEnergy(p.energy ?? 0), 0)}{' '}
               / {innateBudget.innateEnergyMax}
             </span>
             <span className="whitespace-nowrap">· Threshold {innateBudget.innateThreshold}</span>
@@ -275,7 +275,7 @@ export function CreatureCreatorEditorLoadoutSections({
                   columns={[
                     {
                       key: 'Energy',
-                      value: formatEnergyStat(power.energy ?? 0),
+                      value: finalizePowerEnergy(power.energy ?? 0),
                       align: 'center' as const,
                     },
                     {
@@ -312,7 +312,10 @@ export function CreatureCreatorEditorLoadoutSections({
                   innate={power.innate === true}
                   warningMessage={
                     power.innate === true &&
-                    isInnatePowerOverThreshold(power.energy, innateBudget.innateThreshold)
+                    isInnatePowerOverThreshold(
+                      finalizePowerEnergy(power.energy ?? 0),
+                      innateBudget.innateThreshold,
+                    )
                       ? INNATE_THRESHOLD_WARNING
                       : undefined
                   }
@@ -370,8 +373,10 @@ export function CreatureCreatorEditorLoadoutSections({
             />
             <div className="flex flex-col gap-1">
               {creature.techniques.map((tech) => {
-                const published = publishedTechniqueTrainingPoints(tech, techniquePartsDb);
-                const trainingPoints = published.priced ? published.tp : (tech.tp ?? '-');
+                const trainingPoints = publishedTechniqueTrainingPoints(
+                  tech,
+                  techniquePartsDb,
+                ).tp;
                 return (
                   <GridListRow
                     key={tech.id}
@@ -381,7 +386,7 @@ export function CreatureCreatorEditorLoadoutSections({
                     columns={[
                       {
                         key: 'Energy',
-                        value: formatEnergyStat(tech.energy ?? 0),
+                        value: finalizePowerEnergy(tech.energy ?? 0),
                         align: 'center' as const,
                       },
                       { key: 'Weapon', value: tech.weapon ?? '-', align: 'center' as const },

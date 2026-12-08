@@ -4,11 +4,11 @@
 
 import type { ChipData } from '@/components/patterns';
 import type { ColumnValue } from '@/components/patterns/list/grid-list-row';
-import type { TechniquePart } from '@/hooks/codex-types';
+import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
 import type { LibraryTechnique } from '@/types/library';
 import { parseCatalogListing } from '@/lib/library/catalog-listing';
-import { formatEnergyStat } from '@/lib/calculators/power-calc';
 import { deriveTechniqueDisplay, formatTechniqueDamage } from '@/lib/calculators/technique-calc';
+import { deriveEmpoweredTechniqueDisplay } from '@/lib/library/empowered-technique-display';
 import { libraryItemToTechniqueDocument } from '@/lib/library-selectable-builders';
 import { partChipsFromDisplay } from '@/lib/chip/part-chips-from-display';
 import {
@@ -54,28 +54,20 @@ export interface OfficialTechniqueRow {
   catalogListing?: LibraryTechnique['catalogListing'];
 }
 
-function getEmpoweredTechniqueTotals(
-  item: LibraryTechnique & {
-    totals?: { energy?: number | undefined; trainingPoints?: number | undefined } | undefined;
-  },
-): { energy?: number | undefined; tp?: number | undefined } {
-  const totals = item.totals;
-  const energy = typeof totals?.energy === 'number' ? totals.energy : undefined;
-  const tp = typeof totals?.trainingPoints === 'number' ? totals.trainingPoints : undefined;
-  return { energy, tp };
-}
-
 export function buildOfficialTechniqueRows(
   items: LibraryTechnique[],
   partsDb: TechniquePart[],
   mode: 'standard' | 'empowered' = 'standard',
+  powerPartsDb: PowerPart[] = [],
 ): OfficialTechniqueRow[] {
   return items.map((t) => {
     const empowered = mode === 'empowered';
     const doc = libraryItemToTechniqueDocument(t);
     const savedParts = doc.parts ?? [];
     const display = deriveTechniqueDisplay(doc, partsDb);
-    const totals = empowered ? getEmpoweredTechniqueTotals(t) : {};
+    const empoweredDisplay = empowered
+      ? deriveEmpoweredTechniqueDisplay(t, powerPartsDb, partsDb)
+      : null;
     const damageStr = formatTechniqueDamage(doc.damage);
     const parts = empowered
       ? []
@@ -88,8 +80,8 @@ export function buildOfficialTechniqueRows(
       description: display.description,
       categories,
       category: formatPartCategoriesColumn(categories),
-      energy: empowered ? (totals.energy ?? display.energy) : display.energy,
-      tp: empowered ? (totals.tp ?? display.tp) : display.tp,
+      energy: empoweredDisplay ? empoweredDisplay.energy : display.energy,
+      tp: empoweredDisplay ? empoweredDisplay.tp : display.tp,
       action: display.actionType,
       actionTypeRaw: t.actionType ?? display.actionType,
       isReaction: t.isReaction === true,
@@ -116,7 +108,7 @@ export function officialTechniqueDetailSections(row: OfficialTechniqueRow) {
       {
         category: row.category && row.category !== '—' ? row.category : undefined,
         damage: row.damage && row.damage !== '-' ? row.damage : undefined,
-        trainingPoints: row.tp > 0 ? row.tp : undefined,
+        trainingPoints: row.tp,
       },
       parts ? [parts] : undefined,
     ),
@@ -128,7 +120,7 @@ export function officialTechniqueDetailSections(row: OfficialTechniqueRow) {
 export function officialTechniqueRowColumns(row: OfficialTechniqueRow): ColumnValue[] {
   const values: Record<string, string | number> = {
     category: row.category || '-',
-    energy: formatEnergyStat(typeof row.energy === 'number' ? row.energy : 0),
+    energy: typeof row.energy === 'number' ? row.energy : 0,
     tp: row.tp,
     action: row.action || '-',
     weapon: row.weapon || '-',

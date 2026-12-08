@@ -53,7 +53,7 @@ export function useDiscardableCreatorDraft(cacheKey: string): {
   return { discardLocalDraft, isLocalDraftDiscarded };
 }
 
-export type CreatorLeaveRequest = { type: 'href'; href: string } | { type: 'back' };
+type CreatorLeaveRequest = { type: 'href'; href: string } | { type: 'back' };
 
 /**
  * Reload uses beforeunload. Logo and other in-app links use a capture click.

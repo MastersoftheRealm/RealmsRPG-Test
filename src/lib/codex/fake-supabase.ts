@@ -4,12 +4,12 @@
  * with `eq` filters, `single`/`maybeSingle`, and a recorded `rpc`.
  */
 
-export type FakeRpcCall = { name: string; args: unknown };
+type FakeRpcCall = { name: string; args: unknown };
 
 type Row = Record<string, unknown>;
 type QueryResult = { data: unknown; error: { message: string; code?: string | undefined } | null };
 
-export type FakeSupabaseOptions = {
+type FakeSupabaseOptions = {
   /** Tables whose *next* insert fails, simulating a mid-write DB error that then clears. */
   failInsertOnce?: Set<string> | undefined;
 };

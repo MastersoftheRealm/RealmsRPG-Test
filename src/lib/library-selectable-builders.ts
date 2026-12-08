@@ -9,7 +9,6 @@ import {
   formatDamageDisplay,
   formatSavedActionTypeForDisplay,
   formatActionTypeForDisplay,
-  capitalize,
   formatListCellLabel,
 } from '@/lib/utils';
 import { resolveListRowThumbnail } from '@/lib/list-row-image';
@@ -27,7 +26,7 @@ import { deriveAbilityRequirementFromProperties } from '@/lib/game/weapon-attack
 import {
   derivePowerDisplay,
   deriveStructuredDuration,
-  formatEnergyStat,
+  finalizePowerEnergy,
   formatPowerDamage,
 } from '@/lib/calculators/power-calc';
 import type { PowerDocument } from '@/lib/calculators/power-calc';
@@ -42,11 +41,7 @@ import { snapshotOfficialPowerForInnate } from '@/lib/game/innate-eligibility';
 import { resolvePartCategoryList } from '@/lib/library/power-technique-categories';
 import { deriveTechniqueDisplay } from '@/lib/calculators/technique-calc';
 import type { TechniqueDocument } from '@/lib/calculators/technique-calc';
-import {
-  attackModeColumnLabel,
-  deriveTechniqueAttackMode,
-  type AttackMode,
-} from '@/lib/attack-mode';
+import type { AttackMode } from '@/lib/attack-mode';
 import { partChipsFromDisplay } from '@/lib/chip/part-chips-from-display';
 import {
   buildGlrFactDetailSections,
@@ -213,7 +208,7 @@ function selectableImageKind(itemType: LibraryItemType): ChoiceCardImageKind | n
   return null;
 }
 
-export type TechniqueColumnDisplay = {
+type TechniqueColumnDisplay = {
   energy: number;
   weaponName: string;
   tp: number;
@@ -221,12 +216,27 @@ export type TechniqueColumnDisplay = {
 };
 
 /** Collapsed power columns for add/load modals (Range is a chipFact at select density). */
-export type PowerColumnDisplay = {
+type PowerColumnDisplay = {
   energy: number | string;
   actionType: string;
   duration: string;
   damage: string;
   area: string;
+};
+
+const EMPTY_TECHNIQUE_COLUMN_DISPLAY: TechniqueColumnDisplay = {
+  energy: 0,
+  weaponName: '-',
+  tp: 0,
+  actionType: '-',
+};
+
+const EMPTY_POWER_COLUMN_DISPLAY: PowerColumnDisplay = {
+  energy: 0,
+  actionType: '-',
+  duration: '-',
+  damage: '-',
+  area: '-',
 };
 
 /**
@@ -235,7 +245,7 @@ export type PowerColumnDisplay = {
  */
 export type PowerTechniqueBudgetKind = 'power' | 'technique';
 
-export interface PowerTechniqueBudgetFacts {
+interface PowerTechniqueBudgetFacts {
   energy?: number | undefined;
   tp: number;
   actionType: string;
@@ -353,7 +363,7 @@ function getPowerTechniqueBudgetColumns(facts: PowerTechniqueBudgetFacts): Colum
     { key: 'action', value: facts.actionType || '—', align: 'center' },
     {
       key: 'energy',
-      value: String(formatEnergyStat(facts.energy ?? 0)),
+      value: String(finalizePowerEnergy(facts.energy ?? 0)),
       align: 'center',
     },
     { key: 'tp', value: String(facts.tp), align: 'center' },
@@ -364,7 +374,7 @@ function getPowerTechniqueBudgetColumns(facts: PowerTechniqueBudgetFacts): Colum
  * Guided L1 card + L2/L3 SelectableItem display from the shared budget derive path (TASK-691).
  * Title chips = Training Points; detail chips = Action Type + Energy.
  */
-export interface PowerTechniqueBudgetDisplay {
+interface PowerTechniqueBudgetDisplay {
   name: string;
   description?: string | undefined;
   energy?: number | undefined;
@@ -529,28 +539,17 @@ export function buildPowerTechniqueFilterableRow(
 export function getItemColumns(
   item: UserPower | UserTechnique | UserItem | EqItem,
   itemType: LibraryItemType,
-  techniqueDisplay?: TechniqueColumnDisplay,
-  powerDisplay?: PowerColumnDisplay,
+  techniqueDisplay: TechniqueColumnDisplay,
+  powerDisplay: PowerColumnDisplay,
 ): ColumnValue[] {
   if (itemType === 'power') {
-    const values: Record<string, string> = powerDisplay
-      ? {
-          Energy: String(formatEnergyStat(asEnergyNumber(powerDisplay.energy))),
-          Action: powerDisplay.actionType || '-',
-          Duration: powerDisplay.duration || '-',
-          Damage: powerDisplay.damage || '-',
-          Area: powerDisplay.area || '-',
-        }
-      : (() => {
-          const power = item as UserPower;
-          return {
-            Energy: String(formatEnergyStat(0)),
-            Action: formatSavedActionTypeForDisplay(power.actionType, power.isReaction),
-            Duration: '-',
-            Area: power.area?.type ? capitalize(power.area.type) : '-',
-            Damage: formatPowerDamage(power.damage) || '-',
-          };
-        })();
+    const values: Record<string, string> = {
+      Energy: String(asEnergyNumber(powerDisplay.energy)),
+      Action: powerDisplay.actionType || '-',
+      Duration: powerDisplay.duration || '-',
+      Damage: powerDisplay.damage || '-',
+      Area: powerDisplay.area || '-',
+    };
     return loadPowerChrome.layout.columnFacts.map((id) => {
       const key = glrColumnKeyFor(id, 'power', 'select', 'usm');
       const wrap = key === 'Duration' || key === 'Action';
@@ -563,26 +562,12 @@ export function getItemColumns(
     });
   }
   if (itemType === 'technique') {
-    const technique = item as UserTechnique;
-    const values: Record<string, string> = techniqueDisplay
-      ? {
-          Action: techniqueDisplay.actionType || '-',
-          Energy: String(formatEnergyStat(techniqueDisplay.energy ?? 0)),
-          Attack: techniqueDisplay.weaponName || '-',
-          'Training Pts': String(techniqueDisplay.tp),
-        }
-      : {
-          Action: formatActionTypeForDisplay(technique.actionType ?? ''),
-          Energy: String(formatEnergyStat(0)),
-          Attack: attackModeColumnLabel(
-            deriveTechniqueAttackMode({
-              attackMode: technique.attackMode,
-              parts: technique.parts,
-              weapon: technique.weapon,
-            }),
-          ),
-          'Training Pts': '-',
-        };
+    const values: Record<string, string> = {
+      Action: techniqueDisplay.actionType || '-',
+      Energy: String(techniqueDisplay.energy ?? 0),
+      Attack: techniqueDisplay.weaponName || '-',
+      'Training Pts': String(techniqueDisplay.tp),
+    };
     return selectTechniqueChrome.layout.columnFacts.map((id) => {
       const key = glrColumnKeyFor(id, 'technique', 'select', 'usm');
       return {
@@ -752,13 +737,13 @@ export function buildSelectableItem(
   itemType: LibraryItemType,
   codex: BuildSelectableItemCodex,
 ): SelectableItem {
-  let techniqueDisplay: TechniqueColumnDisplay | undefined;
+  let techniqueDisplay: TechniqueColumnDisplay = EMPTY_TECHNIQUE_COLUMN_DISPLAY;
   let detailSections: SelectableItem['detailSections'];
   const { powerPartsDb, techniquePartsDb, itemPropertiesDb } = codex;
 
   const effectiveType = itemType;
 
-  let powerDisplay: PowerColumnDisplay | undefined;
+  let powerDisplay: PowerColumnDisplay = EMPTY_POWER_COLUMN_DISPLAY;
   let composedDescription: string | undefined;
   if (itemType === 'power') {
     const p = item as UserPower;
@@ -790,7 +775,7 @@ export function buildSelectableItem(
         facts: {
           range: display.range,
           category: categoryText && categoryText !== '—' ? categoryText : undefined,
-          trainingPoints: display.tp > 0 ? display.tp : undefined,
+          trainingPoints: display.tp,
           damage: damageLine || undefined,
         },
         extraSections: parts ? [parts] : undefined,

@@ -8,9 +8,9 @@ import {
   type AdminUsersListFetchContext,
 } from './admin-users-directory-state';
 
-export type AdminUsersLoadMoreRow = { id: string };
+type AdminUsersLoadMoreRow = { id: string };
 
-export type AdminUsersLoadMorePage<T extends AdminUsersLoadMoreRow> = {
+type AdminUsersLoadMorePage<T extends AdminUsersLoadMoreRow> = {
   users: T[];
   hasMore?: boolean;
 };

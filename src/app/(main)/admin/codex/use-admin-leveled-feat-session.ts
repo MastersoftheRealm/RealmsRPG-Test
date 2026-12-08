@@ -10,7 +10,7 @@ function formFeatLevel(form: { feat_lvl?: number | undefined }): number {
   return form.feat_lvl != null && form.feat_lvl > 0 ? form.feat_lvl : 1;
 }
 
-export type AdminLeveledFeatFamilyEntry<TForm> = {
+type AdminLeveledFeatFamilyEntry<TForm> = {
   id: string;
   lvl: number;
   form: TForm;

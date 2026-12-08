@@ -31,7 +31,7 @@ export interface GlrExtraColumn {
   afterKey?: string | undefined;
 }
 
-export interface GlrChromeOptions {
+interface GlrChromeOptions {
   nameLabel?: string | undefined;
   nameKey?: string | undefined;
   nameWidth?: string | undefined;

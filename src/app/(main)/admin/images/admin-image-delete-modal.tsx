@@ -24,7 +24,7 @@ function formatEntityKind(kind: string): string {
   return ENTITY_KIND_LABELS[kind] ?? kind;
 }
 
-export interface AdminImageDeleteModalProps {
+interface AdminImageDeleteModalProps {
   isOpen: boolean;
   imageName: string;
   usages: RealmsImageUsageRef[];

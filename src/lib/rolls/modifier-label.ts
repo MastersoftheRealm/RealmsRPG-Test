@@ -3,7 +3,7 @@
  * Lib-layer: no UI imports. Callers may pass `explicit` for Power bonus etc.
  */
 
-export type RollModifierKind = 'attack' | 'damage' | 'skill' | 'ability' | 'defense' | 'custom';
+type RollModifierKind = 'attack' | 'damage' | 'skill' | 'ability' | 'defense' | 'custom';
 
 export function resolveRollModifierLabel(options: {
   type: RollModifierKind;

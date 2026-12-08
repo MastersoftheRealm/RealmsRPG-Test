@@ -75,7 +75,7 @@ describe('calculateEmpoweredTechniqueCosts (T8 / N2)', () => {
     expect(unique.energyRaw).toBe(powerRaw * 2 + techniqueRaw);
   });
 
-  it('shows no energy for an empty shell, and still floors once a side contributes', () => {
+  it('floors empty shells at 1 EN, and still floors once a side contributes', () => {
     const noAttack: TechniquePart = {
       id: '415',
       name: 'No Attack',
@@ -104,9 +104,9 @@ describe('calculateEmpoweredTechniqueCosts (T8 / N2)', () => {
       powerPartsDb: [{ ...powerPart, base_en: 0.4 }],
       techniquePartsDb: [noAttack],
     });
-    expect(empty.totalEnergy).toBe(0);
+    expect(empty.totalEnergy).toBe(1);
     expect(reductionOnly.energyRaw).toBeLessThan(0);
-    expect(reductionOnly.totalEnergy).toBe(0);
+    expect(reductionOnly.totalEnergy).toBe(1);
     expect(reduced.totalEnergy).toBe(1);
   });
 });

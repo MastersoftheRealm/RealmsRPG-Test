@@ -18,13 +18,13 @@ export const REALMS_IMAGES_BUCKET = 'codex-art';
 /** Page size for GET /api/images (clients load more via `cursor`). */
 export const REALMS_IMAGES_LIST_LIMIT = 200;
 
-export type RealmsImagesListPage = {
+type RealmsImagesListPage = {
   images: RealmsImage[];
   hasMore: boolean;
   nextCursor: string | null;
 };
 
-export const REALMS_IMAGE_CATEGORIES = [
+const REALMS_IMAGE_CATEGORIES = [
   'species',
   'creature',
   'weapon',
@@ -67,7 +67,7 @@ export interface RealmsImageUsageRef {
   entityKind: string;
 }
 
-export interface RealmsImageUsageReport {
+interface RealmsImageUsageReport {
   imageId: string;
   usages: RealmsImageUsageRef[];
 }
@@ -163,7 +163,7 @@ export async function getRealmsImageUsage(id: string): Promise<RealmsImageUsageR
   return apiFetch<RealmsImageUsageReport>(`/api/images/${encodeURIComponent(id)}/usage`);
 }
 
-export interface CreateRealmsImageInput {
+interface CreateRealmsImageInput {
   file: Blob;
   name: string;
   categories: RealmsImageCategory[];

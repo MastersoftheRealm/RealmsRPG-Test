@@ -49,7 +49,7 @@ export function authActionFailureReason(
   return 'generic';
 }
 
-export type AuthErrorContext =
+type AuthErrorContext =
   | 'login'
   | 'register'
   | 'forgot-password'

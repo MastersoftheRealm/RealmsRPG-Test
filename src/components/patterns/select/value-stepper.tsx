@@ -268,7 +268,7 @@ function StepperGlyphButton({
   );
 }
 
-export interface ValueStepperProps extends VariantProps<typeof stepperButtonVariants> {
+interface ValueStepperProps extends VariantProps<typeof stepperButtonVariants> {
   /** Current value */
   value: number;
   /** Change handler */
@@ -437,7 +437,7 @@ ValueStepper.displayName = 'ValueStepper';
 // Standalone Stepper Buttons for Custom Layouts
 // =============================================================================
 
-export interface StepperButtonProps {
+interface StepperButtonProps {
   /** Click handler */
   onClick: () => void;
   /** Whether the button is disabled */

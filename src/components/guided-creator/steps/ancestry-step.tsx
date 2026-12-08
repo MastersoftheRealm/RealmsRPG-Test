@@ -24,6 +24,7 @@ import {
   toggleMixedSpeciesSkillSelection,
   buildMixedSpeciesSkillOptions,
 } from '@/lib/ancestry/ancestry-selection';
+import { getSpeciesSizeOptions } from '@/lib/ancestry/species-size-options';
 import {
   buildAncestryPickTasks,
   buildMixedAncestryPickTasks,
@@ -42,7 +43,6 @@ import { GuidedMixedSpeciesOverview } from '../guided-mixed-species-overview';
 import { GuidedTraitRestrictionNotice } from '../guided-restriction-notice';
 import { GuidedStepLayout } from '../guided-step-layout';
 import { SpeciesRevealPanel } from '../species-reveal-panel';
-import { getSpeciesSizeOptions } from '../guided-species-utils';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import { getTraitRestrictionNotice } from '@/lib/codex/feat-restriction-notice';
 

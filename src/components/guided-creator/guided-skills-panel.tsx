@@ -39,7 +39,7 @@ import type { Abilities, AbilityName, DefenseSkills } from '@/types';
 
 const panelCopy = GUIDED_CREATOR_COPY.steps.skills;
 
-export interface GuidedSkillsPanelProps {
+interface GuidedSkillsPanelProps {
   abilities: Abilities;
   allocations: Record<string, number>;
   speciesSkillIds: Set<string>;
