@@ -24,7 +24,9 @@
 import { memo } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { ABILITY_ABBR, ABILITY_OPTIONS } from '@/lib/constants/skills';
+import { ABILITY_ABBR } from '@/lib/game/constants';
+import { ABILITY_OPTIONS } from '@/lib/constants/skills';
+import type { AbilityName } from '@/types';
 import { formatBonus } from '@/lib/utils';
 import { IconButton } from '@/components/ui';
 import { ValueStepper } from '../select/value-stepper';
@@ -183,10 +185,10 @@ export const SkillRow = memo(function SkillRow({
   className,
   multiAbilitySubSkillHint,
 }: SkillRowProps) {
-  const abilityAbbr = ABILITY_ABBR[(ability || 'strength').toLowerCase()] || 'STR';
+  const abilityAbbr = ABILITY_ABBR[(ability || 'strength').toLowerCase() as AbilityName] || 'STR';
   const abilitySetLabel = showAbilitySet
     ? (availableAbilities ?? [])
-        .map((key) => ABILITY_ABBR[key.toLowerCase()])
+        .map((key) => ABILITY_ABBR[key.toLowerCase() as AbilityName])
         .filter((abbr): abbr is string => Boolean(abbr))
         .join(', ')
     : '';

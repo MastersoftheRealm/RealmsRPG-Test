@@ -7,16 +7,19 @@
 import type { Skill } from '@/hooks';
 import { getHighestLinkedAbilityKey, getLinkedAbilityKeys } from '@/lib/game/formulas';
 import { formatAbilityLabel } from '@/lib/constants/ability-effect-blurbs';
-import type { Abilities, AbilityName, Archetype, ArchetypeCategory } from '@/types';
-import { ABILITIES } from '@/types/abilities';
+import {
+  ABILITY_ORDER,
+  type Abilities,
+  type AbilityName,
+  type Archetype,
+  type ArchetypeCategory,
+} from '@/types';
 
 /** Skills with more than this many governing abilities are too broad for card suggestions. */
 const GUIDED_CURATED_MAX_GOVERNING_ABILITIES = 3;
 
 /** Minimum ability-aligned suggestion cards when the player has skill points left. */
 export const GUIDED_CURATED_MIN_SUGGESTIONS = 4;
-
-const ABILITY_KEYS = Object.values(ABILITIES) as (keyof Abilities)[];
 
 interface GuidedCuratedSkillsOptions {
   codexSkills: Skill[];
@@ -136,11 +139,11 @@ export function getGuidedAbilityRecommendationTiers(
   const tiers: (keyof Abilities)[][] = [];
   const primaryKey = primaryAbility?.toLowerCase() as keyof Abilities | undefined;
 
-  if (primaryKey && ABILITY_KEYS.includes(primaryKey)) {
+  if (primaryKey && ABILITY_ORDER.includes(primaryKey)) {
     tiers.push([primaryKey]);
   }
 
-  const remainingKeys = ABILITY_KEYS.filter((key) => key !== primaryKey);
+  const remainingKeys = ABILITY_ORDER.filter((key) => key !== primaryKey);
   const byScore = new Map<number, (keyof Abilities)[]>();
 
   for (const key of remainingKeys) {
@@ -153,7 +156,7 @@ export function getGuidedAbilityRecommendationTiers(
   const scores = [...byScore.keys()].sort((a, b) => b - a);
   for (const score of scores) {
     const group = byScore.get(score)!;
-    group.sort((a, b) => ABILITY_KEYS.indexOf(a) - ABILITY_KEYS.indexOf(b));
+    group.sort((a, b) => ABILITY_ORDER.indexOf(a) - ABILITY_ORDER.indexOf(b));
     tiers.push(group);
   }
 

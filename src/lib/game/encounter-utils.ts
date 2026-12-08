@@ -11,6 +11,8 @@
  * - maxEnergy = highestNonVitality × max(1, level) + energyPoints
  */
 
+import { ABILITY_ORDER, type AbilityName } from '@/types';
+
 /**
  * Compute successes or failures from a skill roll vs Difficulty Score.
  * Per GAME_RULES: Success = roll >= DS (+1 per 5 over); Failure = roll < DS (+1 per 5 under).
@@ -31,15 +33,7 @@ export function computeSkillRollResult(
 // Creature abilities — align with creature-stat-block / creator
 // =============================================================================
 
-const PRIMARY_ABILITIES = [
-  'strength',
-  'vitality',
-  'agility',
-  'acuity',
-  'intelligence',
-  'charisma',
-] as const;
-type PrimaryAbility = (typeof PRIMARY_ABILITIES)[number];
+type PrimaryAbility = AbilityName;
 
 /** Read one ability from saved creature JSON (canonical + legacy + common shorthands). */
 export function getCreatureAbilityScore(
@@ -89,7 +83,7 @@ function getCreatureVitality(abilities: Record<string, number | undefined>): num
 /** Highest score among non-vitality primaries (matches creature creator TP baseline). */
 function getCreatureHighestNonVitality(abilities: Record<string, number | undefined>): number {
   let max = 0;
-  for (const k of PRIMARY_ABILITIES) {
+  for (const k of ABILITY_ORDER) {
     if (k === 'vitality') continue;
     max = Math.max(max, getCreatureAbilityScore(abilities, k));
   }

@@ -1223,11 +1223,6 @@
     },
     {
       "file": "src/lib/guided-creator/preview-ability-summary.ts",
-      "name": "PREVIEW_ABILITY_ORDER",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/guided-creator/preview-ability-summary.ts",
       "name": "formatPreviewAbilityValue",
       "kind": "export"
     },

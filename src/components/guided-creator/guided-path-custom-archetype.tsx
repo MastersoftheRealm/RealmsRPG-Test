@@ -7,10 +7,9 @@
 
 import { Card } from '@/components/ui';
 import { AbilityPickButton, InfoTippy } from '@/components/patterns';
-import { ARCHETYPE_ABILITY_OPTIONS } from '@/lib/game/archetype-edit';
+import { ABILITY_ORDER, type AbilityName, type ArchetypeCategory } from '@/types';
 import { ARCHETYPE_CATEGORY_INFO } from '@/lib/constants/copy';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
-import type { AbilityName, ArchetypeCategory } from '@/types';
 import {
   guidedChooseArchetypeTypeHelp,
   guidedMartialPathTypeHelp,
@@ -98,7 +97,7 @@ export function GuidedPathCustomArchetype({
                   <InfoTippy content={powerAbility} label="Power ability help" />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  {ARCHETYPE_ABILITY_OPTIONS.map((ability) => (
+                  {ABILITY_ORDER.map((ability) => (
                     <AbilityPickButton
                       key={`power-${ability}`}
                       variant="power"
@@ -118,7 +117,7 @@ export function GuidedPathCustomArchetype({
                   <InfoTippy content={martialAbility} label="Martial ability help" />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  {ARCHETYPE_ABILITY_OPTIONS.map((ability) => (
+                  {ABILITY_ORDER.map((ability) => (
                     <AbilityPickButton
                       key={`martial-${ability}`}
                       variant="martial"
@@ -133,7 +132,7 @@ export function GuidedPathCustomArchetype({
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-              {ARCHETYPE_ABILITY_OPTIONS.map((ability) => (
+              {ABILITY_ORDER.map((ability) => (
                 <AbilityPickButton
                   key={ability}
                   variant={selectedType === 'power' ? 'power' : 'martial'}

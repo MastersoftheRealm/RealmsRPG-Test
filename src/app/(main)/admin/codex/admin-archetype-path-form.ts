@@ -13,7 +13,7 @@ import {
 } from '@/lib/game/archetype-path';
 import { validateLevel1Skills } from '@/lib/game/path-validation';
 import { LAYER1_GOVERNANCE } from '@/lib/constants/creator-layer-governance';
-import type { AbilityName } from '@/types/abilities';
+import { ABILITY_ORDER, type AbilityName } from '@/types/abilities';
 import type { CodexSkill, CodexArchetype } from '@/types/codex';
 import type {
   PathGuidanceAudience,
@@ -23,14 +23,6 @@ import type {
 
 export type ArchetypeItem = CodexArchetype;
 
-export const ABILITY_OPTIONS = [
-  'strength',
-  'vitality',
-  'agility',
-  'acuity',
-  'intelligence',
-  'charisma',
-] as const;
 /** Level-1 ability cap mirrors the character creator (ABILITY_CONSTRAINTS.getMaxAbility(1)). */
 export const RECOMMENDED_ABILITY_MAX = 3;
 export const PATH_LEVEL1_MAX_BASE_SKILLS = LAYER1_GOVERNANCE.maxPathRecommendedBaseSkills;
@@ -168,7 +160,7 @@ export function guidedAbilitiesFromPath(pathData: unknown): RecommendedAbilities
 export function serializeRecommendedAbilities(
   abilities: RecommendedAbilities,
 ): RecommendedAbilities | null {
-  const entries = ABILITY_OPTIONS.map(
+  const entries = ABILITY_ORDER.map(
     (ability) => [ability, abilities[ability] ?? 0] as const,
   ).filter(([, value]) => value > 0);
   return entries.length > 0 ? (Object.fromEntries(entries) as RecommendedAbilities) : null;

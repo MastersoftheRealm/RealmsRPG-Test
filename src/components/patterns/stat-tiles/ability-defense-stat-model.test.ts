@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { calculateAbilityScoreCost } from '@/lib/game/formulas';
 import { ABILITIES_AND_DEFENSES, DEFENSE_DISPLAY_NAMES } from '@/lib/game/constants';
-import type { Abilities, AbilityName } from '@/types';
+import { ABILITY_ORDER, type Abilities, type AbilityName } from '@/types';
 import {
   ABILITY_CONSTRAINTS,
   ABILITY_INFO,
-  ABILITY_ORDER,
   DEFENSE_INFO,
   SHEET_ABILITY_MAX,
   canDecreaseAbility,

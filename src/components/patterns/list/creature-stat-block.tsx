@@ -31,7 +31,7 @@ import {
   creatureSizeDisplayLabel,
   uniqueCreatureLanguages,
 } from '@/app/(main)/creature-creator/creature-trait-labels';
-import type { Abilities } from '@/types';
+import { ABILITY_ORDER, type Abilities } from '@/types';
 import { resolveCreatureInventoryBuckets } from '@/lib/game/creature-inventory';
 import { creatureArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
 
@@ -39,7 +39,6 @@ export type { CreatureData, CreatureStatBlockProps } from './creature-stat-block
 
 import type { CreatureStatBlockProps } from './creature-stat-block-types';
 import {
-  REALMS_ABILITY_ORDER,
   formatArchetype,
   getAbilityValue,
   compactLine,
@@ -101,7 +100,7 @@ export function CreatureStatBlock({
 
   const highestAbility = useMemo(() => {
     const abilities = creature.abilities ?? {};
-    const entries = REALMS_ABILITY_ORDER.map((k) => ({
+    const entries = ABILITY_ORDER.map((k) => ({
       key: k,
       val: getAbilityValue(abilities, k),
     }));

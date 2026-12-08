@@ -20,16 +20,11 @@ export { PointStatus } from './chrome/point-status';
 export { LoadoutBudgetBar } from './chrome/loadout-budget-bar';
 
 // AbilityScoreGrid - Six-ability tile row (sheet layout; display or edit)
-export {
-  AbilityScoreGrid,
-  ABILITY_DISPLAY_ORDER,
-  resolveDistinctSecondaryAbility,
-} from './list/ability-score-grid';
+export { AbilityScoreGrid, resolveDistinctSecondaryAbility } from './list/ability-score-grid';
 
 // DefenseStatTile + ability/defense stat model (sheet + creators; TASK-881)
 export {
   DefenseStatTile,
-  ABILITY_ORDER,
   ABILITY_INFO,
   ABILITY_CONSTRAINTS,
   SHEET_STAT_GRID_CLASS,

@@ -11,7 +11,7 @@ import {
 } from '@/lib/calculators/item-calc';
 import type { WeaponRangeType } from '@/lib/game/creator-constants';
 import { PROPERTY_IDS } from '@/lib/id-constants';
-import type { Abilities, AbilityName } from '@/types';
+import { isAbilityName, type Abilities, type AbilityName } from '@/types';
 
 export type WeaponAttackAbility = 'strength' | 'agility' | 'acuity';
 
@@ -53,23 +53,14 @@ export function deriveAbilityRequirementFromProperties(
   return undefined;
 }
 
-const ABILITY_KEY_MAP: Record<string, keyof Abilities> = {
-  strength: 'strength',
-  agility: 'agility',
-  vitality: 'vitality',
-  acuity: 'acuity',
-  intelligence: 'intelligence',
-  charisma: 'charisma',
-};
-
 /** True when abilities meet (or exceed) the requirement, or when there is no requirement. */
 export function meetsAbilityRequirement(
   req: AbilityRequirement | null | undefined,
   abilities: Abilities,
 ): boolean {
   if (!req) return true;
-  const key = ABILITY_KEY_MAP[req.name.toLowerCase()];
-  if (!key) return true;
+  const key = req.name.toLowerCase();
+  if (!isAbilityName(key)) return true;
   return (abilities[key] ?? 0) >= req.level;
 }
 

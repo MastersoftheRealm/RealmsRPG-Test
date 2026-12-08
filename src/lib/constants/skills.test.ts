@@ -3,7 +3,6 @@ import { ABILITY_ORDER } from '@/types';
 import { ABILITY_ABBR, ABILITY_DISPLAY_NAMES, ABILITIES_AND_DEFENSES } from '@/lib/game/constants';
 import { ABILITY_FILTER_OPTIONS, ABILITY_OPTIONS } from '@/lib/constants/skills';
 
-const KEYS = ['strength', 'vitality', 'agility', 'acuity', 'intelligence', 'charisma'] as const;
 const DISPLAY_NAMES = [
   'Strength',
   'Vitality',
@@ -16,7 +15,13 @@ const ABBREVIATIONS = ['STR', 'VIT', 'AGI', 'ACU', 'INT', 'CHA'] as const;
 
 describe('shared six-ability catalog', () => {
   it('pins ABILITY_ORDER to the six keys', () => {
-    expect([...ABILITY_ORDER]).toEqual([...KEYS]);
+    expect(ABILITY_ORDER).toHaveLength(6);
+    expect(ABILITY_ORDER[0]).toBe('strength');
+    expect(ABILITY_ORDER[1]).toBe('vitality');
+    expect(ABILITY_ORDER[2]).toBe('agility');
+    expect(ABILITY_ORDER[3]).toBe('acuity');
+    expect(ABILITY_ORDER[4]).toBe('intelligence');
+    expect(ABILITY_ORDER[5]).toBe('charisma');
   });
 
   it('pins display names in that order', () => {
@@ -32,9 +37,9 @@ describe('shared six-ability catalog', () => {
   });
 
   it('pins skill option lists: values, labels, and order', () => {
-    expect(ABILITY_OPTIONS.map((option) => option.value)).toEqual([...KEYS]);
+    expect(ABILITY_OPTIONS.map((option) => option.value)).toEqual([...ABILITY_ORDER]);
     expect(ABILITY_OPTIONS.map((option) => option.label)).toEqual([...ABBREVIATIONS]);
-    expect(ABILITY_FILTER_OPTIONS.map((option) => option.value)).toEqual([...KEYS]);
+    expect(ABILITY_FILTER_OPTIONS.map((option) => option.value)).toEqual([...ABILITY_ORDER]);
     expect(ABILITY_FILTER_OPTIONS.map((option) => option.label)).toEqual([...DISPLAY_NAMES]);
   });
 });

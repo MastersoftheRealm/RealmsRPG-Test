@@ -19,6 +19,7 @@ import { fetchCodexCollection } from '@/lib/api-client';
 import { adminCodexCollectionQueryKey, ADMIN_CODEX_QUERY_OPTIONS, codexKeys } from './use-codex';
 
 // Import current hardcoded values as fallback defaults
+import { ABILITY_ORDER } from '@/types';
 import {
   SHARED_CONSTANTS,
   PLAYER_CONSTANTS,
@@ -96,7 +97,7 @@ const FALLBACK_RULES: CoreRulesMap = {
       skewed: [3, 3, 2, 2, -1, -2],
       even: [2, 2, 1, 1, 1, 0],
     },
-    abilities: ['strength', 'vitality', 'agility', 'acuity', 'intelligence', 'charisma'],
+    abilities: [...ABILITY_ORDER],
     defenses: ['might', 'fortitude', 'reflexes', 'discernment', 'mentalFortitude', 'resolve'],
     abilityDefenseMap: {
       strength: 'might',

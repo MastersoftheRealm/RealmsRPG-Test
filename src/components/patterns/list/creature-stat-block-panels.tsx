@@ -24,7 +24,8 @@ import type { useRollsOptional } from '@/components/rolls';
 import { getWeaponAttackBonusFromProperties } from '@/lib/game/weapon-attack-ability';
 import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
 import { normalizeRangeDisplay } from '@/lib/utils';
-import type { Abilities } from '@/types';
+import { ABILITY_ORDER, type Abilities } from '@/types';
+import { ABILITY_ABBR } from '@/lib/game/constants';
 import type { CodexItemProperty } from '@/types/codex';
 import type { CreatureFeat as CodexCreatureFeat } from '@/hooks';
 import type { CreatureData, CreatureStatBlockArmament } from './creature-stat-block-types';
@@ -35,8 +36,6 @@ import {
 } from '@/app/(main)/creature-creator/creature-movement';
 import { StatBlockSection } from './creature-stat-block-section';
 import {
-  REALMS_ABILITY_ORDER,
-  REALMS_ABILITY_ABBR,
   DEFENSES_BY_ABILITY,
   formatModifier,
   getAbilityValue,
@@ -216,8 +215,8 @@ export function CreatureStatBlockExpandedContent({
         {/* Abilities row (mini boxes with roll buttons) */}
         {creature.abilities && (
           <div className="mt-4 grid min-w-0 grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-2">
-            {REALMS_ABILITY_ORDER.map((k) => {
-              const abbr = REALMS_ABILITY_ABBR[k];
+            {ABILITY_ORDER.map((k) => {
+              const abbr = ABILITY_ABBR[k];
               const val = getAbilityValue(creature.abilities!, k);
               const defenseMeta = DEFENSES_BY_ABILITY.find((d) => d.ability === k);
               const defenseBonus =

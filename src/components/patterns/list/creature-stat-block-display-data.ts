@@ -27,13 +27,12 @@ import {
   powerHasDamageCategory,
   withDamageCategory,
 } from '@/lib/library/power-technique-categories';
-import type { Abilities } from '@/types';
+import { ABILITY_ABBR } from '@/lib/game/constants';
+import type { Abilities, AbilityName } from '@/types';
 import type { LibraryPower, LibraryTechnique } from '@/types/library';
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
 import type { CreatureData } from './creature-stat-block-types';
 import {
-  REALMS_ABILITY_ORDER,
-  REALMS_ABILITY_ABBR,
   getAbilityValue,
   isListedSavedCreatureSkill,
   partsToChips,
@@ -450,7 +449,7 @@ export function buildSkillRows(
     const abilityKeys = String(linked)
       .split(',')
       .map((a) => a.trim().toLowerCase())
-      .filter(Boolean) as Array<(typeof REALMS_ABILITY_ORDER)[number]>;
+      .filter(Boolean) as AbilityName[];
     const chosen =
       abilityKeys.length > 0
         ? abilityKeys
@@ -506,7 +505,7 @@ export function buildSkillRows(
       rowId: `${creature.id}-skill-${idx}`,
       name: s.name,
       description: def?.description || undefined,
-      abilityAbbr: chosen ? REALMS_ABILITY_ABBR[chosen] : '-',
+      abilityAbbr: chosen ? ABILITY_ABBR[chosen] : '-',
       bonus,
     };
   });
