@@ -29,17 +29,22 @@ Where it was seen, and the evidence. No proposed fix. Exit: that note is on the 
 
 ### Investigation + plan step (one step, one agent)
 
-Write the result into the ClickUp task description under the existing plan heading. Keep it under about 60 lines, with no background prose. Use exactly these parts:
+The agent posts its result as one comment on the ClickUp task. Web Manager snapshots the description, then copies the result into its Plan section ([ClickUp (coding agents)](#clickup-coding-agents)). Later revisions are plan comments. Keep it under about 60 lines, with no background prose. Use exactly these parts:
 
 1. Real? Yes or no, with evidence: a repro command and its output, or file:line. If no, stop and recommend cancelling, with the reason.
-2. Root cause in 1 to 3 sentences, at file:line. Name the cause, not the symptom.
+2. Root cause in 1 to 3 sentences, at file:line. Name the cause, not the symptom. A widespread cause becomes one parent fix task, with the symptom tasks linked to it.
 3. Reach: other places with the same cause (show the grep you ran) and other open ClickUp tasks it fixes, overlaps or blocks.
-4. Plan: exact files per PR, exact commands, explicit out-of-scope, and done-when checks that can be tested. Bug fixes name a test that fails on master.
+4. Plan: exact files per PR, exact commands, explicit out-of-scope, done-when checks that can be tested, the risk tier from [Risk by path](#risk-by-path), the data-loss paths (unsaved edits, two tabs, offline) when it saves data, and one plain-English line on what players will notice ("nothing" is allowed).
 5. Proofs: each load-bearing assumption with the quick command output or doc quote that proves it.
+
+Tests by kind:
+- A bug includes a test that reproduces it through the real code path and fails on `master` for the stated reason (`src/docs/ai/ARCHITECTURE_CONSTITUTION.md` item 5).
+- A feature includes an acceptance test, written first, that fails because the feature is absent.
+- A docs-only or process-only task needs only parts 1, 2 and 4 and no test.
 
 Model: see [Models](#models).
 
-Exit: that investigation + plan is on the task.
+Exit: the investigation + plan is on the task.
 
 ### Plan approved
 
