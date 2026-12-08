@@ -38,7 +38,6 @@ import {
   type SpeciesFormState,
   type TraitCategory,
 } from './species-creator-bootstrap';
-import { applySpeciesCreatorReset } from './species-creator-reset';
 import { scheduleCreatorEditClear } from '@/lib/creator/creator-edit-query';
 
 type UseSpeciesCreatorWorkspaceArgs = {
@@ -237,19 +236,15 @@ export function useSpeciesCreatorWorkspace({
   }, [save, form]);
 
   const handleReset = useCallback(() => {
-    applySpeciesCreatorReset({
-      clearDraftCache: () => {
-        try {
-          localStorage.removeItem(SPECIES_CREATOR_CACHE_KEY);
-        } catch {
-          // ignore
-        }
-      },
-      resetForm: () => setForm(initialSpeciesFormState),
-      forgetLoadedLibraryItem: () => save.forgetLoadedLibraryItem(),
-      clearSaveMessage: () => save.setSaveMessage(null),
-      clearEditQuery: () => scheduleCreatorEditClear(editSession, clearEditQuery),
-    });
+    try {
+      localStorage.removeItem(SPECIES_CREATOR_CACHE_KEY);
+    } catch {
+      // ignore
+    }
+    setForm(initialSpeciesFormState);
+    save.forgetLoadedLibraryItem();
+    save.setSaveMessage(null);
+    scheduleCreatorEditClear(editSession, clearEditQuery);
     acceptDraft();
   }, [acceptDraft, clearEditQuery, editSession, save]);
 
