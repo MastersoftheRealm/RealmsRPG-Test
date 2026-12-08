@@ -24,7 +24,7 @@ describe('creator stepper and load-modal labels (86e3jx8wy)', () => {
 
   it('ability score editor steppers include the ability name', () => {
     const editor = readFileSync(path.join(root, 'creator/ability-score-editor.tsx'), 'utf8');
-    expect(editor).toContain('Decrease ${info.name} ability score');
-    expect(editor).toContain('Increase ${info.name} ability score');
+    expect(editor).toContain('Decrease ${name} ability score');
+    expect(editor).toContain('Increase ${name} ability score');
   });
 });
