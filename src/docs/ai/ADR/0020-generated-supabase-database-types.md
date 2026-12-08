@@ -18,15 +18,19 @@ Postgres rows. Generating types does not replace those.
 
 1. Check in `src/types/database.types.ts` from `npm run db:types`
    (`supabase gen types typescript --project-id <id> --schema public`).
-2. Parameterize every app factory with `Database`: browser, cookie server, service-role,
-   middleware, and auth callback. Do not add a fifth untyped `createClient` from
-   `@supabase/supabase-js` — use `createServiceRoleClient`.
+2. Parameterize typed factories with `Database` where listed (for example
+   `lib/supabase/server.ts` `createClient` at line 52 and `createPublicClient` in
+   `public-client.ts` at line 26). Legacy untyped `createClient` exports remain on the
+   browser client (`client.ts` line 14), cookie server factory (`server.ts` line 25),
+   middleware helper (`middleware.ts` line 92), and auth routes (`callback/route.ts`
+   line 65, `confirm/route.ts` line 60). Do not add another untyped
+   `createClient` from `@supabase/supabase-js` for app code — use `createServiceRoleClient`.
 3. Keep `Library*` / `Codex*` / document types. Mapping is
    `Tables<'official_powers'>` → `rowToItem()` → `LibraryPower`.
 4. `asLibraryCountsClient` stays: passing the full `SupabaseClient<Database>` into that
    helper overflows TS2589. That is a narrow count-route shim, not a silent `any` on the
    client.
-5. JSONB writes go through `asDbJson` / `asDbInsert` / `asDbUpdate`. Variable table names
+5. JSONB writes go through `asDbJson` (and typed insert/update helpers in `database.ts` where needed). Variable table names
    go through `fromPublicTable` (`lib/supabase/database.ts`). Production campaign mappers
    alias `Tables<'campaigns'>` — do not re-declare independent `CampaignRow` copies.
 

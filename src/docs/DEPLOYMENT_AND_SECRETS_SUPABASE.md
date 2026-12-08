@@ -21,7 +21,7 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY=<anon/public_key>
 SUPABASE_SERVICE_ROLE_KEY=<service_role_key>
 
-# Optional: only if you run external DB tools (migrations are run as SQL in Supabase Dashboard)
+# Optional: only if you run external DB tools (schema applies — see sql/README.md § Applying changes)
 # DATABASE_URL="postgresql://..."
 # DIRECT_URL="postgresql://..."
 ```
@@ -251,7 +251,7 @@ Speed Insights is **not** installed unless separately prioritized (different pac
 
 If you want to set (or fix) schemas, tables, RLS, and Realtime in one go without tracking what’s already applied:
 
-1. Get **Kadin explicit OK** and a fresh backup, then use the process in [ai/guide/07-database-operations.md](ai/guide/07-database-operations.md) (Supabase Dashboard or MCP on the approved project only).
+1. Get **Kadin explicit OK** and a fresh backup, then follow [sql/README.md](../../sql/README.md) § Applying changes (steps 1–4; tooling policy in [ai/guide/07-database-operations.md](ai/guide/07-database-operations.md)).
 2. Restore from a Supabase backup or apply owner-approved DDL. The live database is the source of truth; deleted migration files exist only in git history (`sql/README.md` describes what remains in the repo).
 
 Schema and RLS are not applied from this repository’s deleted scripts. After a fresh environment has `public` tables, confirm Storage RLS on buckets `portraits` and `profile-pictures` in the Dashboard if the app uses uploads (policy names and rules are documented in SUPABASE_SCHEMA.md; historical script was `sql/supabase-storage-policies.sql`, deleted 2026-10-29).

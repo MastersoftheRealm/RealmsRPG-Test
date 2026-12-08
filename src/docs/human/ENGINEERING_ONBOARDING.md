@@ -23,7 +23,7 @@ This document is intentionally focused on architecture, runtime behavior, data f
   - Local persistence: browser storage (Zustand persist and creator cache utilities).
 - Backend: Supabase (Postgres + Auth + Storage), accessed through Next API routes and Supabase SSR clients.
 - Deployment target: Vercel.
-- Database approach: SQL-only migrations in Supabase. No Prisma.
+- Database approach: owner-approved SQL on the live Supabase project (apply sequence and drift tooling in `sql/README.md`). No Prisma.
 
 ---
 
@@ -122,7 +122,7 @@ Key idea: most UI reads/writes go through hooks -> API routes -> Supabase. Codex
 
 - Engineering source-of-truth docs.
 - Important references:
-  - `SUPABASE_SCHEMA.md` (DB schema source of truth)
+  - `SUPABASE_SCHEMA.md` (table/column narrative; live database is authoritative)
   - `DATA_HANDLING.md` (query keys/cache/invalidation conventions)
   - `ARCHITECTURE.md` (data flow overview)
   - `GAME_RULES.md` (terminology/formulas/display conventions)
@@ -256,7 +256,7 @@ graph LR
 - **Proxy matcher exclusions are intentional:** avoid broadening middleware/proxy matching without considering edge request costs.
 - **Auth state depends on initialization flags:** UI guards should rely on `initialized` and `loading`, not just `user`.
 - **Service-role Supabase client bypasses RLS:** use only in authorized server-only contexts (for example admin or controlled server operations).
-- **Schema docs are canonical:** rely on `SUPABASE_SCHEMA.md` for table/column truth, not stale comments or old migration assumptions.
+- **Schema docs vs live DB:** use `SUPABASE_SCHEMA.md` for intended table/column layout; verify against the live database (and `sql/schema/0000_baseline_*` drift checks) before assuming a column exists.
 
 ---
 

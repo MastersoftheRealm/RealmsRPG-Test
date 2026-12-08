@@ -36,12 +36,6 @@ See `DEPLOYMENT_AND_SECRETS_SUPABASE.md` for env vars and deployment overview.
 
 ---
 
-## Public Library (planned)
-
-The app has a **Codex** (reference data) and **user Library** (private items). A **public library** feature (admin-curated items users can "Add to my library") is planned but not yet implemented. When available, admins will save items to the public library from the creators; users will browse and copy them. Track status in ClickUp.
-
----
-
 ## Implementation
 
 - `src/lib/admin.ts` — `isAdmin(uid)` reads `user_profiles.role`
