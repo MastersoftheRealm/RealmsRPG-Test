@@ -30,6 +30,8 @@ const {
   createUserProfileAction: vi.fn(),
 }));
 
+let cookieAdapter: { setAll: (items: unknown[]) => void } | null = null;
+
 vi.mock('next/headers', () => ({
   cookies: vi.fn(async () => ({
     getAll: cookieGetAll,
@@ -84,10 +86,10 @@ function accessToken(
 
 function stubSupabaseClient() {
   createServerClient.mockImplementation(
-    (_url: string, _key: string, options: { cookies: { setAll: (items: unknown[]) => void } }) => ({
-      auth: { exchangeCodeForSession },
-      cookies: options.cookies,
-    }),
+    (_url: string, _key: string, options: { cookies: { setAll: (items: unknown[]) => void } }) => {
+      cookieAdapter = options.cookies;
+      return { auth: { exchangeCodeForSession } };
+    },
   );
 }
 
@@ -319,6 +321,26 @@ describe('GET /auth/callback', () => {
           : 0;
     expect(expiresMs).toBeLessThanOrEqual(Date.now());
     expect(response.cookies.get(OAUTH_DELETE_GRANT_COOKIE)).toBeUndefined();
+  });
+
+  it('callback redirect carries the session cookies set during exchange', async () => {
+    exchangeCodeForSession.mockImplementation(async () => {
+      cookieAdapter?.setAll([{ name: 'sb-auth-token', value: 'session', options: { path: '/' } }]);
+      return {
+        data: {
+          user: dualOAuthUser({ updated_at: freshGoogleUpdatedAt }),
+          session: { access_token: accessToken('sess-login') },
+        },
+        error: null,
+      };
+    });
+
+    const response = await GET(
+      new Request('http://localhost/auth/callback?code=pkce-code&next=%2Fcharacters'),
+    );
+
+    expect(response.status).toBe(307);
+    expect(response.cookies.get('sb-auth-token')?.value).toBe('session');
   });
 
   it('does not mint an OAuth delete grant for an ordinary OAuth sign-in', async () => {

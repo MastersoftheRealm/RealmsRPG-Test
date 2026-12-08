@@ -11,21 +11,34 @@ import 'server-only';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import type { NextResponse } from 'next/server';
 import type { Database, TypedSupabaseClient } from '@/lib/supabase/database';
 import { createSupabaseAuthCookieMethods } from '@/lib/supabase/supabase-auth-cookies';
+
+type CreateClientOptions = {
+  response?: NextResponse;
+};
 
 export type ServiceRoleSupabaseClient = TypedSupabaseClient;
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY!;
 
-export async function createClient() {
+export async function createClient(options?: CreateClientOptions) {
   const cookieStore = await cookies();
+  const response = options?.response;
 
   return createServerClient(supabaseUrl, supabaseKey, {
     cookies: createSupabaseAuthCookieMethods({
       getAll: () => cookieStore.getAll(),
       set: (name, value, options) => {
+        if (response) {
+          if (options === undefined) {
+            response.cookies.set(name, value);
+          } else {
+            response.cookies.set(name, value, options);
+          }
+        }
         try {
           if (options === undefined) {
             cookieStore.set(name, value);
