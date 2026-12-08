@@ -143,4 +143,41 @@ describe('deriveArmorItemCombatStats / getEquippedArmorQuickRef', () => {
       getEquippedArmorQuickRef([{ id: 'x', name: 'Mail', equipped: false } as Item], 10),
     ).toBeNull();
   });
+
+  it('(iii) keeps stored armorValue 0 instead of falling back to the DR property', () => {
+    const item = {
+      id: 'zero-dr',
+      name: 'Padded',
+      armorValue: 0,
+      properties: [{ name: 'Damage Reduction', op_1_lvl: 2 }],
+    } as unknown as Item;
+    expect(deriveArmorItemCombatStats(item).damageReduction).toBe(0);
+  });
+
+  it('(iv) prefers item armorValue over libraryItem damageReduction', () => {
+    const item = {
+      id: 'prec',
+      name: 'Layered',
+      armorValue: 5,
+      libraryItem: { damageReduction: 3 },
+    } as Item;
+    expect(deriveArmorItemCombatStats(item).damageReduction).toBe(5);
+  });
+
+  it('reads armor_value when other scalars are missing', () => {
+    const item = {
+      id: 'av',
+      name: 'Scalar',
+      armor_value: 2,
+    } as unknown as Item;
+    expect(deriveArmorItemCombatStats(item).damageReduction).toBe(2);
+  });
+
+  it('buildPlayArmorRowColumns shows "-" when stored DR is 0', () => {
+    const cols = buildPlayArmorRowColumns({
+      armorValue: 0,
+      properties: [{ name: 'Damage Reduction', op_1_lvl: 2 }],
+    });
+    expect(cols.find((c) => c.key === 'dr')?.value).toBe('-');
+  });
 });

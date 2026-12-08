@@ -17,15 +17,13 @@ import { Card } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { useGameRules } from '@/hooks';
 import { calculateHealthEnergyPool } from '@/lib/game/formulas';
-import { calculateAllStats, calculateCriticalRange } from '@/lib/game/calculations';
+import { calculateCriticalRange } from '@/lib/game/calculations';
 import {
   applyTempModifier,
-  applyTempModifiersToDisplayStats,
-  getEffectiveAbilities,
   getScalarTempModifier,
-  shouldApplyAbilityTempsToResourceMaxima,
   type TempModifierScalarKey,
 } from '@/lib/character/temp-modifiers';
+import { computeSheetDisplayStats } from './sheet-display-stats';
 import type { AllowUndefinedOptionals } from '@/lib/utils/exact-optional';
 import {
   formatSpeedForDisplay,
@@ -139,25 +137,10 @@ export function SheetHeader({
   const healthPoints = character.healthPoints ?? 0;
   const energyPoints = character.energyPoints ?? 0;
 
-  const displayStats = useMemo(() => {
-    // Ability temps always cascade into speed/evasion (and thus crit via armor quick-ref).
-    // Resource maxima only follow ability temps when the Abilities toggle is on (ADR-0006).
-    const effectiveAbilities = getEffectiveAbilities(character.abilities, tempModifiers);
-    const cascaded = calculateAllStats({ ...character, abilities: effectiveAbilities }, rules);
-    const withAbilityCascade = {
-      ...calculatedStats,
-      speed: cascaded.speed,
-      evasion: cascaded.evasion,
-    };
-    const resourceOverride = shouldApplyAbilityTempsToResourceMaxima(tempModifiers)
-      ? {
-          maxHealth: cascaded.maxHealth,
-          maxEnergy: cascaded.maxEnergy,
-          terminal: cascaded.terminal,
-        }
-      : undefined;
-    return applyTempModifiersToDisplayStats(withAbilityCascade, tempModifiers, resourceOverride);
-  }, [calculatedStats, character, rules, tempModifiers]);
+  const displayStats = useMemo(
+    () => computeSheetDisplayStats({ character, calculatedStats, rules }),
+    [calculatedStats, character, rules],
+  );
 
   // Get health color for styling
   const healthColor = getHealthColor(currentHealth, displayStats.maxHealth);
