@@ -19,6 +19,7 @@ import {
   PORTRAIT_DRAFT_PROCESS_FALLBACK,
   PORTRAIT_DRAFT_TOO_LARGE,
 } from '@/lib/portrait';
+import { MAX_IMAGE_UPLOAD_LABEL } from '@/lib/validate-image';
 
 type CreatorPortraitVariant = 'finalize' | 'reveal';
 
@@ -53,7 +54,7 @@ const DEFAULT_LABELS = {
   changeAria: (hasPortrait: boolean) =>
     hasPortrait ? 'Change character portrait' : 'Add character portrait',
   uploadButton: (hasPortrait: boolean) => (hasPortrait ? 'Change Image' : 'Upload Image'),
-  helpText: 'Click to upload and crop. JPG, PNG, or GIF. Max 5MB.',
+  helpText: `Click to upload and crop. JPG, PNG, or GIF. Max ${MAX_IMAGE_UPLOAD_LABEL}.`,
   tooLarge: PORTRAIT_DRAFT_TOO_LARGE,
   processError: PORTRAIT_DRAFT_PROCESS_FALLBACK,
   libraryTitle: 'Choose Character Portrait',

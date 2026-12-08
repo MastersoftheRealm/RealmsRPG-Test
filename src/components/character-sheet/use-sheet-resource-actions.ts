@@ -10,6 +10,7 @@ import { apiUpload } from '@/lib/api-client';
 import { isGuestCharacterId } from '@/lib/guest-character-storage';
 import { MAX_PORTRAIT_DATA_URL_LENGTH, PORTRAIT_DRAFT_TOO_LARGE } from '@/lib/portrait';
 import { readFileAsDataUrl } from '@/lib/crop-image';
+import { IMAGE_TOO_LARGE_MESSAGE, MAX_IMAGE_UPLOAD_BYTES } from '@/lib/validate-image';
 import {
   getArchetypeCodexLookupId,
   applyLevelDownProficiencyUpdates,
@@ -153,8 +154,8 @@ export function useSheetResourceActions({
         return;
       }
 
-      if (file.size > 5 * 1024 * 1024) {
-        setError('Image must be less than 5MB');
+      if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+        setError(IMAGE_TOO_LARGE_MESSAGE);
         return;
       }
 

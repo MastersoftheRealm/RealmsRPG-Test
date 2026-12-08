@@ -12,6 +12,8 @@
  * `public.collapse_codex_source_name` in the database.
  */
 
+import { CHARACTER_NAME_MAX_LENGTH } from '@/lib/character/character-name-limit';
+
 export const CORE_CODEX_SOURCE = 'Core';
 
 /** Shared label for admin source picker and GLR rules-source filter. */
@@ -23,7 +25,6 @@ export const CODEX_SOURCE_PICKER_PLACEHOLDER = 'Add a source';
 export const DEFAULT_CODEX_SOURCES: readonly string[] = [CORE_CODEX_SOURCE];
 
 /** Same cap as character names. A content-pack label is one short string. */
-const CODEX_SOURCE_NAME_MAX_LENGTH = 100;
 
 /**
  * List-filter token. `itemMatchesSources` treats this as "every item".
@@ -45,8 +46,8 @@ export function codexSourceKey(name: string): string {
  */
 export function codexSourceNameError(name: string): string | null {
   if (!name) return null;
-  if (name.length > CODEX_SOURCE_NAME_MAX_LENGTH) {
-    return `Source name must be ${CODEX_SOURCE_NAME_MAX_LENGTH} characters or fewer.`;
+  if (name.length > CHARACTER_NAME_MAX_LENGTH) {
+    return `Source name must be ${CHARACTER_NAME_MAX_LENGTH} characters or fewer.`;
   }
   if (/[<>]/.test(name)) return 'Source name cannot include HTML.';
   if (/[\u0000-\u001F\u007F]/.test(name)) {

@@ -25,6 +25,7 @@ import { Modal } from '@/components/ui';
 import { Button, Alert } from '@/components/ui';
 import { Upload, ImageIcon, ZoomIn, ZoomOut } from 'lucide-react';
 import { getCroppedImageBlob, normalizeImageFileToDataUrl } from '@/lib/crop-image';
+import { MAX_IMAGE_UPLOAD_BYTES } from '@/lib/validate-image';
 
 // =============================================================================
 // Types
@@ -55,7 +56,7 @@ interface ImageUploadModalProps {
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 const ACCEPTED_EXTENSIONS = '.jpg, .jpeg, .png, .gif, .webp';
-const DEFAULT_MAX_SIZE = 5 * 1024 * 1024; // 5MB
+const DEFAULT_MAX_SIZE = MAX_IMAGE_UPLOAD_BYTES;
 
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;

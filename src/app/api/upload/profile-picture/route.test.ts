@@ -30,6 +30,7 @@ vi.mock('@/lib/rate-limit', async (importOriginal) => {
   };
 });
 
+import { MAX_IMAGE_UPLOAD_BYTES } from '@/lib/validate-image';
 import { DELETE, POST } from './route';
 import { getSession } from '@/lib/supabase/session';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
@@ -43,7 +44,7 @@ const mockGetRolePolicyForUser = vi.mocked(getRolePolicyForUser);
 const mockUploadLimiterCheck = vi.mocked(uploadLimiter.check);
 
 const USER = { uid: 'user-123', email: 'hero@example.com' };
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = MAX_IMAGE_UPLOAD_BYTES;
 
 function minimalPngFile(name: string, type = 'image/png'): File {
   return new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], name, {

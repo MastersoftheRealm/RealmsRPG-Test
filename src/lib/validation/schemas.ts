@@ -5,7 +5,7 @@
  */
 
 import { z } from 'zod';
-import { validateUsername } from '@/lib/username-rules';
+import { USERNAME_MAX_LEN, validateUsername } from '@/lib/username-rules';
 
 // =============================================================================
 // Auth Schemas
@@ -25,7 +25,7 @@ export const registerSchema = z
     email: authEmailSchema,
     password: z.string().min(6, 'Password must be at least 6 characters'),
     confirmPassword: z.string(),
-    username: z.string().max(24).optional().or(z.literal('')),
+    username: z.string().max(USERNAME_MAX_LEN).optional().or(z.literal('')),
     acceptTerms: z.boolean().refine((val) => val === true, {
       message: 'You must accept the terms and conditions',
     }),

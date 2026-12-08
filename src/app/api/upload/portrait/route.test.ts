@@ -29,6 +29,7 @@ vi.mock('@/lib/validate-image', async (importOriginal) => {
   };
 });
 
+import { MAX_IMAGE_UPLOAD_BYTES } from '@/lib/validate-image';
 import { POST } from './route';
 import { getSession } from '@/lib/supabase/session';
 import { createClient } from '@/lib/supabase/server';
@@ -41,7 +42,7 @@ const mockUploadLimiterCheck = vi.mocked(uploadLimiter.check);
 const OWNER = { uid: 'owner-user', email: 'owner@example.com' };
 const OTHER = { uid: 'other-user', email: 'other@example.com' };
 const CHAR_ID = '11111111-1111-1111-1111-111111111111';
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = MAX_IMAGE_UPLOAD_BYTES;
 
 function minimalPngFile(name: string, type = 'image/png'): File {
   return new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], name, {

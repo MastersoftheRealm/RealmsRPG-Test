@@ -40,6 +40,7 @@ vi.mock('@/lib/realms-images-server', async (importOriginal) => {
   };
 });
 
+import { MAX_IMAGE_UPLOAD_BYTES } from '@/lib/validate-image';
 import { REALMS_IMAGES_LIST_LIMIT, type RealmsImage } from '@/lib/realms-images';
 import { encodeRealmsImagesListCursor } from '@/lib/realms-images-list-cursor';
 import { GET, POST } from './route';
@@ -54,7 +55,7 @@ const mockReplaceImageCategories = vi.mocked(replaceImageCategories);
 const mockFetchRealmsImageById = vi.mocked(fetchRealmsImageById);
 
 const USER = { uid: 'user-123', email: 'hero@example.com' };
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = MAX_IMAGE_UPLOAD_BYTES;
 
 type Row = { id: string; name: string };
 

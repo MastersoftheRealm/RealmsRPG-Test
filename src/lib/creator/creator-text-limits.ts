@@ -11,9 +11,10 @@ import {
   clampTextToLength,
   insertTextToLength,
 } from '@/lib/character/character-name-limit';
+import { CODEX_DESC_MAX_LENGTH } from '@/lib/codex-columnar-keys';
 
 export const CREATOR_NAME_MAX_LENGTH = CHARACTER_NAME_MAX_LENGTH;
-export const CREATOR_DESCRIPTION_MAX_LENGTH = 10_000;
+export const CREATOR_DESCRIPTION_MAX_LENGTH = CODEX_DESC_MAX_LENGTH;
 
 /** Show the description counter once it is this long. The name counter is always shown. */
 export const CREATOR_DESCRIPTION_COUNTER_FROM = 9_000;

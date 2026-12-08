@@ -5,6 +5,10 @@
  * Prevents malicious files from bypassing MIME-type-only checks.
  */
 
+export const MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024;
+export const MAX_IMAGE_UPLOAD_LABEL = `${MAX_IMAGE_UPLOAD_BYTES / (1024 * 1024)}MB`;
+export const IMAGE_TOO_LARGE_MESSAGE = `Image must be less than ${MAX_IMAGE_UPLOAD_LABEL}`;
+
 /** Supported image signatures (magic bytes) */
 const IMAGE_SIGNATURES: { mime: string; bytes: number[] }[] = [
   // JPEG: FF D8 FF

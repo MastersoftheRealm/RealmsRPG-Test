@@ -23,9 +23,9 @@ export function resolveCharacterSaveName(name: unknown): string {
 /** Show the live counter once the name is this long. */
 export const CHARACTER_NAME_COUNTER_FROM = 80;
 
-export const CHARACTER_NAME_TOO_LONG_MESSAGE = 'Name must be 100 characters or fewer.';
+export const CHARACTER_NAME_TOO_LONG_MESSAGE = `Name must be ${CHARACTER_NAME_MAX_LENGTH} characters or fewer.`;
 
-export const CHARACTER_NAME_TRUNCATED_MESSAGE = 'Pasted name was shortened to 100 characters.';
+export const CHARACTER_NAME_TRUNCATED_MESSAGE = `Pasted name was shortened to ${CHARACTER_NAME_MAX_LENGTH} characters.`;
 
 export function isCharacterNameOverLimit(name: unknown): boolean {
   return typeof name === 'string' && name.length > CHARACTER_NAME_MAX_LENGTH;
