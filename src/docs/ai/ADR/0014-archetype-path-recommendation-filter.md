@@ -7,7 +7,7 @@
 
 ## Context
 
-Every archetype path already authors its recommendations inside `codex_archetypes.path_data`
+Every archetype path already authors its recommendations in `codex_archetypes` `level1_*` columns and `codex_archetype_levels` rows, composed on read into `path_data`
 (`level1`, later `levels[]`, and `level1.guidance_groups[]`). Guided L1 cards read those arrays
 through `parseArchetypePathData`. We now want sitewide list filtering by path ("show me the feats
 Monk or Berserker recommend") on Codex/Library browse lists, creator L2 catalogs, and add-X modals.
@@ -19,7 +19,7 @@ path editor already invalidates `['codex']` on save.
 
 ## Decision
 
-The path recommendation arrays in `path_data` stay the **single source of truth**, read live.
+The path recommendation arrays stay the **single source of truth**, read live: stored in `codex_archetypes` `level1_*` columns and `codex_archetype_levels` rows, composed into `path_data` on read (`GET /api/codex`, `fetchCodexArchetypeById`).
 
 1. **`lib/game/archetype-path.ts`** exposes `collectPathRecommendedIds(pathData, kind)` — the union
    of refs for one entity kind across **all authoring levels** (`level1` bags, every later

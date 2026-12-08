@@ -13,7 +13,7 @@ CHIP_UNIFICATION_PLAN § Metadata visibility has an example table that drifts fr
 
 ## Decision
 
-Introduce a typed **required-facts registry** at `src/lib/glr/required-facts-registry.ts`:
+Introduce a typed **required-facts registry** (file since replaced by `src/lib/glr/glr-fact-catalog.ts`, ADR-0016):
 
 1. **Canonical fact ids** (`GlrFactId`) — stable names for game-meaningful quick-ref facts (damage, abilityRequirement, energy, …).
 2. **Surface ids** (`GlrSurfaceId`) — one entry per GLR *presentation* (e.g. `library-official-armor`, `character-sheet-power-play`, `add-modal-power`).

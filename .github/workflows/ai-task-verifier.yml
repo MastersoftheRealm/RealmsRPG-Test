@@ -2,13 +2,12 @@ name: AI Task Verifier
 
 # Correctness gates: typecheck, unit tests, dependency audit, agent-doc/task consistency.
 #
-# THIS WORKFLOW DOES NOT BLOCK A DEPLOY ON ITS OWN.
-# It triggers on `push: [master]` — i.e. in parallel with the Vercel production build it is
-# meant to gate. **Branch protection must be enabled in GitHub settings** (Settings →
-# Branches → add a rule for `master`: require a pull request, and require the status checks
-# `verify` (this workflow) plus `Lint, contrast & static gates` and
-# `Visual regression & accessibility` from ui-verify.yml). That cannot be configured from
-# the repository, so until an owner clicks it, a red run here cannot stop a bad deploy.
+# Merge gate on `master`: the ruleset in src/docs/ai/REALMS_CRITIC_GITHUB_APP.md requires
+# `verify` (this workflow), `Lint, contrast & static gates` and `Visual regression &
+# accessibility` (ui-verify.yml) plus `Realms Independent Critic`; a classic branch rule
+# repeats the three CI checks for non-admins only. The owner account, which writer agents
+# use today, can edit or delete the ruleset (same doc). The `push: [master]` run is
+# post-merge and runs in parallel with the Vercel production build, so it cannot stop that deploy.
 # Local agents run the regression test for the repro. This workflow runs
 # typecheck and the unit suite. `.husky/pre-push` does not repeat them.
 #
