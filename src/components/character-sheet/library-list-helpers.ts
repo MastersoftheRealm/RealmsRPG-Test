@@ -93,6 +93,30 @@ type ArmorPropertyPayload =
   | string
   | { id?: number | undefined; name?: string | undefined; op_1_lvl?: number | undefined };
 
+function armorPropertiesToPayload(
+  props: Array<ArmorPropertyPayload> | Item['properties'] | undefined,
+): ItemPropertyPayload[] {
+  const payloads: ItemPropertyPayload[] = [];
+  for (const prop of props ?? []) {
+    if (!prop) continue;
+    if (typeof prop === 'string') {
+      payloads.push({ name: prop });
+      continue;
+    }
+  const named = prop as {
+      id?: number | undefined;
+      name?: string | undefined;
+      op_1_lvl?: number | undefined;
+    };
+    payloads.push({
+      id: typeof named.id === 'number' ? named.id : undefined,
+      name: named.name,
+      op_1_lvl: named.op_1_lvl,
+    });
+  }
+  return payloads;
+}
+
 function firstStoredArmorScalar(
   ...candidates: Array<number | null | undefined>
 ): number | undefined {
@@ -122,7 +146,7 @@ type ArmorCombatStatInput = {
 export function deriveArmorItemCombatStats(item: ArmorCombatStatInput): ArmorItemCombatStats {
   const fromLib = item.libraryItem;
   const props = resolveItemProperties(item);
-  const payload = (props ?? []) as ItemPropertyPayload[];
+  const payload = armorPropertiesToPayload(props);
   const stored = firstStoredArmorScalar(
     item.damageReduction,
     item.armorValue,

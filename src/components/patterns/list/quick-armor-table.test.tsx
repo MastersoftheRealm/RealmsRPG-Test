@@ -54,6 +54,36 @@ describe('QuickArmorTable armor stats', () => {
     expect(dr).toBe('0');
   });
 
+  it('reads string property names for DR and Crit threshold (evasion 10)', () => {
+    const [drOnly] = metricCells(
+      renderArmorRow({
+        name: 'Leather',
+        equipped: true,
+        properties: ['Damage Reduction'],
+      }),
+    );
+    expect(drOnly).toBe('1');
+
+    const [, critOnly] = metricCells(
+      renderArmorRow({
+        name: 'Mail',
+        equipped: true,
+        properties: ['Critical Range +1'],
+      }),
+    );
+    expect(critOnly).toBe('21');
+
+    const [drLib] = metricCells(
+      renderArmorRow({
+        name: 'Hide',
+        equipped: true,
+        properties: [],
+        libraryItem: { properties: ['Damage Reduction'] },
+      }),
+    );
+    expect(drLib).toBe('1');
+  });
+
   it('(iv) prefers item armorValue over libraryItem damageReduction', () => {
     const [dr] = metricCells(
       renderArmorRow({

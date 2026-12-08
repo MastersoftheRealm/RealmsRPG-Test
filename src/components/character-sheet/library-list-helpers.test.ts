@@ -174,6 +174,29 @@ describe('deriveArmorItemCombatStats / getEquippedArmorQuickRef', () => {
     expect(deriveArmorItemCombatStats(item).damageReduction).toBe(2);
   });
 
+  it('reads Damage Reduction from string property names on item.properties', () => {
+    const stats = deriveArmorItemCombatStats({
+      properties: ['Damage Reduction'],
+    });
+    expect(stats.damageReduction).toBe(1);
+    expect(stats.criticalRangeIncrease).toBe(0);
+  });
+
+  it('reads Critical Range +1 from string property names on item.properties', () => {
+    const stats = deriveArmorItemCombatStats({
+      properties: ['Critical Range +1'],
+    });
+    expect(stats.damageReduction).toBe(0);
+    expect(stats.criticalRangeIncrease).toBe(1);
+  });
+
+  it('reads Damage Reduction from string names on libraryItem.properties', () => {
+    const stats = deriveArmorItemCombatStats({
+      libraryItem: { properties: ['Damage Reduction'] },
+    });
+    expect(stats.damageReduction).toBe(1);
+  });
+
   it('buildPlayArmorRowColumns shows "-" when stored DR is 0', () => {
     const cols = buildPlayArmorRowColumns({
       armorValue: 0,
