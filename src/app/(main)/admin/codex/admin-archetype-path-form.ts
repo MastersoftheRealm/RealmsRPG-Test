@@ -11,6 +11,7 @@ import {
   seedFeatGroupsFromFlatFeats,
   type Level1ArmorStep,
 } from '@/lib/game/archetype-path';
+import { isCodexSubSkill } from '@/lib/game/codex-base-skill';
 import { validateLevel1Skills } from '@/lib/game/path-validation';
 import { LAYER1_GOVERNANCE } from '@/lib/constants/creator-layer-governance';
 import { ABILITY_ORDER, type AbilityName } from '@/types/abilities';
@@ -103,18 +104,6 @@ export type PathLevelForm = {
 };
 
 export type SelectionOption = { value: string; label: string };
-
-/**
- * Base skills: empty/null `base_skill_id` only (TASK-515 AC + guided curated-skills SoT).
- * `base_skill_id === 0` is an any-base sub-skill — not a base skill for path recommendations.
- */
-export function isCodexBaseSkill(skill: Pick<CodexSkill, 'base_skill_id'>): boolean {
-  return skill.base_skill_id == null;
-}
-
-export function isCodexSubSkill(skill: Pick<CodexSkill, 'base_skill_id'>): boolean {
-  return skill.base_skill_id != null;
-}
 
 export function toastLevel1SkillWarnings(
   skillIds: string[],

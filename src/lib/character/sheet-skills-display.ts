@@ -4,6 +4,7 @@
  */
 
 import { findSkillByIdOrName, parseSkillAbilities } from '@/lib/codex/skill-list';
+import { isCodexBaseSkill } from '@/lib/game/codex-base-skill';
 import { normalizeId } from '@/lib/utils';
 
 export interface SheetDisplaySkill {
@@ -30,11 +31,6 @@ interface CodexSkillRef {
 }
 
 export type SkillProficiencyFilter = 'all' | 'proficient';
-
-/** Codex base skill: no parent id (null/undefined). `0` is a special sub-skill “any base” marker. */
-export function isCodexBaseSkill(skill: CodexSkillRef): boolean {
-  return skill.base_skill_id == null;
-}
 
 function parentKey(name: string | undefined): string {
   return String(name ?? '').toLowerCase();

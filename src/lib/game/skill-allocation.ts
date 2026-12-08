@@ -12,6 +12,7 @@
 import type { DefenseSkills } from '@/types';
 import type { Item } from '@/types/equipment';
 import type { CoreRulesMap, SkillsAndDefensesRules } from '@/types/core-rules';
+import { codexSpecificBaseSkillId } from '@/lib/game/codex-base-skill';
 import { calculateSkillPointsForEntity } from './formulas';
 
 // =============================================================================
@@ -273,8 +274,9 @@ export function applySkillAllocationDecrease(
     [skillId]: UNPROFICIENT_SKILL_ALLOCATION,
   };
   for (const skill of options.codexSkills) {
-    if (skill.base_skill_id == null || Number(skill.base_skill_id) === 0) continue;
-    if (String(skill.base_skill_id) !== skillId) continue;
+    const parentId = codexSpecificBaseSkillId(skill.base_skill_id);
+    if (!parentId) continue;
+    if (parentId !== skillId) continue;
     const subId = String(skill.id);
     if (options.speciesSkillIds?.has(subId)) continue;
     const subValue = next[subId];

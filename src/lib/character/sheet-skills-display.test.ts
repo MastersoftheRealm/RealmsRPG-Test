@@ -1,18 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  filterSheetSkillsDisplay,
-  isCodexBaseSkill,
-  mergeSheetSkillsWithCatalog,
-} from './sheet-skills-display';
-
-describe('isCodexBaseSkill', () => {
-  it('treats null/undefined as base and 0 as sub-skill marker', () => {
-    expect(isCodexBaseSkill({ id: '1', base_skill_id: undefined })).toBe(true);
-    expect(isCodexBaseSkill({ id: '1', base_skill_id: null })).toBe(true);
-    expect(isCodexBaseSkill({ id: '1', base_skill_id: 0 })).toBe(false);
-    expect(isCodexBaseSkill({ id: '1', base_skill_id: 5 })).toBe(false);
-  });
-});
+import { filterSheetSkillsDisplay, mergeSheetSkillsWithCatalog } from './sheet-skills-display';
 
 describe('mergeSheetSkillsWithCatalog', () => {
   const codex = [
