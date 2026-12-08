@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { deriveDamageReductionFromProperties } from '@/lib/calculators';
 import { defined } from '@/lib/utils';
 import {
   buildPlayArmorRowColumns,
@@ -105,9 +106,9 @@ describe('deriveArmorItemCombatStats / getEquippedArmorQuickRef', () => {
   });
 
   it('buildPlayArmorRowColumns shows Damage Reduction from the property when no number is stored', () => {
-    const cols = buildPlayArmorRowColumns({
-      properties: [{ id: 1, name: 'Damage Reduction', op_1_lvl: 3 }],
-    });
+    const props = [{ id: 1, name: 'Damage Reduction', op_1_lvl: 3 }];
+    expect(deriveDamageReductionFromProperties(props)).toBe(4);
+    const cols = buildPlayArmorRowColumns({ properties: props });
     expect(cols.find((c) => c.key === 'dr')?.value).toBe('4');
   });
 
