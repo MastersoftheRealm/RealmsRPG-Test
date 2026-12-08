@@ -19,20 +19,18 @@ const {
   cookieSet,
   cookieGet,
   cookieGetAll,
-  createClient,
+  createServerClient,
   createUserProfileAction,
 } = vi.hoisted(() => ({
   exchangeCodeForSession: vi.fn(),
   cookieSet: vi.fn(),
   cookieGet: vi.fn(),
   cookieGetAll: vi.fn(),
-  createClient: vi.fn(),
+  createServerClient: vi.fn(),
   createUserProfileAction: vi.fn(),
 }));
 
-let cookieAdapter: ReturnType<
-  typeof import('@/lib/supabase/supabase-auth-cookies').createSupabaseAuthCookieMethods
-> | null = null;
+let cookieAdapter: { setAll: (items: unknown[]) => void } | null = null;
 
 vi.mock('next/headers', () => ({
   cookies: vi.fn(async () => ({
@@ -42,16 +40,13 @@ vi.mock('next/headers', () => ({
   })),
 }));
 
-vi.mock('@/lib/supabase/server', () => ({
-  createClient,
+vi.mock('@supabase/ssr', () => ({
+  createServerClient,
 }));
 
 vi.mock('@/app/(auth)/actions', () => ({
   createUserProfileAction,
 }));
-
-import { NextResponse } from 'next/server';
-import { createSupabaseAuthCookieMethods } from '@/lib/supabase/supabase-auth-cookies';
 
 import { GET } from './route';
 
@@ -90,24 +85,12 @@ function accessToken(
 }
 
 function stubSupabaseClient() {
-  createClient.mockImplementation(async (opts?: { response?: NextResponse }) => {
-    const response = opts?.response;
-    const store = {
-      getAll: () => cookieGetAll(),
-      set: (name: string, value: string, options?: object) => {
-        cookieSet(name, value, options);
-        if (response) {
-          if (options === undefined) {
-            response.cookies.set(name, value);
-          } else {
-            response.cookies.set(name, value, options);
-          }
-        }
-      },
-    };
-    cookieAdapter = createSupabaseAuthCookieMethods(store);
-    return { auth: { exchangeCodeForSession } };
-  });
+  createServerClient.mockImplementation(
+    (_url: string, _key: string, options: { cookies: { setAll: (items: unknown[]) => void } }) => {
+      cookieAdapter = options.cookies;
+      return { auth: { exchangeCodeForSession } };
+    },
+  );
 }
 
 function installIntentWithVerifier(uid: string, verifier: string, now: number) {

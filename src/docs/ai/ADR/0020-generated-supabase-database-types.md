@@ -18,16 +18,23 @@ Postgres rows. Generating types does not replace those.
 
 1. Check in `src/types/database.types.ts` from `npm run db:types`
    (`supabase gen types typescript --project-id <id> --schema public`).
-2. Parameterize every app factory with `Database`: service-role and any new factory.
-   Browser, cookie server, and middleware clients are still untyped (separate
-   follow-up on the AI Dev Pipeline). Do not add an untyped
-   `createClient` from `@supabase/supabase-js` — use `createServiceRoleClient`.
+2. Parameterize typed factories with `Database` where implemented: `createServiceRoleClient`
+   and `createPublicClient` in `lib/supabase/public-client.ts`. Auth callback and confirm
+   use the shared cookie `createClient` in `lib/supabase/server.ts` (not separate
+   route-local factories). Legacy untyped `createClient` exports remain on the browser
+   client (`lib/supabase/client.ts`), cookie-server `createClient` (`server.ts`), and
+   `lib/supabase/middleware.ts` until a dedicated follow-up task on the AI Dev Pipeline
+   (typing those three factories; scoped out of [1dfe8wf5dbv](https://app.clickup.com/t/1dfe8wf5dbv)
+   PR1). Do not add another
+   untyped `createClient` from `@supabase/supabase-js` for app code — use
+   `createServiceRoleClient`.
 3. Keep `Library*` / `Codex*` / document types. Mapping is
    `Tables<'official_powers'>` → `rowToItem()` → `LibraryPower`.
 4. `asLibraryCountsClient` stays: passing the full `SupabaseClient<Database>` into that
    helper overflows TS2589. That is a narrow count-route shim, not a silent `any` on the
    client.
-5. JSONB writes go through `asDbJson` / `asDbInsert` / `asDbUpdate`. Variable table names
+5. JSONB writes go through `asDbJson` (and typed insert/update helpers in `database.ts` where
+   needed). Variable table names
    go through `fromPublicTable` (`lib/supabase/database.ts`). Production campaign mappers
    alias `Tables<'campaigns'>` — do not re-declare independent `CampaignRow` copies.
 
@@ -37,6 +44,5 @@ Postgres rows. Generating types does not replace those.
   regenerating the file is the schema-drift report.
 - Negative / follow-ups: JSONB columns are `Json`; mappers still parse. `noUncheckedIndexedAccess`
   landed as TASK-797 / ADR-0022. Zod-parse `/api/codex` is still a follow-up (report 10 P1-7).
-  Untyped browser/cookie/middleware Supabase clients remain (see decision §2).
 - Rejected alternatives: keep hand-written row types (they already drifted); generate
   without typing the client (no leverage).
