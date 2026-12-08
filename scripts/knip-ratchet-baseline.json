@@ -860,11 +860,6 @@
       "kind": "export"
     },
     {
-      "file": "src/lib/character/sheet-skills-display.ts",
-      "name": "isCodexBaseSkill",
-      "kind": "export"
-    },
-    {
       "file": "src/lib/chip/chip-size-tokens.ts",
       "name": "CHIP_ENTITY_INLINE_SIZE",
       "kind": "export"

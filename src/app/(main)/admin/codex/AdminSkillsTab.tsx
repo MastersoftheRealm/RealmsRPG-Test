@@ -26,6 +26,11 @@ import {
   pathFilterEmptyTitle,
 } from '@/lib/game/path-recommendation-index';
 import { codexSourcesOrCore } from '@/lib/codex/sources';
+import {
+  codexSpecificBaseSkillId,
+  isCodexBaseSkill,
+  isCodexSubSkill,
+} from '@/lib/game/codex-base-skill';
 import { COPY_NAME_SUFFIX } from './admin-codex-copy-suffix';
 import { useAdminCodexEntity } from './use-admin-codex-entity';
 import { AdminCodexRowActions, ADMIN_CODEX_ROW_ACTIONS_WIDTH } from './admin-codex-row-actions';
@@ -78,10 +83,7 @@ export function AdminSkillsTab() {
 
   const baseSkillOptions = useMemo(() => {
     if (!skills) return [] as { id: string; name: string }[];
-    // Base skills are those without a base_skill_id (or with base_skill_id === 0 meaning can be a base for any)
-    const baseSkills = (skills as Skill[]).filter(
-      (s) => s.base_skill_id === undefined || s.base_skill_id === 0,
-    );
+    const baseSkills = (skills as Skill[]).filter((s) => isCodexBaseSkill(s));
     return baseSkills
       .map((s) => ({ id: String(s.id), name: s.name }))
       .sort((a, b) => a.name.localeCompare(b.name));
@@ -105,11 +107,13 @@ export function AdminSkillsTab() {
 
   const skillFormFromSkill = (s: Skill, name: string) => {
     let baseSkillName = '';
-    if (s.base_skill_id != null) {
-      if (s.base_skill_id === 0) {
+    if (isCodexSubSkill(s)) {
+      if (codexSpecificBaseSkillId(s.base_skill_id) === undefined) {
         baseSkillName = 'Any';
       } else {
-        const match = baseSkillOptions.find((opt) => String(opt.id) === String(s.base_skill_id));
+        const match = baseSkillOptions.find(
+          (opt) => String(opt.id) === codexSpecificBaseSkillId(s.base_skill_id),
+        );
         baseSkillName = match?.name ?? '';
       }
     }

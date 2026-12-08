@@ -30,6 +30,7 @@ import {
   parseLevel1LoadoutsField,
   parseRecommendedAbilities,
 } from '@/lib/game/archetype-path';
+import { isCodexSubSkill } from '@/lib/game/codex-base-skill';
 import { snapshotOfficialPowerForInnate } from '@/lib/game/innate-eligibility';
 import { validatePathDataForPublish, type PathValidationContext } from '@/lib/game/path-validation';
 import {
@@ -460,7 +461,7 @@ export async function buildSaveArchetypePathValidationContext(
     isSubSkill: (skillId) => {
       const skill = skillById.get(String(skillId));
       if (!skill) return null;
-      return skill.base_skill_id != null;
+      return isCodexSubSkill(skill);
     },
     resolveInnatePower: (powerId) => {
       const power = officialById.get(powerId);

@@ -18,6 +18,7 @@ import {
   getTotalSkillPoints,
   resolveSkillAllocationRules,
 } from '@/lib/game/skill-allocation';
+import { isCodexSubSkill } from '@/lib/game/codex-base-skill';
 import { DEFAULT_DEFENSE_SKILLS, type DefenseSkills } from '@/types';
 import type { CoreRulesMap } from '@/types/core-rules';
 import type { GuidedSpeciesContext } from './guided-species-resolve';
@@ -72,7 +73,7 @@ function buildGuidedSkillMeta(
 ): Map<string, { isSubSkill: boolean }> {
   const map = new Map<string, { isSubSkill: boolean }>();
   for (const skill of catalog) {
-    map.set(String(skill.id), { isSubSkill: skill.base_skill_id !== undefined });
+    map.set(String(skill.id), { isSubSkill: isCodexSubSkill(skill) });
   }
   return map;
 }

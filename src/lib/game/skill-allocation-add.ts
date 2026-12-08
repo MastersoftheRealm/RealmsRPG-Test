@@ -3,6 +3,11 @@
  */
 
 import type { Skill } from '@/hooks';
+import {
+  codexSpecificBaseSkillId,
+  isCodexBaseSkill,
+  isCodexSubSkill,
+} from '@/lib/game/codex-base-skill';
 
 export function buildExistingSkillIdSet(
   speciesSkillIds: Set<string>,
@@ -33,7 +38,7 @@ export function buildCharacterSkillsForSubModal(
   allocations: Record<string, number>,
 ): CharacterSkillForSubModalEntry[] {
   return codexSkills
-    .filter((s) => s.base_skill_id === undefined && existingSkillIds.has(String(s.id)))
+    .filter((s) => isCodexBaseSkill(s) && existingSkillIds.has(String(s.id)))
     .map((s) => ({
       id: s.id,
       name: s.name,
@@ -56,10 +61,11 @@ export function removeAllocatedSkill(
   const next = { ...allocations };
   delete next[skillId];
   const removed = codexSkills.find((skill) => String(skill.id) === skillId);
-  if (removed == null || removed.base_skill_id != null) return next;
+  if (removed == null || isCodexSubSkill(removed)) return next;
   for (const skill of codexSkills) {
-    if (skill.base_skill_id == null || Number(skill.base_skill_id) === 0) continue;
-    if (String(skill.base_skill_id) === skillId) delete next[String(skill.id)];
+    const parentId = codexSpecificBaseSkillId(skill.base_skill_id);
+    if (!parentId) continue;
+    if (parentId === skillId) delete next[String(skill.id)];
   }
   return next;
 }

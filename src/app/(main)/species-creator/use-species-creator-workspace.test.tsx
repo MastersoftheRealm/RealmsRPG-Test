@@ -116,3 +116,49 @@ describe('species creator confirmed reset', () => {
     expect(parsed.form?.name).toBe('');
   });
 });
+
+describe('species creator base skill options', () => {
+  beforeEach(() => {
+    routerReplace.mockClear();
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  it('omits a parent-0 skill from base-skill options and keeps Any', async () => {
+    const skillsWithHarvest = [
+      ...skills,
+      {
+        id: '19',
+        name: 'Harvest',
+        description: '',
+        ability: 'wisdom',
+        base_skill_id: 0,
+      },
+    ] as unknown as Skill[];
+
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(
+      () =>
+        useSpeciesCreatorWorkspace({
+          traits,
+          skills: skillsWithHarvest,
+          skillsLoading: false,
+          traitsLoading: false,
+          closeLoadModal: vi.fn(),
+          editSpeciesId: null,
+          rawItems: [],
+          libraryLoading: false,
+        }),
+      { wrapper: wrapper(queryClient) },
+    );
+
+    await waitFor(() => {
+      expect(result.current.skillOptions.length).toBeGreaterThan(0);
+    });
+
+    const values = result.current.skillOptions.map((opt) => opt.value);
+    expect(values).not.toContain('19');
+    expect(values).toContain('0');
+    expect(result.current.skillOptions.find((opt) => opt.label === 'Any')?.value).toBe('0');
+  });
+});

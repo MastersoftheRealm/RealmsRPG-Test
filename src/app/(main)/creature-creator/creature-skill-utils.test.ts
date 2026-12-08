@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { Skill } from '@/hooks';
+import { buildSkillRows } from '@/components/patterns/list/creature-stat-block-display-data';
 import { UNPROFICIENT_SKILL_ALLOCATION } from '@/lib/game/skill-allocation';
+import { buildSubSkillNames, getCreatureSkillBonus } from './creature-creator-skill-bonus';
 import {
   allocationsToCreatureSkills,
   creatureSkillsToAllocations,
   rawRecordToCreatureState,
 } from './creature-skill-utils';
+import type { CreatureData } from '@/components/patterns/list/creature-stat-block-types';
+import { initialState } from './creature-creator-constants';
+import type { CreatureSkill, CreatureState } from './creature-creator-types';
 
 describe('rawRecordToCreatureState inventory (TASK-812)', () => {
   it('migrates a mixed armaments bag into kind buckets', () => {
@@ -91,5 +96,70 @@ describe('rawRecordToCreatureState inventory (TASK-812)', () => {
     const loaded = creatureSkillsToAllocations(saved, codex);
     expect(loaded['10']).toBe(UNPROFICIENT_SKILL_ALLOCATION);
     expect(loaded['11']).toBe(UNPROFICIENT_SKILL_ALLOCATION);
+  });
+});
+
+const harvestCodex = [
+  { id: '19', name: 'Harvest', ability: 'acuity', base_skill_id: 0 },
+] as Skill[];
+
+describe('parent-0 codex skills', () => {
+  it('saves a parent-0 skill as a sub-skill with no parent id', () => {
+    const saved = allocationsToCreatureSkills({ '19': 1 }, harvestCodex);
+    expect(saved).toEqual([
+      expect.objectContaining({
+        id: '19',
+        isSubSkill: true,
+        baseSkillId: undefined,
+      }),
+    ]);
+  });
+
+  it('loads a proficient parent-0 skill saved at 0 as allocation 1', () => {
+    const allocations = creatureSkillsToAllocations(
+      [
+        {
+          id: '19',
+          name: 'Harvest',
+          value: 0,
+          proficient: true,
+        },
+      ],
+      harvestCodex,
+    );
+    expect(allocations['19']).toBe(1);
+  });
+
+  it('stat-block bonus for parent 0 matches getCreatureSkillBonus', () => {
+    const skillRow: CreatureSkill = {
+      id: '19',
+      name: 'Harvest',
+      value: 1,
+      proficient: true,
+      isSubSkill: true,
+    };
+    const creatureState: CreatureState = {
+      ...initialState,
+      name: 'Tester',
+      abilities: { ...initialState.abilities, acuity: 2 },
+      skills: [skillRow],
+    };
+    const creatureData = {
+      id: 'c-harvest',
+      name: 'Tester',
+      abilities: creatureState.abilities,
+      skills: [skillRow],
+    } satisfies CreatureData;
+    const subNames = buildSubSkillNames(harvestCodex);
+    const bonus = getCreatureSkillBonus(
+      skillRow,
+      creatureState,
+      harvestCodex,
+      subNames,
+      new Map([['Harvest', 'acuity']]),
+    );
+    const rows = buildSkillRows(creatureData, creatureState.skills, harvestCodex);
+    expect(rows[0]?.bonus).toBe(bonus);
+    expect(rows[0]?.bonus).toBeGreaterThan(0);
   });
 });
