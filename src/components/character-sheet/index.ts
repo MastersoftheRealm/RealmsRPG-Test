@@ -22,5 +22,5 @@ export { LevelUpModal } from './level-up-modal';
 export { RecoveryModal } from './recovery-modal';
 export { SheetActionToolbar } from './sheet-action-toolbar';
 export { CharacterSheetSettingsModal } from './character-sheet-settings-modal';
-export { EditArchetypeModal, type EditArchetypeResult } from './edit-archetype-modal';
+export { EditArchetypeModal } from './edit-archetype-modal';
 export { EditSpeciesModal } from './edit-species-modal';

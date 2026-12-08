@@ -23,12 +23,12 @@ export type PartWithTargetedDefenses = {
   defense?: CodexPowerPart['defense'] | StoredCodexPartDefense | undefined;
 };
 
-export type TargetedDefenseSuggestion = {
+type TargetedDefenseSuggestion = {
   defense: CanonicalTargetedDefense;
   sources: string[];
 };
 
-export type TargetedDefenseSelectOption = {
+type TargetedDefenseSelectOption = {
   value: CanonicalTargetedDefense;
   label: string;
   suggested: boolean;
@@ -116,7 +116,7 @@ function addSuggestion(
   map.set(defense, bucket);
 }
 
-export type SuggestTargetedDefensesInput = {
+type SuggestTargetedDefensesInput = {
   /** Selected power/technique parts only — never the full Codex catalog. */
   parts: PartWithTargetedDefenses[];
   /** Full parts DB used only to resolve damage-type → damage-part can-target. */

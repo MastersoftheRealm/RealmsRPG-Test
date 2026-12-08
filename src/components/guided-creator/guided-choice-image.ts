@@ -13,7 +13,7 @@ import {
   type PlaceholderTheme,
 } from '@/lib/placeholder-art';
 
-export type { ChoiceCardImageKind, PlaceholderTheme } from '@/lib/placeholder-art';
+export type { ChoiceCardImageKind } from '@/lib/placeholder-art';
 
 export { readRecordImageUrl } from '@/lib/entity-image-url';
 

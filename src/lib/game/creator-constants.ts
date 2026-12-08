@@ -167,12 +167,7 @@ export const SPECIES_TYPES = [
   'Undead',
 ] as const;
 
-export {
-  CREATURE_SIZES,
-  CARRYING_CAPACITY_HALF_LOAD_RULE,
-  type CreatureSize,
-  type SizeTableRow,
-} from './size-table';
+export { CREATURE_SIZES, CARRYING_CAPACITY_HALF_LOAD_RULE } from './size-table';
 
 /**
  * Feat-point cost fallbacks for creature mechanical traits when the codex row is
@@ -200,7 +195,7 @@ export const LEVELS_BY_RARITY = [
   { rarity: 'Ascended', minLevel: 30, maxLevel: Infinity },
 ] as const;
 
-export type LevelRarity = (typeof LEVELS_BY_RARITY)[number]['rarity'];
+type LevelRarity = (typeof LEVELS_BY_RARITY)[number]['rarity'];
 
 const RARITY_RANK = new Map(
   LEVELS_BY_RARITY.map((row, index) => [row.rarity.toLowerCase(), index] as const),

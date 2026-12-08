@@ -10,4 +10,3 @@ export { SecondaryDiscoverySection } from './secondary-discovery-section';
 export { CommunitySection } from './community-section';
 export { MarketingLinkButton } from './marketing-button';
 export { CreatorFunnelHero } from './creator-funnel-hero';
-export type { CreatorFunnelHeroProps } from './creator-funnel-hero';

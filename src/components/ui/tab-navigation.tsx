@@ -456,5 +456,3 @@ export function TabNavigation({
 }
 
 TabNavigation.displayName = 'TabNavigation';
-
-export { type Tab };

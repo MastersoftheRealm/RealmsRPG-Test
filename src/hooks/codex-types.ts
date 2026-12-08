@@ -5,19 +5,8 @@
  */
 
 export type {
-  CodexPayload,
-  CodexPayloadKey,
-  CodexArchetype,
   CodexFeat,
   CodexSkill,
-  CodexSpecies,
-  CodexTrait,
-  CodexPowerPart,
-  CodexTechniquePart,
-  CodexPart,
-  CodexItemProperty,
-  CodexEquipmentItem,
-  CodexCreatureFeat,
   PowerPart,
   TechniquePart,
   Part,

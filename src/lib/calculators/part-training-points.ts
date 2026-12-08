@@ -33,7 +33,7 @@ export function optionLevelForWholeTrainingPoints(rate: number, usedLevel: numbe
   return used;
 }
 
-export type CodexPartTpDef = Pick<
+type CodexPartTpDef = Pick<
   CodexPowerPart,
   'name' | 'base_tp' | 'op_1_tp' | 'op_2_tp' | 'op_3_tp'
 > & { id: CodexPowerPart['id'] | number };

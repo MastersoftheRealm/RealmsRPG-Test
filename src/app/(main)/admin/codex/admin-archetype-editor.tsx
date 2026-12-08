@@ -12,8 +12,6 @@ import { AdminArchetypeEditorMeta } from './admin-archetype-editor-meta';
 import { AdminArchetypeEditorProgression } from './admin-archetype-editor-progression';
 import type { AdminArchetypeEditorProps } from './admin-archetype-editor-config';
 
-export type { AdminArchetypeEditorProps } from './admin-archetype-editor-config';
-
 export function AdminArchetypeEditor({
   form,
   setForm,

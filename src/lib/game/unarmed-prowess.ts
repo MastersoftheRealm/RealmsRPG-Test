@@ -44,7 +44,7 @@ const UNARMED_PROWESS_LEVELS = [
   },
 ] as const;
 
-export type UnarmedProwessLevel = (typeof UNARMED_PROWESS_LEVELS)[number];
+type UnarmedProwessLevel = (typeof UNARMED_PROWESS_LEVELS)[number];
 
 export function computeUnarmedProwessTpCost(level: number): number {
   if (level <= 0) return 0;

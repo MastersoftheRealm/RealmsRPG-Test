@@ -158,7 +158,7 @@ export function persistCreatorSessionDraft<T extends { timestamp?: number | unde
   writeStorageCache(session, key, value);
 }
 
-export type CreatorDraftDiscard = {
+type CreatorDraftDiscard = {
   discard: (key: string) => void;
   isDiscarded: () => boolean;
 };

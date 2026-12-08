@@ -6,7 +6,7 @@
 export const CARRYING_CAPACITY_HALF_LOAD_RULE =
   'If you carry more than half your maximum capacity, your movement speed is halved.';
 
-export type CreatureSize =
+type CreatureSize =
   | 'miniscule'
   | 'tiny'
   | 'small'
@@ -16,7 +16,7 @@ export type CreatureSize =
   | 'humongous'
   | 'gargantuan';
 
-export type SizeTableRow = {
+type SizeTableRow = {
   value: CreatureSize;
   label: string;
   /** Inclusive lower height bound in cm, or null when there is no lower bound (e.g. under 30 cm). */
@@ -138,7 +138,7 @@ function normalizeSizeLookupKey(input: string): string {
 }
 
 /** Carry fields from live `SIZES.categories` (Core Rules) or the static table. */
-export type SizeCarryLookupRow = {
+type SizeCarryLookupRow = {
   value: string;
   label: string;
   baseCarry: number;
@@ -168,7 +168,7 @@ export function sizeLabelForKey(sizeKey: string | null | undefined): string | un
   return findSizeTableRow(sizeKey)?.label ?? (sizeKey?.trim() ? sizeKey.trim() : undefined);
 }
 
-export type CarryingCapacityResult = {
+type CarryingCapacityResult = {
   capacityKg: number;
   minCarryKg: number;
 };

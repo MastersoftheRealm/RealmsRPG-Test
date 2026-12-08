@@ -54,7 +54,7 @@ interface SectionHeaderBasePropsFields {
 
 type SectionHeaderBaseProps = AllowUndefinedOptionals<SectionHeaderBasePropsFields>;
 
-export type SectionHeaderProps = SectionHeaderBaseProps &
+type SectionHeaderProps = SectionHeaderBaseProps &
   AllowUndefinedOptionals<LibrarySectionCollapseHeaderProps>;
 
 /** Text size on the title itself (not only the row) so collapse buttons cannot shrink it. */

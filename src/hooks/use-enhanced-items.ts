@@ -24,13 +24,7 @@ import { userLibraryKeys } from '@/hooks/use-user-library';
 
 type EnhancedItemsScope = 'user' | 'official';
 
-export type {
-  OfficialEnhancedItem,
-  OfficialEnhancedItemPayload,
-  CreateOfficialEnhancedItemInput,
-  UpdateOfficialEnhancedItemInput,
-  EnhancedItemUsesType,
-} from '@/types/crafting';
+export type { OfficialEnhancedItem, CreateOfficialEnhancedItemInput } from '@/types/crafting';
 
 type UserEnhancedItemCreate = Omit<UserEnhancedItem, 'id' | 'createdAt' | 'updatedAt'>;
 type UserEnhancedItemPatch = { potency?: number | undefined; name?: string | undefined };

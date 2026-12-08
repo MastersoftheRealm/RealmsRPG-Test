@@ -98,7 +98,7 @@ interface ListHeaderPropsFields {
   className?: string | undefined;
 }
 
-export type ListHeaderProps = AllowUndefinedOptionals<ListHeaderPropsFields>;
+type ListHeaderProps = AllowUndefinedOptionals<ListHeaderPropsFields>;
 
 const alignStyles = {
   left: 'text-left',

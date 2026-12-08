@@ -40,7 +40,7 @@ interface ChipOptionDataFields {
   level: number;
 }
 
-export type ChipOptionData = AllowUndefinedOptionals<ChipOptionDataFields>;
+type ChipOptionData = AllowUndefinedOptionals<ChipOptionDataFields>;
 
 interface ChipDataFields {
   /** Chip label/name */

@@ -35,7 +35,7 @@ export type GlrFactId =
 
 export type GlrEntityType = 'power' | 'technique' | 'weapon' | 'armor' | 'shield' | 'feat' | 'gear';
 
-export type GlrFactBand = 'primary' | 'secondary' | 'tertiary';
+type GlrFactBand = 'primary' | 'secondary' | 'tertiary';
 
 interface GlrEntityFactMeta {
   band: GlrFactBand;

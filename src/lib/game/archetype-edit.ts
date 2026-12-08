@@ -8,7 +8,7 @@ import { applyPathProficiencyForLevel } from '@/lib/game/archetype-display';
 import { resolvePathAbilityLabels } from '@/lib/game/path-ability-labels';
 import type { AbilityName, Archetype, ArchetypeCategory, Character } from '@/types';
 
-export type PathCategoryGroup = 'power' | 'powered-martial' | 'martial';
+type PathCategoryGroup = 'power' | 'powered-martial' | 'martial';
 
 export const PATH_CATEGORY_GROUPS: PathCategoryGroup[] = ['power', 'powered-martial', 'martial'];
 
@@ -98,7 +98,7 @@ export function groupPathsByCategory(paths: Archetype[]): Record<PathCategoryGro
   };
 }
 
-export type PathSwitchEditResult = {
+type PathSwitchEditResult = {
   archetype: { id: string; type: ArchetypeCategory };
   pow_abil?: AbilityName | undefined;
   mart_abil?: AbilityName | undefined;

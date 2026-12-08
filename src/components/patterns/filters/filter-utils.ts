@@ -2,7 +2,7 @@
  * Shared helpers for filter dropdown option lists.
  */
 
-export type SelectOption = { value: string; label: string };
+type SelectOption = { value: string; label: string };
 
 /** Keep the first option for each value — avoids duplicate `<option>` rows. */
 export function dedupeSelectOptions<T extends SelectOption>(options: T[]): T[] {

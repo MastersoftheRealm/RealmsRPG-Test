@@ -233,6 +233,16 @@
       "kind": "export"
     },
     {
+      "file": "src/components/character-sheet/library-section.tsx",
+      "name": "LibrarySectionProps",
+      "kind": "type"
+    },
+    {
+      "file": "src/components/character-sheet/library-section.tsx",
+      "name": "SheetLibraryModel",
+      "kind": "type"
+    },
+    {
       "file": "src/components/character-sheet/notes-tab.tsx",
       "name": "SheetNoteField",
       "kind": "export"
@@ -256,6 +266,31 @@
       "file": "src/components/character-sheet/use-sheet-feat-actions.ts",
       "name": "traitUsesAfterDelta",
       "kind": "export"
+    },
+    {
+      "file": "src/components/creator/CreatorPageShell.tsx",
+      "name": "CreatorPageAuthConfig",
+      "kind": "type"
+    },
+    {
+      "file": "src/components/creator/CreatorPageShell.tsx",
+      "name": "CreatorPageLoadingConfig",
+      "kind": "type"
+    },
+    {
+      "file": "src/components/creator/CreatorPageShell.tsx",
+      "name": "CreatorPagePublishConfig",
+      "kind": "type"
+    },
+    {
+      "file": "src/components/creator/CreatorPageShell.tsx",
+      "name": "CreatorPageResetConfirmConfig",
+      "kind": "type"
+    },
+    {
+      "file": "src/components/creator/CreatorPageShell.tsx",
+      "name": "CreatorPageShellProps",
+      "kind": "type"
     },
     {
       "file": "src/components/creator/CreatorSaveToolbar.tsx",
@@ -368,6 +403,16 @@
       "kind": "export"
     },
     {
+      "file": "src/components/patterns/list/creature-stat-block.tsx",
+      "name": "CreatureData",
+      "kind": "type"
+    },
+    {
+      "file": "src/components/patterns/list/creature-stat-block.tsx",
+      "name": "CreatureStatBlockProps",
+      "kind": "type"
+    },
+    {
       "file": "src/components/patterns/list/entity-library-powers-techniques.tsx",
       "name": "powerListFactCells",
       "kind": "export"
@@ -436,6 +481,11 @@
       "file": "src/components/patterns/select/unified-selection-modal.tsx",
       "name": "selectionAddBlocked",
       "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/select/unified-selection-modal.tsx",
+      "name": "UnifiedSelectionModalProps",
+      "kind": "type"
     },
     {
       "file": "src/components/rolls/roll-log.tsx",
@@ -531,6 +581,41 @@
       "file": "src/hooks/use-user-library.ts",
       "name": "userLibraryAfterMutationKeys",
       "kind": "export"
+    },
+    {
+      "file": "src/hooks/use-user-library.ts",
+      "name": "LibraryCreature",
+      "kind": "type"
+    },
+    {
+      "file": "src/hooks/use-user-library.ts",
+      "name": "LibraryItemByType",
+      "kind": "type"
+    },
+    {
+      "file": "src/hooks/use-user-library.ts",
+      "name": "LibraryItemType",
+      "kind": "type"
+    },
+    {
+      "file": "src/hooks/use-user-library.ts",
+      "name": "LibraryPower",
+      "kind": "type"
+    },
+    {
+      "file": "src/hooks/use-user-library.ts",
+      "name": "LibraryRow",
+      "kind": "type"
+    },
+    {
+      "file": "src/hooks/use-user-library.ts",
+      "name": "LibrarySpecies",
+      "kind": "type"
+    },
+    {
+      "file": "src/hooks/use-user-library.ts",
+      "name": "LibraryTechnique",
+      "kind": "type"
     },
     {
       "file": "src/lib/admin-users-search.ts",
@@ -745,9 +830,19 @@
       "kind": "export"
     },
     {
+      "file": "src/lib/character/inventory-patch.ts",
+      "name": "InventoryPatchBucket",
+      "kind": "type"
+    },
+    {
       "file": "src/lib/character/notes-tab-sections.ts",
       "name": "DEFAULT_NOTES_SECTION_ORDER",
       "kind": "export"
+    },
+    {
+      "file": "src/lib/character/prune-trait-sheet-state.ts",
+      "name": "PruneTraitSheetStateCharacterInput",
+      "kind": "type"
     },
     {
       "file": "src/lib/character/relational-lean-save.ts",
@@ -869,6 +964,11 @@
       "kind": "export"
     },
     {
+      "file": "src/lib/creator/creator-unsaved-guard.ts",
+      "name": "CreatorBackHistory",
+      "kind": "type"
+    },
+    {
       "file": "src/lib/detail-option/combat-builder.ts",
       "name": "powerToDetailOption",
       "kind": "export"
@@ -924,6 +1024,11 @@
       "kind": "export"
     },
     {
+      "file": "src/lib/encounter/character-resource-sync.ts",
+      "name": "CharacterResourcePatch",
+      "kind": "type"
+    },
+    {
       "file": "src/lib/game/archetype-display.ts",
       "name": "applyProficiencyGainForLevelUp",
       "kind": "export"
@@ -959,6 +1064,11 @@
       "kind": "export"
     },
     {
+      "file": "src/lib/game/character-legality.ts",
+      "name": "CharacterLegalityRulesStatus",
+      "kind": "type"
+    },
+    {
       "file": "src/lib/game/creator-cache.ts",
       "name": "CREATOR_NEW_DRAFT_SCOPE",
       "kind": "export"
@@ -979,9 +1089,19 @@
       "kind": "export"
     },
     {
+      "file": "src/lib/game/creature-power-instances.ts",
+      "name": "CreaturePowerInstanceRow",
+      "kind": "type"
+    },
+    {
       "file": "src/lib/game/equipment-equipped.ts",
       "name": "pickArmorEquipIndex",
       "kind": "export"
+    },
+    {
+      "file": "src/lib/game/equipment-equipped.ts",
+      "name": "InventoryEquipRow",
+      "kind": "type"
     },
     {
       "file": "src/lib/game/feat-requirements.ts",
@@ -1035,6 +1155,11 @@
     },
     {
       "file": "src/lib/game/path-recommendation-index.ts",
+      "name": "PATH_FILTER_ALIAS",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/path-recommendation-index.ts",
       "name": "expandPathFilterSelection",
       "kind": "export"
     },
@@ -1082,6 +1207,11 @@
       "file": "src/lib/game/skill-allocation.ts",
       "name": "canIncreaseDefense",
       "kind": "export"
+    },
+    {
+      "file": "src/lib/game/skill-allocation.ts",
+      "name": "SkillAllocationRules",
+      "kind": "type"
     },
     {
       "file": "src/lib/game/targeted-defenses.ts",
@@ -1155,6 +1285,11 @@
       "file": "src/lib/guest-character-storage.ts",
       "name": "GuestCharacterCapError",
       "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/ancestry-pick-tasks.ts",
+      "name": "AncestryPickSpeciesInput",
+      "kind": "type"
     },
     {
       "file": "src/lib/guided-creator/chapter-rail-lock.ts",
@@ -1297,6 +1432,11 @@
       "kind": "export"
     },
     {
+      "file": "src/lib/library/fetch-library-tab-counts.ts",
+      "name": "LibraryCountsClient",
+      "kind": "type"
+    },
+    {
       "file": "src/lib/library/power-technique-filters.ts",
       "name": "normalizeActionTypeFilterKey",
       "kind": "export"
@@ -1432,6 +1572,16 @@
       "kind": "export"
     },
     {
+      "file": "src/lib/rolls/die.ts",
+      "name": "StoredRollKind",
+      "kind": "type"
+    },
+    {
+      "file": "src/lib/rolls/personal-roll-log-storage.ts",
+      "name": "StoredRollLogEntry",
+      "kind": "type"
+    },
+    {
       "file": "src/lib/rules/rulebook-search.ts",
       "name": "stripMdx",
       "kind": "export"
@@ -1487,6 +1637,11 @@
       "kind": "export"
     },
     {
+      "file": "src/lib/stepper-value-memory.ts",
+      "name": "StepperValueMemory",
+      "kind": "type"
+    },
+    {
       "file": "src/lib/supabase/middleware.ts",
       "name": "isHardProtectedPath",
       "kind": "export"
@@ -1505,6 +1660,11 @@
       "file": "src/lib/supabase/public-client.ts",
       "name": "isPublicSupabaseConfigured",
       "kind": "export"
+    },
+    {
+      "file": "src/lib/supabase/server.ts",
+      "name": "ServiceRoleSupabaseClient",
+      "kind": "type"
     },
     {
       "file": "src/lib/supabase/session.ts",

@@ -6,8 +6,6 @@
 // =============================================================================
 
 export type {
-  EntityRowExtras,
-  EntityListControls,
   EntityPowerRow,
   EntityTechniqueRow,
   EntityWeaponRow,

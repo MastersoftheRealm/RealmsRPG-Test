@@ -118,7 +118,7 @@ export function formatAbilityRequirementFact(
   return `${capitalize(ability)} Requirement ${level}+`;
 }
 
-export type HandednessLabel = 'Two-handed' | 'One-handed' | 'Thrown' | 'Ranged';
+type HandednessLabel = 'Two-handed' | 'One-handed' | 'Thrown' | 'Ranged';
 
 /** Bare handedness — "Two-handed", never "Handedness: Two-handed". */
 export function formatHandednessFact(

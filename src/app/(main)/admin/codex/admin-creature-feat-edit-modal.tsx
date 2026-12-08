@@ -20,7 +20,6 @@ import {
   type CreatureFeatFormState,
 } from './admin-creature-feat-form';
 
-export type { CreatureFeatFormState } from './admin-creature-feat-form';
 export {
   EMPTY_CREATURE_FEAT_FORM,
   parseOptionalAdminDecimalInput,

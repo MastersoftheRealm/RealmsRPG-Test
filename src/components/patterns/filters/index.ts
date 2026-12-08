@@ -24,18 +24,11 @@ export { ArchetypePathFilter, type ArchetypePathFilterProps } from './archetype-
 export { AbilityRequirementFilter, type AbilityRequirement } from './ability-requirement-filter';
 export { TagFilter } from './tag-filter';
 export { SelectFilter } from './select-filter';
-export { CharacterFilter, type CharacterFilterProps } from './character-filter';
-export { PowerTechniqueFilters, type PowerTechniqueFiltersProps } from './power-technique-filters';
-export { ArmamentFilters, type ArmamentFiltersProps } from './armament-filters';
-export {
-  FILTER_CONTROL_ROW_CLASS,
-  FILTER_LABEL_ROW_CLASS,
-  type SelectOption,
-} from './filter-utils';
-export { FilterSection, type FilterSectionProps } from './filter-section';
+export { CharacterFilter } from './character-filter';
+export { PowerTechniqueFilters } from './power-technique-filters';
+export { ArmamentFilters } from './armament-filters';
+export { FILTER_CONTROL_ROW_CLASS, FILTER_LABEL_ROW_CLASS } from './filter-utils';
+export { FilterSection } from './filter-section';
 export { FilterInput, FilterNativeSelect } from './filter-native-select';
 export { SourceFilter, sourceFilterSummary, type SourceFilterValue } from './source-filter';
-export {
-  CodexRulesSourceFilter,
-  type CodexRulesSourceFilterProps,
-} from './codex-rules-source-filter';
+export { CodexRulesSourceFilter } from './codex-rules-source-filter';

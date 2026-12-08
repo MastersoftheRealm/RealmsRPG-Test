@@ -9,8 +9,6 @@ import type {
 import { ABILITY_ORDER, isAbilityName, type AbilityName } from '@/types/abilities';
 import { normalizeId } from '@/lib/utils/normalize-id';
 
-export type { PathGuidanceAudience };
-
 function isPathGuidanceAudience(value: unknown): value is PathGuidanceAudience {
   return value === 'character' || value === 'archetype';
 }
@@ -95,7 +93,7 @@ export function coerceJsonRecord(value: unknown): Record<string, unknown> | unde
   return isRecord(value) ? value : undefined;
 }
 
-export type ParseJsonFieldResult = { ok: true; value: unknown } | { ok: false; error: string };
+type ParseJsonFieldResult = { ok: true; value: unknown } | { ok: false; error: string };
 
 /**
  * Safe JSON parse for optional admin fields. Empty/whitespace string → `{ ok: true, value: null }`.

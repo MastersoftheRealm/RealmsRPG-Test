@@ -14,7 +14,7 @@ import {
 import type { TechniqueEnergyAnalysis } from './technique-energy-breakdown';
 import { buildTechniqueEnergySectionGroups } from './technique-energy-breakdown';
 
-export type EmpoweredAdvancedCalcGroup = PowerAdvancedCalcGroup;
+type EmpoweredAdvancedCalcGroup = PowerAdvancedCalcGroup;
 
 const NEAR_ONE = 1e-9;
 

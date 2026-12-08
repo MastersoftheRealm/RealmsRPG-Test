@@ -39,7 +39,7 @@ export const QUICK_WEAPON_COL = {
   damageTd: 'overflow-hidden text-center py-2 px-0.5 align-top',
 } as const;
 
-export type QuickArmamentAbilities = {
+type QuickArmamentAbilities = {
   strength?: number | undefined;
   agility?: number | undefined;
   acuity?: number | undefined;
