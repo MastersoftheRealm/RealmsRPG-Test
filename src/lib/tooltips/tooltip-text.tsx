@@ -481,7 +481,6 @@ export function getGuidedAutoAllocateHelp(options?: {
 
 // ---------------------------------------------------------------------------
 // Power Creator (advanced / L3) — owner draft in POWER_CREATOR_TOOLTIPS_DRAFT.md
-// Guided L1 placeholders are strings only; hold: do not wire until the guided power creator task is closed.
 // ---------------------------------------------------------------------------
 
 export const powerCreatorDescriptionHelp = (
@@ -649,21 +648,3 @@ export const powerCreatorLoadHelp = 'Load any Power from your library or the Rea
 
 export const powerCreatorResetHelp =
   'Remove all current parts, mechanics, and settings — start with a clean slate.';
-
-/** Guided L1 placeholders — strings only; hold: do not wire until the guided power creator task is closed. */
-/* eslint-disable @typescript-eslint/no-unused-vars -- Reserved for guided power creator L1 InfoTippy wiring. */
-const guidedPowerCreatorPowerCharacterHelp =
-  'A full Power archetype. Higher Innate Threshold at level 1 (8) and Power proficiency — not martial training.';
-
-const guidedPowerCreatorPoweredMartialHelp =
-  'A split martial and power track. Lower Innate Threshold at level 1 (6) than a full Power character.';
-
-const guidedPowerCreatorAudienceHelp =
-  'Selecting a character enables Innate Threshold filtering and Training Point context for this Power.';
-
-const guidedPowerCreatorInnateIntentHelp =
-  'Innate Powers are usable without spending Energy when they qualify: Basic Action or Reaction, Energy at or below your Innate Threshold, duration Instant or at most 1 minute, no Healing or Energy-gaining parts, and no Adaptation-category parts.';
-
-const guidedPowerCreatorCategoryHelp =
-  'Maps to part categories such as Offense, Defense, Utility, and Control. Pick one primary category for this Power.';
-/* eslint-enable @typescript-eslint/no-unused-vars */
