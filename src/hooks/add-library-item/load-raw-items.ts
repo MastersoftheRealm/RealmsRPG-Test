@@ -176,22 +176,11 @@ export function loadEmpoweredRawItems(input: {
   userEmpoweredTechniques: UserTechnique[];
   publicEmpoweredTechniques: LibraryTechnique[];
 }): unknown[] {
-  const merged = [
+  return [
     ...input.userEmpoweredTechniques.map((item) => ({ ...item, _source: 'my' as const })),
     ...input.publicEmpoweredTechniques.map((item) => ({
       ...normalizePublicTechnique(item),
       _source: 'public' as const,
     })),
   ];
-  const seen = new Set<string>();
-  return merged.filter((technique) => {
-    const id = String(
-      (technique as { docId?: string | undefined; id?: string | undefined }).docId ??
-        (technique as { id?: string | undefined }).id ??
-        '',
-    );
-    if (!id || seen.has(id)) return false;
-    seen.add(id);
-    return true;
-  });
 }
