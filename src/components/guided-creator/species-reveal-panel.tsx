@@ -59,11 +59,9 @@ interface SpeciesRevealPanelProps {
 }
 
 function formatSizes(species: Species): string | null {
-  if (Array.isArray(species.sizes) && species.sizes.length > 0) {
-    return species.sizes.map((s) => titleCase(s)).join(' / ');
-  }
-  if (species.size?.trim()) return titleCase(species.size.trim());
-  return null;
+  const options = getSpeciesSizeOptions(species);
+  if (options.length === 0) return null;
+  return options.map((s) => titleCase(s)).join(' / ');
 }
 
 interface VitalItem {

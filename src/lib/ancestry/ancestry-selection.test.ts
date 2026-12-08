@@ -89,6 +89,16 @@ describe('combineSpeciesSizes / skill options', () => {
     expect(combineSpeciesSizes(speciesA, speciesB)).toEqual(['small', 'medium', 'large']);
   });
 
+  it('uses getSpeciesSizeOptions precedence when sizes[] is non-empty (single parent)', () => {
+    expect(combineSpeciesSizes({ size: 'small', sizes: ['medium'] }, null)).toEqual(['medium']);
+  });
+
+  it('unions getSpeciesSizeOptions from both parents when one has empty sizes[]', () => {
+    expect(
+      combineSpeciesSizes({ sizes: [], size: 'small' }, { sizes: ['large'], size: '' }),
+    ).toEqual(['small', 'large']);
+  });
+
   it('builds unique mixed skill options', () => {
     const skills = [
       { id: 'sk1', name: 'Stealth', description: '', ability: 'agility' },
