@@ -10,6 +10,7 @@ import {
 } from '@/lib/calculators';
 import { dedupeEntityRefs } from '@/lib/game/dedupe-saved-parts';
 import { findByIdOrName } from '@/lib/utils';
+import { enrichedRefId } from './enriched-id';
 import type { EnrichedPower } from './types';
 
 /**
@@ -56,13 +57,8 @@ export function enrichPowers(
       // Use derivePowerDisplay to calculate all display values including cost
       const displayData = derivePowerDisplay(powerDoc, powerPartsDb, { selectedVariantId });
       const composition = displayData.composition;
-      // Preserve character's power id so toggles/remove match character.powers (library id can differ when matched by name)
-      const identityId =
-        typeof charPower === 'object' && (charPower as CharacterPower).id != null
-          ? (charPower as CharacterPower).id
-          : libraryItem.id;
       return {
-        id: identityId,
+        id: enrichedRefId(charPower, libraryItem.id),
         name: libraryItem.name,
         description: libraryItem.description || '',
         // Proficiency rows. Plain powers rebuild Range and damage from the document
