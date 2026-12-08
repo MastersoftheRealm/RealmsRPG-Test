@@ -8,6 +8,7 @@ import { AtSign } from 'lucide-react';
 import type { AccountProfile } from '@/hooks';
 import { Alert, Button, Card, Checkbox, Input } from '@/components/ui';
 import { ONBOARDING_COPY } from '@/lib/constants/copy/onboarding-copy';
+import { USERNAME_MIN_LEN, USERNAME_MAX_LEN } from '@/lib/username-rules';
 import {
   USERNAME_CHARSET_ERROR,
   USERNAME_PATTERN,
@@ -83,8 +84,8 @@ export function AccountUsernameCard({
             onChange={(e) => setNewUsername(e.target.value)}
             placeholder={profile?.username ? `Current: ${profile.username}` : 'Enter new username'}
             {...(!isAdmin && {
-              minLength: 3,
-              maxLength: 24,
+              minLength: USERNAME_MIN_LEN,
+              maxLength: USERNAME_MAX_LEN,
               pattern: USERNAME_PATTERN,
               title: USERNAME_CHARSET_ERROR,
               error: usernameCharsetError(newUsername) ?? undefined,

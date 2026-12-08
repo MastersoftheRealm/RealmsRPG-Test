@@ -10,15 +10,13 @@ import {
   type ItemPropertyPayload,
   type ItemPropertyTpRow,
 } from '@/lib/calculators/item-calc';
-import { CHARACTER_STARTING_CURRENCY } from '@/lib/game/constants';
+import { CHARACTER_STARTING_CURRENCY, CREATURE_CONSTANTS } from '@/lib/game/constants';
 import { codexEquipmentDisplayCurrency } from '@/lib/codex/equipment-list';
 import { normalizeArmamentKind } from '@/lib/library/official-item-list';
 import type { WeaponPropertyRef } from '@/lib/game/weapon-attack-ability';
 
 /** Max unit cost for Equipment items in guided Layer 2 shop. */
 export const GUIDED_GEAR_L2_MAX_UNIT_COST = 50;
-
-const CURRENCY_GROWTH = 1.45;
 
 interface CurrencyLineItem {
   cost?: number | undefined;
@@ -63,7 +61,9 @@ export function resolveCatalogRowUnitCost(
 /** Starting currency by level (matches equipment-step). */
 export function computeStartingCurrency(level = 1): number {
   if (level <= 1) return CHARACTER_STARTING_CURRENCY;
-  return Math.ceil(CHARACTER_STARTING_CURRENCY * Math.pow(CURRENCY_GROWTH, level - 1));
+  return Math.ceil(
+    CHARACTER_STARTING_CURRENCY * Math.pow(CREATURE_CONSTANTS.CURRENCY_GROWTH, level - 1),
+  );
 }
 
 /**

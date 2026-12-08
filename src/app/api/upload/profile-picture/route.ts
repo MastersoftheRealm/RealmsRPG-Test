@@ -9,7 +9,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { getSession } from '@/lib/supabase/session';
 import { getRolePolicyForUser } from '@/lib/role-policy';
-import { detectImageMime, extensionForImageMime } from '@/lib/validate-image';
+import {
+  IMAGE_TOO_LARGE_MESSAGE,
+  MAX_IMAGE_UPLOAD_BYTES,
+  detectImageMime,
+  extensionForImageMime,
+} from '@/lib/validate-image';
 import { buildRateLimitKey, resolveClientIp, uploadLimiter } from '@/lib/rate-limit';
 import { apiErrorResponse, logApiError } from '@/lib/api-error';
 import { verifyMutationRequest } from '@/lib/api-validation';
@@ -19,7 +24,6 @@ import {
 } from './profile-picture-storage';
 
 const BUCKET = PROFILE_PICTURES_BUCKET;
-const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 
 async function removeUploadedProfilePictureObjects(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -153,8 +157,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Must be an image file' }, { status: 400 });
   }
 
-  if (file.size > MAX_SIZE) {
-    return NextResponse.json({ error: 'Image must be less than 5MB' }, { status: 400 });
+  if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+    return NextResponse.json({ error: IMAGE_TOO_LARGE_MESSAGE }, { status: 400 });
   }
 
   // Derive the extension from the detected content type, not the client

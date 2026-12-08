@@ -9,6 +9,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireLiveAdminSession } from '@/lib/admin';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import {
+  IMAGE_TOO_LARGE_MESSAGE,
+  MAX_IMAGE_UPLOAD_BYTES,
   detectImageMime,
   extensionForImageMime,
   validateImageMagicBytes,
@@ -44,9 +46,8 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-const MAX_SIZE = 5 * 1024 * 1024;
 /** Raw multipart cap: file limit plus typical boundaries and small text fields. */
-const MAX_POST_BODY_BYTES = MAX_SIZE + 384 * 1024;
+const MAX_POST_BODY_BYTES = MAX_IMAGE_UPLOAD_BYTES + 384 * 1024;
 
 function parseCategoryFilter(raw: string | null): RealmsImageCategory[] | null {
   if (!raw?.trim()) return [];
@@ -163,7 +164,7 @@ export async function POST(request: NextRequest) {
     const body = await readFormDataWithLimit(request, {
       maxBytes: MAX_POST_BODY_BYTES,
       tooLargeResponse: () =>
-        NextResponse.json({ error: 'Image must be less than 5MB' }, { status: 400 }),
+        NextResponse.json({ error: IMAGE_TOO_LARGE_MESSAGE }, { status: 400 }),
     });
     if (!body.success) return body.error;
 
@@ -185,8 +186,8 @@ export async function POST(request: NextRequest) {
     if (!file.type.startsWith('image/')) {
       return NextResponse.json({ error: 'Must be an image file' }, { status: 400 });
     }
-    if (file.size > MAX_SIZE) {
-      return NextResponse.json({ error: 'Image must be less than 5MB' }, { status: 400 });
+    if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+      return NextResponse.json({ error: IMAGE_TOO_LARGE_MESSAGE }, { status: 400 });
     }
     if (!(await validateImageMagicBytes(file))) {
       return NextResponse.json({ error: 'Invalid image file' }, { status: 400 });

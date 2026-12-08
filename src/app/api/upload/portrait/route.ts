@@ -9,13 +9,17 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getSession } from '@/lib/supabase/session';
 import { characterPortraitStoragePaths } from '@/lib/portrait-storage';
-import { detectImageMime, extensionForImageMime } from '@/lib/validate-image';
+import {
+  IMAGE_TOO_LARGE_MESSAGE,
+  MAX_IMAGE_UPLOAD_BYTES,
+  detectImageMime,
+  extensionForImageMime,
+} from '@/lib/validate-image';
 import { buildRateLimitKey, resolveClientIp, uploadLimiter } from '@/lib/rate-limit';
 import { apiErrorResponse, logApiError } from '@/lib/api-error';
 import { verifyMutationRequest } from '@/lib/api-validation';
 
 const BUCKET = 'portraits';
-const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(request: NextRequest) {
@@ -57,8 +61,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Must be an image file' }, { status: 400 });
   }
 
-  if (file.size > MAX_SIZE) {
-    return NextResponse.json({ error: 'Image must be less than 5MB' }, { status: 400 });
+  if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+    return NextResponse.json({ error: IMAGE_TOO_LARGE_MESSAGE }, { status: 400 });
   }
 
   const detectedMime = await detectImageMime(file);

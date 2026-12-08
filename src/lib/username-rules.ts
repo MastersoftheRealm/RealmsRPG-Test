@@ -17,8 +17,8 @@ const USERNAME_BLOCKLIST = [
   'root',
 ] as const;
 
-const USERNAME_MIN_LEN = 3;
-const USERNAME_MAX_LEN = 24;
+export const USERNAME_MIN_LEN = 3;
+export const USERNAME_MAX_LEN = 24;
 
 type UsernameValidationResult = { ok: true } | { ok: false; error: string };
 
