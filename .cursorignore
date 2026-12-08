@@ -1,9 +1,9 @@
 # Human docs — Cursor indexing (see src/docs/README.md)
 
-# Human docs — keep large catalogs ignored; allow product-critical UX intent
+# Human docs — keep large catalogs ignored; allow onboarding + admin setup
 src/docs/human/**
-!src/docs/human/USER_EXPERIENCE_GOALS.md
-!src/docs/human/README.md
+!src/docs/human/ADMIN_SETUP.md
+!src/docs/human/ENGINEERING_ONBOARDING.md
 
 # Build output
 .next/**

@@ -103,7 +103,7 @@ Spreadsheet and list edit modes in the Codex Editor persist via `createCodexDoc`
 
 | Purpose           | File |
 |-------------------|------|
-| **DB schema (tables/columns)** | `src/docs/SUPABASE_SCHEMA.md` — single source of truth for public schema |
+| **DB schema (tables/columns)** | `src/docs/SUPABASE_SCHEMA.md` — table/column narrative; live Postgres on RealmsRPG-Test is authoritative |
 | Codex API         | `src/app/api/codex/route.ts` |
 | Codex hooks       | `src/hooks/use-codex.ts` |
 | Codex fetch       | `src/lib/api-client.ts` (`fetchCodex`) |

@@ -17,7 +17,7 @@ Verified against codebase (Jun 2026+). Use this hub when you need component loca
 | 04 | Floating UI, InfoTippy, selection grammar / chips | [`guide/04-floating-ui-tooltips.md`](guide/04-floating-ui-tooltips.md) |
 | 05 | Key files, hooks & services | [`guide/05-key-files-and-hooks.md`](guide/05-key-files-and-hooks.md) |
 | 06 | Character creators, load rules, layout, allocation UI | [`guide/06-creators-and-loadouts.md`](guide/06-creators-and-loadouts.md) |
-| 07 | Database operations (MCP / Dashboard policy) | [`guide/07-database-operations.md`](guide/07-database-operations.md) |
+| 07 | Database operations (apply policy; links `sql/README.md`) | [`guide/07-database-operations.md`](guide/07-database-operations.md) |
 | 08 | Routes, progress recording, mobile, tasks, scripts | [`guide/08-workflows-routes-and-progress.md`](guide/08-workflows-routes-and-progress.md) |
 
 ## New `public` tables (SQL)

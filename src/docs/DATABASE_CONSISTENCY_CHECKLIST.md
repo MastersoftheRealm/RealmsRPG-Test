@@ -2,7 +2,7 @@
 
 Use this when setting up a **new** Supabase project or debugging “table missing / permission denied” on RealmsRPG-Test.
 
-**Reference:** [SUPABASE_SCHEMA.md](./SUPABASE_SCHEMA.md) (single source of truth for tables). **Repo SQL folder:** [sql/README.md](../../sql/README.md) (template, rename utility, schema snapshots only — not a migration library).
+**Reference:** [SUPABASE_SCHEMA.md](./SUPABASE_SCHEMA.md) (table/column narrative; confirm columns on the live database). **Repo SQL folder:** [sql/README.md](../../sql/README.md) (template, utilities, schema snapshots — apply sequence in § Applying changes).
 
 ---
 
@@ -20,7 +20,7 @@ Use this when setting up a **new** Supabase project or debugging “table missin
 
 ## Common symptoms
 
-- **Admin “Save to Official Library” fails:** `official_powers` (and siblings) missing or RLS blocks admin role — fix live schema per SUPABASE_SCHEMA, not a repo SQL file.
+- **Admin “Save to Official Library” fails:** `official_powers` (and siblings) missing or RLS blocks admin role — align the live database with SUPABASE_SCHEMA §2.4; new DDL follows [sql/README.md](../../sql/README.md) § Applying changes after owner approval.
 - **“null value in column updated_at”** or **`user_items_user_id_fkey`:** Ensure `user_profiles` row exists (`ensureUserProfile` / service path) and timestamp defaults on `user_profiles`.
 - **Portrait / profile upload denied:** Storage bucket + RLS on `portraits` / `profile-pictures` (SUPABASE_SCHEMA, DEPLOYMENT_AND_SECRETS_SUPABASE.md).
 - **GET `/api/codex` permission denied:** Codex tables need SELECT for anon/authenticated per live RLS — see SUPABASE_SCHEMA codex section; do not re-run removed consolidation scripts.

@@ -13,10 +13,10 @@
 | `name` | string | Feat name | Display name in Codex, creators, and character sheet lists; key label for selection and sorting. | Non-empty | "Skilled Actor" |
 | `description` | string | Full feat description | Main rules text shown in Codex, character sheet, and tooltips. | | "When acting in a way that would require..." |
 | `req_desc` | string | Human-readable requirement description | Explanatory text for prerequisites; shown alongside requirements so RMs/players can see why a feat is gated. | | "Requires Agility 3 and Fortitude 4." |
-| `ability_req` | string[] | Ability/Defense names required to gain the feat | Names of abilities/defenses that must meet or exceed the paired `abil_req_val` when taking the feat. | Strength, Vitality, Agility, Acuity, Intelligence, Charisma, Might, Fortitude, Reflexes, Discernment, Mental Fortitude, Resolve | ["Agility", "Fortitude"] |
-| `abil_req_val` | number[] | Min value for each `ability_req` (paired by index) | Requirement thresholds; `abil_req_val[i]` is the minimum bonus for `ability_req[i]`. Used to validate whether a character can gain the feat. | 0+ | [3, 4] |
-| `skill_req` | string[] | Skill IDs required to gain the feat | IDs of skills that are prerequisites; pairs with `skill_req_val` for required bonuses. UI resolves these IDs to names when displaying. | String IDs from `codex_skills` | ["7","42"] |
-| `skill_req_val` | number[] | Min bonus for each `skill_req` (paired by index) | `skill_req_val[i]` is the minimum skill bonus required in `skill_req[i]`. Used when checking if a character qualifies. | Typically -5 to +10 | [2, 1] |
+| `ability_req` | text (comma-joined) | Ability/Defense names required to gain the feat | Comma-separated ability/defense names that must meet or exceed the paired `abil_req_val` when taking the feat. | Strength, Vitality, Agility, Acuity, Intelligence, Charisma, Might, Fortitude, Reflexes, Discernment, Mental Fortitude, Resolve | Agility, Fortitude |
+| `abil_req_val` | text (comma-joined) | Min value for each `ability_req` (paired by index) | Requirement thresholds; `abil_req_val[i]` is the minimum bonus for `ability_req[i]`. Used to validate whether a character can gain the feat. | 0+ | 3, 4 |
+| `skill_req` | text (comma-joined) | Skill IDs required to gain the feat | IDs of skills that are prerequisites; pairs with `skill_req_val` for required bonuses. UI resolves these IDs to names when displaying. | String IDs from `codex_skills` | 7, 42 |
+| `skill_req_val` | text (comma-joined) | Min bonus for each `skill_req` (paired by index) | `skill_req_val[i]` is the minimum skill bonus required in `skill_req[i]`. Used when checking if a character qualifies. | Typically -5 to +10 | 2, 1 |
 | `feat_cat_req` | string | Required feat category | You must already have at least one feat with this category to gain the feat (e.g. "Defense" feats). | Any defined feat category | "Defense" |
 | `pow_abil_req` | number | Required Power Ability | Minimum Power Ability bonus required to gain the feat. | 0+ | 3 |
 | `mart_abil_req` | number | Required Martial Ability | Minimum Martial Ability bonus required to gain the feat. | 0+ | 2 |
@@ -29,8 +29,9 @@
 | `uses_per_rec` | number | Uses per recovery period | Maximum number of times the feat can be used between recoveries. | 0+ | 2 |
 | `rec_period` | string | Recovery period for uses | Determines when `uses_per_rec` refreshes. | "Full", "Partial" | "Partial" |
 | `category` | string | Feat category (for grouping/sorting) | High-level grouping for filters and display (e.g. Combat, Utility, Defense). | Any configured category string | "Utility" |
-| `ability` | string \| string[] | Associated ability/defense (for sorting/filtering) | Tags the feat to the ability/defense it most relates to; can be one or more of the 12 abilities/defenses for filtering and organization. | Same set as `ability_req` | "Charisma" or ["Charisma","Resolve"] |
-| `tags` | string[] | Additional sorting/filtering tags | Free-form tags used for more granular filtering (e.g. "Reaction", "Ranged", "Movement"). | Any tag strings | ["Power", "Martial Bonus"] |
+| `ability` | text (comma-joined) | Associated ability/defense (for sorting/filtering) | Tags the feat to the ability/defense it most relates to; can be one or more of the 12 abilities/defenses for filtering and organization. | Same set as `ability_req` | Charisma or Charisma, Resolve |
+| `tags` | text (comma-joined) | Additional sorting/filtering tags | Free-form tags used for more granular filtering (e.g. "Reaction", "Ranged", "Movement"). | Any tag strings | Power, Martial Bonus |
+| `sources` | text[] | Rules source tags | Postgres `text[]` of display names (`{Core}` default on live rows). GIN-indexed; not comma-joined text. | Source display names | {Core} |
 | `char_feat` | boolean | Character-feat flag | true if the feat is taken directly by characters as a character feat; false implies archetype-only feat. | true / false | true |
 | `state_feat` | boolean | State-feat flag | Marks feats that are also state feats in addition to being character/archetype feats, used for state-based UI and logic. | true / false | false |
 
@@ -42,7 +43,7 @@
 |-------|------|-------------|-----|--------------|---------|
 | `name` | string | Skill name | Display name in Codex, creators, and character sheet skill lists. | | "Acrobatics" |
 | `description` | string | Core skill description | Main explanation of what the skill covers; always shown anywhere the skill appears. | | "You can tumble, balance, and perform agile movements…" |
-| `ability` | string[] | Governing ability or abilities | One or more abilities that govern the skill; used for display chips and for any logic that references the governing ability. | See GAME_RULES abilities | ["Agility"] |
+| `ability` | text (comma-joined) | Governing ability or abilities | One or more abilities that govern the skill; used for display chips and for any logic that references the governing ability. | See GAME_RULES abilities | Agility |
 | `base_skill_id` | number | Base-skill relationship for sub-skills | If set, this skill is a sub-skill of the base skill with that ID; blank/undefined means this is a base skill; `0` means it can be treated as a sub-skill of any base skill. | From `codex_skills` IDs (or 0) | 1 |
 | `success_desc` | string | Success outcome description | Narrative description of what happens on successes; appended after the main description and surfaced as an expandable chip in skill item cards. | | "On 1–2 successes, you keep your footing; on 3+ you can also reposition…" |
 | `failure_desc` | string | Failure outcome description | Narrative description of what happens on failures; appended after the main description and surfaced as an expandable chip. | | "On failure you fall prone; on 2+ failures you also drop held items…" |
@@ -59,16 +60,16 @@
 | `name` | string | Species name | Display name in species selection (creators) and Codex. | | "Human" |
 | `description` | string | Full species description | Lore and rules text for the species; shown in Codex and species detail views. | | |
 | `type` | string | Creature type | Categorizes the species (Humanoid, Fey, Undead, etc.) for rules and filters. | Humanoid, Fey, Undead, Construct, etc. | "Humanoid" |
-| `sizes` | string[] | Allowed sizes | The set of sizes a character of this species may choose at creation. | See GAME_RULES Size | ["Small", "Medium"] |
-| `skills` | string[] | Species skills (by ID) | Two species skills the character automatically gains proficiency in; an ID of `0` indicates a player-chosen species skill instead of a fixed one. These are permanent/unremovable proficiencies. | From `codex_skills` (IDs); may include 0 | ["7", "42"] |
-| `species_traits` | string[] | Species traits (non-flaw, non-characteristic) | Trait IDs granted as core species traits. | From `codex_traits` | ["4","67"] |
-| `ancestry_traits` | string[] | Ancestry traits | Trait IDs granted through ancestry options. | From `codex_traits` | |
-| `flaws` | string[] | Flaw traits | Trait IDs/names whose `flaw` flag is true; usually 3 flaws per species. | From `codex_traits` where flaw=true | ["8","41","29"] |
-| `characteristics` | string[] | Characteristic traits | Trait IDs whose `characteristic` flag is true; usually 3 characteristics per species. | From `codex_traits` where characteristic=true | ["90","87","25"] |
+| `sizes` | text (comma-joined) | Allowed sizes | Allowed size names stored as comma-separated text in `public.codex_species.sizes`. | See GAME_RULES Size | Small, Medium |
+| `skills` | text (comma-joined) | Species skills (by ID) | Two species skills the character automatically gains proficiency in; an ID of `0` indicates a player-chosen species skill instead of a fixed one. These are permanent/unremovable proficiencies. | From `codex_skills` (IDs); may include 0 | 7, 42 |
+| `species_traits` | text (comma-joined) | Species traits (non-flaw, non-characteristic) | Trait IDs granted as core species traits. | From `codex_traits` | 4, 67 |
+| `ancestry_traits` | text (comma-joined) | Ancestry traits | Trait IDs granted through ancestry options. | From `codex_traits` | |
+| `flaws` | text (comma-joined) | Flaw traits | Trait IDs/names whose `flaw` flag is true; usually 3 flaws per species. | From `codex_traits` where flaw=true | 8, 41, 29 |
+| `characteristics` | text (comma-joined) | Characteristic traits | Trait IDs whose `characteristic` flag is true; usually 3 characteristics per species. | From `codex_traits` where characteristic=true | 90, 87, 25 |
 | `ave_hgt_cm` | number | Average height (cm) | Used for reference and defaulting height suggestions. | 0+ | 175 |
 | `ave_wgt_kg` | number | Average weight (kg) | Used for reference and defaulting weight suggestions. | 0+ | 70 |
-| `adulthood_lifespan` | number[] | Adulthood age and typical max age | `[adultAge, maxAge]` for the species; used as a lore/rules reference. | [adult, max] | [18, 100] |
-| `languages` | string[] | Starting languages | List of languages the species starts with; non-numeric names only. | e.g. "Universal", "Any", setting-specific languages | ["Universal", "Any"] |
+| `adulthood_lifespan` | text (comma-joined) | Adulthood age and typical max age | Two integers stored as comma-separated text (`adultAge,maxAge`). | adult,max pair | 18, 100 |
+| `languages` | text (comma-joined) | Starting languages | List of languages the species starts with; non-numeric names only. | e.g. "Universal", "Any", setting-specific languages | Universal, Any |
 
 ---
 
@@ -82,7 +83,7 @@
 | `rec_period` | string | Recovery period | Defines whether uses refresh on Full or Partial recovery. | "Full", "Partial" | "Full" |
 | `flaw` | boolean | Flaw flag | true if the trait is a flaw; used to categorize and enforce flaw selections. | true / false | false |
 | `characteristic` | boolean | Characteristic flag | true if the trait is a characteristic; used for cosmetic/flavor traits and selection UIs. | true / false | true |
-| `option_trait_ids` | string[] | Choice trait options | When non-empty, this trait is a **choice trait**: the player selects this trait then must pick one option from this list. The chosen option trait ID is stored on the character. Use for e.g. "Metallic affinity" with options ["copper","silver","gold"]. | Trait IDs from codex_traits | ["copper","silver","gold"] |
+| `option_trait_ids` | text (comma-joined) | Choice trait options | When non-empty, this trait is a **choice trait**: the player selects this trait then must pick one option from this list. The chosen option trait ID is stored on the character. Use for e.g. "Metallic affinity" with options copper, silver, gold. | Trait IDs from codex_traits | copper, silver, gold |
 
 ---
 
@@ -104,7 +105,7 @@ Power and Technique parts. `type` = "power" or "technique".
 | `mechanic` | boolean | Mechanic flag | true if this is a mechanic part (affecting how a power/technique functions rather than content flavor); used for filtering and UI. | true / false | false |
 | `percentage` | boolean | Percentage-cost flag | When true, the EN values from this part are treated as percentage modifiers instead of flat EN (e.g. +25% cost). | true / false | true |
 | `duration` | boolean | Duration-affecting flag | Marks parts that modify duration, to help creators and UI present duration-related controls correctly. | true / false | false |
-| `defense` | string[] | Targeted defenses (if applicable) | Optional list of defenses this part targets (for future use in UI and rules references). | Subset of the 6 defenses | ["Reflexes","Resolve"] |
+| `defense` | text (comma-joined) | Targeted defenses (if applicable) | Optional list of defenses this part targets (for future use in UI and rules references). | Subset of the 6 defenses | Reflexes, Resolve |
 
 ---
 
