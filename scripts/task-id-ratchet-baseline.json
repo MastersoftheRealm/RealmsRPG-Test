@@ -1212,6 +1212,9 @@
     "src/lib/skill-extra-descriptions.ts": {
       "taskNumeric": 1
     },
+    "src/lib/tooltips/tooltip-text.tsx": {
+      "taskNumeric": 8
+    },
     "src/lib/supabase/cached-public-read.ts": {
       "clickupLegacy": 2
     },

@@ -1,7 +1,7 @@
 # Power Creator - Tooltip Copy Draft (Owner)
 
 > **Purpose:** Owner-authored reference for future `InfoTippy` wiring on the power creator (guided and advanced). Copy is **placeholder** - grammar and rule precision will be edited before production.
-> **Canonical implementation target:** `public/tooltip-text.tsx` (easy for owner to edit in one place).
+> **Canonical implementation target:** `src/lib/tooltips/tooltip-text.tsx` (easy for owner to edit in one place).
 > **Authority for rules:** [`GAME_RULES.md`](../GAME_RULES.md) (innate threshold, archetype progression).
 > **Related:** [`REALMS_PRODUCT_OVERVIEW.md`](../REALMS_PRODUCT_OVERVIEW.md) Section 5.11, Section 2.6.
 

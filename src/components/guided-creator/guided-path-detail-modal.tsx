@@ -39,7 +39,7 @@ import {
   guidedPathDetailPowers,
   guidedPathDetailTechniques,
   guidedPathDetailWeapons,
-} from '../../../public/tooltip-text';
+} from '@/lib/tooltips/tooltip-text';
 import { GuidedDetailOptionList, type GuidedDetailOptionItem } from './guided-detail-option-list';
 import {
   GuidedEntityDetailModal,

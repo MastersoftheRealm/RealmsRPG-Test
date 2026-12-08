@@ -22,7 +22,7 @@ import {
   powerCreatorReverseHelp,
   powerCreatorStructureHelp,
   powerCreatorTrainingPointsHelp,
-} from '../../../../public/tooltip-text';
+} from '@/lib/tooltips/tooltip-text';
 
 const POWER_CREATOR_TIPS = {
   description: { content: powerCreatorDescriptionHelp, label: 'Description help' },

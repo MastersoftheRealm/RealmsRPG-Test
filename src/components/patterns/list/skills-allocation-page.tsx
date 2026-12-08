@@ -25,6 +25,7 @@ import {
   getHighestLinkedAbilityKey,
   subSkillAllocationAbility,
 } from '@/lib/game/formulas';
+import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/lib/game/codex-base-skill';
 import {
   getTotalSkillPoints,
   skillAllocationIncreaseCost,
@@ -197,7 +198,7 @@ export function SkillsAllocationPage({
   const skillMeta = useMemo(() => {
     const map = new Map<string, { isSubSkill: boolean }>();
     allSkills.forEach((s: Skill) => {
-      map.set(s.id, { isSubSkill: s.base_skill_id !== undefined });
+      map.set(s.id, { isSubSkill: isCodexSubSkill(s) });
     });
     return map;
   }, [allSkills]);
@@ -282,12 +283,15 @@ export function SkillsAllocationPage({
       if (!skill) return;
 
       const current = allocations[skillId];
-      const isSubSkill = skill.base_skill_id !== undefined;
+      const isSubSkill = isCodexSubSkill(skill);
       const isSpecies = speciesSkillIds.has(skillId);
 
       if (delta > 0) {
         if (isSubSkill) {
-          const parent = allSkills.find((s: Skill) => String(s.id) === String(skill.base_skill_id));
+          const parentId = codexSpecificBaseSkillId(skill.base_skill_id);
+          const parent = parentId
+            ? allSkills.find((s: Skill) => String(s.id) === parentId)
+            : undefined;
           const parentProficient = Boolean(
             parent &&
             isSkillAllocationProficient(
@@ -455,10 +459,12 @@ export function SkillsAllocationPage({
             </thead>
             <tbody>
               {visibleSkills.map((skill) => {
-                const isSubSkill = skill.base_skill_id !== undefined;
-                const baseSkill = isSubSkill
-                  ? allSkills.find((s: Skill) => String(s.id) === String(skill.base_skill_id))
-                  : null;
+                const isSubSkill = isCodexSubSkill(skill);
+                const parentId = codexSpecificBaseSkillId(skill.base_skill_id);
+                const baseSkill =
+                  isSubSkill && parentId
+                    ? allSkills.find((s: Skill) => String(s.id) === parentId)
+                    : null;
                 const baseRaw = baseSkill ? allocations[String(baseSkill.id)] : undefined;
                 const baseValue = skillAllocationShownValue(baseRaw);
                 const baseProficient = Boolean(

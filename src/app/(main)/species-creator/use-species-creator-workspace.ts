@@ -16,6 +16,7 @@ import {
 } from '@/hooks/use-creator-unsaved-guard';
 import { persistCreatorDraft } from '@/lib/game/creator-cache';
 import { creatorEditMissMessage } from '@/lib/library/catalog-listing';
+import { isCodexBaseSkill } from '@/lib/game/codex-base-skill';
 import { findByNormalizedId } from '@/lib/utils';
 import {
   SPECIES_CREATOR_CACHE_KEY,
@@ -110,7 +111,7 @@ export function useSpeciesCreatorWorkspace({
 
   // Base skills only (no sub-skills) for species skill selection
   const skillOptions = useMemo(() => {
-    const baseSkills = skills.filter((s) => s.base_skill_id == null || s.base_skill_id === 0);
+    const baseSkills = skills.filter((s) => isCodexBaseSkill(s));
     const opts = baseSkills.map((s) => ({ value: String(s.id), label: s.name }));
     return [{ value: '0', label: 'Any' }, ...opts];
   }, [skills]);

@@ -457,7 +457,7 @@ import { Input, SearchInput } from '@/components/ui';
 />
 ```
 
-Coarse pointer: `Input` / `Select` / `Textarea` / `SearchInput` use `.touch-tier-standard` (44px min-height, no `min-w` — TASK-830). Fine pointer keeps compact `h-10` (Textarea `min-h-[100px]`). Codex/Library filter rows use `FilterInput` / `FilterNativeSelect` (`FILTER_CONTROL_CLASS` `h-11`), not these primitives.
+Coarse pointer: `Input` / `Select` / `Textarea` / `SearchInput` use `.touch-tier-standard` (44px min-height, no `min-w` — TASK-830). Fine pointer keeps compact `h-10` (Textarea `min-h-[100px]`). Codex/Library filter rows use `FilterInput` / `FilterNativeSelect` (`FILTER_CONTROL_CLASS` `h-11`), not these primitives. `Input`, `Textarea`, and `Select` share label, error (`role="alert"`), and helper rendering via helpers in `input.tsx` (not re-exported from the ui barrel).
 
 CSS classes available:
 - `.search-input-wrapper`, `.search-input`, `.search-input-icon`

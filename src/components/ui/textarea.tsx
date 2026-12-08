@@ -7,6 +7,7 @@
 
 import * as React from 'react';
 import { cn } from '@/lib/utils/cn';
+import { FieldLabel, FieldMessage, fieldControlClass } from './input';
 
 interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string | undefined;
@@ -23,40 +24,22 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
 
     return (
       <div className="w-full">
-        {label && (
-          <label
-            htmlFor={textareaId}
-            className="mb-1.5 block text-sm font-medium text-text-primary"
-          >
-            {label}
-          </label>
-        )}
+        {label && <FieldLabel htmlFor={textareaId}>{label}</FieldLabel>}
         <textarea
           id={textareaId}
           ref={ref}
           className={cn(
             'touch-tier-standard flex min-h-[100px] w-full rounded-lg border bg-surface px-4 py-2.5 text-sm',
             'text-text-primary placeholder:text-text-muted',
-            'focus:border-primary-outline-border focus:ring-2 focus:ring-primary-outline-border focus:outline-none',
-            'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:opacity-50',
             'resize-y',
-            error ? 'border-danger focus:ring-danger-border' : 'border-border-light',
+            fieldControlClass(error),
             className,
           )}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? errorId : helperText ? helperId : undefined}
           {...props}
         />
-        {error && (
-          <p id={errorId} className="mt-1.5 text-sm text-danger-fg">
-            {error}
-          </p>
-        )}
-        {helperText && !error && (
-          <p id={helperId} className="mt-1.5 text-sm text-text-muted">
-            {helperText}
-          </p>
-        )}
+        <FieldMessage errorId={errorId} helperId={helperId} error={error} helperText={helperText} />
       </div>
     );
   },

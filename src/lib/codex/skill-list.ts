@@ -6,6 +6,7 @@ import type { Skill } from '@/hooks';
 import type { Character, AbilityName } from '@/types';
 import { normalizeId } from '@/lib/utils';
 import { formatAbilityLabel } from '@/lib/constants/ability-effect-blurbs';
+import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/lib/game/codex-base-skill';
 import { rowMatchesPathRecommendedIds } from '@/lib/game/path-recommendation-index';
 import { rowMatchesCodexRulesSourceFilter } from '@/lib/codex/list-rules-source-filter';
 
@@ -76,18 +77,15 @@ function skillIsKnown(skill: Skill, knownIds: Set<string>): boolean {
   return knownIds.has(normalizeId(skill.id)) || knownIds.has(normalizeId(skill.name));
 }
 
-function isSubSkill(skill: Skill): boolean {
-  return skill.base_skill_id !== undefined;
-}
-
 function characterOwnsBaseSkill(
   skill: Skill,
   knownIds: Set<string>,
   skillIdToName: Map<string, string>,
 ): boolean {
-  if (!isSubSkill(skill) || skill.base_skill_id === 0) return false;
-  const baseId = normalizeId(skill.base_skill_id);
-  const baseName = skillIdToName.get(String(skill.base_skill_id));
+  const specificParent = codexSpecificBaseSkillId(skill.base_skill_id);
+  if (!isCodexSubSkill(skill) || !specificParent) return false;
+  const baseId = normalizeId(specificParent);
+  const baseName = skillIdToName.get(specificParent);
   return (
     (baseId !== '' && knownIds.has(baseId)) ||
     (baseName != null && knownIds.has(normalizeId(baseName)))
@@ -189,13 +187,13 @@ export function filterSkills(
 
     if (filters.baseSkill) {
       const isThisBaseSkill = s.name === filters.baseSkill;
-      const baseSkillName =
-        s.base_skill_id !== undefined ? skillIdToName.get(String(s.base_skill_id)) : undefined;
+      const specificParent = codexSpecificBaseSkillId(s.base_skill_id);
+      const baseSkillName = specificParent ? skillIdToName.get(specificParent) : undefined;
       const hasThisBaseSkill = baseSkillName === filters.baseSkill;
       if (!isThisBaseSkill && !hasThisBaseSkill) return false;
     }
 
-    const subSkill = isSubSkill(s);
+    const subSkill = isCodexSubSkill(s);
     if (filters.subSkillMode === 'only' && !subSkill) return false;
     if (filters.subSkillMode === 'hide' && subSkill) return false;
 

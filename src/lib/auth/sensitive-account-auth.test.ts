@@ -8,7 +8,6 @@ import {
 import type { User } from '@supabase/supabase-js';
 
 const mockRequireLiveUser = vi.fn();
-const mockGetUser = vi.fn();
 const mockGetSession = vi.fn();
 const mockSignInWithPassword = vi.fn();
 const mockCookieGet = vi.fn();
@@ -24,7 +23,6 @@ vi.mock('next/headers', () => ({
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
     auth: {
-      getUser: mockGetUser,
       getSession: mockGetSession,
       signInWithPassword: mockSignInWithPassword,
     },
@@ -60,7 +58,11 @@ function accessToken(sessionId: string): string {
 beforeEach(() => {
   vi.clearAllMocks();
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
-  mockRequireLiveUser.mockResolvedValue({ uid: 'user-1', email: 'hero@example.com' });
+  mockRequireLiveUser.mockResolvedValue({
+    uid: 'user-1',
+    email: 'hero@example.com',
+    authUser: passwordUser(),
+  });
 });
 
 describe('authUserHasPasswordLogin', () => {
@@ -72,8 +74,6 @@ describe('authUserHasPasswordLogin', () => {
 
 describe('assertSensitiveAccountReauth', () => {
   it('rejects delete without password for email accounts', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: passwordUser() }, error: null });
-
     const result = await assertSensitiveAccountReauth({ deleteConfirm: 'DELETE' });
 
     expect(result).toEqual({ ok: false, error: 'Current password is incorrect' });
@@ -81,7 +81,6 @@ describe('assertSensitiveAccountReauth', () => {
   });
 
   it('forwards the current password verbatim for email re-auth', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: passwordUser() }, error: null });
     mockSignInWithPassword.mockResolvedValue({ error: null });
 
     await assertSensitiveAccountReauth({ currentPassword: '  secret  ' });
@@ -93,7 +92,6 @@ describe('assertSensitiveAccountReauth', () => {
   });
 
   it('rejects a wrong password for email accounts', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: passwordUser() }, error: null });
     mockSignInWithPassword.mockResolvedValue({ error: { message: 'bad' } });
 
     const result = await assertSensitiveAccountReauth({ currentPassword: 'wrong' });
@@ -104,7 +102,11 @@ describe('assertSensitiveAccountReauth', () => {
   it('accepts typed DELETE for OAuth-only accounts with a session-bound delete grant', async () => {
     const now = Math.floor(Date.now() / 1000);
     const grant = mintOAuthDeleteGrant('user-1', 'sess-a', now);
-    mockGetUser.mockResolvedValue({ data: { user: oauthUser() }, error: null });
+    mockRequireLiveUser.mockResolvedValue({
+      uid: 'user-1',
+      email: 'hero@example.com',
+      authUser: oauthUser(),
+    });
     mockGetSession.mockResolvedValue({
       data: { session: { access_token: accessToken('sess-a') } },
       error: null,
@@ -115,12 +117,16 @@ describe('assertSensitiveAccountReauth', () => {
       oauthDeleteGrantToken: grant ?? undefined,
     });
 
-    expect(result).toEqual({ ok: true });
+    expect(result).toEqual({ ok: true, user: oauthUser() });
     expect(mockSignInWithPassword).not.toHaveBeenCalled();
   });
 
   it('rejects OAuth-only delete without a session-bound delete grant', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: oauthUser() }, error: null });
+    mockRequireLiveUser.mockResolvedValue({
+      uid: 'user-1',
+      email: 'hero@example.com',
+      authUser: oauthUser(),
+    });
     mockCookieGet.mockReturnValue(undefined);
     mockGetSession.mockResolvedValue({
       data: { session: { access_token: accessToken('sess-a') } },
@@ -133,7 +139,11 @@ describe('assertSensitiveAccountReauth', () => {
   });
 
   it('rejects email or password changes for OAuth-only accounts', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: oauthUser() }, error: null });
+    mockRequireLiveUser.mockResolvedValue({
+      uid: 'user-1',
+      email: 'hero@example.com',
+      authUser: oauthUser(),
+    });
 
     const result = await assertSensitiveAccountReauth({ currentPassword: 'n/a' });
 

@@ -9,7 +9,7 @@
 import { cn, formatBonus } from '@/lib/utils';
 import { DecrementButton, IncrementButton } from '@/components/patterns/select/value-stepper';
 import { WordHelpTip } from '@/components/patterns/help/info-tippy';
-import { getAbilityHelp } from '../../../../public/tooltip-text';
+import { getAbilityHelp } from '@/lib/tooltips/tooltip-text';
 import { ABILITY_ORDER, type Abilities, type AbilityName } from '@/types';
 import { ABILITY_DISPLAY_NAMES } from '@/lib/game/constants';
 

@@ -1,7 +1,7 @@
 /**
  * InfoTippy — canonical contextual help trigger (TASK-376 / TASK-392).
  *
- * Copy lives in `public/tooltip-text.tsx`. Uses shared Floating UI primitives
+ * Copy lives in `src/lib/tooltips/tooltip-text.tsx`. Uses shared Floating UI primitives
  * (Collin PR #14 polish + touch-hold / safePolygon for product help).
  * Do not use HelpTooltip, ContextHelpTooltip, or the DB tooltip stack.
  */

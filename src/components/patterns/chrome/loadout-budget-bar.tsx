@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { PointStatus } from './point-status';
 import { InfoTippy } from '../help/info-tippy';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
-import { trainingPointsHelp } from '../../../../public/tooltip-text';
+import { trainingPointsHelp } from '@/lib/tooltips/tooltip-text';
 import { cn } from '@/lib/utils';
 import {
   guidedLoadoutTrainingPointsOverspendMessage,

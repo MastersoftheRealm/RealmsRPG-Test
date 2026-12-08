@@ -8,7 +8,6 @@ function encodeSupabaseSsrCookieValue(value: string): string {
 }
 
 const mockRequireLiveUser = vi.fn();
-const mockGetUser = vi.fn();
 const mockSignInWithOAuth = vi.fn();
 const mockCookieSet = vi.fn();
 const mockCookieGetAll = vi.fn();
@@ -35,7 +34,6 @@ vi.mock('next/headers', () => ({
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
     auth: {
-      getUser: mockGetUser,
       signInWithOAuth: mockSignInWithOAuth,
     },
   })),
@@ -56,16 +54,14 @@ describe('beginGoogleDeleteReauthAction', () => {
     process.env.NEXT_PUBLIC_SITE_URL = 'https://realmsrpg.com';
     process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
-    mockRequireLiveUser.mockResolvedValue({ uid: 'user-1', email: 'hero@example.com' });
-    mockGetUser.mockResolvedValue({
-      data: {
-        user: {
-          id: 'user-1',
-          identities: [{ provider: 'google' }],
-          app_metadata: { provider: 'google' },
-        },
+    mockRequireLiveUser.mockResolvedValue({
+      uid: 'user-1',
+      email: 'hero@example.com',
+      authUser: {
+        id: 'user-1',
+        identities: [{ provider: 'google' }],
+        app_metadata: { provider: 'google' },
       },
-      error: null,
     });
     mockSignInWithOAuth.mockResolvedValue({
       data: { url: 'https://accounts.google.com/o/oauth2/v2/auth?test=1' },
@@ -109,15 +105,14 @@ describe('beginGoogleDeleteReauthAction', () => {
   });
 
   it('rejects password accounts', async () => {
-    mockGetUser.mockResolvedValue({
-      data: {
-        user: {
-          id: 'user-1',
-          identities: [{ provider: 'email' }],
-          app_metadata: { provider: 'email' },
-        },
+    mockRequireLiveUser.mockResolvedValue({
+      uid: 'user-1',
+      email: 'hero@example.com',
+      authUser: {
+        id: 'user-1',
+        identities: [{ provider: 'email' }],
+        app_metadata: { provider: 'email' },
       },
-      error: null,
     });
 
     const result = await beginGoogleDeleteReauthAction();

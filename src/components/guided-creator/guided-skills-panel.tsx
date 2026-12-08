@@ -17,6 +17,7 @@ import {
   getHighestLinkedAbilityKey,
   getLinkedAbilityKeys,
 } from '@/lib/game/formulas';
+import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/lib/game/codex-base-skill';
 import {
   getSkillValueIncreaseCost,
   resolveSkillAllocationRules,
@@ -34,7 +35,7 @@ import { FilterNativeSelect } from '@/components/patterns/filters';
 import { DescriptorChip, IconButton, Spinner } from '@/components/ui';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import { getSkillExtraDescriptionDetailSections } from '@/lib/skill-extra-descriptions';
-import { getGuidedSkillBonusHelp } from '../../../public/tooltip-text';
+import { getGuidedSkillBonusHelp } from '@/lib/tooltips/tooltip-text';
 import type { Abilities, AbilityName, DefenseSkills } from '@/types';
 
 const panelCopy = GUIDED_CREATOR_COPY.steps.skills;
@@ -403,7 +404,7 @@ export function GuidedSkillsPanel({
       if (!skill) return;
 
       const current = allocations[skillId] ?? 0;
-      const isSubSkill = skill.base_skill_id !== undefined;
+      const isSubSkill = isCodexSubSkill(skill);
 
       if (delta > 0) {
         const cost = getSkillValueIncreaseCost(current, isSubSkill, skillRules);
@@ -424,10 +425,10 @@ export function GuidedSkillsPanel({
   const rowItems = useMemo((): GuidedSkillRowItem[] => {
     return orderedSkills.map((skill) => {
       const skillId = String(skill.id);
-      const isSubSkill = skill.base_skill_id !== undefined;
-      const baseSkill = isSubSkill
-        ? allSkills.find((s) => String(s.id) === String(skill.base_skill_id))
-        : null;
+      const isSubSkill = isCodexSubSkill(skill);
+      const parentId = codexSpecificBaseSkillId(skill.base_skill_id);
+      const baseSkill =
+        isSubSkill && parentId ? allSkills.find((s) => String(s.id) === parentId) : null;
       const baseValue = baseSkill ? (allocations[String(baseSkill.id)] ?? 0) : 0;
       const baseProficient = Boolean(
         baseSkill &&

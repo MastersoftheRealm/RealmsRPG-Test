@@ -5,6 +5,7 @@ import { deriveTechniqueDisplay } from '@/lib/calculators';
 import { deriveEmpoweredTechniqueDisplay } from '@/lib/library/empowered-technique-display';
 import { dedupeEntityRefs, dedupeSavedParts } from '@/lib/game/dedupe-saved-parts';
 import { findByIdOrName } from '@/lib/utils';
+import { enrichedRefId } from './enriched-id';
 import type { EnrichedTechnique } from './types';
 
 /**
@@ -59,7 +60,7 @@ export function enrichTechniques(
       );
 
       return {
-        id: libraryItem.id,
+        id: enrichedRefId(charTech, libraryItem.id),
         name: libraryItem.name,
         description: libraryItem.description || '',
         parts: dedupeSavedParts(libraryItem.parts || []).map((part) => ({

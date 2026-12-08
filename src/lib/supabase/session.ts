@@ -12,34 +12,40 @@ interface SessionUser {
   uid: string;
   email?: string | undefined;
   name?: string | undefined;
-  picture?: string | undefined;
-  emailVerified?: boolean | undefined;
 }
 
 function claimString(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
 
+type SessionIdentityParts = {
+  id: string | undefined;
+  email: string | undefined;
+  user_metadata: Record<string, unknown> | undefined;
+};
+
 /**
- * Identity is `sub` only. Name and picture are display fields carried in the
- * token the same way `getUser()` exposed `user_metadata` — they are not used
- * for authorization.
+ * Identity is `sub` / user id only. Name is a display field from `user_metadata`
+ * — not used for authorization.
  */
-export function sessionUserFromClaims(claims: JwtPayload | null | undefined): SessionUser | null {
-  const uid = claimString(claims?.sub);
+function sessionUserFromIdentity(parts: SessionIdentityParts): SessionUser | null {
+  const uid = claimString(parts.id);
   if (!uid) return null;
-  const meta = claims?.user_metadata;
-  const emailVerified =
-    claimString(claims?.email_confirmed_at) != null || meta?.email_verified === true
-      ? true
-      : undefined;
+  const meta = parts.user_metadata;
   return {
     uid,
-    email: claimString(claims?.email),
+    email: claimString(parts.email),
     name: claimString(meta?.full_name) ?? claimString(meta?.name),
-    picture: claimString(meta?.avatar_url) ?? claimString(meta?.picture),
-    emailVerified,
   };
+}
+
+function sessionUserFromClaims(claims: JwtPayload | null | undefined): SessionUser | null {
+  const meta = claims?.user_metadata as Record<string, unknown> | undefined;
+  return sessionUserFromIdentity({
+    id: claimString(claims?.sub),
+    email: claimString(claims?.email),
+    user_metadata: meta,
+  });
 }
 
 /**
@@ -77,19 +83,6 @@ export async function requireAuth(): Promise<SessionUser> {
   return user;
 }
 
-function sessionUserFromAuthUser(user: User): SessionUser | null {
-  const uid = claimString(user.id);
-  if (!uid) return null;
-  const meta = user.user_metadata;
-  return {
-    uid,
-    email: claimString(user.email),
-    name: claimString(meta?.full_name) ?? claimString(meta?.name),
-    picture: claimString(meta?.avatar_url) ?? claimString(meta?.picture),
-    emailVerified: claimString(user.email_confirmed_at) != null ? true : undefined,
-  };
-}
-
 /**
  * Confirm the caller with Auth's `/user` endpoint.
  * Use this only for high-assurance writes (account deletion, admin mutations
@@ -97,12 +90,18 @@ function sessionUserFromAuthUser(user: User): SessionUser | null {
  * reads stay on `getSession` / `getClaims`, which do not notice a revoked or
  * banned session until the access token expires.
  */
-export async function requireLiveUser(): Promise<SessionUser> {
+export async function requireLiveUser(): Promise<SessionUser & { authUser: User }> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
-  const user = data.user ? sessionUserFromAuthUser(data.user) : null;
-  if (error || !user) {
+  const user = data.user
+    ? sessionUserFromIdentity({
+        id: claimString(data.user.id),
+        email: claimString(data.user.email),
+        user_metadata: data.user.user_metadata as Record<string, unknown> | undefined,
+      })
+    : null;
+  if (error || !user || !data.user) {
     throw new Error('Authentication required');
   }
-  return user;
+  return { ...user, authUser: data.user };
 }

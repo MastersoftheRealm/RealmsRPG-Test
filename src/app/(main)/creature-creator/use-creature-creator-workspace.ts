@@ -11,7 +11,7 @@
 
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { getSkillPointsHelp } from '../../../../public/tooltip-text';
+import { getSkillPointsHelp } from '@/lib/tooltips/tooltip-text';
 import type { SourceFilterValue } from '@/components/patterns/filters/source-filter';
 import { useAuthStore } from '@/stores/auth-store';
 import {
