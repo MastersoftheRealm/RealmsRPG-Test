@@ -11,16 +11,21 @@ vi.mock('./verified-claims', () => ({
 
 import type { User } from '@supabase/supabase-js';
 import { createClient } from './server';
-import { getSession, requireLiveUser, sessionUserFromClaims } from './session';
+import { getSession, requireLiveUser } from './session';
 import { getVerifiedClaims } from './verified-claims';
 
 const mockCreateClient = vi.mocked(createClient);
 const mockGetVerifiedClaims = vi.mocked(getVerifiedClaims);
 
-describe('sessionUserFromClaims', () => {
-  it('uses the sub claim as the user id and display fields from the token', () => {
-    expect(
-      sessionUserFromClaims({
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+describe('getSession claim mapping', () => {
+  it('uses the sub claim as the user id and display fields from the token', async () => {
+    mockCreateClient.mockResolvedValue({} as Awaited<ReturnType<typeof createClient>>);
+    mockGetVerifiedClaims.mockResolvedValue({
+      claims: {
         sub: 'user-1',
         email: 'player@example.com',
         email_confirmed_at: '2026-01-01T00:00:00Z',
@@ -28,19 +33,31 @@ describe('sessionUserFromClaims', () => {
           full_name: 'Player One',
           avatar_url: 'https://example.com/a.png',
         },
-      } as unknown as JwtPayload),
-    ).toEqual({
-      uid: 'user-1',
-      email: 'player@example.com',
-      name: 'Player One',
-      picture: 'https://example.com/a.png',
-      emailVerified: true,
+      } as unknown as JwtPayload,
+      error: null,
+    });
+
+    await expect(getSession()).resolves.toEqual({
+      user: {
+        uid: 'user-1',
+        email: 'player@example.com',
+        name: 'Player One',
+      },
+      error: null,
     });
   });
 
-  it('returns null when the token has no subject', () => {
-    expect(sessionUserFromClaims(null)).toBeNull();
-    expect(sessionUserFromClaims({ email: 'player@example.com' } as JwtPayload)).toBeNull();
+  it('returns null user when the token has no subject', async () => {
+    mockCreateClient.mockResolvedValue({} as Awaited<ReturnType<typeof createClient>>);
+    mockGetVerifiedClaims.mockResolvedValue({
+      claims: { email: 'player@example.com' } as JwtPayload,
+      error: null,
+    });
+
+    await expect(getSession()).resolves.toEqual({
+      user: null,
+      error: null,
+    });
   });
 });
 
@@ -57,8 +74,6 @@ describe('getSession', () => {
         uid: 'user-1',
         email: 'player@example.com',
         name: undefined,
-        picture: undefined,
-        emailVerified: undefined,
       },
       error: null,
     });
@@ -108,12 +123,14 @@ describe('requireLiveUser', () => {
       ReturnType<typeof createClient>
     >);
 
-    await expect(requireLiveUser()).resolves.toEqual({
+    await expect(requireLiveUser()).resolves.toMatchObject({
       uid: 'user-1',
       email: 'player@example.com',
       name: 'Player One',
-      picture: 'https://example.com/a.png',
-      emailVerified: true,
+      authUser: {
+        id: 'user-1',
+        email: 'player@example.com',
+      },
     });
     expect(getUser).toHaveBeenCalledTimes(1);
     expect(mockGetVerifiedClaims).not.toHaveBeenCalled();

@@ -25,8 +25,17 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('@/lib/admin', () => ({ isAdmin: vi.fn(async () => false) }));
 vi.mock('@/lib/role-policy', () => ({ getRolePolicyForUser: vi.fn() }));
 
+const { mockReauthUser } = vi.hoisted(() => ({
+  mockReauthUser: {
+    id: 'user-1',
+    email: 'hero@example.com',
+    app_metadata: { provider: 'email' },
+    identities: [{ provider: 'email' }],
+  } as import('@supabase/supabase-js').User,
+}));
+
 vi.mock('@/lib/auth/sensitive-account-auth', () => ({
-  assertSensitiveAccountReauth: vi.fn(async () => ({ ok: true })),
+  assertSensitiveAccountReauth: vi.fn(async () => ({ ok: true, user: mockReauthUser })),
 }));
 
 import {
@@ -147,7 +156,7 @@ beforeEach(() => {
   mockRequireAuth.mockResolvedValue(USER as never);
   mockRequireLiveUser.mockResolvedValue(USER as never);
   mockGetSession.mockResolvedValue({ user: USER, error: null } as never);
-  mockAssertSensitiveAccountReauth.mockResolvedValue({ ok: true });
+  mockAssertSensitiveAccountReauth.mockResolvedValue({ ok: true, user: mockReauthUser });
   mockCookieGet.mockReturnValue(undefined);
   mockAuthGetUser.mockResolvedValue({
     data: { user: { id: USER.uid, email: USER.email } },
@@ -577,92 +586,62 @@ describe('sensitive account action boundaries', () => {
 });
 
 describe('changeAccountEmailAction', () => {
-  it('updates email only after live user matches the session', async () => {
+  it('updates email after successful re-auth without a second getUser', async () => {
     useAuthMutationClient({ from: vi.fn() });
 
     const result = await changeAccountEmailAction('New@Example.com', 'current');
 
     expect(result).toEqual({ success: true });
-    expect(mockAuthGetUser).toHaveBeenCalled();
+    expect(mockAuthGetUser).not.toHaveBeenCalled();
     expect(mockAuthUpdateUser).toHaveBeenCalledWith({ email: 'new@example.com' });
-  });
-
-  it('does not update email when getUser fails', async () => {
-    mockAuthGetUser.mockResolvedValueOnce({
-      data: { user: null },
-      error: { message: 'JWT expired' },
-    });
-    useAuthMutationClient({ from: vi.fn() });
-
-    const result = await changeAccountEmailAction('new@example.com', 'current');
-
-    expect(result).toEqual({ success: false, error: 'Authentication required' });
-    expect(mockAuthUpdateUser).not.toHaveBeenCalled();
-  });
-
-  it('does not update email when the live user id does not match the session', async () => {
-    mockAuthGetUser.mockResolvedValueOnce({
-      data: { user: { id: 'other-user', email: 'other@example.com' } },
-      error: null,
-    });
-    useAuthMutationClient({ from: vi.fn() });
-
-    const result = await changeAccountEmailAction('new@example.com', 'current');
-
-    expect(result).toEqual({ success: false, error: 'Authentication required' });
-    expect(mockAuthUpdateUser).not.toHaveBeenCalled();
   });
 });
 
 describe('changeAccountPasswordAction', () => {
-  it('updates password only after live user matches the session', async () => {
+  it('updates password after successful re-auth without a second getUser', async () => {
     useAuthMutationClient({ from: vi.fn() });
 
     const result = await changeAccountPasswordAction('current', 'new-secret');
 
     expect(result).toEqual({ success: true });
-    expect(mockAuthGetUser).toHaveBeenCalled();
+    expect(mockAuthGetUser).not.toHaveBeenCalled();
     expect(mockAuthUpdateUser).toHaveBeenCalledWith({ password: 'new-secret' });
   });
+});
 
-  it('does not update password when getUser fails', async () => {
-    mockAuthGetUser.mockResolvedValueOnce({
-      data: { user: null },
-      error: { message: 'JWT expired' },
-    });
+describe('account actions do not call auth.getUser themselves', () => {
+  it('changeAccountEmailAction, changeAccountPasswordAction, and beginGoogleDeleteReauthAction avoid getUser', async () => {
+    const { beginGoogleDeleteReauthAction } = await import('./actions');
     useAuthMutationClient({ from: vi.fn() });
-
-    const result = await changeAccountPasswordAction('current', 'new-secret');
-
-    expect(result).toEqual({ success: false, error: 'Authentication required' });
-    expect(mockAuthUpdateUser).not.toHaveBeenCalled();
-  });
-
-  it('does not update password when the live user id does not match the session', async () => {
-    mockAuthGetUser.mockResolvedValueOnce({
-      data: { user: { id: 'other-user', email: 'other@example.com' } },
-      error: null,
+    mockRequireLiveUser.mockResolvedValue({
+      uid: USER.uid,
+      email: USER.email,
+      authUser: {
+        id: USER.uid,
+        identities: [{ provider: 'google' }],
+        app_metadata: { provider: 'google' },
+      } as import('@supabase/supabase-js').User,
     });
-    useAuthMutationClient({ from: vi.fn() });
 
-    const result = await changeAccountPasswordAction('current', 'new-secret');
+    await changeAccountEmailAction('new@example.com', 'current');
+    await changeAccountPasswordAction('current', 'new-secret');
+    await beginGoogleDeleteReauthAction();
 
-    expect(result).toEqual({ success: false, error: 'Authentication required' });
-    expect(mockAuthUpdateUser).not.toHaveBeenCalled();
+    expect(mockAuthGetUser).not.toHaveBeenCalled();
   });
 });
 
 describe('deleteAccountAction', () => {
-  it('does not delete anything when the live user check fails', async () => {
-    mockRequireLiveUser.mockRejectedValueOnce(new Error('Authentication required'));
-    const { client } = createSupabaseStub(() => ok());
+  it('does not call requireLiveUser after re-auth', async () => {
+    const { client } = createSupabaseStub((op) => {
+      if (op.table === 'campaign_members' && op.action === 'select') return ok([]);
+      return ok();
+    });
     useStub(client);
 
-    const result = await deleteAccountAction();
+    await deleteAccountAction();
 
-    expect(result).toEqual({ success: false, error: 'Failed to delete account' });
-    expect(mockCreateServiceRoleClient).not.toHaveBeenCalled();
-    expect(client.auth.admin.deleteUser).not.toHaveBeenCalled();
+    expect(mockRequireLiveUser).not.toHaveBeenCalled();
   });
 
   it('deletes the profile last so its cascade runs, then the auth user', async () => {
@@ -708,7 +687,7 @@ describe('deleteAccountAction', () => {
       id: USER.uid,
       app_metadata: { provider: 'google' },
       identities: [{ provider: 'google' }],
-    };
+    } as import('@supabase/supabase-js').User;
 
     beforeEach(async () => {
       const actual = await vi.importActual<typeof import('@/lib/auth/sensitive-account-auth')>(
@@ -718,7 +697,7 @@ describe('deleteAccountAction', () => {
     });
 
     afterEach(() => {
-      mockAssertSensitiveAccountReauth.mockResolvedValue({ ok: true });
+      mockAssertSensitiveAccountReauth.mockResolvedValue({ ok: true, user: mockReauthUser });
     });
 
     it('clears the delete grant cookie before re-auth checks', async () => {
@@ -738,7 +717,11 @@ describe('deleteAccountAction', () => {
 
     it('does not delete when the grant targets another session for the same user', async () => {
       const now = Math.floor(Date.now() / 1000);
-      mockAuthGetUser.mockResolvedValue({ data: { user: googleUser }, error: null });
+      mockRequireLiveUser.mockResolvedValue({
+        uid: USER.uid,
+        email: USER.email,
+        authUser: googleUser,
+      });
       mockCookieGet.mockReturnValue({
         name: OAUTH_DELETE_GRANT_COOKIE,
         value: mintOAuthDeleteGrant(USER.uid, 'sess-b', now),
@@ -759,7 +742,11 @@ describe('deleteAccountAction', () => {
     });
 
     it('does not delete after an ordinary refresh with no delete grant', async () => {
-      mockAuthGetUser.mockResolvedValue({ data: { user: googleUser }, error: null });
+      mockRequireLiveUser.mockResolvedValue({
+        uid: USER.uid,
+        email: USER.email,
+        authUser: googleUser,
+      });
       mockCookieGet.mockReturnValue(undefined);
       mockAuthGetSession.mockResolvedValue({
         data: { session: { access_token: accessToken('sess-a') } },
@@ -777,7 +764,11 @@ describe('deleteAccountAction', () => {
 
     it('deletes when the session matches a fresh Google delete grant', async () => {
       const now = Math.floor(Date.now() / 1000);
-      mockAuthGetUser.mockResolvedValue({ data: { user: googleUser }, error: null });
+      mockRequireLiveUser.mockResolvedValue({
+        uid: USER.uid,
+        email: USER.email,
+        authUser: googleUser,
+      });
       mockCookieGet.mockReturnValue({
         name: OAUTH_DELETE_GRANT_COOKIE,
         value: mintOAuthDeleteGrant(USER.uid, 'sess-a', now),

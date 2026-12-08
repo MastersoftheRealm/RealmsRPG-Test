@@ -449,16 +449,6 @@ export async function changeAccountEmailAction(
     }
 
     const supabase = await createServerClient();
-    const { data: liveUser, error: liveUserError } = await supabase.auth.getUser();
-    if (liveUserError || !liveUser.user) {
-      return { success: false, error: 'Authentication required' };
-    }
-
-    const { user: sessionUser } = await getSession();
-    if (!sessionUser?.uid || liveUser.user.id !== sessionUser.uid) {
-      return { success: false, error: 'Authentication required' };
-    }
-
     const { error } = await supabase.auth.updateUser({ email: normalized });
     if (error) {
       return { success: false, error: error.message ?? 'Failed to update email' };
@@ -485,16 +475,6 @@ export async function changeAccountPasswordAction(
     }
 
     const supabase = await createServerClient();
-    const { data: liveUser, error: liveUserError } = await supabase.auth.getUser();
-    if (liveUserError || !liveUser.user) {
-      return { success: false, error: 'Authentication required' };
-    }
-
-    const { user: sessionUser } = await getSession();
-    if (!sessionUser?.uid || liveUser.user.id !== sessionUser.uid) {
-      return { success: false, error: 'Authentication required' };
-    }
-
     const { error } = await supabase.auth.updateUser({ password: newPassword });
     if (error) {
       return { success: false, error: error.message ?? 'Failed to update password' };
@@ -529,11 +509,7 @@ export async function beginGoogleDeleteReauthAction(): Promise<
     const cookieStore = await cookies();
 
     const supabase = await createServerClient();
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) {
-      return { success: false, error: 'Authentication required' };
-    }
-    if (authUserHasPasswordLogin(data.user)) {
+    if (authUserHasPasswordLogin(user.authUser)) {
       return { success: false, error: 'Authentication required' };
     }
 
@@ -585,7 +561,7 @@ export async function deleteAccountAction(options?: {
       return { success: false, error: reauth.error };
     }
 
-    const user = await requireLiveUser();
+    const userId = reauth.user.id;
     const supabaseAdmin = createServiceRoleClient();
 
     const failed = (step: string, error: unknown): DeleteAccountResult => {
@@ -599,7 +575,7 @@ export async function deleteAccountAction(options?: {
     const { data: memberRows, error: memberReadError } = await supabaseAdmin
       .from('campaign_members')
       .select('campaign_id')
-      .eq('user_id', user.uid);
+      .eq('user_id', userId);
     if (memberReadError) return failed('campaign_members read', memberReadError);
 
     for (const { campaign_id: campaignId } of memberRows ?? []) {
@@ -616,7 +592,7 @@ export async function deleteAccountAction(options?: {
           userId?: string | undefined;
           user_id?: string | undefined;
         }>) ?? []
-      ).filter((entry) => (entry.userId ?? entry.user_id) !== user.uid);
+      ).filter((entry) => (entry.userId ?? entry.user_id) !== userId);
       const { error: rosterError } = await supabaseAdmin
         .from('campaigns')
         .update({ characters: roster })
@@ -629,27 +605,27 @@ export async function deleteAccountAction(options?: {
     const { error: rollsError } = await supabaseAdmin
       .from('campaign_rolls')
       .delete()
-      .eq('user_id', user.uid);
+      .eq('user_id', userId);
     if (rollsError) return failed('campaign_rolls', rollsError);
 
     const { error: membershipError } = await supabaseAdmin
       .from('campaign_members')
       .delete()
-      .eq('user_id', user.uid);
+      .eq('user_id', userId);
     if (membershipError) return failed('campaign_members', membershipError);
 
     // encounters has no FK to user_profiles, so it needs its own delete.
     const { error: encountersError } = await supabaseAdmin
       .from('encounters')
       .delete()
-      .eq('user_id', user.uid);
+      .eq('user_id', userId);
     if (encountersError) return failed('encounters', encountersError);
 
     // Owned campaigns cascade their members and rolls.
     const { error: campaignsError } = await supabaseAdmin
       .from('campaigns')
       .delete()
-      .eq('owner_id', user.uid);
+      .eq('owner_id', userId);
     if (campaignsError) return failed('campaigns', campaignsError);
 
     // This cascades characters, crafting_sessions, usernames, user_enhanced_items
@@ -657,10 +633,10 @@ export async function deleteAccountAction(options?: {
     const { error: profileError } = await supabaseAdmin
       .from('user_profiles')
       .delete()
-      .eq('id', user.uid);
+      .eq('id', userId);
     if (profileError) return failed('user_profiles', profileError);
 
-    const { error: authError } = await supabaseAdmin.auth.admin.deleteUser(user.uid);
+    const { error: authError } = await supabaseAdmin.auth.admin.deleteUser(userId);
     if (authError) return failed('auth user', authError);
 
     return { success: true };
