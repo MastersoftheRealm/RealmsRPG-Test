@@ -10,7 +10,7 @@ Stack: Next.js App Router, React, Tailwind, Supabase (no Prisma), Vercel. Repo `
 2. **Never appease.** If the request, the task, the done-when or your own fix is wrong or weak, say so plainly. Do not tell Kadin what he wants to hear.
 3. **Label every result** `REAL FIX` (the root cause is removed) or `PATCH` (a symptom is handled; state the known limits and what the real fix needs). Never present a PATCH as a fix.
 4. **Stop rather than hack.** If a real fix is not possible within these rules (missing rule, missing approval, a structural problem outside scope), stop and report what you found and the options. Do not route around a rule or an approval (for example, by hardcoding a value because the database write needs an OK).
-5. **Understand the area before you change it.** During Root cause, read the affected files, their callers, and what they depend on. Search the barrels and `src/lib/` and open the file before proposing anything new. If the area has forks, copy-paste duplicates, dead code, rule values typed into code, or an unclear done-when, report that on the task before Plan.
+5. **Understand the area before you change it.** During [Investigation + plan step](#investigation--plan-step-one-step-one-agent), read the affected files, their callers, and what they depend on. Search the barrels and `src/lib/` and open the file before proposing anything new. If the area has forks, copy-paste duplicates, dead code, rule values typed into code, or an unclear done-when, report that on the task before implementation.
 6. **Who decides what.** Kadin decides the **what**: product intent, game rules and values, copy. His plan OK is a product sign-off only in the cases in [Plan approved](#plan-approved) (player-visible change, or a rule or game value). He does not read code and cannot make an engineering call. Do not route an engineering-only or high-risk-only plan to him. The **how** is the Critic plus CI ([In review](#in-review)).
 7. **AI creative policy.** Never write art, images, creative names, item names, feat renames, plot, lore, flavor text, or visual/style choices (colors, fonts). You may fix grammar (unless deliberate style), write technical docs, and flag inconsistencies. Full policy: the ClickUp wiki [Using AI at Realms](https://app.clickup.com/9017636492/docs/8cqwdmc-3357/8cqwdmc-517).
 8. **Game rules are not yours.** Never invent or pick a formula or value. Sources are [Sources of truth](#sources-of-truth). A missing or conflicting ruling is a hold: list the database value and every source you actually have, and ask Kadin.
@@ -27,28 +27,19 @@ The Critic posts plan and PR review verdicts on the task as comments. The Critic
 
 Where it was seen, and the evidence. No proposed fix. Exit: that note is on the task.
 
-### Root cause
+### Investigation + plan step (one step, one agent)
 
-An agent or bot finds the cause and its scope, one-off or widespread. A widespread cause becomes **one** parent fix task, and the symptom tasks are linked to it.
+Write the result into the ClickUp task description under the existing plan heading. Keep it under about 60 lines, with no background prose. Use exactly these parts:
 
-Exit depends on the kind of task:
+1. Real? Yes or no, with evidence: a repro command and its output, or file:line. If no, stop and recommend cancelling, with the reason.
+2. Root cause in 1 to 3 sentences, at file:line. Name the cause, not the symptom.
+3. Reach: other places with the same cause (show the grep you ran) and other open ClickUp tasks it fixes, overlaps or blocks.
+4. Plan: exact files per PR, exact commands, explicit out-of-scope, and done-when checks that can be tested. Bug fixes name a test that fails on master.
+5. Proofs: each load-bearing assumption with the quick command output or doc quote that proves it.
 
-- A bug exits when a test reproduces it through the real code path and fails on `master` for the stated reason. What that test must cover is `src/docs/ai/ARCHITECTURE_CONSTITUTION.md` item 5.
-- A feature exits with a written problem statement plus an acceptance test that fails because the feature is absent. That test is written test-first.
-- A docs-only or process-only task exits with a one-line problem statement that the Critic agrees with. No test is needed.
+This step runs on claude-opus-5-5 (effort high), the same model handles send-backs to planning, and implementation stays on composer-2.5 by default and grok-4.7 medium for high-risk work.
 
-### Plan
-
-A different agent from the one that did root cause writes the one-page plan. Web Manager puts it in the task description as the Plan section and snapshots whenever it writes the description ([ClickUp (coding agents)](#clickup-coding-agents)); later plan revisions are plan comments on the task. The plan covers:
-
-- a done-when list
-- the exact files that change
-- what is shared versus duplicated
-- the data-loss paths (unsaved edits, two tabs, offline)
-- a short plain-English note on what changes for players
-- the risk tier from [Risk by path](#risk-by-path)
-
-Exit: that plan is on the task.
+Exit: that investigation + plan is on the task.
 
 ### Plan approved
 
@@ -84,7 +75,7 @@ A database or API contract change includes a rollout matrix: each intermediate s
 
 The coding agent fixes what the Critic flags. The Critic rechecks only what changed. A new push has no passing **Realms Independent Critic** check until that check is posted on the new head.
 
-Two strikes counts failed plan reviews and failed PR reviews together. After the second failed review on the same task, work pauses. The Critic decides and records the decision on the ClickUp task: either (a) back to planning, because the root cause was not found, or (b) keep iterating with the same agent, because the root is correct and only fixes remain. The count does not reset across that pause, so a later failure after a warning warns Kadin again. The Critic warns Kadin in plain English and explores why it keeps failing: a wrong root cause, a wrong task framing, a missing test, or a process gap. That answer goes on the task before any more coding. A task must never loop silently.
+Two strikes counts failed plan reviews and failed PR reviews together. After the second failed review on the same task, work pauses. The Critic decides and records the decision on the ClickUp task: either (a) back to [Investigation + plan step](#investigation--plan-step-one-step-one-agent), because the root cause was not found, or (b) keep iterating with the same agent, because the root is correct and only fixes remain. The count does not reset across that pause, so a later failure after a warning warns Kadin again. The Critic warns Kadin in plain English and explores why it keeps failing: a wrong root cause, a wrong task framing, a missing test, or a process gap. That answer goes on the task before any more coding. A task must never loop silently.
 
 On pass, the Critic posts **Realms Independent Critic** = success on that exact head, through the Realms Critic GitHub App. Setup, JWT, and the ruleset: [`src/docs/ai/REALMS_CRITIC_GITHUB_APP.md`](src/docs/ai/REALMS_CRITIC_GITHUB_APP.md). Writer sessions never post that check and never read `REALMS_CRITIC_APP_KEY_B64`. The PR base ref is `master`. The GitHub label `high-risk` matches the diff: check failure if a high-risk path or saving data is touched without the label, or the label is present and the diff is not high-risk. A **PATCH** merges only when Kadin accepts it in his own PR comment.
 
@@ -96,7 +87,7 @@ Exit: the check on that head is success, and the PR has merged. The coding agent
 
 ### Testing
 
-Merged and live, waiting on QA. User-facing work gets QA steps on the task. QA moves the task to [Complete](#complete) on sign-off. If a fix fails on prod, QA, or the bot that found the failure, moves the task to [Root cause](#root-cause), linked to the failed fix. No other bot moves a task out of Testing.
+Merged and live, waiting on QA. User-facing work gets QA steps on the task. QA moves the task to [Complete](#complete) on sign-off. If a fix fails on prod, QA, or the bot that found the failure, moves the task to [Investigation + plan step](#investigation--plan-step-one-step-one-agent), linked to the failed fix. No other bot moves a task out of Testing.
 
 ### Cancelled
 
@@ -118,7 +109,7 @@ Kadin, 2026-12-03 (typed concern, 10:09 AM ET). The snapshot baseline rule is th
 - **Critic** posts review verdicts as task comments, changes status only where this file assigns a move to the Critic, and at plan and PR review diffs against that snapshot baseline. A mismatch never goes to Kadin. The Plan section in the live description must match the snapshot Plan section exactly; additions elsewhere in the description are fine. The Critic reviews the PR against the snapshot plan, not the live description. If Plan baseline content is gone, fail review; Web Manager restores only the lost sections, or posts the lost text as a comment — never a whole-description replace.
 - **ClickUp Manager** is not in the coding loop (no relay of coding statuses or comments). Web Manager still launches cloud agents and does PC-side queue work.
 
-- WIP limit of 1–2 tasks each in Root cause and In progress.
+- WIP limit of 1–2 tasks each in Investigation + plan and In progress.
 - Debt and leftovers go to ClickUp tasks, never TODOs in code. A cleanup of one tagged area lists every path it touches, ends smaller (or says why it cannot), adds behavior-locking tests first, adds no new shared helper unless that helper deletes at least two old copies, and adds no feature in the area being cleaned.
 - The cost per merged fix is a text line on the ClickUp task.
 - Cloud agents never use fast models. No agent uses a slug ending in `-fast` ([Models](#models)).
@@ -207,6 +198,6 @@ One fact, one place. Other docs link; they do not restate.
 
 Kadin, 2026-12-03 (2:34 PM ET). Never use a slug ending in `-fast`. Cloud agents never use a fast model.
 
-Investigation, root cause, and plan writing: `grok-4.7-high`. Implementation defaults to `composer-2.5`, one system, scope tight enough to survey. Use `grok-4.7-medium` for high-risk or wide multi-file implementation, or when the Critic returns a task to planning. Fixes after a failed review stay on the same agent and model. Never use `grok-4.7-xhigh` unless the Critic asks.
+[Investigation + plan step](#investigation--plan-step-one-step-one-agent): this step runs on claude-opus-5-5 (effort high), the same model handles send-backs to planning, and implementation stays on composer-2.5 by default and grok-4.7 medium for high-risk work. Fixes after a failed review stay on the same agent and model. Never use `grok-4.7-xhigh` unless the Critic asks.
 
-Critic (`/audit`): `grok-4.7-high`, or `composer-2.5` when the writer implemented on `grok-4.7-high`; a different session from the writer, never `-fast` (`.cursor/commands/audit.md`). If the task crosses systems, stop and split it. Do not start Claude or GPT.
+Critic (`/audit`): `grok-4.7-high`, or `composer-2.5` when the writer implemented on `claude-opus-5-5`; a different session from the writer, never `-fast` (`.cursor/commands/audit.md`). If the task crosses systems, stop and split it. Do not start Claude or GPT.
