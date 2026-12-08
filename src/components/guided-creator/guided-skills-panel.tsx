@@ -34,7 +34,7 @@ import { FilterNativeSelect } from '@/components/patterns/filters';
 import { DescriptorChip, IconButton, Spinner } from '@/components/ui';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import { getSkillExtraDescriptionDetailSections } from '@/lib/skill-extra-descriptions';
-import { getGuidedSkillBonusHelp } from '../../../public/tooltip-text';
+import { getGuidedSkillBonusHelp } from '@/lib/tooltips/tooltip-text';
 import type { Abilities, AbilityName, DefenseSkills } from '@/types';
 
 const panelCopy = GUIDED_CREATOR_COPY.steps.skills;

@@ -17,7 +17,7 @@
  * | Character creator chooser + guided flow | `copy/guided-creator-copy.ts` |
  * | Archetype category (Power / Martial / P-M) | `copy/archetype-category-copy.ts` |
  * | Footer             | `copy/footer-copy.ts`         |
- * | Tooltips           | `public/tooltip-text.tsx`     |
+ * | Tooltips           | `src/lib/tooltips/tooltip-text.tsx`     |
  *
  * Game mechanics (not prose): `skills.ts`, `GAME_RULES.md`
  * Vision doc (not live UI): `REALMS_PRODUCT_OVERVIEW.md`

@@ -7,7 +7,7 @@
 import { cn } from '@/lib/utils';
 import { InfoTippy } from '../help/info-tippy';
 import { formatAbilityLabel } from '@/lib/constants/ability-effect-blurbs';
-import { getTooltipTextByPowerAbility } from '../../../../public/tooltip-text';
+import { getTooltipTextByPowerAbility } from '@/lib/tooltips/tooltip-text';
 import type { AbilityName } from '@/types';
 
 interface AbilityPickButtonProps {

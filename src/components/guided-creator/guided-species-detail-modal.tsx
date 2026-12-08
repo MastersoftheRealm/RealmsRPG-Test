@@ -14,7 +14,7 @@ import {
   guidedSpeciesDetailCharacteristics,
   guidedSpeciesDetailFlaws,
   guidedSpeciesDetailSpeciesTraitOptions,
-} from '../../../public/tooltip-text';
+} from '@/lib/tooltips/tooltip-text';
 import {
   GuidedEntityDetailModal,
   type GuidedEntityDetailSection,

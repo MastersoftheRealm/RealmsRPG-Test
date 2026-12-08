@@ -354,7 +354,7 @@ CREATE POLICY "Admin can delete official enhanced items" ON public.official_enha
 
 ### 2.12 UI Tooltips (removed)
 
-**Removed 2026-06-30 (DEV-376 / TASK-392):** Legacy `ui_tooltips` table and `user_profiles.show_tooltips` column were dropped. Contextual help uses `InfoTippy` + `public/tooltip-text.tsx`. See (was `sql/drop-legacy-ui-tooltips-2026-06.sql`, deleted 2026-10-29). Original create script (historical): (was `sql/supabase-ui-tooltips.sql`, deleted 2026-10-29).
+**Removed 2026-06-30 (DEV-376 / TASK-392):** Legacy `ui_tooltips` table and `user_profiles.show_tooltips` column were dropped. Contextual help uses `InfoTippy` + `src/lib/tooltips/tooltip-text.tsx`. See (was `sql/drop-legacy-ui-tooltips-2026-06.sql`, deleted 2026-10-29). Original create script (historical): (was `sql/supabase-ui-tooltips.sql`, deleted 2026-10-29).
 
 ---
 
@@ -427,7 +427,7 @@ Used by `user_profiles.role`.
 | Characters list | Done | **TASK-282:** name, level, archetype_name, ancestry_name, status, visibility; backfill + API. |
 | Campaign rolls list | Done | **TASK-283:** character_id, user_id, type, title; backfill + API. |
 | Core rules | Keep JSONB | Category-specific shapes; no columnar migration planned. |
-| UI tooltips (legacy DB) | Removed | Dropped 2026-06-30 — (was `sql/drop-legacy-ui-tooltips-2026-06.sql`, deleted 2026-10-29). Help copy in `public/tooltip-text.tsx` + `InfoTippy`. |
+| UI tooltips (legacy DB) | Removed | Dropped 2026-06-30 — (was `sql/drop-legacy-ui-tooltips-2026-06.sql`, deleted 2026-10-29). Help copy in `src/lib/tooltips/tooltip-text.tsx` + `InfoTippy`. |
 
 See ClickUp / git history for TASK-279–TASK-283 and TASK-304 rationale.
 

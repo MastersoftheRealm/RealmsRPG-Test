@@ -13,7 +13,7 @@ import {
   InfoTippy,
   type SelectableItem,
 } from '@/components/patterns';
-import { innateEnergyHelp, innatePowersHelp } from '../../../public/tooltip-text';
+import { innateEnergyHelp, innatePowersHelp } from '@/lib/tooltips/tooltip-text';
 import type { LibraryPower, LibraryTechnique } from '@/types/library';
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
 import type { Abilities, AbilityName } from '@/types';

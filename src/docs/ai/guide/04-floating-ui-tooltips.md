@@ -4,7 +4,7 @@
 
 **Authority for agents:** This appendix is the decision guide for `@floating-ui/react`, `InfoTippy`, and related patterns. Product vision context: `REALMS_PRODUCT_OVERVIEW.md` § 2.6.
 
-**Owner decision (2026-06-25):** Static copy in `public/tooltip-text.tsx` is the **only** contextual-help standard. Legacy DB tooltips were removed in TASK-376 (Jun 2026). **Engine:** `@floating-ui/react` via `InfoTippy` (TASK-392, Jun 2026).
+**Owner decision (2026-06-25):** Static copy in `src/lib/tooltips/tooltip-text.tsx` is the **only** contextual-help standard. Legacy DB tooltips were removed in TASK-376 (Jun 2026). **Engine:** `@floating-ui/react` via `InfoTippy` (TASK-392, Jun 2026).
 
 ## If you authored PR #14 (Collin-tooltipExperimentation)
 
@@ -29,7 +29,7 @@ Your Floating UI work **is in the repo** — it was extracted into shared primit
 
 ## Copy scoping — global term tips vs guided / L1 tips
 
-By default, product help copy lives in **`public/tooltip-text.tsx`**. Scope the **export name and length**, not a second tip system; the State feat domain-copy exception is documented below.
+By default, product help copy lives in **`src/lib/tooltips/tooltip-text.tsx`**. Scope the **export name and length**, not a second tip system; the State feat domain-copy exception is documented below.
 
 | Scope | Purpose | Naming | Examples |
 |-------|---------|--------|----------|
@@ -71,7 +71,7 @@ the exact same operational sentence. Do not duplicate it in `tooltip-text.tsx`.
 
 ## When to use `InfoTippy` (all should be true)
 
-1. Copy lives in (or is returned from) **`public/tooltip-text.tsx`**
+1. Copy lives in (or is returned from) **`src/lib/tooltips/tooltip-text.tsx`**
 2. Help is **supplementary** — not the only explanation of a required action
 3. Panel is **small** (~320px max; strings or short JSX)
 4. Trigger is the **Info icon** (default) or a **single DOM element** via `children`
@@ -102,7 +102,7 @@ Use the dependency **inside `@/components/patterns` or `@/components/ui`**, not 
 ## How to add contextual help (agent checklist)
 
 1. **Search** — grep `tooltip-text.tsx` and existing `InfoTippy` on the same surface; reuse or extend copy.
-2. **Copy** — add a string, JSX export, or helper to `public/tooltip-text.tsx` (one file; no DB).
+2. **Copy** — add a string, JSX export, or helper to `src/lib/tooltips/tooltip-text.tsx` (one file; no DB).
 3. **Wire** — import `InfoTippy` / `WordHelpTip` from `@/components/patterns`:
    - Page/step title: `<InfoTippy content={…} label="…" />` (layout-neutral hit; do not add `min-h-*` className)
    - Default icon trigger: omit `children`; **`label` is required** (becomes `aria-label`).

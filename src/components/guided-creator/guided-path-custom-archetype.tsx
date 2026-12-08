@@ -17,7 +17,7 @@ import {
   guidedPowerPathTypeHelp,
   martialAbility,
   powerAbility,
-} from '../../../public/tooltip-text';
+} from '@/lib/tooltips/tooltip-text';
 import { GuidedChoiceCard } from './guided-choice-card';
 import { GUIDED_CHOICE_GRID_CLASS, GUIDED_CHOICE_GRID_ITEM_CLASS } from './guided-choice-styles';
 import { GuidedSectionTitle } from './guided-section-title';

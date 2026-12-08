@@ -11,7 +11,7 @@ import { AbilityScoreEditor } from '@/components/creator';
 import { InfoTippy, PointStatus } from '@/components/patterns';
 import type { AbilityName, Abilities } from '@/types';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
-import { getAbilityPointsHelp } from '../../../public/tooltip-text';
+import { getAbilityPointsHelp } from '@/lib/tooltips/tooltip-text';
 import { useGameRules } from '@/hooks';
 
 const panelCopy = GUIDED_CREATOR_COPY.steps.abilities;

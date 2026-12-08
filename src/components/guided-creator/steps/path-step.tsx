@@ -33,7 +33,7 @@ import {
   guidedMartialPathTypeHelp,
   guidedPoweredMartialPathTypeHelp,
   guidedPowerPathTypeHelp,
-} from '../../../../public/tooltip-text';
+} from '@/lib/tooltips/tooltip-text';
 import { GuidedChoiceCard, type GuidedChoiceTag } from '../guided-choice-card';
 import { GUIDED_CHOICE_GRID_CLASS, GUIDED_CHOICE_GRID_ITEM_CLASS } from '../guided-choice-styles';
 import { GuidedPathCustomArchetype } from '../guided-path-custom-archetype';
