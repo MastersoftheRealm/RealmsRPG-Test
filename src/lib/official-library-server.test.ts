@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { OFFICIAL_LIBRARY_COLUMNAR_TABLES } from '@/lib/library-columnar-keys';
 import { fetchOfficialColumnarRows, fetchOfficialSpeciesRows } from './official-library-server';
 
 function listingQuery(rows: Record<string, unknown>[]) {
@@ -24,6 +25,18 @@ function listingQuery(rows: Record<string, unknown>[]) {
     },
   };
 }
+
+describe('OFFICIAL_LIBRARY_COLUMNAR_TABLES', () => {
+  it('pins official Supabase table names', () => {
+    expect(OFFICIAL_LIBRARY_COLUMNAR_TABLES).toEqual({
+      powers: 'official_powers',
+      techniques: 'official_techniques',
+      'empowered-techniques': 'official_empowered_techniques',
+      items: 'official_items',
+      creatures: 'official_creatures',
+    });
+  });
+});
 
 describe('official library row cache', () => {
   it('does not memoize an empty listed powers catalog', async () => {

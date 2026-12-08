@@ -19,6 +19,14 @@ export const USER_LIBRARY_COLUMNAR_TABLES: Record<ColumnarLibraryType, string> =
   creatures: 'user_creatures',
 };
 
+export const OFFICIAL_LIBRARY_COLUMNAR_TABLES = {
+  powers: 'official_powers',
+  techniques: 'official_techniques',
+  'empowered-techniques': 'official_empowered_techniques',
+  items: 'official_items',
+  creatures: 'official_creatures',
+} as const satisfies Record<ColumnarLibraryType, string>;
+
 export const LIBRARY_SCALAR_KEYS: Record<ColumnarLibraryType, readonly string[]> = {
   powers: [
     'name',

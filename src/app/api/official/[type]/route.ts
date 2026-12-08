@@ -59,6 +59,7 @@ import {
   isColumnarLibraryTypeName,
   unknownPersistedLibraryKeys,
 } from '@/lib/library-persisted-contract';
+import { OFFICIAL_LIBRARY_COLUMNAR_TABLES } from '@/lib/library-columnar-keys';
 
 const SPECIES_TABLE = 'codex_species';
 
@@ -95,14 +96,6 @@ function officialWriteValidation(
   }
   return null;
 }
-
-const TABLE_MAP: Record<Exclude<OfficialType, 'species'>, string> = {
-  powers: 'official_powers',
-  techniques: 'official_techniques',
-  'empowered-techniques': 'official_empowered_techniques',
-  items: 'official_items',
-  creatures: 'official_creatures',
-};
 
 const SPECIES_CODEX_DB_KEYS = new Set([
   'name',
@@ -296,7 +289,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     let items: Record<string, unknown>[];
     const columnarType = type as ColumnarLibraryType;
-    const table = TABLE_MAP[columnarType];
+    const table = OFFICIAL_LIBRARY_COLUMNAR_TABLES[columnarType];
     try {
       items = includeUnlisted
         ? await fetchUncachedOfficialColumnarItems(supabase, columnarType, includeUnlisted)
@@ -452,7 +445,7 @@ export async function POST(
     const listing = catalogListingFromBody(body);
     if (listing) dbRow.catalog_listing = listing;
     const existingId = body.id as string | undefined;
-    const table = TABLE_MAP[type as Exclude<OfficialType, 'species'>];
+    const table = OFFICIAL_LIBRARY_COLUMNAR_TABLES[type as Exclude<OfficialType, 'species'>];
 
     if (existingId) {
       const nameConflict = await officialNameConflictForUpdate(
@@ -562,7 +555,10 @@ export async function PATCH(
     if (!validation.success) return validation.error;
 
     const supabase = createServiceRoleClient();
-    const table = type === 'species' ? SPECIES_TABLE : TABLE_MAP[type];
+    const table =
+      type === 'species'
+        ? SPECIES_TABLE
+        : OFFICIAL_LIBRARY_COLUMNAR_TABLES[type as Exclude<OfficialType, 'species'>];
     const { data: beforeRow } = await officialTable(supabase, table)
       .select('*')
       .eq('id', validation.data.id)
@@ -631,7 +627,10 @@ export async function DELETE(
     const { id } = queryResult.data;
 
     const supabase = createServiceRoleClient();
-    const table = type === 'species' ? SPECIES_TABLE : TABLE_MAP[type];
+    const table =
+      type === 'species'
+        ? SPECIES_TABLE
+        : OFFICIAL_LIBRARY_COLUMNAR_TABLES[type as Exclude<OfficialType, 'species'>];
     const { data: beforeRow } = await officialTable(supabase, table)
       .select('*')
       .eq('id', id)

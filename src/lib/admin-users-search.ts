@@ -4,6 +4,7 @@
 
 import type { UserRole } from '@/lib/role-limits';
 import { ROLE_LABELS, formatRoleLabel } from '@/lib/role-quota-messages';
+import { escapeIlikePattern } from '@/lib/ilike-pattern';
 
 /** Escape `\` and `"` for a double-quoted PostgREST filter literal. */
 function quotePostgrestFilterValue(value: string): string {
@@ -13,7 +14,7 @@ function quotePostgrestFilterValue(value: string): string {
 
 /** Build a quoted `ilike` pattern (`%search%`) with wildcards escaped for the pattern body. */
 export function buildAdminUsersIlikePattern(search: string): string {
-  const escaped = search.replace(/[%_\\]/g, (c) => `\\${c}`);
+  const escaped = escapeIlikePattern(search);
   return quotePostgrestFilterValue(`%${escaped}%`);
 }
 

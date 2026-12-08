@@ -7,6 +7,9 @@ import {
   EMPTY_LIBRARY_TAB_COUNTS,
   type LibraryTabCounts,
 } from '@/lib/library/library-tab-counts';
+import { OFFICIAL_LIBRARY_COLUMNAR_TABLES } from '@/lib/library-columnar-keys';
+
+const T = OFFICIAL_LIBRARY_COLUMNAR_TABLES;
 
 type CountError = { message?: string | undefined; code?: string | undefined } | null;
 
@@ -117,9 +120,9 @@ export const USER_LIBRARY_COUNT_TABLES: LibraryCountTables = {
 };
 
 export const OFFICIAL_LIBRARY_COUNT_TABLES: LibraryCountTables = {
-  powers: 'official_powers',
-  techniques: 'official_techniques',
-  empoweredTechniques: 'official_empowered_techniques',
-  items: 'official_items',
-  creatures: 'official_creatures',
+  powers: T.powers,
+  techniques: T.techniques,
+  empoweredTechniques: T['empowered-techniques'],
+  items: T.items,
+  creatures: T.creatures,
 };
