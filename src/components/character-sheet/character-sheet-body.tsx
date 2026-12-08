@@ -277,6 +277,7 @@ function ArchetypePanel({ className }: { className?: string | undefined }) {
     character,
     isEditMode,
     enrichedData,
+    calculatedStats,
     onMartialProfChange,
     onPowerProfChange,
     onMilestoneChoiceChange,
@@ -293,6 +294,7 @@ function ArchetypePanel({ className }: { className?: string | undefined }) {
       enrichedWeapons={enrichedData?.weapons}
       enrichedShields={enrichedData?.shields}
       enrichedArmor={enrichedData?.armor}
+      calculatedStats={calculatedStats}
       className={className}
     />
   );

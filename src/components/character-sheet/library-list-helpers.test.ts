@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { deriveDamageReductionFromProperties } from '@/lib/calculators';
 import { defined } from '@/lib/utils';
 import {
   buildPlayArmorRowColumns,
@@ -105,9 +106,9 @@ describe('deriveArmorItemCombatStats / getEquippedArmorQuickRef', () => {
   });
 
   it('buildPlayArmorRowColumns shows Damage Reduction from the property when no number is stored', () => {
-    const cols = buildPlayArmorRowColumns({
-      properties: [{ id: 1, name: 'Damage Reduction', op_1_lvl: 3 }],
-    });
+    const props = [{ id: 1, name: 'Damage Reduction', op_1_lvl: 3 }];
+    expect(deriveDamageReductionFromProperties(props)).toBe(4);
+    const cols = buildPlayArmorRowColumns({ properties: props });
     expect(cols.find((c) => c.key === 'dr')?.value).toBe('4');
   });
 
@@ -142,5 +143,65 @@ describe('deriveArmorItemCombatStats / getEquippedArmorQuickRef', () => {
     expect(
       getEquippedArmorQuickRef([{ id: 'x', name: 'Mail', equipped: false } as Item], 10),
     ).toBeNull();
+  });
+
+  it('(iii) keeps stored armorValue 0 instead of falling back to the DR property', () => {
+    const item = {
+      id: 'zero-dr',
+      name: 'Padded',
+      armorValue: 0,
+      properties: [{ name: 'Damage Reduction', op_1_lvl: 2 }],
+    } as unknown as Item;
+    expect(deriveArmorItemCombatStats(item).damageReduction).toBe(0);
+  });
+
+  it('(iv) prefers item armorValue over libraryItem damageReduction', () => {
+    const item = {
+      id: 'prec',
+      name: 'Layered',
+      armorValue: 5,
+      libraryItem: { damageReduction: 3 },
+    } as Item;
+    expect(deriveArmorItemCombatStats(item).damageReduction).toBe(5);
+  });
+
+  it('reads armor_value when other scalars are missing', () => {
+    const item = {
+      id: 'av',
+      name: 'Scalar',
+      armor_value: 2,
+    } as unknown as Item;
+    expect(deriveArmorItemCombatStats(item).damageReduction).toBe(2);
+  });
+
+  it('reads Damage Reduction from string property names on item.properties', () => {
+    const stats = deriveArmorItemCombatStats({
+      properties: ['Damage Reduction'],
+    });
+    expect(stats.damageReduction).toBe(1);
+    expect(stats.criticalRangeIncrease).toBe(0);
+  });
+
+  it('reads Critical Range +1 from string property names on item.properties', () => {
+    const stats = deriveArmorItemCombatStats({
+      properties: ['Critical Range +1'],
+    });
+    expect(stats.damageReduction).toBe(0);
+    expect(stats.criticalRangeIncrease).toBe(1);
+  });
+
+  it('reads Damage Reduction from string names on libraryItem.properties', () => {
+    const stats = deriveArmorItemCombatStats({
+      libraryItem: { properties: ['Damage Reduction'] },
+    });
+    expect(stats.damageReduction).toBe(1);
+  });
+
+  it('buildPlayArmorRowColumns shows "-" when stored DR is 0', () => {
+    const cols = buildPlayArmorRowColumns({
+      armorValue: 0,
+      properties: [{ name: 'Damage Reduction', op_1_lvl: 2 }],
+    });
+    expect(cols.find((c) => c.key === 'dr')?.value).toBe('-');
   });
 });

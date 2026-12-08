@@ -25,6 +25,9 @@ import {
 } from '@/components/patterns';
 import { TableScroll } from '@/components/ui';
 import type { Character, Abilities, Item } from '@/types';
+import type { CoreRulesMap } from '@/types/core-rules';
+import type { CharacterSheetStats } from '@/app/(detail)/characters/[id]/character-sheet-utils';
+import { computeSheetDisplayStats } from './sheet-display-stats';
 import type { EnrichedItem } from '@/lib/data-enrichment';
 import {
   QuickArmorTable,
@@ -70,6 +73,7 @@ function toQuickArmamentItems(items: Array<EnrichedItem | Item>): QuickArmamentI
             : null))
         : null;
 
+    const libItem = 'libraryItem' in item ? item.libraryItem : undefined;
     return {
       id: item.id,
       name: item.name,
@@ -80,7 +84,24 @@ function toQuickArmamentItems(items: Array<EnrichedItem | Item>): QuickArmamentI
       equipped: item.equipped,
       armorValue: 'armorValue' in item ? item.armorValue : undefined,
       armor: item.armor,
-      libraryItem: 'libraryItem' in item ? item.libraryItem : undefined,
+      armor_value:
+        'armor_value' in item && typeof item.armor_value === 'number'
+          ? item.armor_value
+          : undefined,
+      damageReduction:
+        'damageReduction' in item && typeof item.damageReduction === 'number'
+          ? item.damageReduction
+          : undefined,
+      critRange:
+        'critRange' in item && typeof item.critRange === 'number' ? item.critRange : undefined,
+      criticalRangeIncrease:
+        'criticalRangeIncrease' in item && typeof item.criticalRangeIncrease === 'number'
+          ? item.criticalRangeIncrease
+          : undefined,
+      libraryItem:
+        libItem && typeof libItem === 'object'
+          ? (libItem as QuickArmamentItem['libraryItem'])
+          : undefined,
     };
   });
 }
@@ -97,6 +118,7 @@ interface ArchetypeSectionProps {
   enrichedWeapons?: EnrichedItem[] | undefined;
   enrichedShields?: EnrichedItem[] | undefined;
   enrichedArmor?: EnrichedItem[] | undefined;
+  calculatedStats?: CharacterSheetStats | null | undefined;
   className?: string | undefined;
 }
 
@@ -374,11 +396,13 @@ function ShieldsSection({
 // Armor Section - displays equipped armor with stats
 function ArmorSection({
   character,
-  abilities,
+  evasion,
+  rules,
   enrichedArmor,
 }: {
   character: Character;
-  abilities: Abilities;
+  evasion: number;
+  rules?: Partial<CoreRulesMap> | undefined;
   enrichedArmor?: EnrichedItem[] | undefined;
 }) {
   // Use enriched armor if available, fallback to raw character equipment
@@ -391,7 +415,8 @@ function ArmorSection({
   return (
     <QuickArmorTable
       items={toQuickArmamentItems(equippedArmor)}
-      abilities={abilities}
+      evasion={evasion}
+      rules={rules}
       filterEquipped={false}
     />
   );
@@ -407,12 +432,17 @@ export function ArchetypeSection({
   enrichedWeapons,
   enrichedShields,
   enrichedArmor,
+  calculatedStats = null,
   className,
 }: ArchetypeSectionProps) {
   const martialProf = character.mart_prof ?? character.martialProficiency ?? 0;
   const powerProf = character.pow_prof ?? character.powerProficiency ?? 0;
   const rollContext = useRollsOptional();
   const { rules } = useGameRules();
+  const sheetEvasion = useMemo(
+    () => computeSheetDisplayStats({ character, calculatedStats, rules }).evasion,
+    [character, calculatedStats, rules],
+  );
   const rollAbilities = useMemo(
     () => getEffectiveAbilities(character.abilities ?? ({} as Abilities), character.tempModifiers),
     [character.abilities, character.tempModifiers],
@@ -658,7 +688,12 @@ export function ArchetypeSection({
       />
 
       {/* Armor Section */}
-      <ArmorSection character={character} abilities={rollAbilities} enrichedArmor={enrichedArmor} />
+      <ArmorSection
+        character={character}
+        evasion={sheetEvasion}
+        rules={rules}
+        enrichedArmor={enrichedArmor}
+      />
     </Card>
   );
 }
