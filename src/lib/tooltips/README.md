@@ -58,7 +58,6 @@ Removed DB keys (PR #14) map to `tooltip-text.tsx` exports:
 | `global.nav.library` | `navbarLibrary` |
 | `global.nav.codex` | `navbarCodex` |
 | `characters.new.step.abilities.pointsHelp` | `getAbilityPointsHelp` |
-| `characters.new.step.archetype.pathHelp` | `createNewCharacter` |
 | `characters.new.step.archetype.powerAbilityHelp` | `powerAbility` |
 | `characters.new.step.archetype.martialAbilityHelp` | `martialAbility` |
 | `characters.new.step.skills.pointsHelp` | `getSkillPointsHelp` |
