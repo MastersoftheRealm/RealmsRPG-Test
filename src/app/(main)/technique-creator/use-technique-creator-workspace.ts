@@ -45,7 +45,6 @@ import {
   type TechniqueSelectedPart as SelectedPart,
   type TechniqueDamageConfig as DamageConfig,
 } from './technique-creator-bootstrap';
-import { applyTechniqueCreatorReset } from './technique-creator-reset';
 import {
   creatorSessionCacheKey,
   persistCreatorSessionDraft,
@@ -429,15 +428,12 @@ export function useTechniqueCreatorWorkspace({
   }, []);
 
   const confirmReset = useCallback(() => {
-    applyTechniqueCreatorReset({
-      resetForm: resetFormFields,
-      forgetLoadedLibraryItem: () => save.forgetLoadedLibraryItem(),
-      clearSaveMessage: () => save.setSaveMessage(null),
-      clearDraftCache: () =>
-        clearCreatorSessionDraft(TECHNIQUE_CREATOR_CACHE_KEY, editTechniqueId, editReplacesDraft),
-      clearEditQuery: () => scheduleCreatorEditClear(editTechniqueId, onEditResetCommitted),
-      acceptDraft,
-    });
+    resetFormFields();
+    save.forgetLoadedLibraryItem();
+    save.setSaveMessage(null);
+    clearCreatorSessionDraft(TECHNIQUE_CREATOR_CACHE_KEY, editTechniqueId, editReplacesDraft);
+    scheduleCreatorEditClear(editTechniqueId, onEditResetCommitted);
+    acceptDraft();
     setShowResetConfirm(false);
   }, [
     acceptDraft,
