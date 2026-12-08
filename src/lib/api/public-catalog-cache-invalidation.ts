@@ -23,12 +23,12 @@ import type { CodexCollection } from '@/lib/codex/collections';
 import { codexCollectionToPayloadKey } from '@/lib/codex/collection-to-payload-key';
 import type { CodexPayloadKey } from '@/types/codex';
 import { CODEX_PAYLOAD_KEYS } from '@/types/codex';
+import { OFFICIAL_LIBRARY_COLUMNAR_TABLES } from '@/lib/library-columnar-keys';
+
 const OFFICIAL_TABLE_TO_ROUTE_TYPE: Record<string, string> = {
-  official_powers: 'powers',
-  official_techniques: 'techniques',
-  official_empowered_techniques: 'empowered-techniques',
-  official_items: 'items',
-  official_creatures: 'creatures',
+  ...Object.fromEntries(
+    Object.entries(OFFICIAL_LIBRARY_COLUMNAR_TABLES).map(([type, table]) => [table, type]),
+  ),
   codex_species: 'species',
 };
 
