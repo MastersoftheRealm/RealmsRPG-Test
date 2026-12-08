@@ -5,9 +5,9 @@
 import { getWeaponAttackBonusFromProperties } from '@/lib/game/weapon-attack-ability';
 import {
   deriveCriticalRangeIncreaseFromProperties,
-  deriveDamageReductionFromProperties,
   type ItemPropertyPayload,
 } from '@/lib/calculators';
+import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
 import { calculateCriticalRange } from '@/lib/game/calculations';
 import type { CoreRulesMap } from '@/types/core-rules';
 import {
@@ -30,7 +30,17 @@ export type CodexPart = CodexPartRow;
 export type CodexProperty = CodexPropertyRow;
 
 export type ItemWithLibrarySource = Item & {
-  libraryItem?: { properties?: Item['properties'] | undefined };
+  libraryItem?:
+    | {
+        properties?: Array<ArmorPropertyPayload> | Item['properties'] | undefined;
+        damageReduction?: number | undefined;
+        armorValue?: number | undefined;
+        armor?: number | undefined;
+        armor_value?: number | undefined;
+        criticalRangeIncrease?: number | undefined;
+        critRange?: number | undefined;
+      }
+    | undefined;
 };
 
 export function partsToPartData(
@@ -71,49 +81,92 @@ export function formatDamageType(damage: string | undefined): string {
   return capitalizeWords(damage);
 }
 
-export function resolveItemProperties(item: ItemWithLibrarySource): Item['properties'] | undefined {
+export function resolveItemProperties(
+  item: ItemWithLibrarySource | ArmorCombatStatInput,
+): Item['properties'] | undefined {
   const fromLib = item.libraryItem?.properties;
   if (fromLib && fromLib.length > 0) return fromLib as Item['properties'];
-  return item.properties;
+  return item.properties as Item['properties'] | undefined;
 }
 
-type ArmorScalarFields = Item & {
-  armorValue?: number | undefined;
-  armor?: number | undefined;
-  damageReduction?: number | undefined;
-  criticalRangeIncrease?: number | undefined;
-  critRange?: number | undefined;
-};
+type ArmorPropertyPayload =
+  | string
+  | { id?: number | undefined; name?: string | undefined; op_1_lvl?: number | undefined };
+
+function armorPropertiesToPayload(
+  props: Array<ArmorPropertyPayload> | Item['properties'] | undefined,
+): ItemPropertyPayload[] {
+  const payloads: ItemPropertyPayload[] = [];
+  for (const prop of props ?? []) {
+    if (!prop) continue;
+    if (typeof prop === 'string') {
+      payloads.push({ name: prop });
+      continue;
+    }
+  const named = prop as {
+      id?: number | undefined;
+      name?: string | undefined;
+      op_1_lvl?: number | undefined;
+    };
+    payloads.push({
+      id: typeof named.id === 'number' ? named.id : undefined,
+      name: named.name,
+      op_1_lvl: named.op_1_lvl,
+    });
+  }
+  return payloads;
+}
+
+function firstStoredArmorScalar(
+  ...candidates: Array<number | null | undefined>
+): number | undefined {
+  for (const value of candidates) {
+    if (typeof value === 'number' && !Number.isNaN(value)) return value;
+  }
+  return undefined;
+}
 
 interface ArmorItemCombatStats {
   damageReduction: number;
   criticalRangeIncrease: number;
 }
 
+type ArmorCombatStatInput = {
+  damageReduction?: number | undefined;
+  armorValue?: number | undefined;
+  armor?: number | undefined;
+  armor_value?: number | undefined;
+  criticalRangeIncrease?: number | undefined;
+  critRange?: number | undefined;
+  properties?: Array<ArmorPropertyPayload> | Item['properties'] | undefined;
+  libraryItem?: ItemWithLibrarySource['libraryItem'];
+};
+
 /** Damage Reduction and Critical Range +1 bonus for one armor item (matches library armor rows). */
-export function deriveArmorItemCombatStats(item: ItemWithLibrarySource): ArmorItemCombatStats {
-  const typed = item as ArmorScalarFields;
-  const fromLib = item.libraryItem as ArmorScalarFields | undefined;
-  let damageReduction =
-    typed.damageReduction ??
-    typed.armorValue ??
-    typed.armor ??
-    fromLib?.damageReduction ??
-    fromLib?.armorValue ??
-    fromLib?.armor ??
-    0;
+export function deriveArmorItemCombatStats(item: ArmorCombatStatInput): ArmorItemCombatStats {
+  const fromLib = item.libraryItem;
+  const props = resolveItemProperties(item);
+  const payload = armorPropertiesToPayload(props);
+  const stored = firstStoredArmorScalar(
+    item.damageReduction,
+    item.armorValue,
+    item.armor,
+    item.armor_value,
+    fromLib?.damageReduction,
+    fromLib?.armorValue,
+    fromLib?.armor,
+    fromLib?.armor_value,
+  );
+  const damageReduction = resolveArmorDamageReduction({
+    ...(stored !== undefined ? { damageReduction: stored } : {}),
+    properties: payload,
+  });
   let criticalRangeIncrease =
-    typed.criticalRangeIncrease ??
-    typed.critRange ??
+    item.criticalRangeIncrease ??
+    item.critRange ??
     fromLib?.criticalRangeIncrease ??
     fromLib?.critRange ??
     0;
-
-  const props = resolveItemProperties(item);
-  const payload = (props ?? []) as ItemPropertyPayload[];
-  if (damageReduction === 0) {
-    damageReduction = deriveDamageReductionFromProperties(payload);
-  }
   if (criticalRangeIncrease === 0) {
     criticalRangeIncrease = deriveCriticalRangeIncreaseFromProperties(payload);
   }
@@ -128,15 +181,13 @@ export function buildPlayArmorRowColumns(
   if (row.columns && row.columns.length > 0) {
     return row.columns;
   }
-  const payload = (row.properties ?? []) as ItemPropertyPayload[];
-  let damageReduction = row.damageReduction ?? row.armorValue ?? 0;
-  if (damageReduction === 0) {
-    damageReduction = deriveDamageReductionFromProperties(payload);
-  }
-  const criticalRangeIncrease = deriveCriticalRangeIncreaseFromProperties(payload);
-  const dr =
-    damageReduction > 0 ? String(damageReduction) : (row.damageReduction ?? row.armorValue ?? '-');
-  const crit = formatArmorCriticalRangeListValue(criticalRangeIncrease);
+  const stats = deriveArmorItemCombatStats({
+    damageReduction: row.damageReduction,
+    armorValue: row.armorValue,
+    properties: row.properties as Item['properties'] | undefined,
+  });
+  const dr = stats.damageReduction > 0 ? String(stats.damageReduction) : '-';
+  const crit = formatArmorCriticalRangeListValue(stats.criticalRangeIncrease);
   return [
     { key: 'dr', value: dr, align: 'center' },
     { key: 'crit', value: crit, align: 'center' },

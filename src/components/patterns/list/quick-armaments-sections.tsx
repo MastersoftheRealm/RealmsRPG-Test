@@ -7,14 +7,14 @@ import { TableScroll } from '@/components/ui';
 import { cn, splitDamageDiceAndType } from '@/lib/utils';
 import { isMechanicPropertyName } from '@/lib/detail-option/compact-facts';
 import {
-  deriveCriticalRangeIncreaseFromProperties,
-  deriveDamageReductionFromProperties,
   resolveShieldBlockDisplay,
   resolveShieldDamageDisplay,
   formatWeaponRangeDisplayCompact,
   type ItemPropertyPayload,
 } from '@/lib/calculators/item-calc';
-import { calculateCriticalRange, calculateEvasion } from '@/lib/game/calculations';
+import { calculateCriticalRange } from '@/lib/game/calculations';
+import type { CoreRulesMap } from '@/types/core-rules';
+import { deriveArmorItemCombatStats } from '@/components/character-sheet/library-list-helpers';
 import { getWeaponAttackBonusFromProperties } from '@/lib/game/weapon-attack-ability';
 import { useRollsOptional } from '@/components/rolls';
 import { quickShieldTableHasDamage } from '@/lib/character/quick-shield-table-display';
@@ -60,8 +60,22 @@ export type QuickArmamentItem = {
   equipped?: boolean | undefined;
   armorValue?: number | undefined;
   armor?: number | undefined;
+  armor_value?: number | undefined;
+  damageReduction?: number | undefined;
+  critRange?: number | undefined;
+  criticalRangeIncrease?: number | undefined;
   /** Present on sheet-enriched items: full property payloads (op_1_lvl, etc.); `properties` may be name-only strings. */
-  libraryItem?: { properties?: QuickArmamentItem['properties'] | undefined } | undefined;
+  libraryItem?:
+    | {
+        properties?: QuickArmamentItem['properties'] | undefined;
+        damageReduction?: number | undefined;
+        armorValue?: number | undefined;
+        armor?: number | undefined;
+        armor_value?: number | undefined;
+        criticalRangeIncrease?: number | undefined;
+        critRange?: number | undefined;
+      }
+    | undefined;
 };
 
 function getPropertyNames(props: QuickArmamentItem['properties']): string[] {
@@ -425,22 +439,22 @@ export function QuickShieldsTable({
 export function QuickArmorTable({
   title = 'Armor',
   items,
-  abilities,
+  evasion,
+  rules,
   className,
   filterEquipped = false,
   showHeader = true,
 }: {
   title?: string | undefined;
   items: QuickArmamentItem[];
-  abilities: { agility?: number | undefined };
+  evasion: number;
+  rules?: Partial<CoreRulesMap> | undefined;
   className?: string | undefined;
   filterEquipped?: boolean | undefined;
   showHeader?: boolean | undefined;
 }) {
   const rows = filterEquipped ? items.filter((a) => a.equipped) : items;
   if (rows.length === 0) return null;
-
-  const evasion = calculateEvasion(abilities.agility ?? 0);
 
   return (
     <div className={cn('mb-4 rounded-lg bg-surface-alt p-3', className)}>
@@ -464,31 +478,19 @@ export function QuickArmorTable({
           <tbody>
             {rows.map((armorItem, idx) => {
               const properties = resolveQuickArmamentProperties(armorItem);
-              const payload: ItemPropertyPayload[] = [];
               const abilityReqs: string[] = [];
               for (const prop of properties) {
                 if (!prop) continue;
-                if (typeof prop === 'string') {
-                  payload.push({ name: prop });
-                  continue;
-                }
-                payload.push({ id: prop.id, name: prop.name, op_1_lvl: prop.op_1_lvl });
-                const propName = prop.name || '';
-                const op1Lvl = Number(prop.op_1_lvl) || 0;
+                const propName = typeof prop === 'string' ? prop : prop.name || '';
+                const op1Lvl = typeof prop === 'string' ? 0 : Number(prop.op_1_lvl) || 0;
                 if (propName.includes('Strength Requirement'))
                   abilityReqs.push(`STR ${1 + op1Lvl}`);
                 if (propName.includes('Agility Requirement')) abilityReqs.push(`AGI ${1 + op1Lvl}`);
                 if (propName.includes('Vitality Requirement'))
                   abilityReqs.push(`VIT ${1 + op1Lvl}`);
               }
-              let damageReduction = armorItem.armorValue ?? armorItem.armor ?? 0;
-              if (damageReduction === 0) {
-                damageReduction = deriveDamageReductionFromProperties(payload);
-              }
-              const critRange = calculateCriticalRange(
-                evasion,
-                deriveCriticalRangeIncreaseFromProperties(payload),
-              );
+              const stats = deriveArmorItemCombatStats(armorItem);
+              const critRange = calculateCriticalRange(evasion, stats.criticalRangeIncrease, rules);
 
               const displayProps = displayNamedProperties(properties);
 
@@ -504,7 +506,7 @@ export function QuickArmorTable({
                     <NamedPropertiesUnderName names={displayProps} />
                   </td>
                   <td className="overflow-hidden py-1 text-center font-mono whitespace-nowrap">
-                    {damageReduction || 0}
+                    {stats.damageReduction}
                   </td>
                   <td className="overflow-hidden py-1 text-center font-mono whitespace-nowrap">
                     {critRange}
