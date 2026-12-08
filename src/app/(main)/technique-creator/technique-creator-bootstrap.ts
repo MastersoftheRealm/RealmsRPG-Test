@@ -10,7 +10,7 @@ import { readNewCreatorDraftCache } from '@/lib/game/creator-cache';
 import { deriveTechniqueAttackMode, normalizeAttackMode, type AttackMode } from '@/lib/attack-mode';
 import { normalizeTargetedDefenses } from '@/lib/game/targeted-defenses';
 import { coerceSavedPartId } from '@/lib/game/saved-part-id';
-import { findByIdOrName } from '@/lib/id-constants';
+import { findByIdOrName } from '@/lib/utils';
 
 export const TECHNIQUE_CREATOR_CACHE_KEY = CREATOR_CACHE_KEYS.TECHNIQUE;
 

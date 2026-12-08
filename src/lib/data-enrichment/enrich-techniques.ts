@@ -4,11 +4,12 @@ import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
 import { deriveTechniqueDisplay } from '@/lib/calculators';
 import { deriveEmpoweredTechniqueDisplay } from '@/lib/library/empowered-technique-display';
 import { dedupeEntityRefs, dedupeSavedParts } from '@/lib/game/dedupe-saved-parts';
+import { findByIdOrName } from '@/lib/utils';
 import type { EnrichedTechnique } from './types';
-import { findInLibrary } from './find-in-library';
 
 /**
- * Enrich character techniques with full data from user's technique library
+ * Enrich character techniques with full data from the user and public libraries.
+ * Id wins across both libraries; a name-only tie keeps the user row.
  * Uses deriveTechniqueDisplay to calculate stamina cost, action type, etc.
  */
 export function enrichTechniques(
@@ -24,10 +25,10 @@ export function enrichTechniques(
   return uniqueTechniques.map((charTech) => {
     const name = typeof charTech === 'string' ? charTech : charTech.name;
 
-    let libraryItem = findInLibrary(userTechniqueLibrary, charTech);
-    if (!libraryItem && publicTechniqueLibrary?.length) {
-      libraryItem = findInLibrary(publicTechniqueLibrary, charTech);
-    }
+    const libraryItem = findByIdOrName(
+      [...userTechniqueLibrary, ...(publicTechniqueLibrary ?? [])],
+      charTech,
+    );
 
     if (libraryItem) {
       const isEmpowered =

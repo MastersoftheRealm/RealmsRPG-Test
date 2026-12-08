@@ -13,7 +13,7 @@ import {
   type PartTpVariant,
 } from '@/lib/calculators/part-training-points';
 import { dedupeSavedParts } from '@/lib/game/dedupe-saved-parts';
-import { findByIdOrName } from '@/lib/id-constants';
+import { findByIdOrName } from '@/lib/utils';
 import { appendCanTargetToDescription, defensesFromPart } from '@/lib/game/targeted-defenses';
 import type { CodexPowerPart, CodexTechniquePart } from '@/types/codex';
 import type { CharacterPower, CharacterTechnique, Item } from '@/types';

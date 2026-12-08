@@ -5,7 +5,7 @@
   UserPower,
   UserTechnique,
 } from '@/hooks/use-user-library';
-import { findByIdOrName } from '@/lib/id-constants';
+import { findByIdOrName } from '@/lib/utils';
 import { dedupeSavedParts } from '@/lib/game/dedupe-saved-parts';
 import {
   collectCreatureInventoryItems,

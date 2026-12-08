@@ -5,7 +5,8 @@
  * Provides cost calculation and display helpers for techniques.
  */
 
-import { PART_IDS, findByIdOrName } from '@/lib/id-constants';
+import { PART_IDS } from '@/lib/id-constants';
+import { findByIdOrName } from '@/lib/utils';
 import { computePartTrainingPoints } from '@/lib/calculators/part-training-points';
 import { appendCanTargetToDescription, defensesFromPart } from '@/lib/game/targeted-defenses';
 import type { TechniquePart } from '@/hooks/codex-types';

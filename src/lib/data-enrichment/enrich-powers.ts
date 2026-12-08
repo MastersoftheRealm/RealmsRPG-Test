@@ -9,11 +9,12 @@ import {
   plainPowerProficiencyParts,
 } from '@/lib/calculators';
 import { dedupeEntityRefs } from '@/lib/game/dedupe-saved-parts';
+import { findByIdOrName } from '@/lib/utils';
 import type { EnrichedPower } from './types';
-import { findInLibrary } from './find-in-library';
 
 /**
- * Enrich character powers with full data from user's power library
+ * Enrich character powers with full data from the user and public libraries.
+ * Id wins across both libraries; a name-only tie keeps the user row.
  * Uses derivePowerDisplay to calculate energy cost, action type, etc.
  */
 export function enrichPowers(
@@ -33,10 +34,10 @@ export function enrichPowers(
         ? charPower.selectedVariantId
         : undefined;
 
-    let libraryItem = findInLibrary(userPowerLibrary, charPower);
-    if (!libraryItem && publicPowerLibrary?.length) {
-      libraryItem = findInLibrary(publicPowerLibrary, charPower);
-    }
+    const libraryItem = findByIdOrName(
+      [...userPowerLibrary, ...(publicPowerLibrary ?? [])],
+      charPower,
+    );
 
     if (libraryItem) {
       const powerDoc = {

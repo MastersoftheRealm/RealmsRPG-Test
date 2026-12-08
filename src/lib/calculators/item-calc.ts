@@ -5,13 +5,8 @@
  * Provides cost calculation and display helpers for items.
  */
 
-import {
-  PROPERTY_IDS,
-  GENERAL_PROPERTY_IDS,
-  GENERAL_PROPERTY_NAMES,
-  findByIdOrName,
-  type HasIdAndName,
-} from '@/lib/id-constants';
+import { PROPERTY_IDS, GENERAL_PROPERTY_IDS, GENERAL_PROPERTY_NAMES } from '@/lib/id-constants';
+import { findByIdOrName, type HasIdAndName } from '@/lib/utils';
 import { ITEM_PROPERTY_CONSTANTS } from '@/lib/game/constants';
 import type { WeaponRangeType } from '@/lib/game/creator-constants';
 import {

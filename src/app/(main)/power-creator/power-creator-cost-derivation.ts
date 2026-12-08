@@ -7,7 +7,8 @@
 
 import { useMemo } from 'react';
 import type { PowerPart } from '@/hooks';
-import { findByIdOrName, PART_IDS } from '@/lib/id-constants';
+import { PART_IDS } from '@/lib/id-constants';
+import { findByIdOrName } from '@/lib/utils';
 import {
   buildMechanicParts,
   calculatePowerCosts,

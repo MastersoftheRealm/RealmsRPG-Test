@@ -51,7 +51,7 @@ Codex reference data comes from Supabase via `/api/codex`. Hooks like `useCodexP
 ### Flow
 
 1. Character has `powers: [{ name: "Fireball", innate: false }]` (or `{ id, name }`)
-2. `findInLibrary(userPowerLibrary, charPower)` finds matching library item
+2. `findByIdOrName([...userPowerLibrary, ...publicPowerLibrary], charPower)` finds the library row by id across both libraries, then by name
 3. `derivePowerDisplay(libraryItem, powerPartsDb)` computes energy cost from parts + option levels
 4. Enriched object has `cost`, `actionType`, `area`, `duration`, etc.
 

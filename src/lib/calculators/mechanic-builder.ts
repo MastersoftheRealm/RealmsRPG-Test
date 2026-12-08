@@ -7,7 +7,8 @@
  * This consolidates common logic while preserving creator-specific calculations.
  */
 
-import { PART_IDS, findByIdOrName } from '@/lib/id-constants';
+import { PART_IDS } from '@/lib/id-constants';
+import { findByIdOrName } from '@/lib/utils';
 import type { AttackMode } from '@/lib/attack-mode';
 import { computeSplits } from './dice-splits';
 

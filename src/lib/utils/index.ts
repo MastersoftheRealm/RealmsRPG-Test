@@ -8,11 +8,13 @@ export { cn } from './cn';
 export { generateId } from './id';
 export { formatActionTypeForDisplay, formatSavedActionTypeForDisplay } from './action-type';
 export {
+  findByIdOrName,
   findByNormalizedId,
   indexByNormalizedIds,
   indexDisplayNamesByNormalizedIds,
   normalizeId,
   resolveNormalizedRefList,
+  type HasIdAndName,
 } from './normalize-id';
 export * from './string';
 export * from './number';

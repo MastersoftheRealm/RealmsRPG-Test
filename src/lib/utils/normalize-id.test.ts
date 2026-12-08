@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { findByIdOrName } from '@/lib/utils';
 import {
   findByNormalizedId,
   indexByNormalizedIds,
@@ -49,5 +50,47 @@ describe('normalize-id', () => {
     expect(resolveNormalizedRefLabel('torch-doc:3', byId, byName)).toBe('Torch ×3');
     expect(resolveNormalizedRefLabel('Torch:2', byId, byName)).toBe('Torch ×2');
     expect(resolveNormalizedRefList(['missing'], byId, byName)).toEqual(['missing']);
+  });
+});
+
+describe('findByIdOrName', () => {
+  it('matches id with different case and surrounding spaces', () => {
+    const list = [{ id: 'p1', name: 'Fireball' }];
+    expect(findByIdOrName(list, { id: ' P1 ' })?.id).toBe('p1');
+  });
+
+  it('matches docId when the row id does not', () => {
+    const list = [{ id: 'row-1', docId: 'p1', name: 'Fireball' }];
+    expect(findByIdOrName(list, { id: 'P1' })?.id).toBe('row-1');
+  });
+
+  it('matches a trimmed, case-insensitive name when the id misses', () => {
+    const list = [{ id: 'row-1', name: ' Fireball ' }];
+    expect(findByIdOrName(list, { id: 'missing', name: 'fireball' })?.id).toBe('row-1');
+  });
+
+  it('prefers an id match over an earlier row with the same name', () => {
+    const list = [
+      { id: 'u1', name: 'Fireball' },
+      { id: 'p1', name: 'Other' },
+    ];
+    expect(findByIdOrName(list, { id: 'p1', name: 'Fireball' })?.id).toBe('p1');
+  });
+
+  it("does not treat id '12abc' as numeric id 12", () => {
+    const list = [
+      { id: 12, name: 'Twelve' },
+      { id: '12abc', name: 'Twelve Abc' },
+    ];
+    expect(findByIdOrName(list, { id: '12abc' })?.id).toBe('12abc');
+  });
+
+  it('treats a string ref as that id and that name', () => {
+    const list = [
+      { id: 'other', name: 'Fireball' },
+      { id: 'p1', name: 'Other' },
+    ];
+    expect(findByIdOrName(list, 'p1')?.id).toBe('p1');
+    expect(findByIdOrName(list, 'Fireball')?.id).toBe('other');
   });
 });

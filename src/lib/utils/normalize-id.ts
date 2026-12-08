@@ -32,6 +32,51 @@ export function findByNormalizedId<T extends NormalizedIdRow>(
   return list?.find((row) => rowMatchesNormalizedId(row, key));
 }
 
+// =============================================================================
+// Database Lookup Utilities
+// =============================================================================
+
+export interface HasIdAndName {
+  id?: string | number | undefined;
+  docId?: string | number | null | undefined;
+  name?: string | undefined;
+}
+
+/**
+ * Find an entity by id, then by name.
+ * Id uses findByNormalizedId (trim + lowercase on id or docId).
+ * A string ref counts as { id: s, name: s }.
+ * Name is trimmed and case-insensitive.
+ */
+export function findByIdOrName<T extends HasIdAndName>(
+  db: readonly T[] | null | undefined,
+  ref:
+    | string
+    | { id?: number | string | null | undefined; name?: string | null | undefined }
+    | null
+    | undefined,
+): T | undefined {
+  if (!Array.isArray(db) || db.length === 0 || ref == null || ref === '') return undefined;
+
+  const lookup = typeof ref === 'string' ? { id: ref, name: ref } : ref;
+
+  if (lookup.id != null && String(lookup.id).trim() !== '') {
+    const byId = findByNormalizedId(db, lookup.id);
+    if (byId) return byId;
+  }
+
+  const refName = String(lookup.name ?? '')
+    .trim()
+    .toLowerCase();
+  if (!refName) return undefined;
+  return db.find(
+    (item) =>
+      String(item.name ?? '')
+        .trim()
+        .toLowerCase() === refName,
+  );
+}
+
 /** Index `id` and `docId` (when distinct) so either draft key resolves. */
 export function indexByNormalizedIds<T extends NormalizedIdRow>(
   items: readonly T[],

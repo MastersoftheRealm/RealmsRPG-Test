@@ -8,11 +8,12 @@ import {
 import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
 import type { CodexEquipmentItem, EnrichedItem } from './types';
 import { deriveAbilityRequirementFromProperties } from '@/lib/game/weapon-attack-ability';
-import { findInLibrary } from './find-in-library';
+import { findByIdOrName } from '@/lib/utils';
 
 /**
- * Enrich character equipment with full data from user's item library
- * Falls back to Codex equipment data for general items if not found in user library
+ * Enrich character equipment with full data from the user and public item libraries.
+ * Id wins across both libraries; a name-only tie keeps the user row.
+ * Falls back to Codex equipment data for general items if not found in either library.
  */
 export function enrichItems(
   characterItems:
@@ -39,11 +40,10 @@ export function enrichItems(
     // Nullish only: an explicit 0 stays 0. A missing quantity is the default 1.
     const quantity = typeof charItem === 'object' ? (charItem.quantity ?? 1) : 1;
 
-    // First try user's library, then public library
-    let libraryItem = findInLibrary(userItemLibrary, charItem);
-    if (!libraryItem && publicItemLibrary?.length) {
-      libraryItem = findInLibrary(publicItemLibrary, charItem);
-    }
+    const libraryItem = findByIdOrName(
+      [...userItemLibrary, ...(publicItemLibrary ?? [])],
+      charItem,
+    );
 
     if (libraryItem) {
       // Use character's stored id so equip/remove handlers match (important for public library references)

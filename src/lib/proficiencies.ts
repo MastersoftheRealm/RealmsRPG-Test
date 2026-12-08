@@ -5,7 +5,7 @@ import {
   computePartTrainingPoints,
   optionLevelForWholeTrainingPoints,
 } from '@/lib/calculators/part-training-points';
-import { findByIdOrName } from '@/lib/id-constants';
+import { findByIdOrName } from '@/lib/utils';
 import { calculateTrainingPoints } from '@/lib/game/formulas';
 
 export interface BuildRequiredProficienciesInput {
