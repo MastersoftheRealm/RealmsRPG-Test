@@ -8,6 +8,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils/cn';
 import { ChevronDown } from 'lucide-react';
+import { FieldLabel, FieldMessage, fieldControlClass } from './input';
 
 export interface SelectOption {
   value: string;
@@ -32,11 +33,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
 
     return (
       <div className="w-full min-w-0">
-        {label && (
-          <label htmlFor={selectId} className="mb-1.5 block text-sm font-medium text-text-primary">
-            {label}
-          </label>
-        )}
+        {label && <FieldLabel htmlFor={selectId}>{label}</FieldLabel>}
         <div className="relative min-w-0">
           <select
             id={selectId}
@@ -44,9 +41,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             className={cn(
               'touch-tier-standard flex h-10 w-full min-w-0 appearance-none truncate rounded-lg border bg-surface px-4 py-2.5 pr-10 text-sm',
               'text-text-primary',
-              'focus:border-primary-outline-border focus:ring-2 focus:ring-primary-outline-border focus:outline-none',
-              'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:opacity-50',
-              error ? 'border-danger focus:ring-danger-border' : 'border-border-light',
+              fieldControlClass(error),
               className,
             )}
             aria-invalid={error ? 'true' : undefined}
@@ -66,16 +61,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           </select>
           <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-text-muted" />
         </div>
-        {error && (
-          <p id={errorId} className="mt-1.5 text-sm text-danger-fg">
-            {error}
-          </p>
-        )}
-        {helperText && !error && (
-          <p id={helperId} className="mt-1.5 text-sm text-text-muted">
-            {helperText}
-          </p>
-        )}
+        <FieldMessage errorId={errorId} helperId={helperId} error={error} helperText={helperText} />
       </div>
     );
   },
