@@ -9,6 +9,7 @@ import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-red
 import type { CodexEquipmentItem, EnrichedItem } from './types';
 import { deriveAbilityRequirementFromProperties } from '@/lib/game/weapon-attack-ability';
 import { findByIdOrName } from '@/lib/utils';
+import { enrichedRefId } from './enriched-id';
 
 /**
  * Enrich character equipment with full data from the user and public item libraries.
@@ -46,9 +47,6 @@ export function enrichItems(
     );
 
     if (libraryItem) {
-      // Use character's stored id so equip/remove handlers match (important for public library references)
-      const displayId =
-        typeof charItem === 'object' && charItem.id != null ? String(charItem.id) : libraryItem.id;
       // Convert properties from SavedProperty objects to string names
       const props = (libraryItem.properties || []) as Array<{
         id?: number | undefined;
@@ -83,7 +81,7 @@ export function enrichItems(
           ? resolveArmorDamageReduction({ ...libraryItem, properties: props })
           : undefined;
       return {
-        id: displayId,
+        id: enrichedRefId(charItem, libraryItem.id),
         name: libraryItem.name,
         description: libraryItem.description ?? '',
         type: libraryItem.type || itemType,
@@ -119,7 +117,7 @@ export function enrichItems(
 
       if (codexItem) {
         return {
-          id: codexItem.id,
+          id: enrichedRefId(charItem, codexItem.id),
           name: codexItem.name,
           description: codexItem.description || '',
           type: codexItem.type || itemType,
