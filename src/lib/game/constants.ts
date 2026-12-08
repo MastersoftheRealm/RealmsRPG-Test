@@ -5,7 +5,7 @@
  * Ported from public/js/shared/game-formulas.js
  */
 
-import type { ArchetypeCategory, ArchetypeConfig, DefenseName } from '@/types';
+import type { AbilityName, ArchetypeCategory, ArchetypeConfig, DefenseName } from '@/types';
 
 /** Shared constants for characters and creatures */
 export const SHARED_CONSTANTS = {
@@ -157,4 +157,23 @@ export const DEFENSE_DISPLAY_NAMES: Record<DefenseName, string> = {
   discernment: ABILITIES_AND_DEFENSES[9],
   mentalFortitude: ABILITIES_AND_DEFENSES[10],
   resolve: ABILITIES_AND_DEFENSES[11],
+};
+
+/** Ability display names — indexes 0–5 of `ABILITIES_AND_DEFENSES`. */
+export const ABILITY_DISPLAY_NAMES: Record<AbilityName, string> = {
+  strength: ABILITIES_AND_DEFENSES[0],
+  vitality: ABILITIES_AND_DEFENSES[1],
+  agility: ABILITIES_AND_DEFENSES[2],
+  acuity: ABILITIES_AND_DEFENSES[3],
+  intelligence: ABILITIES_AND_DEFENSES[4],
+  charisma: ABILITIES_AND_DEFENSES[5],
+};
+
+export const ABILITY_ABBR: Record<AbilityName, string> = {
+  strength: 'STR',
+  vitality: 'VIT',
+  agility: 'AGI',
+  acuity: 'ACU',
+  intelligence: 'INT',
+  charisma: 'CHA',
 };
