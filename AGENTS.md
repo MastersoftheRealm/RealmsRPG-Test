@@ -37,7 +37,7 @@ Write the result into the ClickUp task description under the existing plan headi
 4. Plan: exact files per PR, exact commands, explicit out-of-scope, and done-when checks that can be tested. Bug fixes name a test that fails on master.
 5. Proofs: each load-bearing assumption with the quick command output or doc quote that proves it.
 
-This step runs on claude-opus-5-5 (effort high), the same model handles send-backs to planning, and implementation stays on composer-2.5 by default and grok-4.7 medium for high-risk work.
+Model: see [Models](#models).
 
 Exit: that investigation + plan is on the task.
 
@@ -198,6 +198,6 @@ One fact, one place. Other docs link; they do not restate.
 
 Kadin, 2026-12-03 (2:34 PM ET). Never use a slug ending in `-fast`. Cloud agents never use a fast model.
 
-[Investigation + plan step](#investigation--plan-step-one-step-one-agent): this step runs on claude-opus-5-5 (effort high), the same model handles send-backs to planning, and implementation stays on composer-2.5 by default and grok-4.7 medium for high-risk work. Fixes after a failed review stay on the same agent and model. Never use `grok-4.7-xhigh` unless the Critic asks.
+[Investigation + plan step](#investigation--plan-step-one-step-one-agent): this step runs on `claude-opus-5-5` (effort high), the same model handles send-backs to planning, and implementation stays on `composer-2.5` by default and `grok-4.7-medium` for high-risk work. Fixes after a failed review stay on the same agent and model. Never use `grok-4.7-xhigh` unless the Critic asks.
 
-Critic (`/audit`): `grok-4.7-high`, or `composer-2.5` when the writer implemented on `claude-opus-5-5`; a different session from the writer, never `-fast` (`.cursor/commands/audit.md`). If the task crosses systems, stop and split it. Do not start Claude or GPT.
+Critic (`/audit`): `grok-4.7-high`, or `composer-2.5` when the writer implemented on `grok-4.7-high`; a different session from the writer, never `-fast` (`.cursor/commands/audit.md`). If the task crosses systems, stop and split it. Do not start Claude or GPT, except `claude-opus-5-5` for the Investigation + plan step.
