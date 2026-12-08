@@ -10,7 +10,7 @@ From the repo root:
 node scripts/seed-core-rules.js --export-json
 ```
 
-This writes one `.json` file per category from the embedded `CORE_RULES` in `scripts/seed-core-rules.js`. Run after changing that data to refresh the JSON files.
+This writes one `.json` file per category from the embedded `CORE_RULES` in `scripts/seed-core-rules.js`. Re-run after you edit `CORE_RULES` in `scripts/seed-core-rules.js` to refresh the JSON files. The live `public.core_rules` table wins at runtime (`GAME_RULES.md`, root `AGENTS.md`); these files are export/backup only.
 
 ## Loading into a database
 

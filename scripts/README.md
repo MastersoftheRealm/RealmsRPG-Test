@@ -29,7 +29,7 @@ Husky (`core.hooksPath=.husky/_`):
 | Hook | Runs | Skip |
 |------|------|------|
 | `pre-commit` | `lint-staged` → ESLint `--fix --max-warnings 0` on staged JS/TS. | `git commit --no-verify` |
-| `pre-push` | Nothing. Typecheck and the unit suite run in CI (`ai-task-verifier.yml`). | `REALMS_SKIP_PREPUSH=1` is accepted and unused. |
+| `pre-push` | Nothing. Typecheck and the unit suite run in CI (`ai-task-verifier.yml`). | — |
 
 Typecheck is not a local pre-push hook. `typecheck-staged.mjs` was already removed
 because a staged-only config could not see consumers of a changed type. CI runs

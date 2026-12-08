@@ -36,4 +36,4 @@ Then, as needed:
 
 **Human deep-dives:** [`human/README.md`](./human/README.md) — onboarding, UI catalog, admin setup, codex fields, UX goals.
 
-Root `.cursor/rules/` hold one always-on pointer to `AGENTS.md` plus path-scoped UI and data rules.
+Root `.cursor/rules/` hold two always-applied pointers (`realms-core.mdc`, `realms-tasks.mdc`) to root `AGENTS.md`, plus path-scoped UI and data rules.
