@@ -3,6 +3,8 @@
  * Used by library PartData mapping and calculator chip formatters (SA-4-17).
  */
 
+import type { CodexPowerPart } from '@/types/codex';
+
 export type PartTpVariant = 'power' | 'technique';
 
 /** Whole-number Training Points. A value already on an integer stays there. */
@@ -31,14 +33,10 @@ export function optionLevelForWholeTrainingPoints(rate: number, usedLevel: numbe
   return used;
 }
 
-export interface CodexPartTpDef {
-  id: string | number;
-  name: string;
-  base_tp?: number | undefined;
-  op_1_tp?: number | undefined;
-  op_2_tp?: number | undefined;
-  op_3_tp?: number | undefined;
-}
+export type CodexPartTpDef = Pick<
+  CodexPowerPart,
+  'name' | 'base_tp' | 'op_1_tp' | 'op_2_tp' | 'op_3_tp'
+> & { id: CodexPowerPart['id'] | number };
 
 type PartTpLevels = {
   op_1_lvl?: number | undefined;

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { CodexItemProperty } from '@/types/codex';
 import {
   mapArmorRows,
   mapEquipmentRows,
@@ -78,7 +79,14 @@ const sheetCtx: LibraryEntityRowContext = {
     } as never,
   ],
   techniquePartsDb: [],
-  itemPropertiesDb: [{ id: 22, name: 'Critical Range +1', base_tp: 1, description: '' }],
+  itemPropertiesDb: [
+    {
+      id: 22,
+      name: 'Critical Range +1',
+      base_tp: 1,
+      description: '',
+    } as unknown as CodexItemProperty,
+  ],
   currentEnergy: 20,
   showLibraryEditControls: false,
   rollContext: null,

@@ -17,6 +17,7 @@ import type { CoreRulesMap } from '@/types/core-rules';
 import type { Character } from '@/types';
 import type { Item } from '@/types/equipment';
 import type { LibraryItem, LibraryPower } from '@/types/library';
+import type { CodexItemProperty, CodexPowerPart } from '@/types/codex';
 
 function minimalDraft(overrides: Partial<GuidedDraft> = {}): GuidedDraft {
   return {
@@ -104,8 +105,19 @@ describe('buildGuidedCharacterPayload', () => {
       {
         officialItems,
         officialPowers,
-        itemPropertiesDb: [{ id: 10, name: 'Heavy', base_tp: 2, op_1_tp: 0 }],
-        powerPartsDb: [{ id: 20, name: 'Damage', base_tp: 1, op_1_tp: 1, op_2_tp: 0, op_3_tp: 0 }],
+        itemPropertiesDb: [
+          { id: 10, name: 'Heavy', base_tp: 2, op_1_tp: 0 } as unknown as CodexItemProperty,
+        ],
+        powerPartsDb: [
+          {
+            id: 20,
+            name: 'Damage',
+            base_tp: 1,
+            op_1_tp: 1,
+            op_2_tp: 0,
+            op_3_tp: 0,
+          } as unknown as CodexPowerPart,
+        ],
       },
     );
 

@@ -6,18 +6,22 @@
 import { ABILITIES_AND_DEFENSES } from '@/lib/game/constants';
 import type { AttackMode } from '@/lib/attack-mode';
 import { getPowerDamagePartInfo } from '@/lib/calculators/mechanic-builder';
+import type { CodexPowerPart } from '@/types/codex';
+import type { Tables } from '@/types/database.types';
 
 /** Six defenses + Evasion (same options as Admin Codex parts editor). */
 export const CANONICAL_TARGETED_DEFENSES = [...ABILITIES_AND_DEFENSES.slice(6), 'Evasion'] as const;
 
 export type CanonicalTargetedDefense = (typeof CANONICAL_TARGETED_DEFENSES)[number];
 
-export interface PartWithTargetedDefenses {
-  id?: string | number | undefined;
-  name?: string | undefined;
-  description?: string | undefined;
-  defense?: string[] | string | null | undefined;
-}
+type StoredCodexPartDefense = Tables<'codex_parts'>['defense'];
+
+export type PartWithTargetedDefenses = {
+  id?: CodexPowerPart['id'] | number | undefined;
+  name?: CodexPowerPart['name'] | undefined;
+  description?: CodexPowerPart['description'] | undefined;
+  defense?: CodexPowerPart['defense'] | StoredCodexPartDefense | undefined;
+};
 
 export type TargetedDefenseSuggestion = {
   defense: CanonicalTargetedDefense;

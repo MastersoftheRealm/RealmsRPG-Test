@@ -15,29 +15,8 @@ import {
 import { dedupeSavedParts } from '@/lib/game/dedupe-saved-parts';
 import { findByIdOrName } from '@/lib/id-constants';
 import { appendCanTargetToDescription, defensesFromPart } from '@/lib/game/targeted-defenses';
+import type { CodexPowerPart, CodexTechniquePart } from '@/types/codex';
 import type { CharacterPower, CharacterTechnique, Item } from '@/types';
-
-export interface CodexPartRow {
-  id: string | number;
-  name: string;
-  description?: string | undefined;
-  defense?: string[] | string | null | undefined;
-  base_tp?: number | undefined;
-  op_1_tp?: number | undefined;
-  op_2_tp?: number | undefined;
-  op_3_tp?: number | undefined;
-  op_1_desc?: string | undefined;
-  op_2_desc?: string | undefined;
-  op_3_desc?: string | undefined;
-}
-
-export interface CodexPropertyRow {
-  id: string | number;
-  name: string;
-  description?: string | undefined;
-  base_tp?: number | undefined;
-  tp_cost?: number | undefined;
-}
 
 type PartPayload = {
   id?: string | number | undefined;
@@ -58,7 +37,7 @@ type PropertyPayload = {
 export type { PartTpVariant } from '@/lib/calculators/part-training-points';
 
 function buildOptionEntries(
-  def: CodexPartRow,
+  def: Pick<CodexPowerPart, 'op_1_desc' | 'op_2_desc' | 'op_3_desc'>,
   levels: Pick<PartPayload, 'op_1_lvl' | 'op_2_lvl' | 'op_3_lvl'>,
 ): PartData['options'] {
   const opt1 = levels.op_1_lvl ?? 0;
@@ -73,7 +52,7 @@ function buildOptionEntries(
 
 function partPayloadToPartData(
   payload: string | PartPayload,
-  codexParts: CodexPartRow[],
+  codexParts: Array<CodexPowerPart | CodexTechniquePart>,
   variant: PartTpVariant,
 ): PartData {
   if (typeof payload === 'string') {
@@ -93,25 +72,38 @@ function partPayloadToPartData(
     findByIdOrName(codexParts, { id: payload.id, name: payload.name ?? partName }) ??
     codexParts.find((p) => p.name?.toLowerCase() === String(partName).toLowerCase());
 
-  const codexPart = def ?? ({ name: partName } as CodexPartRow);
-  const tpCost = computePartTrainingPoints(codexPart, payload, variant);
+  if (!def) {
+    return {
+      name: partName,
+      description: undefined,
+      tpCost: undefined,
+      optionLevels: {
+        opt1: payload.op_1_lvl,
+        opt2: payload.op_2_lvl,
+        opt3: payload.op_3_lvl,
+      },
+      options: undefined,
+    };
+  }
+
+  const tpCost = computePartTrainingPoints(def, payload, variant);
 
   return {
-    name: codexPart.name || partName,
-    description: appendCanTargetToDescription(codexPart.description, defensesFromPart(codexPart)),
+    name: def.name || partName,
+    description: appendCanTargetToDescription(def.description, defensesFromPart(def)),
     tpCost: tpCost > 0 ? tpCost : undefined,
     optionLevels: {
       opt1: payload.op_1_lvl,
       opt2: payload.op_2_lvl,
       opt3: payload.op_3_lvl,
     },
-    options: def ? buildOptionEntries(codexPart, payload) : undefined,
+    options: buildOptionEntries(def, payload),
   };
 }
 
 export function characterPartsToPartData(
   parts?: CharacterPower['parts'] | CharacterTechnique['parts'],
-  codexParts: CodexPartRow[] = [],
+  codexParts: Array<CodexPowerPart | CodexTechniquePart> = [],
   variant: PartTpVariant = 'power',
 ): PartData[] {
   if (!parts || parts.length === 0) return [];
@@ -123,16 +115,15 @@ export function characterPartsToPartData(
 
 export function itemPropertiesToPartData(
   properties?: Item['properties'],
-  codexProperties: CodexPropertyRow[] = [],
+  codexProperties: readonly ItemPropertyTpRow[] = [],
 ): PartData[] {
   if (!properties || properties.length === 0) return [];
-  const db = codexProperties as unknown as ItemPropertyTpRow[];
   const unique = dedupeSavedParts(properties as Array<string | PropertyPayload>);
 
   return unique.map((prop) => {
     if (typeof prop === 'string') {
       const codexProp = codexProperties.find((p) => p.name?.toLowerCase() === prop.toLowerCase());
-      const tp = trainingPointsForItemPropertyRef(prop, db);
+      const tp = trainingPointsForItemPropertyRef(prop, codexProperties);
       return {
         name: prop,
         description: codexProp?.description,
@@ -150,7 +141,7 @@ export function itemPropertiesToPartData(
       codexProp = codexProperties.find((p) => p.name?.toLowerCase() === propName.toLowerCase());
     }
 
-    const tp = trainingPointsForItemPropertyRef(propObj, db);
+    const tp = trainingPointsForItemPropertyRef(propObj, codexProperties);
 
     return {
       name: codexProp?.name || propName,

@@ -10,6 +10,7 @@ import {
 } from '@/lib/calculators/part-training-points';
 import { DEFENSE_DISPLAY_NAMES } from '@/lib/game/constants';
 import type { CreatureAbilities, CreatureDefenses } from './creature-stat-block-types';
+import type { CodexPowerPart, CodexTechniquePart } from '@/types/codex';
 
 export function formatModifier(value: number): string {
   return value >= 0 ? `+${value}` : `${value}`;
@@ -110,27 +111,6 @@ export function compactLine(label: string, items?: string[]): string | null {
   return `${label} ${items.join(', ')}`;
 }
 
-export type CodexPart = {
-  id: string | number;
-  name?: string | undefined;
-  description?: string | undefined;
-  base_tp?: number | undefined;
-  op_1_tp?: number | undefined;
-  op_2_tp?: number | undefined;
-  op_3_tp?: number | undefined;
-  op_1_desc?: string | undefined;
-  op_2_desc?: string | undefined;
-  op_3_desc?: string | undefined;
-};
-
-export type CodexProperty = {
-  id: string | number;
-  name?: string | undefined;
-  description?: string | undefined;
-  base_tp?: number | undefined;
-  tp_cost?: number | undefined;
-};
-
 export function partsToChips(
   parts:
     | Array<
@@ -144,7 +124,7 @@ export function partsToChips(
           }
       >
     | undefined,
-  codexParts: CodexPart[],
+  codexParts: Array<CodexPowerPart | CodexTechniquePart>,
   variant: PartTpVariant = 'power',
 ): ChipData[] {
   if (!parts || parts.length === 0) return [];
@@ -213,14 +193,13 @@ export function propertiesToChips(
   properties:
     | Array<{ id?: number | undefined; name?: string | undefined; op_1_lvl?: number | undefined }>
     | undefined,
-  codexProperties: CodexProperty[],
+  codexProperties: readonly ItemPropertyTpRow[],
 ): ChipData[] {
   if (!properties || properties.length === 0) return [];
-  const db = codexProperties as unknown as ItemPropertyTpRow[];
   return properties.map((p) => {
-    const codexProp = resolveItemPropertyCodexRow(p, db);
+    const codexProp = resolveItemPropertyCodexRow(p, codexProperties);
     const level = Number(p.op_1_lvl ?? 0);
-    const tp = trainingPointsForItemPropertyRef(p, db);
+    const tp = trainingPointsForItemPropertyRef(p, codexProperties);
     return {
       name: codexProp?.name || p.name || 'Property',
       description: codexProp?.description,

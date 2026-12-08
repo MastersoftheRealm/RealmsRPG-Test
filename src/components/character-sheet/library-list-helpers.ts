@@ -10,12 +10,8 @@ import {
 import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
 import { calculateCriticalRange } from '@/lib/game/calculations';
 import type { CoreRulesMap } from '@/types/core-rules';
-import {
-  characterPartsToPartData,
-  itemPropertiesToPartData,
-  type CodexPartRow,
-  type CodexPropertyRow,
-} from '@/lib/library/part-display';
+import type { CodexPowerPart, CodexTechniquePart } from '@/types/codex';
+import { characterPartsToPartData, itemPropertiesToPartData } from '@/lib/library/part-display';
 import {
   formatArmorCriticalRangeListValue,
   TP_COST_LABEL,
@@ -25,9 +21,6 @@ import type { PartData } from '@/components/patterns';
 import type { ColumnValue } from '@/components/patterns/list/grid-list-row-types';
 import type { EntityArmorRow } from '@/components/patterns/list/entity-library-sections-types';
 import type { Abilities, CharacterPower, CharacterTechnique, Item } from '@/types';
-
-export type CodexPart = CodexPartRow;
-export type CodexProperty = CodexPropertyRow;
 
 export type ItemWithLibrarySource = Item & {
   libraryItem?:
@@ -45,7 +38,7 @@ export type ItemWithLibrarySource = Item & {
 
 export function partsToPartData(
   parts?: CharacterPower['parts'] | CharacterTechnique['parts'],
-  codexParts: CodexPart[] = [],
+  codexParts: Array<CodexPowerPart | CodexTechniquePart> = [],
   variant: 'power' | 'technique' = 'power',
 ): PartData[] {
   return characterPartsToPartData(parts, codexParts, variant);
@@ -103,7 +96,7 @@ function armorPropertiesToPayload(
       payloads.push({ name: prop });
       continue;
     }
-  const named = prop as {
+    const named = prop as {
       id?: number | undefined;
       name?: string | undefined;
       op_1_lvl?: number | undefined;

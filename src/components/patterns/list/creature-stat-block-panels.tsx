@@ -25,6 +25,7 @@ import { getWeaponAttackBonusFromProperties } from '@/lib/game/weapon-attack-abi
 import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
 import { normalizeRangeDisplay } from '@/lib/utils';
 import type { Abilities } from '@/types';
+import type { CodexItemProperty } from '@/types/codex';
 import type { CreatureFeat as CodexCreatureFeat } from '@/hooks';
 import type { CreatureData, CreatureStatBlockArmament } from './creature-stat-block-types';
 import {
@@ -41,7 +42,6 @@ import {
   getAbilityValue,
   propertiesToChips,
   resolveArmamentProperties,
-  type CodexProperty,
 } from './creature-stat-block-helpers';
 
 type RollContext = ReturnType<typeof useRollsOptional>;
@@ -59,7 +59,7 @@ interface CreatureStatBlockExpandedContentProps {
   damageReduction: number;
   rollContext: RollContext;
   attackAbilities: Abilities;
-  itemPropertiesDb: CodexProperty[];
+  itemPropertiesDb: CodexItemProperty[];
   skillRows: Array<{
     key: string;
     rowId: string;

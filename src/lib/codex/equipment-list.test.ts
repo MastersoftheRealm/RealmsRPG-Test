@@ -20,6 +20,7 @@ import type { ItemPropertyTpRow } from '@/lib/calculators/item-calc';
 const SHARP: ItemPropertyTpRow = {
   id: 1,
   name: 'Sharp',
+  description: '',
   base_c: 2,
   op_1_c: 0,
   base_ip: 2,
@@ -164,7 +165,7 @@ describe('codex equipment-list', () => {
         rarity: 'Common',
         properties: ['Grapple'],
       }),
-      [{ id: 1, name: 'Grapple', base_tp: 2 }],
+      [{ id: 1, name: 'Grapple', description: '', base_tp: 2 }],
     );
     const labels = sections.flatMap((s) => s.chips.map((c) => c.name));
     expect(labels.some((n) => /training points\s+2/i.test(n))).toBe(true);

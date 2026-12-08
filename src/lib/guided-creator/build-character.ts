@@ -4,7 +4,12 @@
  * proficiencies from library parts/properties (powers/items are stripped by cleanForSave).
  */
 
-import type { CodexEquipmentItem } from '@/types/codex';
+import type {
+  CodexEquipmentItem,
+  CodexItemProperty,
+  CodexPowerPart,
+  CodexTechniquePart,
+} from '@/types/codex';
 import type { LibraryItem, LibraryPower, LibraryTechnique } from '@/types/library';
 import {
   buildEquipmentLookup,
@@ -42,21 +47,6 @@ import { applyStarterEquippedFlags } from '@/lib/game/equipment-equipped';
 import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
 import { findByNormalizedId, normalizeId } from '@/lib/utils';
 import { dedupeEntityRefs } from '@/lib/game/dedupe-saved-parts';
-interface CodexPartLike {
-  id?: string | number | undefined;
-  name?: string | undefined;
-  base_tp?: number | undefined;
-  op_1_tp?: number | undefined;
-  op_2_tp?: number | undefined;
-  op_3_tp?: number | undefined;
-}
-
-interface CodexPropertyLike {
-  id?: string | number | undefined;
-  name?: string | undefined;
-  base_tp?: number | undefined;
-  op_1_tp?: number | undefined;
-}
 
 interface BuildGuidedCharacterContext {
   archetype?: Archetype | undefined;
@@ -80,16 +70,16 @@ interface BuildGuidedCharacterContext {
   officialPowers?: LibraryPower[] | undefined;
   /** Library techniques (official + user) — resolve names/parts for proficiency and save. */
   officialTechniques?: LibraryTechnique[] | undefined;
-  powerPartsDb?: CodexPartLike[] | undefined;
-  techniquePartsDb?: CodexPartLike[] | undefined;
-  itemPropertiesDb?: CodexPropertyLike[] | undefined;
+  powerPartsDb?: CodexPowerPart[] | undefined;
+  techniquePartsDb?: CodexTechniquePart[] | undefined;
+  itemPropertiesDb?: CodexItemProperty[] | undefined;
 }
 
 /** Resolve draft power ids to CharacterPower shapes with parts/damage for proficiency TP. */
 function resolvePowersForProficiency(
   draft: GuidedDraft,
   officialPowers: LibraryPower[] = [],
-  powerPartsDb: CodexPartLike[] = [],
+  powerPartsDb: CodexPowerPart[] = [],
 ): CharacterPower[] {
   const innatePowerIds = dedupeEntityRefs(draft.innatePowerIds ?? []);
   const innateKeys = new Set(innatePowerIds.map((id) => normalizeId(id)));

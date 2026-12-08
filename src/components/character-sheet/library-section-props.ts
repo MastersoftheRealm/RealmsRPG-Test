@@ -14,6 +14,7 @@ import type {
   CharacterLibrarySectionId,
   NotesTabSectionId,
 } from '@/types';
+import type { CodexItemProperty, CodexPowerPart, CodexTechniquePart } from '@/types/codex';
 import type { TabType } from './library-tab-config';
 
 /** Public LibrarySection props — tab chrome only; data comes from character-sheet context. */
@@ -35,37 +36,9 @@ export interface SheetLibraryModel {
     innatePools?: number | undefined;
   } | null;
   calculatedMaxEnergy: number;
-  powerPartsDb?:
-    | Array<{
-        id: string;
-        name: string;
-        description?: string | undefined;
-        base_tp?: number | undefined;
-        op_1_tp?: number | undefined;
-        op_2_tp?: number | undefined;
-        op_3_tp?: number | undefined;
-      }>
-    | undefined;
-  techniquePartsDb?:
-    | Array<{
-        id: string;
-        name: string;
-        description?: string | undefined;
-        base_tp?: number | undefined;
-        op_1_tp?: number | undefined;
-        op_2_tp?: number | undefined;
-        op_3_tp?: number | undefined;
-      }>
-    | undefined;
-  itemPropertiesDb?:
-    | Array<{
-        id: string | number;
-        name: string;
-        description?: string | undefined;
-        base_tp?: number | undefined;
-        tp_cost?: number | undefined;
-      }>
-    | undefined;
+  powerPartsDb?: CodexPowerPart[] | undefined;
+  techniquePartsDb?: CodexTechniquePart[] | undefined;
+  itemPropertiesDb?: CodexItemProperty[] | undefined;
   traitsDb?:
     | Array<{
         id: string;

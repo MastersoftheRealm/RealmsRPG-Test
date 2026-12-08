@@ -1,6 +1,10 @@
 import { resolveListRowThumbnail } from '@/lib/list-row-image';
 import type { EntityPowerRow, EntityTechniqueRow } from './entity-library-sections';
-import { derivePowerDisplay, finalizePowerEnergy, formatPowerDamage } from '@/lib/calculators/power-calc';
+import {
+  derivePowerDisplay,
+  finalizePowerEnergy,
+  formatPowerDamage,
+} from '@/lib/calculators/power-calc';
 import {
   composedPowerCategoryDamage,
   composedPowerSavedParts,
@@ -33,7 +37,6 @@ import {
   getAbilityValue,
   isListedSavedCreatureSkill,
   partsToChips,
-  type CodexPart,
 } from './creature-stat-block-helpers';
 
 type LibraryPowerLike = LibraryPower & { docId?: string | undefined };
@@ -238,7 +241,7 @@ export function buildPowersForDisplay(
     );
     const composition = derived.composition;
 
-    const partsChips = partsToChips(parts, powerPartsDb as CodexPart[]);
+    const partsChips = partsToChips(parts, powerPartsDb);
     const partsSection = partsProficienciesSection(partsChips, 'power');
     const damageStr =
       (composition ? composedPowerDamageLabel(composition) : '') ||
@@ -383,7 +386,7 @@ export function buildTechniquesForDisplay(
       techniquePartsDb,
     );
 
-    const partsChips = partsToChips(parts, techniquePartsDb as CodexPart[], 'technique');
+    const partsChips = partsToChips(parts, techniquePartsDb, 'technique');
     const partsSection = partsProficienciesSection(partsChips, 'technique');
     const damageStr =
       derived.damageStr !== '-'

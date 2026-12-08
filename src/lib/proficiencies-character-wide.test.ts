@@ -3,6 +3,7 @@ import { PART_IDS } from '@/lib/id-constants';
 import { snapshotParts } from '@/lib/calculators/power-composition.fixture';
 import { optionLevelForWholeTrainingPoints } from '@/lib/calculators/part-training-points';
 import { buildRequiredProficiencies, calculateProficiencyTP } from '@/lib/proficiencies';
+import type { CodexPowerPart } from '@/types/codex';
 
 describe('character-wide Training Points (86e3krpzp)', () => {
   it('rounds 0.5 TP per level used at level 3 up to level 4 (2 TP)', () => {
@@ -18,7 +19,7 @@ describe('character-wide Training Points (86e3krpzp)', () => {
       techniques: [],
       weapons: [],
       armor: [],
-      powerPartsDb: [{ id: 'half', name: 'Half Step', base_tp: 0, op_1_tp: 0.5 }],
+      powerPartsDb: [{ id: 'half', name: 'Half Step', base_tp: 0, op_1_tp: 0.5 } as CodexPowerPart],
     });
     expect(required).toHaveLength(1);
     expect(required[0]?.op1Level).toBe(4);
@@ -39,7 +40,9 @@ describe('character-wide Training Points (86e3krpzp)', () => {
       techniques: [],
       weapons: [],
       armor: [],
-      powerPartsDb: [{ id: 'quarter', name: 'Quarter Step', base_tp: 0, op_1_tp: 0.25 }],
+      powerPartsDb: [
+        { id: 'quarter', name: 'Quarter Step', base_tp: 0, op_1_tp: 0.25 } as CodexPowerPart,
+      ],
     });
     expect(required[0]?.op1Level).toBe(4);
     expect((required[0]?.op1TP ?? 0) * (required[0]?.op1Level ?? 0)).toBe(1);
@@ -64,7 +67,14 @@ describe('character-wide Training Points (86e3krpzp)', () => {
       armor: [],
       powerPartsDb: [
         range,
-        { id: 'other', name: 'Other', base_tp: 1, op_1_tp: 0, op_2_tp: 0.25, op_3_tp: 0 },
+        {
+          id: 'other',
+          name: 'Other',
+          base_tp: 1,
+          op_1_tp: 0,
+          op_2_tp: 0.25,
+          op_3_tp: 0,
+        } as CodexPowerPart,
       ],
     });
     const rangeRow = required.find((prof) => prof.name === range.name);

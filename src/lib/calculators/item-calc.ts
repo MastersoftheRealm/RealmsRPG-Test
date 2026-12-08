@@ -19,6 +19,7 @@ import {
   formatDamageDisplay,
   normalizeRangeDisplay,
 } from '@/lib/utils/string';
+import type { CodexItemProperty } from '@/types/codex';
 import type { ItemProperty } from '@/hooks/codex-types';
 import { computePartTrainingPoints } from '@/lib/calculators/part-training-points';
 
@@ -51,18 +52,20 @@ export interface ItemPropertyPayload {
   calcSection?: ItemCalcSectionId | undefined;
 }
 
-/** Codex / hook row shape for property TP lookup (IDs may be string or number from API). */
-export type ItemPropertyTpRow = HasIdAndName & {
-  description?: string | undefined;
-  base_tp?: number | undefined;
-  tp_cost?: number | undefined;
-  op_1_tp?: number | undefined;
-  base_ip?: number | undefined;
-  op_1_ip?: number | undefined;
-  base_c?: number | undefined;
-  op_1_c?: number | undefined;
-  mechanic?: boolean | undefined;
-};
+/** Numeric ids are saved refs and fixtures; mapped codex ids are strings. */
+export type ItemPropertyTpRow = HasIdAndName &
+  Pick<
+    CodexItemProperty,
+    | 'description'
+    | 'base_tp'
+    | 'tp_cost'
+    | 'op_1_tp'
+    | 'base_ip'
+    | 'op_1_ip'
+    | 'base_c'
+    | 'op_1_c'
+    | 'mechanic'
+  >;
 
 export interface ItemCostResult {
   totalIP: number;

@@ -5,17 +5,14 @@ import {
   type LibraryItemType,
 } from '@/lib/library-selectable-builders';
 import type { UserItem, UserPower, UserTechnique } from '../use-user-library';
-import {
-  buildEmpoweredPowerSelectableItem,
-  type EmpoweredSelectableCodex,
-} from './build-empowered-selectable-item';
+import { buildEmpoweredPowerSelectableItem } from './build-empowered-selectable-item';
 import type { AddLibraryItemType, CodexDbRefs, EqItem, PowerSelectionMode } from './types';
 
 function toCodex(dbs: CodexDbRefs): BuildSelectableItemCodex {
   return {
-    powerPartsDb: dbs.powerPartsDb as BuildSelectableItemCodex['powerPartsDb'],
-    techniquePartsDb: dbs.techniquePartsDb as BuildSelectableItemCodex['techniquePartsDb'],
-    itemPropertiesDb: dbs.itemPropertiesDb as BuildSelectableItemCodex['itemPropertiesDb'],
+    powerPartsDb: dbs.powerPartsDb,
+    techniquePartsDb: dbs.techniquePartsDb,
+    itemPropertiesDb: dbs.itemPropertiesDb,
   };
 }
 
@@ -31,8 +28,8 @@ export function buildSelectableItem(
 ): SelectableItem {
   if (itemType === 'power' && powerSelectionMode === 'empowered') {
     return buildEmpoweredPowerSelectableItem(item as UserTechnique, {
-      powerPartsDb: dbs.powerPartsDb as EmpoweredSelectableCodex['powerPartsDb'],
-      techniquePartsDb: dbs.techniquePartsDb as EmpoweredSelectableCodex['techniquePartsDb'],
+      powerPartsDb: dbs.powerPartsDb,
+      techniquePartsDb: dbs.techniquePartsDb,
     });
   }
   return buildSharedSelectableItem(item, itemType as LibraryItemType, toCodex(dbs));
