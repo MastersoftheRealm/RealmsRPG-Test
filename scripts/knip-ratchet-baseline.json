@@ -1667,11 +1667,6 @@
       "kind": "type"
     },
     {
-      "file": "src/lib/supabase/session.ts",
-      "name": "sessionUserFromClaims",
-      "kind": "export"
-    },
-    {
       "file": "src/lib/supabase/verified-claims.ts",
       "name": "clearVerifiedClaimsCache",
       "kind": "export"
