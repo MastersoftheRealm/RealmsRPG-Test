@@ -147,6 +147,19 @@ export function mapCodexSkill(r: CodexDbRow): CodexSkill {
 export function mapCodexSpecies(r: CodexDbRow): CodexSpecies {
   const sizes = toStrArray(r.sizes);
   const speciesTraits = toStrArray(r.species_traits);
+  let ave_height: number | undefined;
+  if (r.ave_hgt_cm != null) {
+    ave_height = toNum(r.ave_hgt_cm);
+  } else if (r.ave_height != null) {
+    // TEMP: payload fallback, remove after backfill
+    ave_height = toNum(r.ave_height);
+  }
+  let ave_weight: number | undefined;
+  if (r.ave_wgt_kg != null) {
+    ave_weight = toNum(r.ave_wgt_kg);
+  } else if (r.ave_weight != null) {
+    ave_weight = toNum(r.ave_weight);
+  }
   return {
     id: asString(r.id),
     name: asString(r.name),
@@ -162,8 +175,8 @@ export function mapCodexSpecies(r: CodexDbRow): CodexSpecies {
     characteristics: toStrArray(r.characteristics),
     skills: toStrArray(r.skills),
     languages: toStrArray(r.languages),
-    ave_height: r.ave_hgt_cm != null ? toNum(r.ave_hgt_cm) : undefined,
-    ave_weight: r.ave_wgt_kg != null ? toNum(r.ave_wgt_kg) : undefined,
+    ave_height,
+    ave_weight,
     adulthood_lifespan: toAdulthoodLifespan(r.adulthood_lifespan),
     is_starter: r.is_starter === true,
     sources: mapCodexSources(r.sources, r.source),

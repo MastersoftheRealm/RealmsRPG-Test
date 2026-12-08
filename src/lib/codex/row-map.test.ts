@@ -123,10 +123,23 @@ describe('mapCodexSpecies', () => {
     expect(species.adulthood_lifespan).toEqual([18, 80]);
     expect(species.is_starter).toBe(true);
     expect(species.ave_height).toBe(175);
+    expect(species.ave_weight).toBeUndefined();
     expect(species.image_url).toBe('https://img/h.png');
     expect(species.speed).toBe(6);
     expect(species.catalog_listing).toBe('listed');
     expect(species.sources).toEqual(['Core']);
+  });
+
+  it('reads ave_height from row.ave_height when ave_hgt_cm is null (payload-era user rows)', () => {
+    const species = mapCodexSpecies({
+      id: 'sp-payload',
+      name: 'Payload Species',
+      sizes: 'Medium',
+      ave_height: 170,
+      ave_weight: 62,
+    });
+    expect(species.ave_height).toBe(170);
+    expect(species.ave_weight).toBe(62);
   });
 });
 

@@ -20,6 +20,7 @@
 | [`characters-inventory-cas-patch-86e3juw0a.sql`](characters-inventory-cas-patch-86e3juw0a.sql) | Inventory CAS helper functions only. |
 | [`characters-inventory-cas-patch-rollback.sql`](characters-inventory-cas-patch-rollback.sql) | Rollback step 2: drop CAS helper functions. |
 | [`characters-inventory-full-rollback.sql`](characters-inventory-full-rollback.sql) | **Full undo order** (deploy revert → CAS rollback → master expand/cutover/read/write @ `8ae31ecd` → row-id rollback). CI: `inventory_cas_pgtap_post_rollback.sql`. |
+| [`user-species-height-column-backfill.sql`](user-species-height-column-backfill.sql) | DRAFT. Not applied. Needs Kadin's explicit OK and a restore-tested PostgreSQL 17 pg_dump taken first, and only after the code is deployed. Backfills `user_species.ave_hgt_cm` / `ave_wgt_kg` from numeric `payload` keys, then strips `ave_height` / `ave_weight`. Not applied from CI. |
 
 **Inventory CAS forward apply** (named backup first; relational compatibility stage already live on production):
 

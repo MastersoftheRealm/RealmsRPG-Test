@@ -650,6 +650,50 @@ describe('B7 matrix — official mutations', () => {
       sizes: 'Medium,Small',
     });
   });
+
+  it('POST official species maps creator ave_height / ave_weight strings without turning empty weight into zero', async () => {
+    mockAllocateCodexNumericId.mockResolvedValueOnce('902');
+    let insertedRow: Record<string, unknown> | null = null;
+    const speciesInsert = vi.fn((row: Record<string, unknown>) => {
+      insertedRow = row;
+      return {
+        select: vi.fn(() => ({
+          single: vi.fn(async () => ({ data: { ...row, id: '902' }, error: null })),
+        })),
+      };
+    });
+    mockCreateServiceRoleClient.mockReturnValue({
+      from: vi.fn((table: string) => {
+        if (table !== 'codex_species') throw new Error(`Unexpected table: ${table}`);
+        return { insert: speciesInsert };
+      }),
+    } as never);
+
+    const response = await postOfficial(
+      new NextRequest('http://localhost/api/official/species', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost' },
+        body: JSON.stringify({
+          name: 'Tallfolk',
+          type: 'humanoid',
+          sizes: ['Medium'],
+          ave_height: '180',
+          ave_weight: '',
+        }),
+      }),
+      { params: Promise.resolve({ type: 'species' }) },
+    );
+
+    expect(response.status).toBe(200);
+    expect(insertedRow).toMatchObject({ ave_hgt_cm: 180 });
+    expect(insertedRow).not.toHaveProperty('ave_wgt_kg');
+    const speciesPayload = (insertedRow as unknown as { payload?: Record<string, unknown> })
+      .payload;
+    if (speciesPayload) {
+      expect(speciesPayload).not.toHaveProperty('ave_height');
+      expect(speciesPayload).not.toHaveProperty('ave_weight');
+    }
+  });
 });
 
 describe('B7 matrix — official POST (legacy case)', () => {
