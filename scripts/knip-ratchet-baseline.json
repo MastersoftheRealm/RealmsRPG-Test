@@ -1,4 +1,1545 @@
 {
   "unusedExports": 0,
-  "unusedTypes": 0
+  "unusedTypes": 0,
+  "production": [
+    {
+      "file": "src/app/(main)/admin/codex/admin-creature-feat-edit-modal.tsx",
+      "name": "parseOptionalAdminDecimalInput",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/admin/codex/admin-property-form.ts",
+      "name": "normalizePropertyType",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/admin/codex/use-admin-leveled-feat-session.ts",
+      "name": "resolveAdminLeveledFeatAddSource",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/admin/core-rules/core-rules-conditions.ts",
+      "name": "LEVELED_CONDITION_NAMES",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/admin/core-rules/core-rules-number.ts",
+      "name": "CORE_RULES_NUMBER_REQUIRED",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/admin/core-rules/core-rules-number.ts",
+      "name": "CORE_RULES_NUMBER_SERVER_NEGATIVE",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/admin/core-rules/core-rules-number.ts",
+      "name": "CORE_RULES_NUMBER_TOO_LARGE",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/admin/core-rules/core-rules-number.ts",
+      "name": "CORE_RULES_NUMBER_WHOLE",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/admin/core-rules/core-rules-unsaved-leave.ts",
+      "name": "CORE_RULES_EDITOR_DISCARD_CONFIRM",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/admin/core-rules/core-rules-unsaved-leave.ts",
+      "name": "CORE_RULES_EDITOR_DISCARD_DESCRIPTION",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/admin/core-rules/core-rules-unsaved-leave.ts",
+      "name": "CORE_RULES_TAB_DISCARD_CONFIRM",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/admin/sources/actions.ts",
+      "name": "addAdminCodexSourceMembership",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/admin/users/admin-users-directory-state.ts",
+      "name": "tryApplyContinuationResult",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/creature-creator-library-selectables.ts",
+      "name": "codexEquipmentAsLibraryItem",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/creature-creator-remove-section-confirm-placeholder.ts",
+      "name": "REMOVE_SECTION_CONFIRM_CONFIRM_LABEL",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/creature-creator-remove-section-confirm-placeholder.ts",
+      "name": "REMOVE_SECTION_CONFIRM_DESCRIPTION",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/creature-movement.ts",
+      "name": "isCreatureMovementControlFeatId",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/creature-movement.ts",
+      "name": "isCreatureMovementPlainToggleFeatId",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/creature-movement.ts",
+      "name": "movementAfterBurrowLevel",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/creature-movement.ts",
+      "name": "movementAfterFlyLevel",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/creature-movement.ts",
+      "name": "movementAfterJumpLevel",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/creature-movement.ts",
+      "name": "movementAfterSwimLevel",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/creature-movement.ts",
+      "name": "movementToggleFeats",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/creature-movement.ts",
+      "name": "readSwimLevel",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/creature-movement.ts",
+      "name": "swimLevelCap",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/creature-senses.ts",
+      "name": "isCreatureSensesControlFeatId",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/creature-senses.ts",
+      "name": "senseControlDisplayValue",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/creature-senses.ts",
+      "name": "sensesAfterBuiltInLevel",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/creature-creator/map-creature-inventory-rows.ts",
+      "name": "creatureArmamentToSheetItem",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/encounters/[id]/_components/combat/use-combat-round-actions.ts",
+      "name": "encounterStateAfterEnd",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/encounters/[id]/_components/combat/use-combat-round-actions.ts",
+      "name": "encounterStateAfterStart",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/encounters/[id]/_components/encounter-play-page-shell.tsx",
+      "name": "encounterPlayPageGatePhase",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/item-creator/item-creator-editor-armor.tsx",
+      "name": "ARMOR_FIELD_GRID_CLASS",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/item-creator/item-creator-helpers.tsx",
+      "name": "RARITY_REFERENCE",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/item-creator/item-creator-helpers.tsx",
+      "name": "formatPropertyHeaderCost",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/item-creator/item-creator-helpers.tsx",
+      "name": "formatPropertyPerLevelCost",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/item-creator/item-creator-helpers.tsx",
+      "name": "propertyPointTotal",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/item-creator/item-creator-property-options.ts",
+      "name": "ADD_PROPERTY_DISABLED_REASON",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/item-creator/item-creator-property-options.ts",
+      "name": "ADD_PROPERTY_SHIELD_DISABLED_REASON",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/my-account/_components/account-profile-card.tsx",
+      "name": "PROFILE_PICTURE_UPLOAD_DENIED",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/power-creator/power-creator-composition.ts",
+      "name": "overlayFlagsFromVariants",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/power-creator/power-creator-part-actions.ts",
+      "name": "nextMechanicPartToAdd",
+      "kind": "export"
+    },
+    {
+      "file": "src/app/(main)/species-creator/species-creator-bootstrap.ts",
+      "name": "resolveSpeciesEditForm",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/character-sheet/level-up-modal.tsx",
+      "name": "calculateLevelGains",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/character-sheet/library-feat-rows.tsx",
+      "name": "customizationDraftDiffers",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/character-sheet/library-feat-rows.tsx",
+      "name": "traitRowId",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/character-sheet/notes-tab.tsx",
+      "name": "SheetNoteField",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/character-sheet/sheet-currency-input-layout.ts",
+      "name": "SHEET_CURRENCY_INPUT_MAX_CH",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/character-sheet/sheet-currency-input-layout.ts",
+      "name": "SHEET_CURRENCY_INPUT_MAX_CHROME_CH",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/character-sheet/sheet-currency-input-layout.ts",
+      "name": "SHEET_CURRENCY_REPRO_FORMATTED",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/character-sheet/use-sheet-feat-actions.ts",
+      "name": "traitUsesAfterDelta",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/creator/CreatorSaveToolbar.tsx",
+      "name": "CREATOR_SAVE_DISABLED_CLASS",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/creator/LoadFromLibraryModal.tsx",
+      "name": "LOAD_FROM_LIBRARY_MODAL_SIZE",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/creator/ability-score-editor.tsx",
+      "name": "abilityNextCostVisible",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/creator/power-part-card.tsx",
+      "name": "creatorPartOptionLabel",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/creator/power-part-card.tsx",
+      "name": "formatCreatorPartEnergy",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/encounters/combatant-card-resources.tsx",
+      "name": "COMBATANT_RESOURCE_NUMBER_INPUT_CLASS",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/guided-creator/guided-choice-card.tsx",
+      "name": "guidedChoiceCardSelectAriaLabel",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/guided-creator/guided-choice-card.tsx",
+      "name": "isGuidedChoiceCardSelectKey",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/guided-creator/guided-equipment-l2-grid.ts",
+      "name": "ARMOR_L2_HEADER_COLUMNS",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/guided-creator/guided-equipment-l2-grid.ts",
+      "name": "GEAR_L2_HEADER_COLUMNS",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/guided-creator/guided-equipment-l2-grid.ts",
+      "name": "WEAPON_L2_HEADER_COLUMNS",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/guided-creator/guided-skills-panel.tsx",
+      "name": "AssignedSkillDetails",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/layout/header.tsx",
+      "name": "accountAvatarInitial",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/layout/header.tsx",
+      "name": "accountMenuPointerClickState",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/layout/header.tsx",
+      "name": "armDismissClickSwallow",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/layout/header.tsx",
+      "name": "shouldCloseDisclosureOnFocusLeave",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/layout/header.tsx",
+      "name": "shouldCloseDisclosureOnOutsidePointer",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/chrome/cloud-sync-offline-banner.tsx",
+      "name": "CLOUD_SYNC_SERVER_UNREACHABLE_BODY",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/chrome/cloud-sync-offline-banner.tsx",
+      "name": "CLOUD_SYNC_SERVER_UNREACHABLE_TITLE",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/chrome/image-upload-modal.tsx",
+      "name": "IMAGE_CROPPER_KEYBOARD_HINT",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/chrome/image-upload-modal.tsx",
+      "name": "imageCropperA11yProps",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/chrome/roll-button.tsx",
+      "name": "rollButtonVariants",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/list/entity-library-powers-techniques.tsx",
+      "name": "powerListFactCells",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/list/entity-library-powers-techniques.tsx",
+      "name": "techniqueListFactCells",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/list/grid-list-row-chrome.ts",
+      "name": "GRID_LIST_ROW_THUMBNAIL_COLUMN_WIDTH",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/list/grid-list-row-chrome.ts",
+      "name": "expandGridTemplateTokens",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/list/grid-list-row-chrome.ts",
+      "name": "externalChromeFootprintWidth",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/list/grid-list-row-columns.ts",
+      "name": "columnHasInteractiveValue",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/list/grid-list-row.tsx",
+      "name": "expandedBodyClickShouldToggle",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/list/grid-list-row.tsx",
+      "name": "selectedTextInside",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/list/hub-list-row.tsx",
+      "name": "HUB_LIST_ROW_MOBILE_CHROME_END_DEFAULT",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/list/hub-list-row.tsx",
+      "name": "HUB_LIST_ROW_MOBILE_CHROME_END_SLOT",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/list/hub-list-row.tsx",
+      "name": "hubListRowMobileChromeEnd",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/list/list-header.tsx",
+      "name": "columnSortAccessibleName",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/select/powered-martial-slider.tsx",
+      "name": "formatProficiencyPointTotal",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/select/unified-selection-modal.tsx",
+      "name": "selectionAddBlocked",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/rolls/roll-log.tsx",
+      "name": "isCreatorRoutePath",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/rolls/roll-log.tsx",
+      "name": "rollLogShowsDiceBuilder",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/ui/icon-button.tsx",
+      "name": "iconButtonVariants",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/ui/tab-navigation.tsx",
+      "name": "scrollDeltaToRevealChild",
+      "kind": "export"
+    },
+    {
+      "file": "src/components/ui/tab-navigation.tsx",
+      "name": "tabListOverflowState",
+      "kind": "export"
+    },
+    {
+      "file": "src/hooks/index.ts",
+      "name": "getGameRulesFallback",
+      "kind": "export"
+    },
+    {
+      "file": "src/hooks/use-auto-save.ts",
+      "name": "AUTOSAVE_RETRY_DELAYS_MS",
+      "kind": "export"
+    },
+    {
+      "file": "src/hooks/use-auto-save.ts",
+      "name": "flushDirtyAutosave",
+      "kind": "export"
+    },
+    {
+      "file": "src/hooks/use-auto-save.ts",
+      "name": "nextAutosaveRetryDelayMs",
+      "kind": "export"
+    },
+    {
+      "file": "src/hooks/use-browser-offline.ts",
+      "name": "getBrowserOfflineSnapshot",
+      "kind": "export"
+    },
+    {
+      "file": "src/hooks/use-browser-offline.ts",
+      "name": "subscribeBrowserOffline",
+      "kind": "export"
+    },
+    {
+      "file": "src/hooks/use-characters.ts",
+      "name": "mergeCharacterDetailQueryData",
+      "kind": "export"
+    },
+    {
+      "file": "src/hooks/use-characters.ts",
+      "name": "mergeCharacterSaveResultIntoDetailQuery",
+      "kind": "export"
+    },
+    {
+      "file": "src/hooks/use-characters.ts",
+      "name": "nextCharacterDetailQueryData",
+      "kind": "export"
+    },
+    {
+      "file": "src/hooks/use-library-section-collapse.ts",
+      "name": "librarySectionExpandedForCount",
+      "kind": "export"
+    },
+    {
+      "file": "src/hooks/use-library-section-collapse.ts",
+      "name": "librarySectionStateForMount",
+      "kind": "export"
+    },
+    {
+      "file": "src/hooks/use-library-section-collapse.ts",
+      "name": "readLibrarySectionSession",
+      "kind": "export"
+    },
+    {
+      "file": "src/hooks/use-library-section-collapse.ts",
+      "name": "rememberLibrarySectionSession",
+      "kind": "export"
+    },
+    {
+      "file": "src/hooks/use-user-library.ts",
+      "name": "userLibraryAfterMutationKeys",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/admin-users-search.ts",
+      "name": "buildAdminUsersIlikePattern",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/admin-users-search.ts",
+      "name": "rolesMatchingAdminUserSearchQuery",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/ancestry/ancestry-selection.ts",
+      "name": "areSpeciesTraitChoicesComplete",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/api-client.ts",
+      "name": "ApiError",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/api-input-validation-guard.ts",
+      "kind": "file"
+    },
+    {
+      "file": "src/lib/api-input-validation-scan.ts",
+      "kind": "file"
+    },
+    {
+      "file": "src/lib/api-mutation-guard-route-scan.ts",
+      "kind": "file"
+    },
+    {
+      "file": "src/lib/api-validation.ts",
+      "name": "readBodyWithLimit",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/api/public-catalog-cache-invalidation.ts",
+      "name": "codexWritePurgeCacheTags",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/api/public-catalog-cache-invalidation.ts",
+      "name": "officialWritePurgeCacheTags",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/api/public-cdn-cache.ts",
+      "name": "VERCEL_CACHE_TAG_HEADER",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/auth-errors.ts",
+      "name": "AUTH_EMAIL_NOT_CONFIRMED_MESSAGE",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/auth-errors.ts",
+      "name": "AUTH_INVALID_CREDENTIALS_LOGIN_MESSAGE",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/auth-redirect.ts",
+      "name": "collectAllowedRedirectHosts",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/auth-redirect.ts",
+      "name": "resolveCanonicalRedirectOrigin",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/auth-redirect.ts",
+      "name": "resolveTrustedRedirectOrigin",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/auth/auth-page-client.ts",
+      "name": "buildGoogleOAuthCallbackUrl",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/auth/session-persistence.ts",
+      "name": "PERSISTENT_AUTH_SESSION_MAX_AGE_S",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/auth/supabase-pkce-cookies.ts",
+      "name": "supabasePkceCodeVerifierCookieKey",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/calculators/item-calc.ts",
+      "name": "calculateCurrencyCostAndRarity",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/calculators/item-calc.ts",
+      "name": "formatRange",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/calculators/mechanic-builder.ts",
+      "name": "calculateDamageOptionLevel",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/calculators/power-composition.ts",
+      "name": "composedPowerDurationLabel",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/calculators/power-composition.ts",
+      "name": "drawbackReductionForAction",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/calculators/power-energy-breakdown.ts",
+      "name": "formatDurationPartModifier",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/calculators/power-energy-breakdown.ts",
+      "name": "formatSignedPercent",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/calculators/technique-creator-section-costs.ts",
+      "name": "isTechniqueAttackMechanicName",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/calculators/technique-creator-section-costs.ts",
+      "name": "sectionAttributedEnergyRaw",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/calculators/technique-creator-section-costs.ts",
+      "name": "techniqueNamesEnergyRaw",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/campaign-invite-code.ts",
+      "name": "INVITE_CODE_ALPHABET",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/campaign-invite-code.ts",
+      "name": "INVITE_CODE_LENGTH",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character-library-section-visibility.ts",
+      "name": "DEFAULT_LIBRARY_SECTION_VISIBILITY",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character-view-enrichment-server.ts",
+      "name": "getCharacterViewEnrichment",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character/appearance-age.ts",
+      "name": "parseAgeFromAppearance",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character/appearance-age.ts",
+      "name": "stripAgeFromAppearance",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character/character-name-limit.ts",
+      "name": "CHARACTER_DEFAULT_NAME",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character/character-relational-save-errors.ts",
+      "name": "CHARACTER_SAVE_FAILED_MESSAGE",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character/character-relational-save-errors.ts",
+      "name": "parseCharacterRelationalValidationError",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character/dirty-patch.ts",
+      "name": "listEquipmentConflictRemoteOverwrites",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character/innate-power-capacity.ts",
+      "name": "resolveCharacterInnateEnergy",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character/inventory-patch.ts",
+      "name": "buildInventoryPatch",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character/inventory-patch.ts",
+      "name": "inventoryRowCasSnapshot",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character/inventory-patch.ts",
+      "name": "replaceEquipmentDirtyWithInventoryPatch",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character/notes-tab-sections.ts",
+      "name": "DEFAULT_NOTES_SECTION_ORDER",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character/relational-lean-save.ts",
+      "name": "RELATIONAL_SAVE_ENTRY_ALLOWLIST",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character/save-lock.ts",
+      "name": "resetCharacterSaveLockForTests",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character/sheet-allocation-reset.ts",
+      "name": "resetSheetSkillAllocationRows",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/character/sheet-skills-display.ts",
+      "name": "isCodexBaseSkill",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/chip/chip-size-tokens.ts",
+      "name": "CHIP_ENTITY_INLINE_SIZE",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/chip/list-row-metadata.ts",
+      "name": "rankedGlrFactChips",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/codex-archetype-path-save-validation.ts",
+      "name": "archetypePathDataFromSaveInput",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/codex-archetype-path-save-validation.ts",
+      "name": "normalizeCodexCommaListColumn",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/codex-changelog-display.ts",
+      "name": "diffCodexChangedFields",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/codex-changelog-display.ts",
+      "name": "parseChangedFields",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/codex-changelog-display.ts",
+      "name": "summarizeChangedFieldNames",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/codex/collection-to-payload-key.ts",
+      "name": "CODEX_COLLECTION_TO_PAYLOAD_KEY",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/codex/fake-supabase.ts",
+      "kind": "file"
+    },
+    {
+      "file": "src/lib/codex/feat-restriction-notice.ts",
+      "name": "getLimitedUsesNotice",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/codex/id-allocation.ts",
+      "name": "lowestUnusedNumericId",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/codex/public-table-select.ts",
+      "name": "CODEX_PROPERTIES_PUBLIC_SELECT",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/codex/public-table-select.ts",
+      "name": "CODEX_SKILLS_PUBLIC_SELECT",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/codex/row-map.ts",
+      "name": "toNumArray",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/codex/sources.ts",
+      "name": "previewCodexSourceRename",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/core-rules-server.ts",
+      "name": "resetCoreRulesCacheForTests",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/creator/creator-edit-query.ts",
+      "name": "bindCreatorEditClear",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/creator/creator-edit-query.ts",
+      "name": "creatorEditClearPlan",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/creator/creator-edit-query.ts",
+      "name": "creatorPathWithoutEdit",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/creator/creator-save-error.ts",
+      "name": "CREATOR_DELETED_ROW_MESSAGE",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/detail-option/combat-builder.ts",
+      "name": "powerToDetailOption",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/detail-option/combat-builder.ts",
+      "name": "techniqueToDetailOption",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/detail-option/compact-facts.ts",
+      "name": "capitalizeSpacesTerm",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/detail-option/compact-facts.ts",
+      "name": "formatCriticalRangeIncreaseFact",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/detail-option/compact-facts.ts",
+      "name": "formatCurrencyFact",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/detail-option/compact-facts.ts",
+      "name": "formatEnergyFact",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/detail-option/compact-facts.ts",
+      "name": "formatHandednessFact",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/detail-option/compact-facts.ts",
+      "name": "formatRangeFact",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/detail-option/compact-facts.ts",
+      "name": "formatTrainingPointsFact",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/detail-option/compact-facts.ts",
+      "name": "formatWeaponAbilityFact",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/detail-option/compact-facts.ts",
+      "name": "propertyDescriptorChip",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/archetype-display.ts",
+      "name": "applyProficiencyGainForLevelUp",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/archetype-display.ts",
+      "name": "applyProficiencyLossForLevelDown",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/archetype-display.ts",
+      "name": "fetchArchetypeNameMap",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/archetype-edit.ts",
+      "name": "isForgeArchetypeTypeId",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/calculations.ts",
+      "name": "resolveEnergyArchetypeAbility",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/character-legality.ts",
+      "name": "FEAT_CATALOG_PATCH_TRIGGER_KEYS",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/character-legality.ts",
+      "name": "findCharacterLegalityViolations",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/creator-cache.ts",
+      "name": "CREATOR_NEW_DRAFT_SCOPE",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/creator-cache.ts",
+      "name": "readCreatorCache",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/creator-cache.ts",
+      "name": "scopedCreatorCacheKey",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/creature-inventory.ts",
+      "name": "splitCreatureInventoryByKind",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/equipment-equipped.ts",
+      "name": "pickArmorEquipIndex",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/feat-requirements.ts",
+      "name": "applyTempModifiersForFeatRequirements",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/innate-eligibility.ts",
+      "name": "evaluateInnatePowerEligibility",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/innate-eligibility.ts",
+      "name": "getLevel1InnateBudget",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/innate-eligibility.ts",
+      "name": "innateDurationToMinutes",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/innate-eligibility.ts",
+      "name": "isAdaptationCategoryPart",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/innate-eligibility.ts",
+      "name": "isHealingOrEnergyGainPart",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/innate-eligibility.ts",
+      "name": "isInnateEligibleActionType",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/innate-eligibility.ts",
+      "name": "isInnateEligibleDuration",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/mixed-encounter-view-tab.ts",
+      "name": "mixedEncounterViewStorageKey",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/mixed-encounter-view-tab.ts",
+      "name": "parseMixedEncounterViewTab",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/path-recommendation-index.ts",
+      "name": "expandPathFilterSelection",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/path-recommendation-index.ts",
+      "name": "pathIdsForArchetypeType",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/resolve-armor-damage-reduction.ts",
+      "name": "armorCurrencyCost",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/resolve-armor-damage-reduction.ts",
+      "name": "armorDamageReductionForHit",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/resolve-armor-damage-reduction.ts",
+      "name": "damageAfterArmorReduction",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/resolve-armor-damage-reduction.ts",
+      "name": "effectiveDamageReduction",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/resolve-armor-damage-reduction.ts",
+      "name": "standardArmorReducesDamageType",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/skill-allocation.ts",
+      "name": "DEFAULT_SKILL_ALLOCATION_RULES",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/skill-allocation.ts",
+      "name": "UNPROFICIENT_SKILL_ALLOCATION",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/skill-allocation.ts",
+      "name": "canIncreaseDefense",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/targeted-defenses.ts",
+      "name": "parseDefensesFromDescription",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/targeted-defenses.ts",
+      "name": "suggestTargetedDefenses",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/unarmed-prowess.ts",
+      "name": "UNARMED_PROWESS_BASE_TP",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/unarmed-prowess.ts",
+      "name": "UNARMED_PROWESS_UPGRADE_TP",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/game/unarmed-prowess.ts",
+      "name": "availableUnarmedProwessLevels",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/glr/glr-chrome-spacing-norms.ts",
+      "kind": "file"
+    },
+    {
+      "file": "src/lib/glr/index.ts",
+      "name": "chipLabelsFromDetailSections",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/glr/validate-glr-chrome-spacing.ts",
+      "kind": "file"
+    },
+    {
+      "file": "src/lib/glr/validate-glr-facts.ts",
+      "name": "assertRowFactCoverage",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/glr/validate-glr-facts.ts",
+      "name": "assertSurfaceColumnConfig",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/glr/validate-glr-facts.ts",
+      "name": "chipLabelsFromDetailSections",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/glr/validate-glr-facts.ts",
+      "name": "validateRowFactCoverage",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/glr/validate-glr-facts.ts",
+      "name": "validateSurfaceColumnConfig",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guest-character-storage.ts",
+      "name": "GUEST_CHARACTER_CAP",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guest-character-storage.ts",
+      "name": "GuestCharacterCapError",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/chapter-rail-lock.ts",
+      "name": "findGuidedChapterRailBlockerChapter",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/chapter-rail-lock.ts",
+      "name": "findGuidedChapterRailBlockerSubStep",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/curated-skills.ts",
+      "name": "GUIDED_CURATED_MIN_SUGGESTIONS",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/curated-skills.ts",
+      "name": "getGuidedAbilityRecommendationTiers",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/curated-skills.ts",
+      "name": "isTooBroadSkillAbility",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/curated-skills.ts",
+      "name": "skillMatchesArchetypeAbility",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/equipment-currency.ts",
+      "name": "resolveItemUnitCost",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/equipment-eligibility.ts",
+      "name": "isCommonRarity",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/guided-equipment-l2.ts",
+      "name": "computeL2GearSpend",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/loadout-tp.ts",
+      "name": "guidedTrainingPointsOverspendAmount",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/powers-techniques-energy-filter.ts",
+      "name": "GUIDED_L1_FULL_ENERGY_POOL",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/powers-techniques-l2.ts",
+      "name": "GUIDED_POWERS_L2_HEADER_COLUMNS",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/powers-techniques-l2.ts",
+      "name": "GUIDED_TECHNIQUES_L2_HEADER_COLUMNS",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/preview-ability-summary.ts",
+      "name": "PREVIEW_ABILITY_ORDER",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/preview-ability-summary.ts",
+      "name": "formatPreviewAbilityValue",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/guided-creator/preview-ability-summary.ts",
+      "name": "resolvePreviewArchetypeAbilities",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/leveled-feats.ts",
+      "name": "featLevelChipDescription",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/leveled-feats.ts",
+      "name": "levelToRomanNumeral",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/leveled-feats.ts",
+      "name": "parseFeatNameRomanSuffix",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/library-selectable-builders.ts",
+      "name": "derivePowerTechniqueBudgetFacts",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/library-selectable-builders.ts",
+      "name": "getItemColumns",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/library-sync.ts",
+      "name": "syncItemProperties",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/library-sync.ts",
+      "name": "syncPowerParts",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/library/catalog-listing.ts",
+      "name": "catalogListingToSaveTarget",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/library/character-filter-persistence.ts",
+      "name": "LIBRARY_CHARACTER_FILTER_KEY",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/library/character-filter-persistence.ts",
+      "name": "readPersistedLibraryCharacterFilterId",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/library/empowered-technique-display.ts",
+      "name": "buildEmpoweredPowerDocument",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/library/empowered-technique-display.ts",
+      "name": "buildEmpoweredTechniqueDocument",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/library/empowered-technique-display.ts",
+      "name": "deriveEmpoweredTechniquePartChips",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/library/power-technique-filters.ts",
+      "name": "normalizeActionTypeFilterKey",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/library/published-training-points.ts",
+      "name": "publishedPowerTrainingPoints",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/modal-unmount-click-guard.ts",
+      "name": "armModalUnmountClickGuard",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/modal-unmount-click-guard.ts",
+      "name": "modalUnmountShouldArmGuard",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/observability/sentry-client-filter.ts",
+      "name": "isAbortOrCancelledRequest",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/observability/sentry-client-filter.ts",
+      "name": "isChunkOrDynamicImportFailure",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/observability/sentry-client-filter.ts",
+      "name": "isHarmlessBrowserNetworkError",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/observability/sentry-client-filter.ts",
+      "name": "shouldDropClientSentryEvent",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/onboarding-preferences.ts",
+      "name": "PLAY_TOGETHER_KEY",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/onboarding-preferences.ts",
+      "name": "SHEET_TOUR_KEY",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/onboarding-preferences.ts",
+      "name": "TUTORIALS_ENABLED_KEY",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/onboarding-preferences.ts",
+      "name": "TUTORIAL_MILESTONES_KEY",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/onboarding-preferences.ts",
+      "name": "getSheetTourStatus",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/owner-library-for-view.ts",
+      "name": "emptyLibraryForView",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/portrait.ts",
+      "name": "PORTRAIT_SAVE_NO_URL",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/portrait.ts",
+      "name": "dataUrlToBlob",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/power-variant-chips.ts",
+      "name": "buildPowerVariantChips",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/power-variant-chips.ts",
+      "name": "rollPowerRandomizeDie",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/proficiencies.ts",
+      "name": "hasSufficientProficiency",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/profile-display-name.ts",
+      "name": "PROFILE_DISPLAY_NAME_MAX_LENGTH",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/rate-limit.ts",
+      "name": "rateLimit",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/role-limits.ts",
+      "name": "ROLE_POLICY_LIMIT_UNLIMITED_SENTINEL",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/role-policy.ts",
+      "name": "getDefaultRolePolicy",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/role-quota-messages.ts",
+      "name": "ROLE_QUOTA_EXCEEDED_CODE",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/roll-timestamp.ts",
+      "name": "normalizeRollTimestamp",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/rolls/die.ts",
+      "name": "d20CritAdjustment",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/rolls/die.ts",
+      "name": "defaultRollOutcomeKind",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/rules/rulebook-search.ts",
+      "name": "stripMdx",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/security/content-security-policy.ts",
+      "name": "TURNSTILE_CSP_ORIGIN",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/server/resource-access-unavailable.ts",
+      "name": "RESOURCE_ACCESS_UNAVAILABLE_DIGEST",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/sheet-tour-highlight.ts",
+      "name": "SHEET_TOUR_NARROW_BOTTOM_PLACEMENT_CLASS",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/sheet-tour-highlight.ts",
+      "name": "SHEET_TOUR_NARROW_MAX_WIDTH_PX",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/sheet-tour-highlight.ts",
+      "name": "SHEET_TOUR_NARROW_TOP_PLACEMENT_CLASS",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/sheet-tour-highlight.ts",
+      "name": "isTallSheetTourTarget",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/sheet-tour-highlight.ts",
+      "name": "onboardingHighlightScrollBlock",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/sheet-tour-highlight.ts",
+      "name": "sheetTourCardAnchorForViewport",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/sheet-tour-highlight.ts",
+      "name": "sheetTourStepScrollBlockForViewport",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/stepper-value-memory.ts",
+      "name": "rememberStepperValue",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/supabase/middleware.ts",
+      "name": "isHardProtectedPath",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/supabase/proxy-oauth-redirect.ts",
+      "name": "shouldRedirectOAuthCodeFromRoot",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/supabase/public-client.ts",
+      "name": "CI_BUILD_SUPABASE_URL",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/supabase/public-client.ts",
+      "name": "isPublicSupabaseConfigured",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/supabase/session.ts",
+      "name": "sessionUserFromClaims",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/supabase/verified-claims.ts",
+      "name": "clearVerifiedClaimsCache",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/tooltips/floating-help.tsx",
+      "name": "floatingHelpPanelPointerClass",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/utils/normalize-id.ts",
+      "name": "resolveNormalizedRefLabel",
+      "kind": "export"
+    },
+    {
+      "file": "src/lib/utils/normalize-id.ts",
+      "name": "rowMatchesNormalizedId",
+      "kind": "export"
+    },
+    {
+      "file": "src/types/crafting.ts",
+      "name": "UpdateOfficialEnhancedItemInput",
+      "kind": "type"
+    }
+  ]
 }
