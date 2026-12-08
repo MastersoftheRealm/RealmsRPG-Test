@@ -598,7 +598,7 @@ Standalone creators are **conversion surfaces** (landing secondary CTAs) and **h
 
 #### Two-route model (same as character creator)
 
-Do **not** rewrite [`power-creator/page.tsx`](../app/(main)/power-creator/page.tsx) in place. Ship parallel routes:
+Do **not** rewrite [`power-creator/page.tsx`](<../app/(main)/power-creator/page.tsx>) in place. Ship parallel routes:
 
 | Route | Layer | Behavior |
 |-------|-------|----------|

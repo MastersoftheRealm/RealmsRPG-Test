@@ -107,7 +107,7 @@ When adding or changing:
 | Session refresh | `src/lib/supabase/middleware.ts` |
 | Codex API + cache | `src/app/api/codex/route.ts` |
 | Official library API + cache | `src/app/api/official/[type]/route.ts` |
-| Official library hook | `src/hooks/use-public-library.ts` (`useOfficialLibrary`) |
+| Official library hook | `src/hooks/use-official-library.ts` (`useOfficialLibrary`) |
 | Encounter polling | `src/app/(main)/encounters/[id]/_components/CombatEncounterView.tsx` |
 | Prefetch | `src/components/layout/footer.tsx`, `header.tsx`, `(main)/about/page.tsx` |
 | Query defaults | `src/components/providers/query-provider.tsx` |

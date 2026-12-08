@@ -7,8 +7,6 @@ Verified against codebase (Jun 2026+). Use this hub when you need component loca
 > **First stop before building anything new:** the barrels and `src/lib/`. Export names: [`FEATURE_INDEX_BARRELS.generated.md`](FEATURE_INDEX_BARRELS.generated.md).  
 > **Task history:** ClickUp and git history (repo `src/docs/ai/archive/` removed 2026-10-29).
 
-**Note:** Path corrections below are historical. The task record is the ClickUp task.
-
 ## Table of contents (appendices)
 
 | # | Topic | File |
@@ -31,17 +29,6 @@ Supabase stops auto-granting Data API access on new `public` tables (see [discus
 3. Explicit `GRANT` — `SELECT, INSERT, UPDATE, DELETE` to `authenticated` and `service_role`; `SELECT` to `anon` only when the table is public-read
 
 Template: [`sql/_TEMPLATE_new_table.sql`](../../../sql/_TEMPLATE_new_table.sql). PRs: `npm run tasks:check-sql-grants` (CI runs this on changed `sql/` files only).
-
-## Common File Path Corrections
-
-Task `related_files` may reference outdated paths. When implementing, prefer these verified paths:
-
-| Stale / Wrong | Correct |
-|--------------|---------|
-| `header-section.tsx` | `sheet-action-toolbar.tsx` (character sheet actions) |
-| `defenses-section.tsx` | Defenses are in `abilities-section.tsx` |
-| `src/lib/constants/power-parts.ts` | `src/lib/game/creator-constants.ts` |
-| `public/images/dice/` | Dice images in `public/images/` (D4.png, D6.png, etc.) |
 
 ## Components
 

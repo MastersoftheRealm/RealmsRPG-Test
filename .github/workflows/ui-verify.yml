@@ -13,13 +13,9 @@ name: UI Verify (design system)
 # CI secrets (e.g. Supabase for a11y data routes): GitHub repo Settings → Secrets and variables → Actions.
 # Vercel preview/deploy env: src/docs/DEPLOYMENT_AND_SECRETS_SUPABASE.md (not root README).
 #
-# THESE CHECKS DO NOT BLOCK A DEPLOY ON THEIR OWN.
-# This workflow also triggers on `push: [master]`, i.e. in parallel with the Vercel
-# production build it is meant to gate. **Branch protection must be enabled in GitHub
-# settings** — Settings → Branches → rule for `master`: require a pull request before
-# merging, and require these status checks: `Lint, contrast & static gates`,
-# `Visual regression & accessibility`, and `verify` (ai-task-verifier.yml). That is not
-# configurable from the repository. There is no local backstop: `.husky/pre-push` does nothing.
+# Merge gate on `master`: see the header of ai-task-verifier.yml. The `push: [master]` run
+# is post-merge and runs in parallel with the Vercel production build, so it cannot stop
+# that deploy. There is no local backstop: `.husky/pre-push` does nothing.
 #
 # One `next build` per PR: only the visual-a11y job builds, because Playwright has to serve
 # that build anyway. Collapsing it further (sharing `.next` with another job) would need

@@ -7,23 +7,35 @@ const fs = require('fs');
 const path = require('path');
 
 const repoRoot = path.resolve(__dirname, '..');
+
+function listDocFiles(dirRel, ext, recursive) {
+  const absDir = path.join(repoRoot, dirRel);
+  const out = [];
+  for (const ent of fs.readdirSync(absDir, { withFileTypes: true })) {
+    const childRel = `${dirRel}/${ent.name}`;
+    if (ent.isDirectory()) {
+      if (recursive) out.push(...listDocFiles(childRel, ext, true));
+      continue;
+    }
+    if (ent.isFile() && ent.name.endsWith(ext)) out.push(childRel);
+  }
+  out.sort();
+  return out;
+}
+
 const targets = [
   'AGENTS.md',
-  'src/docs/ai/ARCHITECTURE_CONSTITUTION.md',
-  'src/docs/ai/DESIGN_INTENT.md',
-  'src/docs/ai/DECISIONS.md',
-  'src/docs/ai/FEATURE_INDEX_BARRELS.generated.md',
-  'src/docs/ai/BUILD_VALIDATION.md',
-  'src/docs/ai/ADR/README.md',
-  '.cursor/rules/realms-core.mdc',
-  '.cursor/rules/realms-codex-data.mdc',
-  '.github/PULL_REQUEST_TEMPLATE.md',
+  'CLAUDE.md',
   'DEFERRED.md',
-  '.cursor/rules/realms-accessibility.mdc',
+  '.github/PULL_REQUEST_TEMPLATE.md',
+  ...listDocFiles('.cursor/rules', '.mdc', false),
+  ...listDocFiles('.cursor/commands', '.md', false),
+  ...listDocFiles('src/docs', '.md', false),
+  ...listDocFiles('src/docs/ai', '.md', true),
 ];
 
 const MARKDOWN_EXT = /\.(md|mdc|markdown)$/i;
-const linkRe = /\[([^\]]*)\]\(([^)]+)\)/g;
+const linkRe = /\[([^\]]*)\]\((?:<([^>]+)>|([^)]+))\)/g;
 const barePathHints = [
   /`((?:src|\.cursor)\/[^`\s]+\.[a-zA-Z0-9]+)`/g,
   /`((?:AGENTS|package)\.md)`/g,
@@ -145,8 +157,9 @@ for (const rel of targets) {
   }
   const text = fs.readFileSync(abs, 'utf8');
   let m;
+  linkRe.lastIndex = 0;
   while ((m = linkRe.exec(text))) {
-    const href = m[2].trim();
+    const href = (m[2] || m[3]).trim();
     if (!href || isRemote(href)) continue;
 
     const { filePart, fragment } = splitHref(href);
