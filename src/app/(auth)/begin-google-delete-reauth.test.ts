@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   OAUTH_DELETE_INTENT_COOKIE,
-  verifyOAuthDeleteIntent,
+  verifyOAuthDeleteIntentBinding,
 } from '@/lib/auth/oauth-delete-grant-core';
 function encodeSupabaseSsrCookieValue(value: string): string {
   return `base64-${Buffer.from(value, 'utf8').toString('base64url')}`;
@@ -105,7 +105,7 @@ describe('beginGoogleDeleteReauthAction', () => {
       expect.objectContaining({ httpOnly: true }),
     );
     const intentToken = mockCookieSet.mock.calls[0]?.[1] as string;
-    expect(verifyOAuthDeleteIntent(intentToken, 'user-1', VERIFIER)).toBe(true);
+    expect(verifyOAuthDeleteIntentBinding(intentToken, VERIFIER)?.uid).toBe('user-1');
   });
 
   it('rejects password accounts', async () => {

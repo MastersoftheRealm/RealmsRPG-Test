@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyCharacterDirtyPatch,
-  isStaleCharacterWrite,
+  characterTimestampsMatch,
   pickDirtyCharacterFields,
 } from '@/lib/character/dirty-patch';
 import {
@@ -60,7 +60,7 @@ describe('two-tab pool allocation', () => {
     expect(afterUnlocked.healthPoints).toBe(3);
     expect(afterUnlocked.energyPoints).toBe(8);
     expect(afterUnlocked.currentEnergy).toBe(1);
-    expect(isStaleCharacterWrite('2026-11-16T18:00:00.000Z', savedByTabA.updatedAt)).toBe(true);
+    expect(characterTimestampsMatch('2026-11-16T18:00:00.000Z', savedByTabA.updatedAt)).toBe(false);
 
     const allocatingTabDirty = pickDirtyCharacterFields(
       { healthPoints: 3, energyPoints: 8, currentEnergy: 16 },

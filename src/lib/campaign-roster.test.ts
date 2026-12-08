@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import { isUserCampaignParticipant, rowToCampaign } from '@/lib/campaign-roster';
+import { rowToCampaign } from '@/lib/campaign-roster';
 import type { Tables } from '@/lib/supabase/database';
 
 vi.mock('@/lib/supabase/session', () => ({
@@ -20,17 +20,6 @@ vi.mock('@/lib/rate-limit', () => ({
     ),
   },
 }));
-
-describe('isUserCampaignParticipant', () => {
-  it('accepts the campaign owner and listed members', () => {
-    expect(isUserCampaignParticipant('owner-1', 'owner-1', [])).toBe(true);
-    expect(isUserCampaignParticipant('player-1', 'owner-1', ['player-1', 'other'])).toBe(true);
-  });
-
-  it('rejects a stale roster user who is not a member', () => {
-    expect(isUserCampaignParticipant('former-player', 'owner-1', ['other'])).toBe(false);
-  });
-});
 
 function minimalCampaignRow(overrides: Partial<Tables<'campaigns'>> = {}): Tables<'campaigns'> {
   return {

@@ -6,7 +6,7 @@ import {
   spreadsheetSourceRow,
   visibleSpreadsheetColumns,
 } from './codex-spreadsheet-config';
-import { rowDataWithoutId, stringToCellValue } from './codex-spreadsheet-helpers';
+import { stringToCellValue } from './codex-spreadsheet-helpers';
 
 describe('spreadsheet saves every real column (86e3mezkn)', () => {
   it('Save all omits derived path_data before the admin payload guard runs', () => {
@@ -105,7 +105,9 @@ describe('spreadsheet saves every real column (86e3mezkn)', () => {
   });
 
   it('stores a cleared cell as null so the edit is not dropped on the way to the server', () => {
-    expect(rowDataWithoutId({ id: '4', base_en: undefined, name: 'Bolt' })).toEqual({
+    expect(
+      spreadsheetPersistPayload('parts', { id: '4', base_en: undefined, name: 'Bolt' }),
+    ).toEqual({
       base_en: null,
       name: 'Bolt',
     });

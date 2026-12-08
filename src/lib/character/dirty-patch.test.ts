@@ -9,7 +9,6 @@ import {
   characterTimestampsMatch,
   formatInventoryConflictOverwriteToast,
   isOutOfOrderSaveResponse,
-  isStaleCharacterWrite,
   listAutosaveConflictRemoteOverwrites,
   listEquipmentConflictRemoteOverwrites,
   mergeRemotePreservingDirty,
@@ -74,22 +73,6 @@ describe('isOutOfOrderSaveResponse', () => {
       false,
     );
     expect(isOutOfOrderSaveResponse(undefined, '2026-01-02T00:00:00.000Z')).toBe(false);
-  });
-});
-
-describe('isStaleCharacterWrite', () => {
-  it('is not stale when the client omits a token or the column is null', () => {
-    expect(isStaleCharacterWrite(undefined, '2026-07-01T12:00:00.000Z')).toBe(false);
-    expect(isStaleCharacterWrite('2026-07-01T12:00:00.000Z', null)).toBe(false);
-  });
-
-  it('is stale when both tokens exist and differ', () => {
-    expect(isStaleCharacterWrite('2026-07-01T12:00:00.000Z', '2026-07-01T13:00:00.000Z')).toBe(
-      true,
-    );
-    expect(isStaleCharacterWrite('2026-07-01T12:00:00.000Z', '2026-07-01T12:00:00.000Z')).toBe(
-      false,
-    );
   });
 });
 

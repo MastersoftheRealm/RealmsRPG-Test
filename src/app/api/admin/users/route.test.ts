@@ -1,9 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import {
-  compareAdminUserProfilesForListing,
-  profileMatchesAdminUserSearch,
-} from '@/lib/admin-users-search';
+import { rolesMatchingAdminUserSearchQuery } from '@/lib/admin-users-search';
+import type { UserRole } from '@/lib/role-limits';
 
 vi.mock('@/lib/admin', () => ({
   requireAdminSession: vi.fn(),
@@ -44,6 +42,36 @@ type ProfileRow = {
   display_name: string | null;
   role: string;
 };
+
+/** Mock-client filter. The route itself filters with `buildAdminUsersOrFilter`. */
+function profileMatchesAdminUserSearch(profile: ProfileRow, search: string): boolean {
+  const q = search.trim().toLowerCase();
+  if (!q) return true;
+  const values = [
+    profile.username,
+    profile.username_display,
+    profile.email,
+    profile.display_name,
+    profile.id,
+  ].filter((v): v is string => Boolean(v));
+  if (values.some((v) => v.toLowerCase().includes(q))) return true;
+  const roleMatches = rolesMatchingAdminUserSearchQuery(search);
+  return roleMatches.length > 0 && roleMatches.includes(profile.role as UserRole);
+}
+
+/** Mock-client sort. The route orders in Postgres with `.order('username').order('id')`. */
+function compareAdminUserProfilesForListing(
+  a: { id: string; username: string | null },
+  b: { id: string; username: string | null },
+): number {
+  const aNull = a.username === null;
+  const bNull = b.username === null;
+  if (aNull !== bNull) return aNull ? 1 : -1;
+  if (aNull && bNull) return a.id.localeCompare(b.id);
+  const byName = (a.username ?? '').localeCompare(b.username ?? '');
+  if (byName !== 0) return byName;
+  return a.id.localeCompare(b.id);
+}
 
 function createMockSupabaseAdmin(
   profiles: ProfileRow[] = [],

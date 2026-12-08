@@ -9,7 +9,6 @@ import {
   mintOAuthDeleteIntent,
   sessionIdFromAccessToken,
   verifyOAuthDeleteGrant,
-  verifyOAuthDeleteIntent,
   verifyOAuthDeleteIntentBinding,
 } from '@/lib/auth/oauth-delete-grant-core';
 
@@ -103,7 +102,7 @@ describe('verifyOAuthDeleteGrant', () => {
   });
 });
 
-describe('verifyOAuthDeleteIntent', () => {
+describe('verifyOAuthDeleteIntentBinding', () => {
   const now = 1_700_000_000;
   const verifier = 'pkce-verifier-google-flow';
 
@@ -114,18 +113,7 @@ describe('verifyOAuthDeleteIntent', () => {
       hashPkceCodeVerifier(verifier),
       now,
     )!;
-    expect(verifyOAuthDeleteIntent(intent, 'user-1', verifier, now)).toBe(true);
     expect(verifyOAuthDeleteIntentBinding(intent, verifier, now)?.uid).toBe('user-1');
-  });
-
-  it('rejects a mismatched uid', () => {
-    const intent = mintOAuthDeleteIntent(
-      'user-1',
-      'nonce-abc',
-      hashPkceCodeVerifier(verifier),
-      now,
-    )!;
-    expect(verifyOAuthDeleteIntent(intent, 'user-2', verifier, now)).toBe(false);
   });
 
   it('rejects a verifier that does not match the intent cvh', () => {
@@ -135,7 +123,7 @@ describe('verifyOAuthDeleteIntent', () => {
       hashPkceCodeVerifier(verifier),
       now,
     )!;
-    expect(verifyOAuthDeleteIntent(intent, 'user-1', 'other-verifier', now)).toBe(false);
+    expect(verifyOAuthDeleteIntentBinding(intent, 'other-verifier', now)).toBeNull();
   });
 
   it('rejects a tampered intent body', () => {
@@ -145,7 +133,7 @@ describe('verifyOAuthDeleteIntent', () => {
       hashPkceCodeVerifier(verifier),
       now,
     )!;
-    expect(verifyOAuthDeleteIntent(`${intent}x`, 'user-1', verifier, now)).toBe(false);
+    expect(verifyOAuthDeleteIntentBinding(`${intent}x`, verifier, now)).toBeNull();
   });
 
   it('rejects an expired intent', () => {
@@ -156,10 +144,10 @@ describe('verifyOAuthDeleteIntent', () => {
       hashPkceCodeVerifier(verifier),
       mintedAt,
     )!;
-    expect(verifyOAuthDeleteIntent(intent, 'user-1', verifier, now)).toBe(false);
+    expect(verifyOAuthDeleteIntentBinding(intent, verifier, now)).toBeNull();
   });
 
   it('rejects a missing intent', () => {
-    expect(verifyOAuthDeleteIntent(undefined, 'user-1', verifier, now)).toBe(false);
+    expect(verifyOAuthDeleteIntentBinding(undefined, verifier, now)).toBeNull();
   });
 });

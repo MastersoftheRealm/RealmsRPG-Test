@@ -10,21 +10,11 @@ import {
   coreRulesEscapeShouldAsk,
   coreRulesUnsavedPrompt,
 } from './core-rules-unsaved-leave';
-import { codexEditorWarning } from '../codex/admin-codex-unsaved-leave';
 
 const dir = import.meta.dirname;
 
 describe('Core Rules editor unsaved edits (86e3jtrak)', () => {
   it('asks before Back discards Base Ability Points changed from 7 to 8, and uses the browser warning on refresh', () => {
-    const saved: number = 7;
-    const edited: number = 8;
-    const dirty = edited !== saved;
-
-    expect(codexEditorWarning(dirty, 'back')).toBe('confirm');
-    expect(codexEditorWarning(dirty, 'refresh')).toBe('beforeunload');
-    expect(codexEditorWarning(edited === saved, 'back')).toBe('allow');
-    expect(codexEditorWarning(edited === saved, 'refresh')).toBe('allow');
-
     const leave = coreRulesUnsavedPrompt({
       navigationPending: true,
       tabPending: false,

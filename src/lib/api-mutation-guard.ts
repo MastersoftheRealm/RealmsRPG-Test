@@ -14,12 +14,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyRequestOrigin } from '@/lib/api-validation';
 
-const MUTATION_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-
-export function isApiMutationMethod(method: string): boolean {
-  return MUTATION_METHODS.has(method.toUpperCase());
-}
-
 /**
  * Reject cross-origin state-changing `/api/*` requests at the edge (proxy).
  * No-op for non-API paths and safe methods.
