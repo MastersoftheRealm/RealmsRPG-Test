@@ -1,19 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { PROPERTY_IDS } from '@/lib/id-constants';
-import {
-  buildCreatureDefensesSummaryLine,
-  propertiesToChips,
-} from './creature-stat-block-helpers';
+import { buildCreatureDefensesSummaryLine, propertiesToChips } from './creature-stat-block-helpers';
 
 const codexProperties = [
   {
     id: PROPERTY_IDS.TWO_HANDED,
     name: 'Two-Handed',
+    description: '',
     base_tp: 2,
   },
   {
     id: PROPERTY_IDS.WEAPON_DAMAGE,
     name: 'Weapon Damage',
+    description: '',
     base_tp: 2,
     op_1_tp: 1,
   },

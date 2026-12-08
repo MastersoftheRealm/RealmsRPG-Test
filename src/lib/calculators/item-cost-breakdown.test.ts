@@ -17,6 +17,7 @@ function prop(
     base_c: 0,
     mechanic: true,
     ...partial,
+    description: partial.description ?? '',
   };
 }
 

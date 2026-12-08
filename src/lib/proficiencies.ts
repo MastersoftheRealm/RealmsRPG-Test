@@ -1,4 +1,5 @@
 import type { CharacterPower, CharacterTechnique, Item, CharacterProficiency } from '@/types';
+import type { CodexItemProperty, CodexPowerPart, CodexTechniquePart } from '@/types/codex';
 import type { CoreRulesMap } from '@/types/core-rules';
 import {
   computePartTrainingPoints,
@@ -7,31 +8,15 @@ import {
 import { findByIdOrName } from '@/lib/id-constants';
 import { calculateTrainingPoints } from '@/lib/game/formulas';
 
-interface CodexPartLike {
-  id?: string | number | undefined;
-  name?: string | undefined;
-  base_tp?: number | undefined;
-  op_1_tp?: number | undefined;
-  op_2_tp?: number | undefined;
-  op_3_tp?: number | undefined;
-}
-
-interface CodexPropertyLike {
-  id?: string | number | undefined;
-  name?: string | undefined;
-  base_tp?: number | undefined;
-  op_1_tp?: number | undefined;
-}
-
 export interface BuildRequiredProficienciesInput {
   powers: CharacterPower[];
   techniques: CharacterTechnique[];
   weapons: Item[];
   shields?: Item[] | undefined;
   armor: Item[];
-  powerPartsDb?: CodexPartLike[] | undefined;
-  techniquePartsDb?: CodexPartLike[] | undefined;
-  itemPropertiesDb?: CodexPropertyLike[] | undefined;
+  powerPartsDb?: CodexPowerPart[] | undefined;
+  techniquePartsDb?: CodexTechniquePart[] | undefined;
+  itemPropertiesDb?: CodexItemProperty[] | undefined;
 }
 
 /**
@@ -189,7 +174,7 @@ export function buildRequiredProficiencies(
   const pushPart = (
     kind: 'power_part' | 'technique_part',
     rawPart: unknown,
-    codexList: CodexPartLike[],
+    codexList: Array<CodexPowerPart | CodexTechniquePart>,
     damageTypes: string[],
   ) => {
     const partObj =

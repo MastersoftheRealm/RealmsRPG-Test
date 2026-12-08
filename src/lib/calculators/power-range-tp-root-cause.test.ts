@@ -11,6 +11,7 @@ import {
 import { calculateTechniqueCosts } from '@/lib/calculators/technique-calc';
 import { calculateDamageOptionLevel } from '@/lib/calculators/mechanic-builder';
 import { calculateItemCosts, trainingPointsForItemPropertyRef } from '@/lib/calculators/item-calc';
+import type { CodexItemProperty } from '@/types/codex';
 import { publishedPowerTrainingPoints } from '@/lib/library/published-training-points';
 import {
   buildRequiredProficiencies,
@@ -227,6 +228,7 @@ describe('Power Range Training Points on the live paths', () => {
     const property = {
       id: 501,
       name: 'Reach',
+      description: '',
       base_tp: 0.5,
       op_1_tp: 0.5,
     };
@@ -250,7 +252,7 @@ describe('Power Range Training Points on the live paths', () => {
         } as unknown as Item,
       ],
       armor: [],
-      itemPropertiesDb: [property],
+      itemPropertiesDb: [property as unknown as CodexItemProperty],
     });
     const proficiencyTp = calculateProficiencyTP(required[0]!);
     expect(atUsedLevel1).toBe(proficiencyTp);

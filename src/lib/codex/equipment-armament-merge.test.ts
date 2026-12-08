@@ -11,6 +11,7 @@ import type { ItemPropertyTpRow } from '@/lib/calculators/item-calc';
 const SHARP: ItemPropertyTpRow = {
   id: 1,
   name: 'Sharp',
+  description: '',
   base_c: 2,
   op_1_c: 0,
   base_ip: 2,

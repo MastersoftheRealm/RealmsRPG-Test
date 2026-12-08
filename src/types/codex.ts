@@ -4,6 +4,8 @@
  * Canonical typed payload for `/api/codex` (HYG-01 / TASK-378).
  * Collection entity shapes match `src/lib/codex/row-map.ts` (GET `/api/codex` + view enrichment).
  * Archetype path join stays in the route.
+ * Mapped `defense` is `string[]`. Stored `codex_parts.defense` is text.
+ * Do not declare a parallel part or property type.
  */
 
 import type { ItemPropertyPayload, ItemStoredCostSums } from '@/lib/calculators/item-calc';

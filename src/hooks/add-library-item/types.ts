@@ -1,6 +1,7 @@
 import type { SourceFilterValue } from '@/components/patterns/filters/source-filter';
 import type { SelectableItem } from '@/components/patterns/select/unified-selection-modal';
 import type { EqItem as SharedEqItem } from '@/lib/library-selectable-builders';
+import type { CodexItemProperty, CodexPowerPart, CodexTechniquePart } from '@/types/codex';
 
 export type AddLibraryItemType =
   | 'power'
@@ -35,7 +36,7 @@ export interface UseAddLibraryItemDataReturn {
 }
 
 export interface CodexDbRefs {
-  techniquePartsDb: unknown[];
-  powerPartsDb: unknown[];
-  itemPropertiesDb: unknown[];
+  techniquePartsDb: CodexTechniquePart[];
+  powerPartsDb: CodexPowerPart[];
+  itemPropertiesDb: CodexItemProperty[];
 }

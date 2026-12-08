@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computePartTrainingPoints } from '@/lib/calculators/part-training-points';
-import { itemPropertiesToPartData } from '@/lib/library/part-display';
+import { characterPartsToPartData, itemPropertiesToPartData } from '@/lib/library/part-display';
 import {
   calculateCurrencyCostAndRarity,
   deriveCriticalRangeIncreaseFromProperties,
@@ -13,6 +13,7 @@ import {
 const SHARP: ItemPropertyTpRow = {
   id: 1,
   name: 'Sharp',
+  description: '',
   base_c: 2,
   op_1_c: 0,
   base_ip: 2,
@@ -78,11 +79,21 @@ describe('resolveItemMarketPricing (TASK-870)', () => {
   });
 });
 
+describe('characterPartsToPartData', () => {
+  it('returns the saved name and no training points when no codex row matches', () => {
+    const savedName = 'Unlisted Part';
+    const [row] = characterPartsToPartData([{ name: savedName, op_1_lvl: 2 }], []);
+    expect(row?.tpCost).toBeUndefined();
+    expect(row?.name).toBe(savedName);
+  });
+});
+
 describe('trainingPointsForItemPropertyRef', () => {
   it('matches computePartTrainingPoints and item property chips for fractional rates', () => {
     const reach = {
       id: 501,
       name: 'Reach',
+      description: '',
       base_tp: 0.5,
       op_1_tp: 0.5,
     };

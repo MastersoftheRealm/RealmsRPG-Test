@@ -46,9 +46,8 @@ import type {
   Item,
 } from '@/types';
 import { resolveListRowThumbnail } from '@/lib/list-row-image';
+import type { CodexItemProperty, CodexPowerPart, CodexTechniquePart } from '@/types/codex';
 import {
-  type CodexPart,
-  type CodexProperty,
   type ItemWithLibrarySource,
   partsToPartData,
   propertiesToPartData,
@@ -117,9 +116,9 @@ import {
 type RollContext = ReturnType<typeof useRollsOptional>;
 
 export type LibraryEntityRowContext = {
-  powerPartsDb: CodexPart[];
-  techniquePartsDb: CodexPart[];
-  itemPropertiesDb: CodexProperty[];
+  powerPartsDb: CodexPowerPart[];
+  techniquePartsDb: CodexTechniquePart[];
+  itemPropertiesDb: CodexItemProperty[];
   abilities?: Abilities | undefined;
   martialProficiency?: number | undefined;
   powerAttackBonus?: number | undefined;

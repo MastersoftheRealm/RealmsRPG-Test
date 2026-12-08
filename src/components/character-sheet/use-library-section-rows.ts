@@ -18,6 +18,7 @@ import type {
   CharacterProficiency,
   CharacterTempModifiers,
 } from '@/types';
+import type { CodexItemProperty, CodexPowerPart, CodexTechniquePart } from '@/types/codex';
 import {
   mapPowerRows,
   mapTechniqueRows,
@@ -43,31 +44,9 @@ type LibrarySectionRowsInput = {
   abilities?: Abilities | undefined;
   powerAttackBonus?: number | undefined;
   martialProficiency?: number | undefined;
-  powerPartsDb: Array<{
-    id: string;
-    name: string;
-    description?: string | undefined;
-    base_tp?: number | undefined;
-    op_1_tp?: number | undefined;
-    op_2_tp?: number | undefined;
-    op_3_tp?: number | undefined;
-  }>;
-  techniquePartsDb: Array<{
-    id: string;
-    name: string;
-    description?: string | undefined;
-    base_tp?: number | undefined;
-    op_1_tp?: number | undefined;
-    op_2_tp?: number | undefined;
-    op_3_tp?: number | undefined;
-  }>;
-  itemPropertiesDb: Array<{
-    id: string | number;
-    name: string;
-    description?: string | undefined;
-    base_tp?: number | undefined;
-    tp_cost?: number | undefined;
-  }>;
+  powerPartsDb: CodexPowerPart[];
+  techniquePartsDb: CodexTechniquePart[];
+  itemPropertiesDb: CodexItemProperty[];
   proficiencies: CharacterProficiency[];
   showLibraryEditControls: boolean;
   onUsePower?: ((id: string | number, energyCost: number) => void) | undefined;

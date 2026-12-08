@@ -21,6 +21,7 @@ import type { PartData } from '@/lib/chip/part-data';
 import { expandableChipPropsFromPartData } from '@/lib/chip/expandable-chip-props';
 import { AddProficiencyModal, type AddProficiencyVariant } from './add-proficiency-modal';
 import type { CharacterPower, CharacterTechnique, Item, CharacterProficiency } from '@/types';
+import type { CodexItemProperty, CodexPowerPart, CodexTechniquePart } from '@/types/codex';
 import {
   buildRequiredProficiencies,
   calculateProficiencyTP,
@@ -33,28 +34,6 @@ import {
   isCustomProficiency,
 } from '@/lib/proficiencies';
 
-interface CodexPart {
-  id: string;
-  name: string;
-  description?: string | undefined;
-  base_tp?: number | undefined;
-  op_1_tp?: number | undefined;
-  op_2_tp?: number | undefined;
-  op_3_tp?: number | undefined;
-  op_1_desc?: string | undefined;
-  op_2_desc?: string | undefined;
-  op_3_desc?: string | undefined;
-}
-
-interface CodexProperty {
-  id: string | number;
-  name: string;
-  description?: string | undefined;
-  base_tp?: number | undefined;
-  op_1_tp?: number | undefined;
-  op_1_desc?: string | undefined;
-}
-
 interface ProficienciesTabProps {
   powers: CharacterPower[];
   techniques: CharacterTechnique[];
@@ -63,9 +42,9 @@ interface ProficienciesTabProps {
   armor: Item[];
   level: number;
   archetypeAbility: number;
-  powerPartsDb?: CodexPart[] | undefined;
-  techniquePartsDb?: CodexPart[] | undefined;
-  itemPropertiesDb?: CodexProperty[] | undefined;
+  powerPartsDb?: CodexPowerPart[] | undefined;
+  techniquePartsDb?: CodexTechniquePart[] | undefined;
+  itemPropertiesDb?: CodexItemProperty[] | undefined;
   proficiencies?: CharacterProficiency[] | undefined;
   unarmedProwess?: number | undefined;
   isEditMode?: boolean | undefined;
@@ -116,7 +95,7 @@ function isBuiltinUnarmedProficiency(prof: CharacterProficiency): boolean {
 
 function getProficiencyCategory(
   p: CharacterProficiency,
-  itemPropertiesDb: CodexProperty[],
+  itemPropertiesDb: CodexItemProperty[],
 ): ProficiencyCategory {
   if (isBuiltinUnarmedProficiency(p)) return 'builtin';
   if (p.kind === 'power_part') return 'power';
@@ -128,7 +107,7 @@ function getProficiencyCategory(
         String(x.id) === String(p.refId ?? '') ||
         (x.name && p.name && x.name.toLowerCase() === p.name.toLowerCase()),
     );
-    const type = (prop as { type?: string | undefined })?.type?.toLowerCase();
+    const type = prop?.type?.toLowerCase();
     if (type === 'armor') return 'armor';
     return 'weapon'; // weapon, shield, or unknown
   }
@@ -137,36 +116,23 @@ function getProficiencyCategory(
 
 function proficiencyToPartData(
   prof: CharacterProficiency,
-  powerPartsDb: CodexPart[],
-  techniquePartsDb: CodexPart[],
-  itemPropertiesDb: CodexProperty[],
+  powerPartsDb: CodexPowerPart[],
+  techniquePartsDb: CodexTechniquePart[],
+  itemPropertiesDb: CodexItemProperty[],
 ): PartData {
   const norm = (s: unknown) =>
     String(s ?? '')
       .trim()
       .toLowerCase();
-  let codex: CodexPart | CodexProperty | undefined;
-  if (prof.kind === 'power_part') {
-    codex = powerPartsDb.find(
-      (x) =>
-        norm(x.id) === norm(prof.refId) ||
-        (x.name && prof.name && norm(x.name) === norm(prof.name)),
-    );
-  } else if (prof.kind === 'technique_part') {
-    codex = techniquePartsDb.find(
-      (x) =>
-        norm(x.id) === norm(prof.refId) ||
-        (x.name && prof.name && norm(x.name) === norm(prof.name)),
-    );
-  } else if (prof.kind === 'item_property') {
-    codex = itemPropertiesDb.find(
-      (x) =>
-        norm(x.id) === norm(prof.refId) ||
-        (x.name && prof.name && norm(x.name) === norm(prof.name)),
-    ) as CodexProperty | undefined;
-  }
-  const partCodex = codex as CodexPart | undefined;
-  const propCodex = codex as CodexProperty | undefined;
+  const matches = (x: { id: string; name: string }) =>
+    norm(x.id) === norm(prof.refId) || (x.name && prof.name && norm(x.name) === norm(prof.name));
+  const partCodex =
+    prof.kind === 'power_part'
+      ? powerPartsDb.find(matches)
+      : prof.kind === 'technique_part'
+        ? techniquePartsDb.find(matches)
+        : undefined;
+  const propCodex = prof.kind === 'item_property' ? itemPropertiesDb.find(matches) : undefined;
   const options: PartData['options'] = [];
   if ((prof.op1Level ?? 0) > 0) {
     options.push({
@@ -192,7 +158,7 @@ function proficiencyToPartData(
   const name = prof.damageType ? `${prof.name} (${prof.damageType})` : prof.name;
   return {
     name,
-    description: codex?.description,
+    description: partCodex?.description ?? propCodex?.description,
     tpCost: calculateProficiencyTP(prof),
     optionLevels: { opt1: prof.op1Level, opt2: prof.op2Level, opt3: prof.op3Level },
     options,

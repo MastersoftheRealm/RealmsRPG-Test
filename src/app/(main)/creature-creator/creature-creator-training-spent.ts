@@ -1,4 +1,5 @@
 import type { PowerPart } from '@/hooks/codex-types';
+import type { CodexItemProperty, CodexPowerPart, CodexTechniquePart } from '@/types/codex';
 import type { CharacterPower, CharacterTechnique, Item } from '@/types';
 import {
   composedPowerProficiencyParts,
@@ -14,24 +15,20 @@ import { sumRequiredProficiencyTrainingPoints } from '@/lib/proficiencies';
 import type { CreatureState } from './creature-creator-types';
 import type { CreatureArmament, CreaturePower, CreatureTechnique } from './transformers';
 
-type CodexPartRef = {
-  id?: string | number | undefined;
-  name?: string | undefined;
-};
-
 function savedPartResolvesInCodex(
-  codex: CreatureProficiencyDbContext['powerPartsDb'] | undefined,
+  codex: ReadonlyArray<CodexPowerPart | CodexTechniquePart> | undefined,
   raw: unknown,
 ): boolean {
   if (!Array.isArray(codex) || codex.length === 0) return false;
   const partObj =
     typeof raw === 'string' ? { name: raw } : (raw as Record<string, unknown> | null | undefined);
   if (!partObj || typeof partObj !== 'object') return false;
-  const ref: CodexPartRef = {
-    id: partObj.id as string | number | undefined,
-    name: partObj.name as string | undefined,
-  };
-  return findByIdOrName(codex, ref) != null;
+  return (
+    findByIdOrName(codex, {
+      id: partObj.id as string | number | undefined,
+      name: partObj.name as string | undefined,
+    }) != null
+  );
 }
 
 function creaturePowerDocumentForProficiency(power: CreaturePower) {
@@ -87,28 +84,9 @@ function techniqueRowUsesLiveProficiencyPricing(
 }
 
 export type CreatureProficiencyDbContext = {
-  powerPartsDb?: Array<{
-    id?: string | number | undefined;
-    name?: string | undefined;
-    base_tp?: number | undefined;
-    op_1_tp?: number | undefined;
-    op_2_tp?: number | undefined;
-    op_3_tp?: number | undefined;
-  }>;
-  techniquePartsDb?: Array<{
-    id?: string | number | undefined;
-    name?: string | undefined;
-    base_tp?: number | undefined;
-    op_1_tp?: number | undefined;
-    op_2_tp?: number | undefined;
-    op_3_tp?: number | undefined;
-  }>;
-  itemPropertiesDb?: Array<{
-    id?: string | number | undefined;
-    name?: string | undefined;
-    base_tp?: number | undefined;
-    op_1_tp?: number | undefined;
-  }>;
+  powerPartsDb?: CodexPowerPart[] | undefined;
+  techniquePartsDb?: CodexTechniquePart[] | undefined;
+  itemPropertiesDb?: CodexItemProperty[] | undefined;
 };
 
 function armamentToItem(armament: CreatureArmament): Item {
@@ -220,7 +198,7 @@ export function computeCreatureTrainingSpent(
   }
 
   const buckets = resolveCreatureInventoryBuckets(active);
-  const powerPartsDb = (ctx.powerPartsDb ?? []) as PowerPart[];
+  const powerPartsDb = ctx.powerPartsDb ?? [];
   const techniquePartsDb = ctx.techniquePartsDb ?? [];
   const livePowers = active.powers.filter((power) =>
     powerRowUsesLiveProficiencyPricing(power, powerPartsDb),

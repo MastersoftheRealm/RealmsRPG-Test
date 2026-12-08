@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { PART_IDS } from '@/lib/id-constants';
 import { snapshotParts } from '@/lib/calculators/power-composition.fixture';
+import { PART_IDS } from '@/lib/id-constants';
+import type { CodexTechniquePart } from '@/types/codex';
 import { initialState } from './creature-creator-constants';
 import { computeCreatureTrainingSpent } from './creature-creator-training-spent';
 
@@ -382,7 +383,11 @@ describe('computeCreatureTrainingSpent (86e3krpzp)', () => {
         },
       ],
     };
-    expect(computeCreatureTrainingSpent(creature, { techniquePartsDb: [zeroTpPart] })).toBe(7);
+    expect(
+      computeCreatureTrainingSpent(creature, {
+        techniquePartsDb: [zeroTpPart as unknown as CodexTechniquePart],
+      }),
+    ).toBe(7);
   });
 
   it('still adds live spend for a second power whose parts all resolve (1dfe8wf3xet)', () => {

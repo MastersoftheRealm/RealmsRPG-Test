@@ -6,6 +6,7 @@ import type {
   EqItem,
   PowerSelectionMode,
 } from '@/hooks/add-library-item/types';
+import type { CodexPowerPart } from '@/types/codex';
 import type { PowerPart } from '@/hooks/codex-types';
 import type { CharacterPower, CharacterTechnique, Item } from '@/types';
 import {
@@ -15,15 +16,6 @@ import {
 } from '@/lib/calculators';
 import { persistEquipmentCost } from '@/lib/codex/equipment-list';
 import { libraryItemToPowerDocument } from '@/lib/library-selectable-builders';
-
-interface CodexPartLike {
-  id?: string | number | undefined;
-  name?: string | undefined;
-  base_tp?: number | undefined;
-  op_1_tp?: number | undefined;
-  op_2_tp?: number | undefined;
-  op_3_tp?: number | undefined;
-}
 
 interface SavedPartLike {
   id?: string | number | undefined;
@@ -35,7 +27,12 @@ interface SavedPartLike {
   damageType?: string | null | undefined;
 }
 
-function findCodexPart(codexList: CodexPartLike[], part: SavedPartLike): CodexPartLike | undefined {
+function findCodexPart(
+  codexList: ReadonlyArray<
+    Pick<CodexPowerPart, 'id' | 'name' | 'base_tp' | 'op_1_tp' | 'op_2_tp' | 'op_3_tp'>
+  >,
+  part: SavedPartLike,
+): Pick<CodexPowerPart, 'id' | 'name' | 'base_tp' | 'op_1_tp' | 'op_2_tp' | 'op_3_tp'> | undefined {
   const id = part.id != null ? String(part.id).trim().toLowerCase() : '';
   const name = String(part.name ?? '')
     .trim()
@@ -50,7 +47,12 @@ function findCodexPart(codexList: CodexPartLike[], part: SavedPartLike): CodexPa
 }
 
 /** Enrich saved part levels with codex TP so proficiency auto-add works reliably. */
-function enrichSavedPart(part: SavedPartLike, codexList: CodexPartLike[]) {
+function enrichSavedPart(
+  part: SavedPartLike,
+  codexList: ReadonlyArray<
+    Pick<CodexPowerPart, 'id' | 'name' | 'base_tp' | 'op_1_tp' | 'op_2_tp' | 'op_3_tp'>
+  >,
+) {
   const codex = findCodexPart(codexList, part);
   return {
     id:
@@ -79,8 +81,8 @@ export function mapSelectedToCharacterItems(
   dbs?: CodexDbRefs,
 ): CharacterPower[] | CharacterTechnique[] | Item[] {
   const selectedRaw = selected.map((s) => s.data as UserPower | UserTechnique | EqItem);
-  const powerPartsDb = (dbs?.powerPartsDb ?? []) as CodexPartLike[];
-  const techniquePartsDb = (dbs?.techniquePartsDb ?? []) as CodexPartLike[];
+  const powerPartsDb = dbs?.powerPartsDb ?? [];
+  const techniquePartsDb = dbs?.techniquePartsDb ?? [];
   const quantities = selected.reduce(
     (acc, s) => {
       const q = (s as SelectableItem & { quantity?: number | undefined }).quantity;
