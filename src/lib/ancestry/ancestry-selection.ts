@@ -4,6 +4,7 @@
  */
 
 import { getChoiceOptionIds } from '@/lib/choice-trait';
+import { getSpeciesSizeOptions } from '@/lib/ancestry/species-size-options';
 import { speciesSkillToSummaryChipItem } from '@/lib/chip/species-skill-chips';
 import { resolveTraitIds, type Species, type Skill, type Trait } from '@/hooks';
 import type { CharacterAncestry } from '@/types';
@@ -78,18 +79,18 @@ export function combineSpeciesSizes(
   speciesB: Pick<Species, 'size' | 'sizes'> | null | undefined,
 ): string[] {
   if (!speciesA && !speciesB) return [];
-  const set = new Set<string>();
-  (speciesA?.sizes || []).forEach((s) => {
-    const t = String(s).trim();
-    if (t) set.add(t);
-  });
-  (speciesB?.sizes || []).forEach((s) => {
-    const t = String(s).trim();
-    if (t) set.add(t);
-  });
-  if (speciesA?.size?.trim()) set.add(speciesA.size.trim());
-  if (speciesB?.size?.trim()) set.add(speciesB.size.trim());
-  return Array.from(set).slice(0, 4);
+  const seen = new Set<string>();
+  const ordered: string[] = [];
+  const appendOptions = (species: Pick<Species, 'size' | 'sizes'>) => {
+    for (const size of getSpeciesSizeOptions(species)) {
+      if (seen.has(size)) continue;
+      seen.add(size);
+      ordered.push(size);
+    }
+  };
+  if (speciesA) appendOptions(speciesA);
+  if (speciesB) appendOptions(speciesB);
+  return ordered.slice(0, 4);
 }
 
 /** Unique skill options from both mixed parents (id + display name). */
