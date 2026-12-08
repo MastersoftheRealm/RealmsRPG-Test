@@ -9,10 +9,8 @@ import {
   CODEX_EDITOR_DISCARD_TITLE,
   codexEditorConfirmResult,
   codexEditorShouldAsk,
-  codexEditorWarning,
   codexFeatEditorIsDirty,
   nextCodexEditorBaseline,
-  type CodexEditorExit,
 } from './admin-codex-unsaved-leave';
 
 const dir = import.meta.dirname;
@@ -72,13 +70,6 @@ describe('Codex editor unsaved edits (86e3jthxr)', () => {
   });
 
   it('asks before Back, refresh, X, or Escape discard a dirty editor, and stays quiet when it is clean', () => {
-    const exits: CodexEditorExit[] = ['back', 'refresh', 'close'];
-    for (const exit of exits) {
-      expect(codexEditorWarning(false, exit)).toBe('allow');
-    }
-    expect(codexEditorWarning(true, 'back')).toBe('confirm');
-    expect(codexEditorWarning(true, 'close')).toBe('confirm');
-    expect(codexEditorWarning(true, 'refresh')).toBe('beforeunload');
     expect(
       codexEditorShouldAsk({ dirty: true, closeRequested: true, navigationPending: false }),
     ).toBe(true);

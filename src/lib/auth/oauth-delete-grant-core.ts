@@ -221,13 +221,3 @@ export function verifyOAuthDeleteIntentBinding(
   if (!payload.nonce || payload.cvh !== expectedCvh) return null;
   return payload;
 }
-
-export function verifyOAuthDeleteIntent(
-  token: string | undefined | null,
-  uid: string,
-  codeVerifier: string | null | undefined,
-  nowSec = Math.floor(Date.now() / 1000),
-): boolean {
-  const payload = verifyOAuthDeleteIntentBinding(token, codeVerifier, nowSec);
-  return payload !== null && payload.uid === uid;
-}

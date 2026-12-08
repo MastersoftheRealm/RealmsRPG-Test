@@ -9,8 +9,9 @@
  */
 
 import { describe, expect, it, beforeAll, vi } from 'vitest';
+import { CODEX_COLUMNAR_FIELDS } from '@/lib/codex-columnar-keys';
 import { COLUMNAR_COLLECTIONS } from '@/lib/codex/collections';
-import { columnarDbColumns } from './codex-column-map';
+import { toDbPayload } from './codex-column-map';
 import { buildArchetypeLevelRows, buildArchetypeRow } from './codex-archetype-write';
 
 const columnReads = new Map<string, Set<string>>();
@@ -71,7 +72,12 @@ const SAMPLE_ARCHETYPE = {
 const WRITE_TARGETS: Array<{ table: string; columns: string[] }> = [
   ...COLUMNAR_COLLECTIONS.filter((collection) => collection !== 'core_rules').map((collection) => ({
     table: collection,
-    columns: columnarDbColumns(collection),
+    columns: Object.keys(
+      toDbPayload(
+        collection,
+        Object.fromEntries((CODEX_COLUMNAR_FIELDS[collection] ?? []).map((field) => [field, null])),
+      ),
+    ),
   })),
   { table: 'codex_archetypes', columns: Object.keys(buildArchetypeRow('1', SAMPLE_ARCHETYPE)) },
   {

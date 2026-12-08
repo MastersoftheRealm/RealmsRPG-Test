@@ -5,7 +5,7 @@ import {
   chunkInvokesMutationGuard,
   stripCommentsAndStringLiterals,
 } from './api-mutation-guard-route-scan';
-import { isApiMutationMethod, rejectCrossOriginApiMutation } from './api-mutation-guard';
+import { rejectCrossOriginApiMutation } from './api-mutation-guard';
 import { verifyRequestOrigin } from './api-validation';
 
 function apiRequest(path: string, method: string, headers: Record<string, string>): NextRequest {
@@ -127,14 +127,6 @@ export async function POST(request: NextRequest) {
         `export async function POST(req) { const x = \`\${typeof /}/ + verifyMutationRequest(req)}\`; return x; }`,
       ),
     ).toBe(true);
-  });
-
-  it('detects mutation HTTP methods', () => {
-    expect(isApiMutationMethod('POST')).toBe(true);
-    expect(isApiMutationMethod('PUT')).toBe(true);
-    expect(isApiMutationMethod('PATCH')).toBe(true);
-    expect(isApiMutationMethod('DELETE')).toBe(true);
-    expect(isApiMutationMethod('get')).toBe(false);
   });
 
   it('rejects cross-origin API mutations at the edge guard', () => {

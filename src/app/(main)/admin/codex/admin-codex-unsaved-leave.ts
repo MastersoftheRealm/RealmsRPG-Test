@@ -12,20 +12,8 @@ export const CODEX_EDITOR_DISCARD_DESCRIPTION =
 export const CODEX_EDITOR_DISCARD_CONFIRM = 'Discard';
 export const CODEX_EDITOR_DISCARD_CANCEL = 'Keep editing';
 
-export type CodexEditorExit = 'back' | 'refresh' | 'close';
-
 export function codexEditorSnapshot(value: unknown): string {
   return JSON.stringify(value);
-}
-
-/** Refresh keeps the browser warning. Back, X, and Escape use the confirm dialog. */
-export function codexEditorWarning(
-  dirty: boolean,
-  exit: CodexEditorExit,
-): 'confirm' | 'beforeunload' | 'allow' {
-  if (!dirty) return 'allow';
-  if (exit === 'refresh') return 'beforeunload';
-  return 'confirm';
 }
 
 /** Confirm on Back leaves the page. Confirm on X or Escape closes the editor. */

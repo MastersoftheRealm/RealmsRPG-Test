@@ -1,8 +1,8 @@
 /**
  * Admin Codex — write allowlist and key mapping.
  * Admin payloads arrive in mixed casing (`op_1_desc`, `imageId`); these helpers map them to
- * the DB column set each collection is allowed to write. `columnarDbColumns` exposes that
- * column set so the read/write parity test can compare it against the `/api/codex` projection.
+ * the DB column set each collection is allowed to write. The read/write parity test derives
+ * that column set by calling `toDbPayload` with `CODEX_COLUMNAR_FIELDS`.
  */
 
 import type { CodexCollection } from '@/lib/codex/collections';
@@ -152,12 +152,4 @@ export function toDbPayload(
     out[dbColumnName(collection, key)] = value;
   }
   return out;
-}
-
-/** Every DB column this collection's write path can set, derived from the allowlist itself. */
-export function columnarDbColumns(collection: CodexCollection): string[] {
-  const camelPayload = Object.fromEntries(
-    (COLUMNAR_FIELDS[collection] ?? []).map((field) => [field, null]),
-  );
-  return Object.keys(toDbPayload(collection, camelPayload));
 }

@@ -4,7 +4,8 @@ import { partFormToSavePayload, type PartFormState } from './admin-part-form';
 import { speciesFormToSavePayload, type SpeciesFormState } from './admin-species-form';
 import { assertCodexAdminPayloadKeys, toColumnarPayload, toDbPayload } from './codex-column-map';
 import { mapCodexFeat, mapCodexPart, mapCodexSpecies } from '@/lib/codex/row-map';
-import { rowDataWithoutId, stringToCellValue } from './codex-spreadsheet-helpers';
+import { spreadsheetPersistPayload } from './codex-spreadsheet-config';
+import { stringToCellValue } from './codex-spreadsheet-helpers';
 
 const populatedFeatForm: FeatFormState = {
   name: 'Athletic',
@@ -114,7 +115,7 @@ describe('codex producer payloads through assertCodexAdminPayloadKeys', () => {
       abil_req_val: '2, 4',
     };
     const mappedFeat = mapCodexFeat(dbRow);
-    const featSpreadsheetPayload = rowDataWithoutId({
+    const featSpreadsheetPayload = spreadsheetPersistPayload('feats', {
       ...dbRow,
       name: 'Riposte Prime',
       ability: mappedFeat.ability,
@@ -124,7 +125,7 @@ describe('codex producer payloads through assertCodexAdminPayloadKeys', () => {
     expect(() => assertCodexAdminPayloadKeys('codex_feats', featSpreadsheetPayload)).not.toThrow();
 
     const mappedPart = mapCodexPart({ ...dbRow, type: 'power', base_en: 1, base_tp: 1 });
-    const partPayload = rowDataWithoutId({
+    const partPayload = spreadsheetPersistPayload('parts', {
       name: mappedPart.name,
       defense: mappedPart.defense,
       type: mappedPart.type,
@@ -137,7 +138,7 @@ describe('codex producer payloads through assertCodexAdminPayloadKeys', () => {
       type: 'Humanoid',
       adulthood_lifespan: '18, 90',
     });
-    const speciesPayload = rowDataWithoutId({
+    const speciesPayload = spreadsheetPersistPayload('species', {
       name: 'Dwarf',
       adulthood_lifespan: mappedSpecies.adulthood_lifespan,
     });
@@ -172,7 +173,7 @@ describe('codex producer payloads through assertCodexAdminPayloadKeys', () => {
     const abilReqVal = stringToCellValue('2', abilReqValOriginal);
     const skillReqVal = stringToCellValue('3', [1]);
 
-    const payload = rowDataWithoutId({
+    const payload = spreadsheetPersistPayload('feats', {
       name: 'Cell edit feat',
       feat_lvl: 1,
       ability,

@@ -30,18 +30,6 @@ export function characterTimestampsMatch(
   return Number.isFinite(da) && Number.isFinite(db) && da === db;
 }
 
-/**
- * Stale write when the client sent a lock token and the row has one that does not match.
- * Missing client token or null column → not stale (legacy / resource-only callers).
- */
-export function isStaleCharacterWrite(
-  expected: string | null | undefined,
-  actual: string | null | undefined,
-): boolean {
-  if (!expected || !actual) return false;
-  return !characterTimestampsMatch(expected, actual);
-}
-
 /** True when a save response token is strictly older than the detail-cache token (out-of-order replay). */
 export function isOutOfOrderSaveResponse(
   cacheAt: string | null | undefined,
