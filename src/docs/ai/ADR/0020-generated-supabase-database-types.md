@@ -24,7 +24,7 @@ Postgres rows. Generating types does not replace those.
 4. `asLibraryCountsClient` stays: passing the full `SupabaseClient<Database>` into that
    helper overflows TS2589. That is a narrow count-route shim, not a silent `any` on the
    client.
-5. JSONB writes go through `asDbJson` (and typed insert/update helpers in `database.ts` where needed). Variable table names
+5. JSONB writes go through `asDbJson`. Variable table names
    go through `fromPublicTable` (`lib/supabase/database.ts`). Production campaign mappers
    alias `Tables<'campaigns'>` — do not re-declare independent `CampaignRow` copies.
 
