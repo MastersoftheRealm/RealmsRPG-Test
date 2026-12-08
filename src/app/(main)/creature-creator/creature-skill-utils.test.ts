@@ -99,11 +99,60 @@ describe('rawRecordToCreatureState inventory (TASK-812)', () => {
   });
 });
 
+describe('creature skill bonus vs stat block', () => {
+  it('stat-block bonus matches getCreatureSkillBonus when the row carries a saved parent id', () => {
+    const codexSkills = [
+      { id: '5', name: 'Craft', ability: 'acuity' },
+      { id: '99', name: 'Smithing', ability: 'acuity' },
+    ] as Skill[];
+    const parentRow: CreatureSkill = {
+      id: '5',
+      name: 'Craft',
+      value: 2,
+      proficient: true,
+    };
+    const skillRow: CreatureSkill = {
+      id: '99',
+      name: 'Smithing',
+      value: 1,
+      proficient: true,
+      baseSkillId: '5',
+    };
+    const creatureState: CreatureState = {
+      ...initialState,
+      name: 'Tester',
+      abilities: { ...initialState.abilities, acuity: 2 },
+      skills: [parentRow, skillRow],
+    };
+    const creatureData = {
+      id: 'c-smith',
+      name: 'Tester',
+      abilities: creatureState.abilities,
+      skills: [parentRow, skillRow],
+    } satisfies CreatureData;
+    const subNames = buildSubSkillNames(codexSkills);
+    const bonus = getCreatureSkillBonus(
+      skillRow,
+      creatureState,
+      codexSkills,
+      subNames,
+      new Map([
+        ['Craft', 'acuity'],
+        ['Smithing', 'acuity'],
+      ]),
+    );
+    const rows = buildSkillRows(creatureData, creatureState.skills, codexSkills);
+    const smithRow = rows.find((row) => row.name === 'Smithing');
+    expect(smithRow?.bonus).toBe(bonus);
+    expect(bonus).toBe(5);
+  });
+});
+
 const harvestCodex = [
   { id: '19', name: 'Harvest', ability: 'acuity', base_skill_id: 0 },
 ] as Skill[];
 
-describe('parent-0 codex skills', () => {
+describe('Harvest (parent 0) on creatures', () => {
   it('saves a parent-0 skill as a sub-skill with no parent id', () => {
     const saved = allocationsToCreatureSkills({ '19': 1 }, harvestCodex);
     expect(saved).toEqual([
@@ -117,26 +166,18 @@ describe('parent-0 codex skills', () => {
 
   it('loads a proficient parent-0 skill saved at 0 as allocation 1', () => {
     const allocations = creatureSkillsToAllocations(
-      [
-        {
-          id: '19',
-          name: 'Harvest',
-          value: 0,
-          proficient: true,
-        },
-      ],
+      [{ id: '19', name: 'Harvest', value: 0, proficient: true }],
       harvestCodex,
     );
     expect(allocations['19']).toBe(1);
   });
 
-  it('stat-block bonus for parent 0 matches getCreatureSkillBonus', () => {
+  it('stat-block bonus for Harvest matches getCreatureSkillBonus without a saved isSubSkill flag', () => {
     const skillRow: CreatureSkill = {
       id: '19',
       name: 'Harvest',
       value: 1,
       proficient: true,
-      isSubSkill: true,
     };
     const creatureState: CreatureState = {
       ...initialState,
@@ -160,6 +201,6 @@ describe('parent-0 codex skills', () => {
     );
     const rows = buildSkillRows(creatureData, creatureState.skills, harvestCodex);
     expect(rows[0]?.bonus).toBe(bonus);
-    expect(rows[0]?.bonus).toBeGreaterThan(0);
+    expect(bonus).toBe(1);
   });
 });

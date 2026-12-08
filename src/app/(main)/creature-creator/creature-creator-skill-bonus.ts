@@ -26,10 +26,15 @@ export function getCreatureSkillBonus(
   const linked = codex?.ability ?? skillAbilityMap.get(skill.name) ?? '';
 
   const baseSkillIdRaw =
-    skill.baseSkillId ?? (codex ? codexSpecificBaseSkillId(codex.base_skill_id) : undefined);
+    skill.baseSkillId ??
+    (codex?.base_skill_id != null && Number(codex.base_skill_id) !== 0
+      ? codex.base_skill_id
+      : undefined) ??
+    (codex ? codexSpecificBaseSkillId(codex.base_skill_id) : undefined);
   const isSubSkill =
     skill.isSubSkill === true ||
     subSkillNames.has(String(skill.name ?? '').toLowerCase()) ||
+    (baseSkillIdRaw != null && String(baseSkillIdRaw) !== '' && Number(baseSkillIdRaw) !== 0) ||
     (codex ? isCodexSubSkill(codex) : false);
 
   let parent: CreatureSkill | undefined;
