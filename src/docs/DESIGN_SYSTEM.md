@@ -73,7 +73,7 @@ Warm accent colors for highlights and special elements.
 | Token | Value | Usage |
 |-------|-------|-------|
 | `accent-gold` | #c79956 | Primary accent |
-| `accent-bronze` | #d99735 | Secondary accent |
+| `accent-400` | #d99735 | Secondary accent |
 | `accent-light` | #fdf0dc | `<Chip variant="rarityAscended">` background |
 
 ### Utility Colors (Cool Blue)
@@ -559,13 +559,17 @@ Use semantic color tokens for text:
 ## Spacing & Layout
 
 ### Container Sizes
-| Size | Max Width | Usage |
-|------|-----------|-------|
-| sm | 768px | Focused content (forms, auth) |
-| md | 1024px | Medium content |
-| lg | 1280px | Standard pages |
-| xl | 1440px | Wide layouts (header/footer) |
-| full | none | Full width |
+| Size | Class |
+|------|-------|
+| xs | `max-w-2xl` |
+| sm | `max-w-3xl` |
+| prose | `max-w-4xl` |
+| md | `max-w-5xl` |
+| content | `max-w-6xl` |
+| lg | `max-w-[var(--container-standard)]` |
+| xl | `max-w-[var(--container-wide)] lg:px-24` |
+| tool | `max-w-[var(--container-full-tool)]` |
+| full | `max-w-none` |
 
 ### Standard Padding
 - Page container: `px-4 sm:px-6 lg:px-8 py-8`
@@ -623,35 +627,6 @@ import { PageContainer, PageHeader } from '@/components/ui';
 
 ---
 
-## File Structure
-
-```
-src/
-├── app/
-│   └── globals.css          # Design system tokens & utility classes
-├── components/
-│   └── ui/
-│       ├── alert.tsx         # Alert/feedback component
-│       ├── button.tsx        # Button with variants
-│       ├── card.tsx          # Card container
-│       ├── chip.tsx          # Chip/badge component
-│       ├── empty-state.tsx   # Empty state display
-│       ├── input.tsx         # Form input
-│       ├── modal.tsx         # Modal dialog
-│       ├── page-container.tsx # Page layout wrapper
-│       ├── page-header.tsx   # Page title section
-│       ├── search-input.tsx  # Search input with icon
-│       ├── spinner.tsx       # Loading spinners
-│       ├── tab-navigation.tsx # Tab navigation
-│       ├── tabs.tsx          # Tab content container
-│       └── index.ts          # Component exports
-└── lib/
-    └── constants/
-        └── colors.ts         # Category color mappings
-```
-
----
-
 ## Additional Shared Components
 
 These components are used across multiple pages and should be imported rather than reimplemented.
@@ -675,14 +650,13 @@ These components are used across multiple pages and should be imported rather th
 ## Best Practices
 
 1. **Use semantic tokens** instead of hardcoded colors (see Color Migration Guide above)
-2. **Import from `@/components/ui`** for all shared components
+2. **Import primitives from `@/components/ui` and shared patterns from `@/components/patterns`**
 3. **Use CSS utility classes** from globals.css for consistent styling
 4. **Prefer Lucide icons** over inline SVGs
-5. **Use the design system colors** from the constants file for dynamic styling
-6. **Follow the component patterns** established in this guide
-7. **Wrap `React.memo`** around list item components (GridListRow, SkillRow already wrapped)
-8. **Use `ErrorBoundary`** around sections that may fail independently
-9. **Use `apiFetch`** from `@/lib/api-client` instead of raw `fetch` in services
+5. **Follow the component patterns** established in this guide
+6. **Wrap `React.memo`** around list item components (GridListRow, SkillRow already wrapped)
+7. **Use `ErrorBoundary`** around sections that may fail independently
+8. **Use `apiFetch`** from `@/lib/api-client` instead of raw `fetch` in services
 
 ---
 
@@ -696,8 +670,8 @@ These components are used across multiple pages and should be imported rather th
 | Borders/dividers | #707070 | `border` |
 | Titles | #5A5645 | `title` |
 | Utility buttons | #4584B6 | `utility-300` |
-| Side sections | #302E33 | `surface-dark` |
+| Side sections | #302E33 | `neutral-900` |
 | Gold accent | #C79956 | `accent-gold` |
-| Bronze accent | #D99735 | `accent-bronze` |
+| Bronze accent | #D99735 | `accent-400` |
 | Deep red | #570705 | `danger-dark` |
 | Deep green | #055745 | `success-dark` |
