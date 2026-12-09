@@ -130,7 +130,7 @@ describe('mapCodexSpecies', () => {
     expect(species.sources).toEqual(['Core']);
   });
 
-  it('reads ave_height from row.ave_height when ave_hgt_cm is null (payload-era user rows)', () => {
+  it('ignores row.ave_height / row.ave_weight when anthropometric columns are null', () => {
     const species = mapCodexSpecies({
       id: 'sp-payload',
       name: 'Payload Species',
@@ -138,8 +138,8 @@ describe('mapCodexSpecies', () => {
       ave_height: 170,
       ave_weight: 62,
     });
-    expect(species.ave_height).toBe(170);
-    expect(species.ave_weight).toBe(62);
+    expect(species.ave_height).toBeUndefined();
+    expect(species.ave_weight).toBeUndefined();
   });
 });
 

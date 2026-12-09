@@ -553,28 +553,20 @@ export function rowToItemSpecies(row: Record<string, unknown>): Record<string, u
   const imageUrl = v(row, 'imageUrl', 'image_url');
   if (typeof imageUrl === 'string' && imageUrl.trim()) base.image_url = imageUrl.trim();
 
+  const merged = Object.keys(payload).length > 0 ? { ...base, ...payload } : base;
   const colHgt = row.ave_hgt_cm != null ? Number(row.ave_hgt_cm) : undefined;
   const colWgt = row.ave_wgt_kg != null ? Number(row.ave_wgt_kg) : undefined;
-  const finitePayloadNum = (val: unknown): number | undefined => {
-    if (val == null || val === '') return undefined;
-    const n = typeof val === 'number' ? val : Number(val);
-    return Number.isFinite(n) ? n : undefined;
-  };
-  // TEMP: payload fallback, remove after backfill
-  const ave_height =
-    colHgt != null && !Number.isNaN(colHgt) ? colHgt : finitePayloadNum(payload.ave_height);
-  const ave_weight =
-    colWgt != null && !Number.isNaN(colWgt) ? colWgt : finitePayloadNum(payload.ave_weight);
-  base.ave_height = ave_height;
-  base.ave_weight = ave_weight;
-
-  const payloadSansAnthro = { ...payload };
-  delete payloadSansAnthro.ave_height;
-  delete payloadSansAnthro.ave_weight;
-  delete payloadSansAnthro.ave_hgt_cm;
-  delete payloadSansAnthro.ave_wgt_kg;
-
-  return Object.keys(payloadSansAnthro).length > 0 ? { ...base, ...payloadSansAnthro } : base;
+  if (colHgt != null && !Number.isNaN(colHgt)) {
+    merged.ave_height = colHgt;
+  } else {
+    delete merged.ave_height;
+  }
+  if (colWgt != null && !Number.isNaN(colWgt)) {
+    merged.ave_weight = colWgt;
+  } else {
+    delete merged.ave_weight;
+  }
+  return merged;
 }
 
 /** Split species body into scalars (for columns; arrays → comma-sep) and payload. */
