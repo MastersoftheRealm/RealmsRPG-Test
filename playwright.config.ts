@@ -26,10 +26,11 @@ export default defineConfig({
   testIgnore: [
     /auth-screenshots\.pw\.ts/,
     /auth-a11y\.pw\.ts/,
-    // Audit suites run via dedicated playwright.*.config.ts (npm run verify:*-audit).
+    // Separate configs, not this file: shell-creators, site-copy, feat-cards, loadout, chip-unification, responsive.
     /shell-creators-audit\.pw\.ts/,
     /site-copy-audit\.pw\.ts/,
-    /guided-.*-audit\.pw\.ts/,
+    /guided-feat-cards-audit\.pw\.ts/,
+    /guided-loadout-audit\.pw\.ts/,
     /chip-unification\.pw\.ts/,
     /responsive-layout\.pw\.ts/,
   ],

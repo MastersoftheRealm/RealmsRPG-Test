@@ -106,17 +106,21 @@ test('guided archetype feat card height audit', async ({ page, context }) => {
   const rapid = page.locator('[aria-label="Select Rapid Recovery"]');
   const boxA = await reckless.boundingBox();
   const boxB = await rapid.boundingBox();
-  if (boxA && boxB) {
-    expect(Math.abs(boxA.height - boxB.height)).toBeLessThanOrEqual(2);
-    const x = Math.min(boxA.x, boxB.x) - 16;
-    const y = Math.min(boxA.y, boxB.y) - 8;
-    const width = Math.max(boxA.x + boxA.width, boxB.x + boxB.width) - x + 16;
-    const height = Math.max(boxA.y + boxA.height, boxB.y + boxB.height) - y + 8;
-    await page.screenshot({
-      path: path.join(OUT_DIR, '05-row-reckless-vs-rapid-recovery.png'),
-      clip: { x, y, width, height },
-    });
-  }
+  expect(boxA?.height ?? 0).toBeGreaterThan(0);
+  expect(boxB?.height ?? 0).toBeGreaterThan(0);
+  expect(
+    (boxA?.height ?? 0) > 0 &&
+      (boxB?.height ?? 0) > 0 &&
+      Math.abs(boxA!.height - boxB!.height) <= 2,
+  ).toBe(true);
+  const x = Math.min(boxA!.x, boxB!.x) - 16;
+  const y = Math.min(boxA!.y, boxB!.y) - 8;
+  const width = Math.max(boxA!.x + boxA!.width, boxB!.x + boxB!.width) - x + 16;
+  const height = Math.max(boxA!.y + boxA!.height, boxB!.y + boxB!.height) - y + 8;
+  await page.screenshot({
+    path: path.join(OUT_DIR, '05-row-reckless-vs-rapid-recovery.png'),
+    clip: { x, y, width, height },
+  });
 
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/characters/new/guided', { waitUntil: 'networkidle' });
