@@ -31,21 +31,9 @@ Tables are listed in dependency-friendly order. **Columnar** = proper columns; *
 
 **Session writes (86e3jt562):** `authenticated` may INSERT `id`, `display_name`, `created_at`, `updated_at` and UPDATE `display_name`, `updated_at` on `user_profiles`. Username, email, `photo_url`, `last_username_change`, and `role` are written by the service role after the server checks the rules. `usernames` is SELECT-only for `authenticated`. Profile-picture storage INSERT/UPDATE also requires `role_policies.permissions.can_upload_profile_picture`. Applied on RealmsRPG-Test (was `sql/86e3jt562-profile-column-writes.sql`, deleted 2026-10-29).
 
-**Known pending database change (not applied) — profile picture Storage DELETE (86e3jtcdk; ClickUp [1dfe8wf2hr2](https://app.clickup.com/t/1dfe8wf2hr2)):** On live Test, policy `"Users can delete own profile picture"` on `storage.objects` allows authenticated DELETE on `{uid}.*` in bucket `profile-pictures` **without** `public.auth_can_upload_profile_picture()`, while INSERT/UPDATE on that bucket already require it. Proposed fix (was `sql/86e3jtcdk-profile-picture-delete-policy-proposed.sql`, deleted 2026-10-29; full text also in git history) — **requires Kadin explicit OK and a fresh backup before any production apply** (a PostgreSQL 17 `pg_dump` of schema and data in custom format that has been restore-tested, then uploaded to Drive Realms Restricted > Database Backups (folder `1trrTDJlbXBoKrJlDcTyQxlDvrHID_Mlp`, owner-only, with the sha256 recorded) before any database change — not a connector export or a data-only / CSV snapshot):
+**Applied (ClickUp [1dfe8wf2hr2](https://app.clickup.com/t/1dfe8wf2hr2)) — profile picture Storage DELETE:** Policy `"Users can delete own profile picture"` on `storage.objects` allows authenticated DELETE of `{uid}.*` in bucket `profile-pictures` only when `public.auth_can_upload_profile_picture()` is true. It is already in `sql/schema/0000_baseline_2026-12-01.sql`, with the INSERT and UPDATE policies on that bucket. Do not re-apply it.
 
-```sql
-drop policy if exists "Users can delete own profile picture" on storage.objects;
-create policy "Users can delete own profile picture"
-on storage.objects for delete
-to authenticated
-using (
-  bucket_id = 'profile-pictures'
-  and name like ((select auth.uid())::text || '.%')
-  and public.auth_can_upload_profile_picture()
-);
-```
-
-My Account remove uses `DELETE /api/upload/profile-picture` (service role for `photo_url`; session client may delete storage objects). Tightening DELETE RLS blocks direct Storage API abuse without breaking that route when the service role is used.
+My Account remove is `DELETE /api/upload/profile-picture`. That handler uses the service-role client for `photo_url` and for the storage remove (`src/app/api/upload/profile-picture/route.ts`).
 
 **Applied (ClickUp [1dfe8wf2hu7](https://app.clickup.com/t/1dfe8wf2hu7)) — `auth_can_upload_profile_picture()` EXECUTE:** Live Test grants `EXECUTE` on `public.auth_can_upload_profile_picture()` to `authenticated` and `service_role` only; `anon` no longer has `EXECUTE`. The intended `REVOKE EXECUTE ... FROM anon` is already live.
 
