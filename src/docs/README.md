@@ -34,6 +34,6 @@ Then, as needed:
 | Edge / CDN performance | [`PERFORMANCE_AND_EDGE.md`](./PERFORMANCE_AND_EDGE.md) |
 | Owner feedback | ClickUp (historical `ALL_FEEDBACK_CLEAN.md` removed from repo) |
 
-**Human deep-dives:** [`human/README.md`](./human/README.md) — onboarding, UI catalog, admin setup, codex fields, UX goals.
+**Human deep-dives:** [`human/README.md`](./human/README.md) — onboarding, admin setup, codex fields, UX goals.
 
 Root `.cursor/rules/` hold two always-applied pointers (`realms-core.mdc`, `realms-tasks.mdc`) to root `AGENTS.md`, plus path-scoped UI and data rules.
