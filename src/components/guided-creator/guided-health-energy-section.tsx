@@ -17,7 +17,7 @@ import { calculateMaxHealth, calculateMaxEnergyForArchetype } from '@/lib/game/c
 import { allocateHealthEnergyPool, calculateHealthEnergyPool } from '@/lib/game/formulas';
 import { findHighestEnergyCostPick } from '@/lib/guided-creator/power-technique-display';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
-import { getGuidedAutoAllocateHelp } from '../../../public/tooltip-text';
+import { getGuidedAutoAllocateHelp } from '@/lib/tooltips/tooltip-text';
 import { GuidedSectionTitle } from './guided-section-title';
 import type { LibraryPower, LibraryTechnique } from '@/types/library';
 

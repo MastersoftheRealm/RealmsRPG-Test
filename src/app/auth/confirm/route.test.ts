@@ -90,6 +90,23 @@ describe('GET /auth/confirm', () => {
     process.env = originalEnv;
   });
 
+  it('confirm redirect carries the session cookies set during verify', async () => {
+    exchangeCodeForSession.mockImplementation(async () => {
+      cookieAdapter.setAll([
+        { name: 'sb-auth-token', value: 'confirm-session', options: { path: '/' } },
+      ]);
+      return {
+        data: { user: confirmedUser({ username_display: 'ChosenName' }) },
+        error: null,
+      };
+    });
+
+    const response = await GET(confirmRequest('?code=pkce-code&next=%2F'));
+
+    expect(response.status).toBe(307);
+    expect(response.cookies.get('sb-auth-token')?.value).toBe('confirm-session');
+  });
+
   it('exchanges a PKCE code and keeps the username chosen at sign-up', async () => {
     exchangeCodeForSession.mockImplementation(async (code: string) => {
       expect(code).toBe('pkce-code');

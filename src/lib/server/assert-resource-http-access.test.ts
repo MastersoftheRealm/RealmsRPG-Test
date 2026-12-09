@@ -45,6 +45,64 @@ describe('assert-resource-http-access', () => {
     vi.unstubAllGlobals();
   });
 
+  it('character 401 redirects to login', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        expect(url).toBe('http://localhost:3000/api/characters/char-1');
+        return new Response('{"error":"Unauthorized"}', { status: 401 });
+      }),
+    );
+
+    try {
+      await assertCharacterSheetHttpAccess('char-1');
+      throw new Error('expected redirect');
+    } catch (error) {
+      expect(redirectUrl(error)).toBe('/login?returnTo=%2Fcharacters%2Fchar-1');
+    }
+  });
+
+  it('character 403 → 404', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('forbidden', { status: 403 })),
+    );
+
+    try {
+      await assertCharacterSheetHttpAccess('char-1');
+      throw new Error('expected notFound');
+    } catch (error) {
+      expect(httpStatus(error)).toBe(404);
+    }
+  });
+
+  it('campaign 403 → 404', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('forbidden', { status: 403 })),
+    );
+
+    try {
+      await assertCampaignDetailHttpAccess('camp');
+      throw new Error('expected notFound');
+    } catch (error) {
+      expect(httpStatus(error)).toBe(404);
+    }
+  });
+
+  it('campaign network error throws unavailable', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('fetch failed');
+      }),
+    );
+
+    await expect(assertCampaignDetailHttpAccess('camp')).rejects.toMatchObject({
+      digest: RESOURCE_ACCESS_UNAVAILABLE_DIGEST,
+    });
+  });
+
   it('throws HTTP 404 when the character API denies the sheet', async () => {
     vi.stubGlobal(
       'fetch',

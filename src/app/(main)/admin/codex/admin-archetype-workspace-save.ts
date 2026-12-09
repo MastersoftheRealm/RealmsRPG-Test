@@ -23,10 +23,10 @@ import {
   trainingPointLimitFromRecommendedAbilities,
 } from '@/lib/guided-creator/loadout-tp';
 import type { ItemPropertyTpRow } from '@/lib/calculators/item-calc';
+import { isCodexSubSkill } from '@/lib/game/codex-base-skill';
 import {
   buildLevelPayload,
   dedupeStrings,
-  isCodexSubSkill,
   serializeRecommendedAbilities,
   toCsv,
   type AdminArchetypeFormState,

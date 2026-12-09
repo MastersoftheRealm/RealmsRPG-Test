@@ -77,11 +77,11 @@ Each principle below carries a **decision rule** for resolving tradeoffs in the 
 
 ### 2.6 Contextual help — InfoTippy + tooltip-text.tsx (TASK-376 ✅ / TASK-392 ✅)
 
-In-context explanation is central to this UX vision. **Use `InfoTippy` + static copy in `public/tooltip-text.tsx`** as the only contextual-help standard:
+In-context explanation is central to this UX vision. **Use `InfoTippy` + static copy in `src/lib/tooltips/tooltip-text.tsx`** as the only contextual-help standard:
 
 - `@floating-ui/react` via `InfoTippy` from `@/components/patterns`
 - `Info` icon triggers (or custom `children` for non-icon triggers)
-- Copy is static, reviewable, and version-controlled in `public/tooltip-text.tsx`
+- Copy is static, reviewable, and version-controlled in `src/lib/tooltips/tooltip-text.tsx`
 - Legacy DB tooltip stack removed (Jun 2026); do not reintroduce `useTooltipByKey`, admin `/api/tooltips`, or user show-tooltips toggle
 
 Agents add new help copy to `tooltip-text.tsx` and wire `InfoTippy` on the surface.
@@ -616,7 +616,7 @@ Guided standalone creators reuse guided character creator chrome where possible:
 
 - [`GuidedStepLayout`](../components/guided-creator/guided-step-layout.tsx), [`GuidedChoiceCard`](../components/guided-creator/guided-choice-card.tsx), sticky step footer
 - `font-display` / `font-nunito` typography (landing cohesion)
-- `InfoTippy` on every decision point (copy draft: [`human/POWER_CREATOR_TOOLTIPS_DRAFT.md`](./human/POWER_CREATOR_TOOLTIPS_DRAFT.md) → `public/tooltip-text.tsx`)
+- `InfoTippy` on every decision point (copy draft: [`human/POWER_CREATOR_TOOLTIPS_DRAFT.md`](./human/POWER_CREATOR_TOOLTIPS_DRAFT.md) → `src/lib/tooltips/tooltip-text.tsx`)
 - Live preview sidebar (evolve `CreatorSummaryPanel` toward narrative “your power so far”)
 
 Advanced routes keep collapsible sections but should **default collapsed** except identity (name) as L2 polish.
@@ -668,7 +668,7 @@ Same audience pattern:
 
 #### Teaching / tooltips
 
-- **Primary:** `InfoTippy` + `public/tooltip-text.tsx` (owner-editable).
+- **Primary:** `InfoTippy` + `src/lib/tooltips/tooltip-text.tsx` (owner-editable).
 - **Draft copy:** [`human/POWER_CREATOR_TOOLTIPS_DRAFT.md`](./human/POWER_CREATOR_TOOLTIPS_DRAFT.md).
 - **Open:** short videos vs guided tutorial overlay — not decided; do not block L1 on video production.
 
@@ -953,7 +953,7 @@ Only changes that the UX requires. Do not expand the data model beyond reducing 
 
 - **Step chrome:** sticky footer, visible progress, a completion badge per step.
 - **Modals:** used for Layer 2 and Layer 3 only; set `fullScreenOnMobile` (see [`MOBILE_UX.md`](./MOBILE_UX.md)). Never open the full library as the default view.
-- **Tooltips:** contextual first-exposure via **`InfoTippy`** (Section 2.6). New copy belongs in `public/tooltip-text.tsx`.
+- **Tooltips:** contextual first-exposure via **`InfoTippy`** (Section 2.6). New copy belongs in `src/lib/tooltips/tooltip-text.tsx`.
 - **Touch targets:** minimum 44 by 44 pixels.
 - **Tokens:** semantic tokens only (see [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md)).
 - **Grouped recommendations:** expandable sections with a one-line "why pick this" and an expand for full detail.

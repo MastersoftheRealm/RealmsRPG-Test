@@ -9,7 +9,7 @@ Onboarding map for contributors who worked on **PR #14 (`Collin-tooltipExperimen
 | Collin PR #14 | Current location | Notes |
 |---------------|------------------|-------|
 | Inline Floating UI in `src/components/ui/tooltip.tsx` | `floating-help.tsx` + thin `tooltip.tsx` wrapper | Placement fallbacks, arrow, transitions, hover delays |
-| `ContextHelpTooltip` + `useTooltipByKey` | `InfoTippy` + `public/tooltip-text.tsx` | Same UX; copy is TypeScript, not DB keys |
+| `ContextHelpTooltip` + `useTooltipByKey` | `InfoTippy` + `src/lib/tooltips/tooltip-text.tsx` | Same UX; copy is TypeScript, not DB keys |
 | `HelpTooltip` | `InfoTippy` (`size="icon"` default) | 44px touch target kept |
 | `default-tooltips.ts` / `/api/tooltips` | **Removed** | Legacy DB keys → `tooltip-text` exports (table below) |
 | Tippy.js / `@tippyjs/react` | **Removed** (TASK-392) | |
@@ -18,7 +18,7 @@ Onboarding map for contributors who worked on **PR #14 (`Collin-tooltipExperimen
 
 1. `src/lib/tooltips/floating-help.tsx` — shared panel + `getTooltipFallbackPlacements` (your placement order)
 2. `src/components/patterns/help/info-tippy.tsx` — product help trigger (hover, focus, touch-hold, `safePolygon` for interactive lists)
-3. `public/tooltip-text.tsx` — all help copy and level-aware helpers
+3. `src/lib/tooltips/tooltip-text.tsx` — all help copy and level-aware helpers
 4. `src/components/ui/tooltip.tsx` — generic demo/styleguide tooltip only (not for product help)
 
 Full agent rules: `src/docs/ai/AGENT_GUIDE.md` § Floating UI & contextual help.
@@ -40,7 +40,7 @@ Full agent rules: `src/docs/ai/AGENT_GUIDE.md` § Floating UI & contextual help.
 
 ```tsx
 import { InfoTippy } from '@/components/patterns';
-import { getAbilityPointsHelp } from '../../../../public/tooltip-text';
+import { getAbilityPointsHelp } from '@/lib/tooltips/tooltip-text';
 
 <InfoTippy
   content={getAbilityPointsHelp(level, rules)}
@@ -58,7 +58,6 @@ Removed DB keys (PR #14) map to `tooltip-text.tsx` exports:
 | `global.nav.library` | `navbarLibrary` |
 | `global.nav.codex` | `navbarCodex` |
 | `characters.new.step.abilities.pointsHelp` | `getAbilityPointsHelp` |
-| `characters.new.step.archetype.pathHelp` | `createNewCharacter` |
 | `characters.new.step.archetype.powerAbilityHelp` | `powerAbility` |
 | `characters.new.step.archetype.martialAbilityHelp` | `martialAbility` |
 | `characters.new.step.skills.pointsHelp` | `getSkillPointsHelp` |

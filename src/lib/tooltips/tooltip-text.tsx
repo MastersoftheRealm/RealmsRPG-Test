@@ -13,14 +13,6 @@ Use Library to add or customize Powers, Techniques, Armaments, and Creatures.`;
 export const navbarCodex = `The Codex is your rules and reference index for Skills, Feats, Species, Parts, and Equipment.
 Use it while creating Characters or custom content.`;
 
-// Character Creator
-
-export const createNewCharacter = `Create your character step-by-step: Archetype, Species, Ancestry, Abilities, Skills,
- Feats, Equipment, Powers, then Finalize. Use Choose a Path for guided picks, or Custom Archetype for full manual control.`;
-
-export const chooseCharacterCreationStyle = `Choose a Path gives curated level 1 recommendations.
-Custom Archetype gives full manual customization from the start. Both follow the same core progression rules.`;
-
 export function getTooltipTextByPowerAbility(ability: AbilityName) {
   switch (ability) {
     case ABILITIES.strength:
@@ -42,7 +34,7 @@ export function getTooltipTextByPowerAbility(ability: AbilityName) {
 
 /** Definition help for ability name labels (sheet, guided creator, skills). No icon — tip on the word.
  * Lead with the name once in the sentence (not "Acuity. Acuity is…"). */
-export const ABILITY_HELP: Record<AbilityName, string> = {
+const ABILITY_HELP: Record<AbilityName, string> = {
   strength:
     'Strength governs physical actions like lifting, breaking, throwing, climbing, and stability. It determines your chance to hit and the damage dealt with some melee weapons.',
   vitality:
@@ -63,7 +55,7 @@ export function getAbilityHelp(ability: AbilityName): string {
 
 /** Definition help for defense name labels (sheet, skills allocation). No icon — tip on the word.
  * Name once, then definition (not "Might. Might resists…"). Linked Ability stays in parentheses. */
-export const DEFENSE_HELP: Record<keyof DefenseSkills, string> = {
+const DEFENSE_HELP: Record<keyof DefenseSkills, string> = {
   might:
     'Might (Strength) resists being moved by force, grappled, or restrained, and helps to maintain a firm grip.',
   fortitude:
@@ -145,14 +137,14 @@ export const armamentProficiencyHelp = (
 );
 
 /**
- * Parts / Properties & Proficiencies section tips (TASK-583).
+ * Parts / Properties & Proficiencies section tips.
  * Resolved from MetadataDetailSection.labelHelpKey in GridListRow — do not fork per surface.
  */
 export const partsProficienciesPowerHelp = (
   <div>
     <div>
-      <strong>Parts</strong> are the pieces that compose a Power. You need proficiency with each part
-      to perform the Power with proficiency. Each part has a Training Points cost.
+      <strong>Parts</strong> are the pieces that compose a Power. You need proficiency with each
+      part to perform the Power with proficiency. Each part has a Training Points cost.
     </div>
   </div>
 );
@@ -178,8 +170,8 @@ export const partsProficienciesGenericHelp = (
 export const propertiesProficienciesWeaponHelp = (
   <div>
     <div>
-      <strong>Properties</strong> are the pieces that compose a weapon. You need proficiency with each
-      property to wield the weapon with proficiency. Each property has a Training Points cost.
+      <strong>Properties</strong> are the pieces that compose a weapon. You need proficiency with
+      each property to wield the weapon with proficiency. Each property has a Training Points cost.
     </div>
   </div>
 );
@@ -196,8 +188,8 @@ export const propertiesProficienciesArmorHelp = (
 export const propertiesProficienciesShieldHelp = (
   <div>
     <div>
-      <strong>Properties</strong> are the pieces that compose a shield. You need proficiency with each
-      property to wield the shield with proficiency. Each property has a Training Points cost.
+      <strong>Properties</strong> are the pieces that compose a shield. You need proficiency with
+      each property to wield the shield with proficiency. Each property has a Training Points cost.
     </div>
   </div>
 );
@@ -208,34 +200,6 @@ export const propertiesProficienciesItemHelp = (
       <strong>Properties</strong> are the pieces that compose a weapon, armor, or shield. You need
       proficiency with each property to wield or wear it with proficiency. Each property has a
       Training Points cost.
-    </div>
-  </div>
-);
-
-export const chooseYourSpecies = (
-  <div>
-    <div>Species Sources</div>
-    <strong>Choose Your Species</strong>
-    <br />
-    Your species defines your character&apos;s physical traits and inherent abilities.
-    <ul>
-      <li><strong>Public species</strong> are official Realms options.</li>
-      <li><strong>My species</strong> are custom species you created.</li>
-    </ul>
-  </div>
-);
-
-export const chooseYourAncestryTraits = (
-  <div>
-    <div>Ancestry Trait Rules</div>
-    <div>
-      Default selection is <strong>1 ancestry trait.</strong>
-    </div>
-    <div>
-      Taking a flaw grants <strong>+1 extra ancestry trait</strong> (for 2 total).
-    </div>
-    <div>
-      In mixed species, choose one species trait from each side before finalizing ancestry.
     </div>
   </div>
 );
@@ -311,17 +275,15 @@ export function getGuidedSkillBonusHelp(options: {
   return (
     <div>
       <div>
-        Your <strong>Skill Bonus</strong> is added to d20 Skill Rolls. It reflects proficiency with this
-        Skill and includes your full linked Ability. Each Skill Point you allocate here increases the
-        bonus by +1.
+        Your <strong>Skill Bonus</strong> is added to d20 Skill Rolls. It reflects proficiency with
+        this Skill and includes your full linked Ability. Each Skill Point you allocate here
+        increases the bonus by +1.
       </div>
       <div>
-        <strong>{abilityLabel}</strong> ({signed(abilityValue)}) + Skill Value ({signed(skillValue)}) ={' '}
-        <strong>{signed(skillBonus)}</strong>
+        <strong>{abilityLabel}</strong> ({signed(abilityValue)}) + Skill Value ({signed(skillValue)}
+        ) = <strong>{signed(skillBonus)}</strong>
       </div>
-      {multiAbility ? (
-        <div>Uses your highest linked Ability for this Skill.</div>
-      ) : null}
+      {multiAbility ? <div>Uses your highest linked Ability for this Skill.</div> : null}
     </div>
   );
 }
@@ -330,46 +292,18 @@ export const subSkillsHelp = (
   <div>
     <div>Sub-Skills</div>
     <div>
-      Sub-skills are <strong>specialized skills</strong> that build on a broader base skill (example: <em>Lockpicking</em> under{' '}
-      <em>Sleight of Hand</em>).
+      Sub-skills are <strong>specialized skills</strong> that build on a broader base skill
+      (example: <em>Lockpicking</em> under <em>Sleight of Hand</em>).
     </div>
     <div>
-      You <strong>can&apos;t gain proficiency</strong> in a sub-skill until you have proficiency in its <strong>base skill</strong>.
+      You <strong>can&apos;t gain proficiency</strong> in a sub-skill until you have proficiency in
+      its <strong>base skill</strong>.
     </div>
     <div>When you add a sub-skill here, the base skill will be added automatically if needed.</div>
   </div>
 );
 
-export const featSelectionHelp = (
-  <div>
-    <div>Feat Selection</div>
-    <div>
-      Pick both <strong>Archetype Feats</strong> and <strong>Character Feats</strong>.
-    </div>
-    <div>Path mode starts with recommended feats, but you can switch to your own picks.</div>
-    <div>Requirement warnings show when a feat needs specific stats, skills, or other prerequisites.</div>
-  </div>
-);
-
-export const powersSelectionHelp = (
-  <div>
-    <div>Powers and Techniques</div>
-    <div>Add powers and techniques from your library sources.</div>
-    <div>Path mode can auto-add recommendations from your archetype path.</div>
-    <div>If a list is empty, create content first in the related creator pages.</div>
-  </div>
-);
-
-export const equipmentCurrencyHelp = (
-  <div>
-    <div>Starting Equipment Budget</div>
-    <div>Starting currency is typically <strong>200</strong>.</div>
-    <div>Track remaining currency while adding weapons, armor, and Equipment.</div>
-    <div>Path mode can add a recommended loadout in one click.</div>
-  </div>
-);
-
-/** Guided Loadout + powers/techniques — shared Training Points budget (TASK-456 / TASK-580). */
+/** Guided Loadout + powers/techniques — shared Training Points budget. */
 export const trainingPointsHelp = (
   <div>
     <div>
@@ -382,7 +316,7 @@ export const trainingPointsHelp = (
 
 /**
  * Global term tip — Innate Energy (Pools × Threshold; combined energy of innate powers).
- * Reuse anywhere the label appears (TASK-726).
+ * Reuse anywhere the label appears.
  */
 export const innateEnergyHelp = (
   <div>
@@ -410,31 +344,10 @@ export const innatePowersHelp = (
   </div>
 );
 
-export const finalizeSummaryHelp = (
-  <div>
-    <div>Finalize Checklist</div>
-    <div>Review your summary, set name/portrait, then resolve any validation warnings.</div>
-    <div>Health and Energy come from the allocation pool and your current ability setup.</div>
-    <div>You can still tune details later on the character sheet.</div>
-  </div>
-);
-
 // Campaigns
 
 export const campaignsHelp = `Create a campaign as Realm Master, share the invite code, then manage party characters.
 Players join with a valid invite code and one of their characters.`;
-
-export const campaignsInviteHelp = `Invite codes are campaign-specific.
-When a player joins, their character visibility can be set to Campaign for party access.`;
-
-// Library / Codex (page headers)
-
-export const libraryModeHelp = `Realms Library is official shared content.
-My Library is your personal saved content.
-Use source filters in creators and selectors to combine My, Realms, or All.`;
-
-export const codexModeHelp = `The Codex is the master reference for Skills, Feats, Species, Equipment, Parts, and Properties.
-Use Advanced to reveal deeper rule sections for parts/properties and creature feats.`;
 
 // Guided choice-card deep-dive (InfoTippy bodies — no redundant section titles)
 
@@ -507,7 +420,8 @@ export const guidedPathDetailArmor = (
 export const guidedPathDetailLoadouts = (
   <div>
     <div>
-      Coherent kits this Archetype Path offers. Equipment listed elsewhere may also be shared across kits.
+      Coherent kits this Archetype Path offers. Equipment listed elsewhere may also be shared across
+      kits.
     </div>
   </div>
 );
@@ -530,7 +444,7 @@ export const guidedPathDetailPowers = (
 );
 
 /**
- * Your Hero / Advanced finalize — Auto-allocate Health/Energy (TASK-729).
+ * Your Hero / Advanced finalize — Auto-allocate Health/Energy.
  * Names the live highest-cost Power/Technique when known.
  */
 export function getGuidedAutoAllocateHelp(options?: {
@@ -567,17 +481,14 @@ export function getGuidedAutoAllocateHelp(options?: {
 
 // ---------------------------------------------------------------------------
 // Power Creator (advanced / L3) — owner draft in POWER_CREATOR_TOOLTIPS_DRAFT.md
-// (TASK-408). Guided L1 placeholders are strings only; wiring is TASK-411.
 // ---------------------------------------------------------------------------
 
 export const powerCreatorDescriptionHelp = (
   <div>
+    <div>Describe the mechanics of how your Power works, along with its flavor.</div>
     <div>
-      Describe the mechanics of how your Power works, along with its flavor.
-    </div>
-    <div>
-      Example: &quot;Hurl a massive fireball. As a Basic Action, make a Power Attack against Reflex of
-      all creatures within a 2-space radius of a point within 6 spaces of range, dealing 2d6 Fire
+      Example: &quot;Hurl a massive fireball. As a Basic Action, make a Power Attack against Reflex
+      of all creatures within a 2-space radius of a point within 6 spaces of range, dealing 2d6 Fire
       damage on a success.&quot;
     </div>
   </div>
@@ -654,10 +565,10 @@ export const powerCreatorStructureHelp = (
       <strong>Variants</strong> are the versions of this power you switch between or combine.
     </div>
     <div>
-      <strong>Choice</strong>: {powerCompositionHelpText('choice')}{' '}
-      <strong>Alternate</strong>: {powerCompositionHelpText('alternate')}{' '}
-      <strong>Modify</strong>: {powerCompositionHelpText('modify')}{' '}
-      <strong>Randomize</strong>: {powerCompositionHelpText('randomize')}
+      <strong>Choice</strong>: {powerCompositionHelpText('choice')} <strong>Alternate</strong>:{' '}
+      {powerCompositionHelpText('alternate')} <strong>Modify</strong>:{' '}
+      {powerCompositionHelpText('modify')} <strong>Randomize</strong>:{' '}
+      {powerCompositionHelpText('randomize')}
     </div>
   </div>
 );
@@ -670,9 +581,9 @@ export const powerCreatorMechanicsHelp = (
       Power Mechanics are the <em>how</em> behind what a Power does.
     </div>
     <div>
-      If your Power&apos;s Energy cost is too high, use mechanics in the <strong>Restriction</strong>{' '}
-      category, which offer reduced cost with stipulations. Try other mechanics to customize
-      further.
+      If your Power&apos;s Energy cost is too high, use mechanics in the{' '}
+      <strong>Restriction</strong> category, which offer reduced cost with stipulations. Try other
+      mechanics to customize further.
     </div>
   </div>
 );
@@ -716,18 +627,16 @@ export const powerCreatorInnateHelp = (
     </div>
     <div>
       To qualify as an Innate Power it must be a <strong>Basic Action</strong> or{' '}
-      <strong>Basic Reaction</strong>, last <strong>Instant</strong> or at most <strong>1 minute</strong>,
-      exclude <strong>Healing</strong> or <strong>energy-gain</strong> parts, and exclude parts whose
-      codex category is <strong>Adaptation</strong>.
+      <strong>Basic Reaction</strong>, last <strong>Instant</strong> or at most{' '}
+      <strong>1 minute</strong>, exclude <strong>Healing</strong> or <strong>energy-gain</strong>{' '}
+      parts, and exclude parts whose codex category is <strong>Adaptation</strong>.
     </div>
   </div>
 );
 
 export const powerCreatorTrainingPointsHelp = (
   <div>
-    <div>
-      The sum of Training Point costs for each Part added to this Power.
-    </div>
+    <div>The sum of Training Point costs for each Part added to this Power.</div>
     <div>
       You may already have proficiency with some or all parts, so this total may not equal what you
       must spend to add the Power to your character.
@@ -735,25 +644,7 @@ export const powerCreatorTrainingPointsHelp = (
   </div>
 );
 
-export const powerCreatorLoadHelp =
-  'Load any Power from your library or the Realms Library.';
+export const powerCreatorLoadHelp = 'Load any Power from your library or the Realms Library.';
 
 export const powerCreatorResetHelp =
   'Remove all current parts, mechanics, and settings — start with a clean slate.';
-
-/** Guided L1 placeholders — strings only; do not wire until TASK-411. */
-export const guidedPowerCreatorPowerCharacterHelp =
-  'A full Power archetype. Higher Innate Threshold at level 1 (8) and Power proficiency — not martial training.';
-
-export const guidedPowerCreatorPoweredMartialHelp =
-  'A split martial and power track. Lower Innate Threshold at level 1 (6) than a full Power character.';
-
-export const guidedPowerCreatorAudienceHelp =
-  'Selecting a character enables Innate Threshold filtering and Training Point context for this Power.';
-
-export const guidedPowerCreatorInnateIntentHelp =
-  'Innate Powers are usable without spending Energy when they qualify: Basic Action or Reaction, Energy at or below your Innate Threshold, duration Instant or at most 1 minute, no Healing or Energy-gaining parts, and no Adaptation-category parts.';
-
-export const guidedPowerCreatorCategoryHelp =
-  'Maps to part categories such as Offense, Defense, Utility, and Control. Pick one primary category for this Power.';
-

@@ -29,7 +29,7 @@ import {
 import { ABILITY_ORDER, type AbilityName, type Abilities } from '@/types';
 import { ABILITY_ABBR, ABILITY_DISPLAY_NAMES } from '@/lib/game/constants';
 import { calculateAbilityScoreCost, getAbilityIncreaseCost } from '@/lib/game/formulas';
-import { getAbilityHelp } from '../../../public/tooltip-text';
+import { getAbilityHelp } from '@/lib/tooltips/tooltip-text';
 
 export interface AbilityScoreEditorProps {
   /** Current ability values */

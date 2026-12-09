@@ -24,6 +24,11 @@ import { useCodexSkills, type Skill } from '@/hooks';
 import { isDefined } from '@/lib/utils';
 import { ABILITY_FILTER_OPTIONS } from '@/lib/constants/skills';
 import { formatSkillAbilityList, ADD_SUB_SKILL_HEADER_COLUMNS } from '@/lib/codex/skill-list';
+import {
+  codexSpecificBaseSkillId,
+  isCodexBaseSkill,
+  isCodexSubSkill,
+} from '@/lib/game/codex-base-skill';
 import { getSkillExtraDescriptionDetailSections } from '@/lib/skill-extra-descriptions';
 import type { ChipData } from '@/components/patterns/list/grid-list-row';
 
@@ -74,7 +79,7 @@ export function AddSubSkillModal({
 
   const allBaseSkills = useMemo(() => {
     return allSkills
-      .filter((s: Skill) => s.base_skill_id === undefined)
+      .filter((s: Skill) => isCodexBaseSkill(s))
       .map((s: Skill) => ({ id: s.id, name: s.name }))
       .sort((a: { id: string; name: string }, b: { id: string; name: string }) =>
         String(a.name ?? '').localeCompare(String(b.name ?? '')),
@@ -100,15 +105,14 @@ export function AddSubSkillModal({
   );
 
   const allSubSkills = useMemo(() => {
-    return allSkills.filter((skill: Skill) => skill.base_skill_id !== undefined);
+    return allSkills.filter((skill: Skill) => isCodexSubSkill(skill));
   }, [allSkills]);
 
   const baseSkillOptions = useMemo(() => {
     const baseSkillIds = new Set<string>();
     allSubSkills.forEach((skill: Skill) => {
-      if (skill.base_skill_id !== undefined && skill.base_skill_id !== 0) {
-        baseSkillIds.add(String(skill.base_skill_id));
-      }
+      const parentId = codexSpecificBaseSkillId(skill.base_skill_id);
+      if (parentId) baseSkillIds.add(parentId);
     });
     return Array.from(baseSkillIds)
       .map((id) => skillById[id])
@@ -130,8 +134,9 @@ export function AddSubSkillModal({
       }
 
       if (baseSkillFilter) {
-        if (skill.base_skill_id === 0) return false;
-        if (String(skill.base_skill_id) !== baseSkillFilter) return false;
+        const parentId = codexSpecificBaseSkillId(skill.base_skill_id);
+        if (!parentId) return false;
+        if (parentId !== baseSkillFilter) return false;
       }
 
       return true;
@@ -140,8 +145,10 @@ export function AddSubSkillModal({
 
   const items: SelectableItem[] = useMemo(() => {
     return filteredSkills.map((skill: Skill) => {
-      const isAnyBaseSkill = skill.base_skill_id === 0;
-      const baseSkill = skill.base_skill_id ? skillById[String(skill.base_skill_id)] : null;
+      const isAnyBaseSkill =
+        isCodexSubSkill(skill) && codexSpecificBaseSkillId(skill.base_skill_id) === undefined;
+      const specificParent = codexSpecificBaseSkillId(skill.base_skill_id);
+      const baseSkill = specificParent ? skillById[specificParent] : null;
       const baseSkillName = isAnyBaseSkill ? 'Any' : (baseSkill?.name ?? 'Unknown');
       const abilityDisplay = formatSkillAbilityList(skill.ability);
       const detailSections = getSkillExtraDescriptionDetailSections(skill);
@@ -166,7 +173,7 @@ export function AddSubSkillModal({
             : undefined,
         chips: chips.length > 0 ? chips : undefined,
         warningMessage:
-          !isAnyBaseSkill && skill.base_skill_id && !hasBaseSkill(skill.base_skill_id)
+          !isAnyBaseSkill && specificParent && !hasBaseSkill(specificParent)
             ? `Will add ${baseSkillName}`
             : undefined,
         data: skill,
@@ -184,10 +191,11 @@ export function AddSubSkillModal({
 
       const skillsWithBase = selectedItems.map((item) => {
         const skill = item.data as Skill;
-        const isAnyBase = skill.base_skill_id === 0;
+        const isAnyBase =
+          isCodexSubSkill(skill) && codexSpecificBaseSkillId(skill.base_skill_id) === undefined;
         const baseSkillId = isAnyBase
           ? anyBaseSkillSelections[skill.id]
-          : String(skill.base_skill_id);
+          : codexSpecificBaseSkillId(skill.base_skill_id);
         const needsBaseSkill = baseSkillId && !hasBaseSkill(baseSkillId);
         const autoAddBaseSkill = needsBaseSkill ? skillById[baseSkillId] : undefined;
 
@@ -207,7 +215,9 @@ export function AddSubSkillModal({
   const footerExtra = useCallback(
     (selectedItems: SelectableItem[]) => {
       const selectedAnyBase = selectedItems.filter(
-        (item) => (item.data as Skill).base_skill_id === 0,
+        (item) =>
+          isCodexSubSkill(item.data as Skill) &&
+          codexSpecificBaseSkillId((item.data as Skill).base_skill_id) === undefined,
       );
       const anyBaseUi =
         selectedAnyBase.length === 0 ? null : (
@@ -268,7 +278,11 @@ export function AddSubSkillModal({
 
   const confirmDisabled = useCallback(
     (selectedItems: SelectableItem[]) => {
-      const anyBase = selectedItems.filter((item) => (item.data as Skill).base_skill_id === 0);
+      const anyBase = selectedItems.filter(
+        (item) =>
+          isCodexSubSkill(item.data as Skill) &&
+          codexSpecificBaseSkillId((item.data as Skill).base_skill_id) === undefined,
+      );
       return anyBase.some((item) => !anyBaseSkillSelections[(item.data as Skill).id]);
     },
     [anyBaseSkillSelections],

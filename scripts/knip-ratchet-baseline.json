@@ -860,11 +860,6 @@
       "kind": "export"
     },
     {
-      "file": "src/lib/character/sheet-skills-display.ts",
-      "name": "isCodexBaseSkill",
-      "kind": "export"
-    },
-    {
       "file": "src/lib/chip/chip-size-tokens.ts",
       "name": "CHIP_ENTITY_INLINE_SIZE",
       "kind": "export"
@@ -1665,11 +1660,6 @@
       "file": "src/lib/supabase/server.ts",
       "name": "ServiceRoleSupabaseClient",
       "kind": "type"
-    },
-    {
-      "file": "src/lib/supabase/session.ts",
-      "name": "sessionUserFromClaims",
-      "kind": "export"
     },
     {
       "file": "src/lib/supabase/verified-claims.ts",

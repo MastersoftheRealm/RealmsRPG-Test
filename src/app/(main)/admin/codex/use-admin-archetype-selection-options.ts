@@ -7,11 +7,10 @@
 
 import { useCallback, useMemo } from 'react';
 import { getFeatLevel, formatFeatName } from '@/lib/leveled-feats';
+import { isCodexBaseSkill, isCodexSubSkill } from '@/lib/game/codex-base-skill';
 import {
   armamentTypeOf,
   dedupeStrings,
-  isCodexBaseSkill,
-  isCodexSubSkill,
   isFeatOrientedGuidanceGroup,
   toLeveledFeatLike,
   type CodexFeatLike,

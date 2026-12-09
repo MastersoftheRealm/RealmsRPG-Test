@@ -56,7 +56,7 @@ describe('requireLiveAdminSession', () => {
   });
 
   it('returns 403 when the live user is not an admin', async () => {
-    mockRequireLiveUser.mockResolvedValue({ uid: 'user-1' });
+    mockRequireLiveUser.mockResolvedValue({ uid: 'user-1', authUser: { id: 'user-1' } as never });
     mockCreateClient.mockResolvedValue(profileClient('player') as never);
 
     await expect(requireLiveAdminSession()).resolves.toEqual({
@@ -67,7 +67,7 @@ describe('requireLiveAdminSession', () => {
   });
 
   it('returns the admin id after a live user check', async () => {
-    mockRequireLiveUser.mockResolvedValue({ uid: 'admin-1' });
+    mockRequireLiveUser.mockResolvedValue({ uid: 'admin-1', authUser: { id: 'admin-1' } as never });
     mockCreateClient.mockResolvedValue(profileClient('admin') as never);
 
     await expect(requireLiveAdminSession()).resolves.toEqual({

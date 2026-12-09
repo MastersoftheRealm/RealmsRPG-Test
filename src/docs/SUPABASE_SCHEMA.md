@@ -11,7 +11,7 @@
 | Item | Value |
 |------|--------|
 | **Schema** | Single schema: **`public`** only. There is **no `codex` schema** — all tables (including `codex_feats`, `codex_skills`, etc.) live in `public`. |
-| **Data access** | Cookie/session `createClient()` factories in `lib/supabase/server.ts` and `lib/supabase/client.ts` are **not** generic-typed. Generated `Database` (`src/types/database.types.ts`; ADR-0020) is used via `lib/supabase/database.ts` (`TypedSupabaseClient`, `asDbInsert` / `asDbUpdate`) and the cookie-less `createPublicClient()` in `lib/supabase/public-client.ts`. All reads/writes use `.from('table_name')` on `public`. Regenerate types: `npm run db:types`. Schema-type drift shows up as a git diff of `database.types.ts` after regen (SQL baseline drift is still `npm run db:diff`). JSONB writes go through `asDbJson` / `asDbInsert` / `asDbUpdate`; variable table names through `fromPublicTable`. |
+| **Data access** | Generated `Database` (`src/types/database.types.ts`; ADR-0020) flows through `lib/supabase/database.ts` (`TypedSupabaseClient`, `asDbJson`, `fromPublicTable`). Typed today: `createServiceRoleClient` and `createPublicClient()` in `lib/supabase/server.ts` / `lib/supabase/public-client.ts`. Still untyped: browser `lib/supabase/client.ts`, cookie-server `createClient` in `lib/supabase/server.ts` (also used by auth callback and confirm routes), and `lib/supabase/middleware.ts`. All reads/writes use `.from('table_name')` on `public`. Regenerate types: `npm run db:types`. Schema-type drift shows up as a git diff of `database.types.ts` after regen (SQL baseline drift is `npm run db:diff`). JSONB writes use `asDbJson`; dynamic table names use `fromPublicTable`. |
 | **Migrations** | SQL only (run in Supabase Dashboard or CI). No Prisma. |
 
 **Shape convention:** Prefer **columnar** (scalar columns ± one JSONB for variable payload) where possible. Some tables remain **id + data (JSONB)** or hybrid (list columns + data); see table list below.
@@ -146,7 +146,7 @@ Helpers: `src/lib/realms-images.ts` (client + types), `src/lib/realms-images-ser
 
 If Supabase logs show **`permission denied for table user_species`**, the `authenticated` role is missing table `GRANT`s (common after creating/moving the table without grants). Confirm table `GRANT`s and RLS on `public.user_species` in the live database (Dashboard → Table Editor). Historical script (was `sql/supabase-user-species-grants-rls.sql`, deleted 2026-10-29) in git history. For a new environment use owner-approved DDL (see guide/07-database-operations.md), not a straight paste of deleted files. This does not fix campaign invite lookup by itself (that is separate RLS on `campaigns`); it fixes species library / hooks that query `user_species`.
 
-**API:** `GET/POST/PATCH/DELETE /api/user/library/[type]`; types: powers, techniques, empowered-techniques, items, creatures, species. Tab badges: `GET /api/user/library/counts` (auth) and `GET /api/official/counts` (public). Tab badges: `GET /api/user/library/counts` (auth) and `GET /api/official/counts` (public).
+**API:** `GET/POST/PATCH/DELETE /api/user/library/[type]`; types: powers, techniques, empowered-techniques, items, creatures, species. Tab badges: `GET /api/user/library/counts` (auth) and `GET /api/official/counts` (public).
 
 ---
 
@@ -197,7 +197,7 @@ including null; the contract parity guard then prevents a drifted drop.
 
 | Table | Shape | Key columns |
 |-------|--------|-------------|
-| `campaigns` | Scalar + JSONB | id (PK), owner_id, name, description, invite_code, characters (JSONB), memberIds (JSONB), owner_username, created_at, updated_at |
+| `campaigns` | Scalar + JSONB | id (PK), owner_id, name, description, invite_code, characters (JSONB roster), owner_username, created_at, updated_at |
 | `campaign_members` | Columnar | campaign_id (PK), user_id (PK); FK campaign_id → campaigns(id) |
 | `campaign_rolls` | Hybrid | id (PK, required on insert unless DB default), campaign_id (FK), data (JSONB), **created_at** (app POST sets ISO `now`; optional DB `DEFAULT now()`); list columns: character_id, user_id, type, title |
 
@@ -354,7 +354,7 @@ CREATE POLICY "Admin can delete official enhanced items" ON public.official_enha
 
 ### 2.12 UI Tooltips (removed)
 
-**Removed 2026-06-30 (DEV-376 / TASK-392):** Legacy `ui_tooltips` table and `user_profiles.show_tooltips` column were dropped. Contextual help uses `InfoTippy` + `public/tooltip-text.tsx`. See (was `sql/drop-legacy-ui-tooltips-2026-06.sql`, deleted 2026-10-29). Original create script (historical): (was `sql/supabase-ui-tooltips.sql`, deleted 2026-10-29).
+**Removed 2026-06-30 (DEV-376 / TASK-392):** Legacy `ui_tooltips` table and `user_profiles.show_tooltips` column were dropped. Contextual help uses `InfoTippy` + `src/lib/tooltips/tooltip-text.tsx`. See (was `sql/drop-legacy-ui-tooltips-2026-06.sql`, deleted 2026-10-29). Original create script (historical): (was `sql/supabase-ui-tooltips.sql`, deleted 2026-10-29).
 
 ---
 
@@ -366,7 +366,7 @@ CREATE POLICY "Admin can delete official enhanced items" ON public.official_enha
 
 Stores role-level quotas and permission flags used by campaign, character, library, and profile feature gating. This is the source for admin-editable role limits in the app.
 
-**Atomic quota enforcement (live migration `sql/role-quota-atomic.sql`):** `lock_user_profile_for_writes` takes `FOR UPDATE` on the caller's `user_profiles` row. `assert_account_create_quota` (requires that lock) reads caps from `role_policies` (static fallbacks when a row is missing), counts the target table, and raises `P0001` / `ROLE_QUOTA_EXCEEDED` with JSON `DETAIL` when the cap is reached. `create_character_relational` locks first, re-reads idempotent `client_request_id`, asserts quota, then inserts; `insert_user_library_row_with_quota` uses `insert_table_row_from_jsonb_keys`, which inserts only JSON-present columns but reads values from `jsonb_populate_record` so timestamps, UUIDs, and text coerce correctly while omitted columns keep table defaults. Until the migration is applied, `POST /api/characters` still performs the legacy head count in the route. Library kinds map to quota resources: powers → `custom_powers`; techniques and empowered-techniques → combined `custom_techniques`; items → `custom_armaments`; creatures → `custom_creatures`; species is unchecked (unchanged).
+**Atomic quota enforcement (applied — `sql/role-quota-atomic.sql`):** `lock_user_profile_for_writes` takes `FOR UPDATE` on the caller's `user_profiles` row. `assert_account_create_quota` (requires that lock) reads caps from `role_policies` (static fallbacks when a row is missing), counts the target table, and raises `P0001` / `ROLE_QUOTA_EXCEEDED` with JSON `DETAIL` when the cap is reached. `create_character_relational` locks first, re-reads idempotent `client_request_id`, asserts quota, then inserts; `insert_user_library_row_with_quota` uses `insert_table_row_from_jsonb_keys`, which inserts only JSON-present columns but reads values from `jsonb_populate_record` so timestamps, UUIDs, and text coerce correctly while omitted columns keep table defaults. `POST /api/characters` still pre-counts in the route (`characterQuotaBlockedResponse`) before calling the RPC, so quota is enforced in both layers. Library kinds map to quota resources: powers → `custom_powers`; techniques and empowered-techniques → combined `custom_techniques`; items → `custom_armaments`; creatures → `custom_creatures`; species is unchecked (unchanged).
 
 **Migration:** (was `sql/supabase-role-policies.sql`, deleted 2026-10-29)
 
@@ -420,14 +420,14 @@ Used by `user_profiles.role`.
 | User library (powers, techniques, items, creatures) | Done | user_* columnar (scalars + payload). |
 | Official/user column parity expansion | Done | **TASK-304:** promoted columns for powers/techniques/items on both official_* + user_*; trigger-based payload sync ((was `sql/supabase-library-columnar-parity-expansion.sql`, deleted 2026-10-29)). |
 | User library (species) | Done | **TASK-280:** user_species columnar (codex_species + user_id + payload); SQL + API. |
-| Public/official library | Done | **TASK-279:** official_* in public; legacy `public_*` JSONB tables dropped; GET /api/public reads official_* only. |
+| Public/official library | Done | **TASK-279:** official_* in public; legacy `public_*` JSONB tables dropped; listed reads use `GET /api/official/[type]`. |
 | Legacy `_prisma_migrations` | Done | Dropped via (was `sql/supabase-security-hardening-2026-06.sql`, deleted 2026-10-29). |
-| Campaign members | Done | campaign_members table; memberIds deprecated. |
+| Campaign members | Done | `campaign_members` table is membership source of truth; roster JSON is `campaigns.characters` only. |
 | Encounters list | Done | **TASK-281:** name, type, status columns; backfill + API. |
 | Characters list | Done | **TASK-282:** name, level, archetype_name, ancestry_name, status, visibility; backfill + API. |
 | Campaign rolls list | Done | **TASK-283:** character_id, user_id, type, title; backfill + API. |
 | Core rules | Keep JSONB | Category-specific shapes; no columnar migration planned. |
-| UI tooltips (legacy DB) | Removed | Dropped 2026-06-30 — (was `sql/drop-legacy-ui-tooltips-2026-06.sql`, deleted 2026-10-29). Help copy in `public/tooltip-text.tsx` + `InfoTippy`. |
+| UI tooltips (legacy DB) | Removed | Dropped 2026-06-30 — (was `sql/drop-legacy-ui-tooltips-2026-06.sql`, deleted 2026-10-29). Help copy in `src/lib/tooltips/tooltip-text.tsx` + `InfoTippy`. |
 
 See ClickUp / git history for TASK-279–TASK-283 and TASK-304 rationale.
 
@@ -463,12 +463,10 @@ TASK-649 Phase 2 is applied on RealmsRPG-Test (anon least-privilege table grants
 | API or feature | Tables (public) |
 |----------------|-----------------|
 | GET /api/codex | codex_feats, codex_skills, codex_species, codex_traits, codex_parts, codex_properties, codex_equipment, codex_archetypes, codex_creature_feats, core_rules |
-| GET /api/public/[type] | official_powers, official_techniques, official_empowered_techniques, official_items, official_creatures |
+| GET /api/official/[type] | official_powers, official_techniques, official_empowered_techniques, official_items, official_creatures |
 | GET/POST/PATCH/DELETE /api/official/enhanced-items | official_enhanced_items (admin) |
 | GET /api/official/counts | official_powers, official_techniques, official_empowered_techniques, official_items, official_creatures (`enhanced` always 0) |
-| GET /api/official/counts | official_powers, official_techniques, official_empowered_techniques, official_items, official_creatures (`enhanced` always 0) |
 | GET/POST/PATCH/DELETE /api/user/library/[type] | user_powers, user_techniques, user_empowered_techniques, user_items, user_creatures, user_species |
-| GET /api/user/library/counts | same user_* tables + user_enhanced_items (auth; armament split via `normalizeArmamentKind`) |
 | GET /api/user/library/counts | same user_* tables + user_enhanced_items (auth; armament split via `normalizeArmamentKind`) |
 | Characters CRUD | characters |
 | Campaigns | campaigns, campaign_members, campaign_rolls |

@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { GridListRow } from '@/components/patterns';
 import type { Skill } from '@/hooks';
+import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/lib/game/codex-base-skill';
 import { getSkillExtraDescriptionDetailSections } from '@/lib/skill-extra-descriptions';
 import { SKILL_GRID_COLUMNS, formatSkillAbilityList } from '@/lib/codex/skill-list';
 
@@ -21,12 +22,12 @@ export function CodexSkillRow({
   variant?: 'codex' | 'admin' | undefined;
   nameChipLabels?: string[] | undefined;
 }) {
-  const isSubSkill = skill.base_skill_id !== undefined && skill.base_skill_id !== 0;
+  const isSubSkill = isCodexSubSkill(skill);
   const baseSkillName =
-    skill.base_skill_id === 0
+    isSubSkill && codexSpecificBaseSkillId(skill.base_skill_id) === undefined
       ? 'Any'
       : isSubSkill
-        ? skillIdToName.get(String(skill.base_skill_id)) || '-'
+        ? skillIdToName.get(String(codexSpecificBaseSkillId(skill.base_skill_id))) || '-'
         : '-';
 
   const descriptionParts: string[] = [];

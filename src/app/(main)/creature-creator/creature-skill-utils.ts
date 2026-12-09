@@ -4,6 +4,7 @@
  */
 
 import type { Skill } from '@/hooks';
+import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/lib/game/codex-base-skill';
 import {
   allocationValueFromPersistedSkill,
   isSkillAllocationProficient,
@@ -31,7 +32,7 @@ function isSubSkillEntry(skill: CreatureSkill, codex?: Skill): boolean {
   if (skill.isSubSkill === true) return true;
   if (skill.baseSkillId != null && skill.baseSkillId !== '' && Number(skill.baseSkillId) !== 0)
     return true;
-  if (codex?.base_skill_id != null && Number(codex.base_skill_id) !== 0) return true;
+  if (codex && isCodexSubSkill(codex)) return true;
   return false;
 }
 
@@ -52,11 +53,10 @@ export function creatureSkillsToAllocations(
     const key = codex ? String(codex.id) : String(skill.name);
     const isSub = isSubSkillEntry(skill, codex);
     const parentId =
-      codex?.base_skill_id != null && Number(codex.base_skill_id) !== 0
-        ? String(codex.base_skill_id)
-        : skill.baseSkillId != null && skill.baseSkillId !== '' && Number(skill.baseSkillId) !== 0
-          ? String(skill.baseSkillId)
-          : undefined;
+      (codex ? codexSpecificBaseSkillId(codex.base_skill_id) : undefined) ??
+      (skill.baseSkillId != null && skill.baseSkillId !== '' && Number(skill.baseSkillId) !== 0
+        ? String(skill.baseSkillId)
+        : undefined);
     if (isSub && parentId && !presentIds.has(parentId)) continue;
     allocations[key] = allocationValueFromPersistedSkill(
       skill.proficient !== false,
@@ -78,15 +78,16 @@ export function allocationsToCreatureSkills(
       codexSkills.find((s) => String(s.id) === key) ??
       codexSkills.find((s) => String(s.name ?? '').toLowerCase() === key.toLowerCase());
     if (!codex) continue;
-    const isSub = codex.base_skill_id != null && Number(codex.base_skill_id) !== 0;
+    const isSub = isCodexSubSkill(codex);
     const proficient = isSkillAllocationProficient(value, isSub);
+    const specificParent = codexSpecificBaseSkillId(codex.base_skill_id);
     result.push({
       id: String(codex.id),
       name: String(codex.name ?? key),
       value: skillAllocationShownValue(value),
       proficient,
       isSubSkill: isSub,
-      baseSkillId: isSub ? String(codex.base_skill_id) : undefined,
+      baseSkillId: specificParent,
     });
   }
   return result;

@@ -5,6 +5,7 @@
  */
 
 import type { Abilities } from '@/types';
+import { codexSpecificBaseSkillId } from '@/lib/game/codex-base-skill';
 import { getHighestLinkedAbilityKey, getLinkedAbilityKeys } from '@/lib/game/formulas';
 
 interface CreatorSkillCodexEntry {
@@ -97,12 +98,13 @@ export function buildCreatorSkillSaveRows(
     const category = skillData?.category || skillData?.ability?.split(',')[0]?.trim() || 'other';
 
     let baseSkill: string | undefined;
-    if (
-      includeBaseSkillName &&
-      skillData?.base_skill_id !== undefined &&
-      skillData.base_skill_id !== null
-    ) {
-      const base = codexSkills.find((s) => String(s.id) === String(skillData.base_skill_id));
+    const specificParent = skillData
+      ? codexSpecificBaseSkillId(
+          skillData.base_skill_id == null ? null : Number(skillData.base_skill_id),
+        )
+      : undefined;
+    if (includeBaseSkillName && specificParent) {
+      const base = codexSkills.find((s) => String(s.id) === specificParent);
       if (base?.name) baseSkill = base.name;
     }
 

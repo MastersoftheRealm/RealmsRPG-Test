@@ -12,6 +12,10 @@ import { isAbilityName, type EntityType, type Abilities } from '@/types';
 import type { ArchetypeCategory, ProficiencyDerivedArchetype } from '@/types';
 import type { CoreRulesMap, ArchetypeConfigRules } from '@/types/core-rules';
 import {
+  codexSpecificBaseSkillId,
+  isCodexSubSkill,
+} from '@/lib/game/codex-base-skill';
+import {
   SHARED_CONSTANTS,
   PLAYER_CONSTANTS,
   CREATURE_CONSTANTS,
@@ -728,9 +732,9 @@ export function resolveParentSkillNameForSubSkill(
     const p = codexSkills.find((s) => String(s.id) === String(saved.selectedBaseSkillId));
     if (p?.name) return p.name;
   }
-  const bid = codexSkill?.base_skill_id;
-  if (bid !== undefined && bid !== null && Number(bid) !== 0) {
-    const p = codexSkills.find((s) => String(s.id) === String(bid));
+  const specificParent = codexSpecificBaseSkillId(codexSkill?.base_skill_id);
+  if (specificParent) {
+    const p = codexSkills.find((s) => String(s.id) === specificParent);
     if (p?.name) return p.name;
   }
   return undefined;
@@ -809,9 +813,8 @@ export function getSkillBonusForFeatRequirement(
     return s?.prof ?? false;
   };
 
-  const baseSkillId =
-    codexSkill.base_skill_id != null ? String(codexSkill.base_skill_id) : undefined;
-  const featTargetsSubSkill = Boolean(baseSkillId);
+  const featTargetsSubSkill = isCodexSubSkill(codexSkill);
+  const baseSkillId = codexSpecificBaseSkillId(codexSkill.base_skill_id);
 
   // Resolve key: character may key by id or by name
   const byId = skills[String(skillId)] != null;
@@ -844,23 +847,25 @@ export function getSkillBonusForFeatRequirement(
 
   const fullAbilities = abilities as Abilities;
 
-  if (baseSkillId) {
-    // Sub-skill: need base skill value and proficiency
-    const baseCodex = codexSkills.find((s) => String(s.id) === baseSkillId);
-    const baseKeyById = skills[baseSkillId] != null;
+  if (featTargetsSubSkill) {
+    // Sub-skill: need base skill value and proficiency (any-base has no parent row)
+    const baseCodex = baseSkillId
+      ? codexSkills.find((s) => String(s.id) === baseSkillId)
+      : undefined;
+    const baseKeyById = baseSkillId != null && skills[baseSkillId] != null;
     const baseKeyByName = baseCodex?.name && skills[String(baseCodex.name)] != null;
     const baseKey = baseKeyById
-      ? baseSkillId
+      ? baseSkillId!
       : baseKeyByName
         ? String(baseCodex!.name)
         : baseSkillId;
     const baseValue =
-      getVal(baseKey) ||
-      getVal(baseSkillId) ||
+      (baseKey ? getVal(baseKey) : 0) ||
+      (baseSkillId ? getVal(baseSkillId) : 0) ||
       (baseCodex?.name ? getVal(String(baseCodex.name)) : 0);
     const baseProficient =
-      readProficiency(baseKey, false) ||
-      readProficiency(baseSkillId, false) ||
+      (baseKey ? readProficiency(baseKey, false) : false) ||
+      (baseSkillId ? readProficiency(baseSkillId, false) : false) ||
       (baseCodex?.name ? readProficiency(String(baseCodex.name), false) : false);
     const subAbility = subSkillAllocationAbility(codexSkill.ability);
     const bonusAbilityKey = subAbility.bonusAbilityKey ?? chosenAbilityKey;

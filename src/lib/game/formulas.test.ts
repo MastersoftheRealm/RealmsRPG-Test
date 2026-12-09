@@ -300,3 +300,17 @@ describe('getSkillBonusForFeatRequirement (1dfe8wf3xeq)', () => {
     ).toBe(true);
   });
 });
+
+describe('getSkillBonusForFeatRequirement parent-0 sub-skill', () => {
+  it('parent 0 feat bonus stays the missing-parent sub-skill result', () => {
+    const harvestCodex = [{ id: '19', name: 'Harvest', base_skill_id: 0, ability: 'wisdom' }];
+    const { bonus, proficient } = getSkillBonusForFeatRequirement(
+      '19',
+      abilities,
+      { '19': { prof: true, val: 1 } },
+      harvestCodex,
+    );
+    expect(proficient).toBe(true);
+    expect(bonus).toBe(0);
+  });
+});

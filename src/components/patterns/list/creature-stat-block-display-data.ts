@@ -16,6 +16,7 @@ import {
   powerVariantsDetailSection,
   withPowerReverseNote,
 } from '@/lib/power-variant-chips';
+import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/lib/game/codex-base-skill';
 import {
   calculateSkillBonusWithProficiency,
   calculateSubSkillBonusWithProficiency,
@@ -463,12 +464,16 @@ export function buildSkillRows(
         : undefined;
     const baseSkillIdRaw =
       baseSkillIdFromRow ??
-      (def?.base_skill_id != null && Number(def.base_skill_id) !== 0
-        ? def.base_skill_id
+      (def
+        ? codexSpecificBaseSkillId(def.base_skill_id) ??
+          (def.base_skill_id != null && Number(def.base_skill_id) !== 0
+            ? def.base_skill_id
+            : undefined)
         : undefined);
     const isSubSkill =
       ('isSubSkill' in s && s.isSubSkill === true) ||
-      (baseSkillIdRaw != null && String(baseSkillIdRaw) !== '' && Number(baseSkillIdRaw) !== 0);
+      (baseSkillIdRaw != null && String(baseSkillIdRaw) !== '' && Number(baseSkillIdRaw) !== 0) ||
+      (def ? isCodexSubSkill(def) : false);
 
     let parent: CreatureSkillRow | undefined;
     if (isSubSkill && baseSkillIdRaw != null) {

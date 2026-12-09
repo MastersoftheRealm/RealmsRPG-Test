@@ -14,7 +14,7 @@ import {
   type ListHeaderRowChrome,
 } from '@/components/patterns';
 import type { EntityPowerRow } from '@/components/patterns/list/entity-library-sections';
-import { innateEnergyHelp, innatePowersHelp } from '../../../public/tooltip-text';
+import { innateEnergyHelp, innatePowersHelp } from '@/lib/tooltips/tooltip-text';
 import { INNATE_ENERGY_TOTAL_WARNING } from '@/lib/character/innate-power-capacity';
 
 type LibraryPowersPanelProps = {

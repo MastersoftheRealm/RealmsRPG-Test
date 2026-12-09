@@ -9,7 +9,7 @@
 
 import type { ReactNode } from 'react';
 import { SkillsAllocationPage, InfoTippy, RealmsImageField } from '@/components/patterns';
-import { subSkillsHelp } from '../../../../public/tooltip-text';
+import { subSkillsHelp } from '@/lib/tooltips/tooltip-text';
 import { Select, Card } from '@/components/ui';
 import {
   CreatorDescriptionField,

@@ -24,20 +24,16 @@ type SensitiveAccountReauthInput = {
 /** Server-side re-authentication before delete / email / password changes. */
 export async function assertSensitiveAccountReauth(
   input: SensitiveAccountReauthInput,
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  await requireLiveUser();
+): Promise<{ ok: true; user: User } | { ok: false; error: string }> {
+  const { authUser } = await requireLiveUser();
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) {
-    return { ok: false, error: 'Authentication required' };
-  }
 
-  if (authUserHasPasswordLogin(data.user)) {
+  if (authUserHasPasswordLogin(authUser)) {
     const password = input.currentPassword ?? '';
     if (password.length === 0) {
       return { ok: false, error: 'Current password is incorrect' };
     }
-    const email = data.user.email?.trim();
+    const email = authUser.email?.trim();
     if (!email) {
       return { ok: false, error: 'Authentication required' };
     }
@@ -45,17 +41,19 @@ export async function assertSensitiveAccountReauth(
     if (reauthError) {
       return { ok: false, error: 'Current password is incorrect' };
     }
-    return { ok: true };
+    return { ok: true, user: authUser };
   }
 
   if (input.deleteConfirm !== undefined) {
     if (input.deleteConfirm !== 'DELETE') {
       return { ok: false, error: 'Failed to delete account. Please try again.' };
     }
-    if (!authUserHasPasswordLogin(data.user)) {
-      return assertOAuthDeleteSessionGrant(data.user.id, input.oauthDeleteGrantToken);
+    if (!authUserHasPasswordLogin(authUser)) {
+      const grant = await assertOAuthDeleteSessionGrant(authUser.id, input.oauthDeleteGrantToken);
+      if (!grant.ok) return grant;
+      return { ok: true, user: authUser };
     }
-    return { ok: true };
+    return { ok: true, user: authUser };
   }
 
   return { ok: false, error: 'Current password is incorrect' };
