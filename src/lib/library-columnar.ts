@@ -552,7 +552,29 @@ export function rowToItemSpecies(row: Record<string, unknown>): Record<string, u
   if (typeof imageId === 'string' && imageId.trim()) base.image_id = imageId.trim();
   const imageUrl = v(row, 'imageUrl', 'image_url');
   if (typeof imageUrl === 'string' && imageUrl.trim()) base.image_url = imageUrl.trim();
-  return Object.keys(payload).length > 0 ? { ...base, ...payload } : base;
+
+  const colHgt = row.ave_hgt_cm != null ? Number(row.ave_hgt_cm) : undefined;
+  const colWgt = row.ave_wgt_kg != null ? Number(row.ave_wgt_kg) : undefined;
+  const finitePayloadNum = (val: unknown): number | undefined => {
+    if (val == null || val === '') return undefined;
+    const n = typeof val === 'number' ? val : Number(val);
+    return Number.isFinite(n) ? n : undefined;
+  };
+  // TEMP: payload fallback, remove after backfill
+  const ave_height =
+    colHgt != null && !Number.isNaN(colHgt) ? colHgt : finitePayloadNum(payload.ave_height);
+  const ave_weight =
+    colWgt != null && !Number.isNaN(colWgt) ? colWgt : finitePayloadNum(payload.ave_weight);
+  base.ave_height = ave_height;
+  base.ave_weight = ave_weight;
+
+  const payloadSansAnthro = { ...payload };
+  delete payloadSansAnthro.ave_height;
+  delete payloadSansAnthro.ave_weight;
+  delete payloadSansAnthro.ave_hgt_cm;
+  delete payloadSansAnthro.ave_wgt_kg;
+
+  return Object.keys(payloadSansAnthro).length > 0 ? { ...base, ...payloadSansAnthro } : base;
 }
 
 /** Split species body into scalars (for columns; arrays → comma-sep) and payload. */
@@ -560,6 +582,12 @@ export function bodyToColumnarSpecies(body: Record<string, unknown>): {
   scalars: Record<string, unknown>;
   payload: Record<string, unknown>;
 } {
+  const finiteAnthro = (val: unknown): number | undefined => {
+    if (val == null || val === '') return undefined;
+    const n = typeof val === 'number' ? val : Number(val);
+    return Number.isFinite(n) ? n : undefined;
+  };
+
   const scalarKeys = new Set([
     'name',
     'description',
@@ -570,8 +598,6 @@ export function bodyToColumnarSpecies(body: Record<string, unknown>): {
     'ancestry_traits',
     'flaws',
     'characteristics',
-    'ave_hgt_cm',
-    'ave_wgt_kg',
     'adulthood_lifespan',
     'languages',
   ]);
@@ -582,6 +608,9 @@ export function bodyToColumnarSpecies(body: Record<string, unknown>): {
     // Image refs are columnar only (camel or snake) — never duplicate into payload JSONB.
     if (k === 'imageId' || k === 'imageUrl' || k === 'image_id' || k === 'image_url') continue;
     if (k === 'catalogListing' || k === 'catalog_listing') continue;
+    if (k === 'ave_height' || k === 'ave_weight' || k === 'ave_hgt_cm' || k === 'ave_wgt_kg') {
+      continue;
+    }
     if (scalarKeys.has(k)) {
       if (
         SPECIES_ARRAY_KEYS.includes(k as (typeof SPECIES_ARRAY_KEYS)[number]) &&
@@ -597,6 +626,17 @@ export function bodyToColumnarSpecies(body: Record<string, unknown>): {
       payload[k] = v;
     }
   }
+
+  const appHeight = finiteAnthro(body.ave_height);
+  const colHeight = finiteAnthro(body.ave_hgt_cm);
+  const resolvedHeight = appHeight !== undefined ? appHeight : colHeight;
+  if (resolvedHeight !== undefined) scalars.ave_hgt_cm = resolvedHeight;
+
+  const appWeight = finiteAnthro(body.ave_weight);
+  const colWeight = finiteAnthro(body.ave_wgt_kg);
+  const resolvedWeight = appWeight !== undefined ? appWeight : colWeight;
+  if (resolvedWeight !== undefined) scalars.ave_wgt_kg = resolvedWeight;
+
   applyImageScalarsFromBody(scalars, body);
   return { scalars, payload };
 }

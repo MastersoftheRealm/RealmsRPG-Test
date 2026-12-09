@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { mapCodexSpecies } from '@/lib/codex/row-map';
 import {
   bodyToColumnar,
   bodyToColumnarSpecies,
   columnarViewSelect,
   rowToItem,
+  rowToItemSpecies,
   toDbRow,
 } from './library-columnar';
 
@@ -493,6 +495,54 @@ describe('library-columnar bodyToColumnar payload isolation', () => {
     expect(payload._source).toBeUndefined();
     expect(scalars.name).toBe('Clean');
     expect(payload.parts).toEqual([]);
+  });
+});
+
+describe('species height/weight columnar (1dfe8wf5dbx)', () => {
+  const speciesBodyBase = {
+    name: 'Test Species',
+    type: 'humanoid',
+    sizes: ['Medium'],
+  };
+
+  it('POST body maps ave_height / ave_weight to columns and keeps them out of payload', () => {
+    const { scalars, payload } = bodyToColumnarSpecies({
+      ...speciesBodyBase,
+      ave_height: 170,
+      ave_weight: 0,
+    });
+    expect(scalars.ave_hgt_cm).toBe(170);
+    expect(scalars.ave_wgt_kg).toBe(0);
+    expect(payload).not.toHaveProperty('ave_height');
+    expect(payload).not.toHaveProperty('ave_weight');
+  });
+
+  it('PATCH finite ave_height wins over merged ave_hgt_cm from existing row', () => {
+    const existingRow = {
+      id: 'sp-1',
+      name: 'Riverfolk',
+      type: 'humanoid',
+      ave_hgt_cm: 170,
+      payload: {},
+    };
+    const merged = { ...rowToItemSpecies(existingRow), ave_height: 175 };
+    const { scalars, payload } = bodyToColumnarSpecies(merged);
+    expect(scalars.ave_hgt_cm).toBe(175);
+    expect(payload).not.toHaveProperty('ave_height');
+  });
+
+  it('composed read maps payload-only anthropometrics through mapCodexSpecies', () => {
+    const row = {
+      id: 'sp-payload',
+      name: 'Payload Only',
+      type: 'humanoid',
+      ave_hgt_cm: null,
+      ave_wgt_kg: null,
+      payload: { ave_height: 170, ave_weight: 65 },
+    };
+    const mapped = mapCodexSpecies(rowToItemSpecies(row));
+    expect(mapped.ave_height).toBe(170);
+    expect(mapped.ave_weight).toBe(65);
   });
 });
 

@@ -117,22 +117,6 @@ const SPECIES_CODEX_DB_KEYS = new Set([
   'catalog_listing',
 ]);
 
-/** Creator payloads use ave_height / ave_weight; columnar expects ave_hgt_cm / ave_wgt_kg. */
-function normalizeSpeciesBody(body: Record<string, unknown>): Record<string, unknown> {
-  const out = { ...body };
-  if (out.ave_hgt_cm == null && out.ave_height != null && out.ave_height !== '') {
-    const n = typeof out.ave_height === 'number' ? out.ave_height : Number(out.ave_height);
-    if (!Number.isNaN(n)) out.ave_hgt_cm = n;
-  }
-  if (out.ave_wgt_kg == null && out.ave_weight != null && out.ave_weight !== '') {
-    const n = typeof out.ave_weight === 'number' ? out.ave_weight : Number(out.ave_weight);
-    if (!Number.isNaN(n)) out.ave_wgt_kg = n;
-  }
-  delete out.ave_height;
-  delete out.ave_weight;
-  return out;
-}
-
 function filterSpeciesCodexRow(row: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(row)) {
@@ -343,11 +327,11 @@ export async function POST(
     const supabase = createServiceRoleClient();
 
     if (type === 'species') {
-      const normalized = normalizeSpeciesBody(body);
-      delete (normalized as Record<string, unknown>).docId;
-      delete (normalized as Record<string, unknown>)._source;
+      const speciesBody = { ...body };
+      delete speciesBody.docId;
+      delete speciesBody._source;
 
-      const withUpdated = { ...normalized, updatedAt: new Date().toISOString() };
+      const withUpdated = { ...speciesBody, updatedAt: new Date().toISOString() };
       const { scalars, payload } = bodyToColumnarSpecies(withUpdated);
       const dbRow = filterSpeciesCodexRow(toDbRowSpecies({ ...scalars, payload }));
       const listing = catalogListingFromBody(body);
@@ -359,7 +343,7 @@ export async function POST(
           supabase,
           SPECIES_TABLE,
           existingId,
-          normalized.name,
+          speciesBody.name,
         );
         if (nameConflict) return nameConflict;
         const { data: beforeRow } = await officialTable(supabase, SPECIES_TABLE)
