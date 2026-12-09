@@ -5,19 +5,11 @@ import { themeInit } from './targets';
 
 const OUT_DIR = path.join(process.cwd(), '.guided-feat-cards-audit');
 
-const COMPLETED_BEFORE_ARCHETYPE_FEATS = [
-  'path',
-  'species',
-  'ancestry',
-  'abilities',
-  'skills',
-] as const;
-
+/** Persisted shape for guided-creator-storage (schema v15). */
 function seedGuidedStorage(subStep: string, draft: Record<string, unknown>) {
   return {
     state: {
       currentSubStep: subStep,
-      completedSubSteps: [...COMPLETED_BEFORE_ARCHETYPE_FEATS],
       draft: {
         archetypePathId: null,
         archetypeType: null,
@@ -25,15 +17,16 @@ function seedGuidedStorage(subStep: string, draft: Record<string, unknown>) {
         mart_abil: null,
         speciesId: null,
         speciesName: null,
+        selectedSize: null,
         selectedSpeciesTraitChoices: {},
         selectedAncestryTraitIds: [],
         selectedCharacteristicId: null,
         selectedFlawId: null,
         abilities: {
-          strength: 2,
+          strength: 3,
           vitality: 2,
-          agility: 0,
-          acuity: 0,
+          agility: 1,
+          acuity: 1,
           intelligence: 0,
           charisma: 0,
         },
@@ -42,10 +35,16 @@ function seedGuidedStorage(subStep: string, draft: Record<string, unknown>) {
         declinedPathSkillIds: [],
         archetypeFeatIds: [],
         characterFeatIds: [],
+        equipmentPhase: 'weapon',
+        loadoutWeapons: [],
+        loadoutArmor: [],
         armaments: [],
         equipment: [],
+        currency: 200,
+        unarmedProwess: 0,
         powerIds: [],
         techniqueIds: [],
+        innatePowerIds: [],
         name: '',
         age: '',
         heightCm: null,
@@ -57,7 +56,7 @@ function seedGuidedStorage(subStep: string, draft: Record<string, unknown>) {
         ...draft,
       },
     },
-    version: 3,
+    version: 15,
   };
 }
 
@@ -80,6 +79,8 @@ test('guided archetype feat card height audit', async ({ page, context }) => {
     mart_abil: 'strength',
     speciesId: '4',
     speciesName: 'Human',
+    selectedCharacteristicId: '2',
+    selectedAncestryTraitIds: ['1'],
     skills: { '9': 0, '24': 0, '7': 0 },
   });
 
@@ -90,7 +91,7 @@ test('guided archetype feat card height audit', async ({ page, context }) => {
   await page.goto('/characters/new/guided', { waitUntil: 'networkidle' });
   await page
     .getByRole('heading', { name: /how you excel in combat/i })
-    .waitFor({ timeout: 30_000 });
+    .waitFor({ timeout: 45_000 });
 
   await snap(page, '01-archetype-feats-full-page');
 
@@ -126,6 +127,6 @@ test('guided archetype feat card height audit', async ({ page, context }) => {
   await page.goto('/characters/new/guided', { waitUntil: 'networkidle' });
   await page
     .getByRole('heading', { name: /how you excel in combat/i })
-    .waitFor({ timeout: 30_000 });
+    .waitFor({ timeout: 45_000 });
   await snap(page, '04-archetype-feats-mobile');
 });
