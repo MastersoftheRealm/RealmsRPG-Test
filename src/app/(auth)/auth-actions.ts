@@ -20,20 +20,6 @@ import {
 import { sanitizeRedirectPath } from '@/lib/safe-redirect';
 import { setAuthRememberSessionPreference } from '@/lib/supabase/supabase-auth-cookies';
 
-async function authEmailSiteOrigin(): Promise<
-  { ok: true; origin: string } | { ok: false; error: string }
-> {
-  const headerList = await headers();
-  const origin = resolveAuthEmailSiteOrigin(headerList);
-  if (!origin) {
-    return {
-      ok: false,
-      error: 'Email actions are temporarily unavailable. Please try again later.',
-    };
-  }
-  return { ok: true, origin };
-}
-
 async function enforceAuthCredentialRateLimit(
   prefix: string,
   email: string,
@@ -158,11 +144,7 @@ export async function signUpAction(
     return { success: false, error: AUTH_RATE_LIMIT_MESSAGE, rateLimited: true };
   }
 
-  const site = await authEmailSiteOrigin();
-  if (!site.ok) {
-    return { success: false, error: site.error };
-  }
-
+  const origin = resolveAuthEmailSiteOrigin();
   const next = sanitizeRedirectPath(options?.redirectPath || '/');
   const chosenUsername = options?.usernameDisplay?.trim();
   const supabase = await createClient();
@@ -171,7 +153,7 @@ export async function signUpAction(
     password,
     options: {
       ...buildAuthCaptchaOptions(options?.captchaToken ?? null),
-      emailRedirectTo: `${site.origin}/auth/confirm?next=${encodeURIComponent(next)}`,
+      emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next)}`,
       ...(chosenUsername ? { data: { username_display: chosenUsername } } : {}),
     },
   });
@@ -206,13 +188,9 @@ export async function requestPasswordResetAction(
     return { success: false, error: AUTH_RATE_LIMIT_MESSAGE, rateLimited: true };
   }
 
-  const site = await authEmailSiteOrigin();
-  if (!site.ok) {
-    return { success: false, error: site.error };
-  }
-
+  const origin = resolveAuthEmailSiteOrigin();
   const supabase = await createClient();
-  const redirectTo = `${site.origin}/auth/confirm?next=${encodeURIComponent('/reset-password')}`;
+  const redirectTo = `${origin}/auth/confirm?next=${encodeURIComponent('/reset-password')}`;
   const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
     redirectTo,
     ...buildAuthCaptchaOptions(captchaToken ?? null),
@@ -245,18 +223,14 @@ export async function resendConfirmationAction(
     return { success: false, error: AUTH_RATE_LIMIT_MESSAGE, rateLimited: true };
   }
 
-  const site = await authEmailSiteOrigin();
-  if (!site.ok) {
-    return { success: false, error: site.error };
-  }
-
+  const origin = resolveAuthEmailSiteOrigin();
   const next = sanitizeRedirectPath(redirectPath || '/');
   const supabase = await createClient();
   const { error } = await supabase.auth.resend({
     type: 'signup',
     email: normalizedEmail,
     options: {
-      emailRedirectTo: `${site.origin}/auth/confirm?next=${encodeURIComponent(next)}`,
+      emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next)}`,
     },
   });
 

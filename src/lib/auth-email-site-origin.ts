@@ -7,8 +7,7 @@ const LOCAL_DEV_ORIGIN = 'http://localhost:3000';
  * localhost only outside production; in production without env, uses canonical SITE_URL
  * (never forwarded Host / x-forwarded-*).
  */
-export function resolveAuthEmailSiteOrigin(requestHeaders: Headers): string | null {
-  void requestHeaders;
+export function resolveAuthEmailSiteOrigin(): string {
   const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, '');
   if (fromEnv) return fromEnv;
 
