@@ -582,7 +582,7 @@ Standalone creators are **conversion surfaces** (landing secondary CTAs) and **h
 
 **Owner review (2026-07-01):** Implementation is iterative and requires owner feedback at each milestone. Do not treat this section as a frozen spec until the power-creator guided prototype is playtested.
 
-**Spec lock gate (2026-07-01, owner):** Layer 1 for the power creator does **not** have a finalized step-by-step design yet. **Do not implement** TASK-410–413 (or guided routes/UI) until the owner completes and approves [`human/POWER_CREATOR_LAYER1_SPEC.md`](./human/POWER_CREATOR_LAYER1_SPEC.md) (TASK-414). §5.11 below is **direction and hypotheses**, not an implementation contract. Appendix I validation-first rules apply here too.
+**Spec lock gate (2026-07-01, owner):** Layer 1 for the power creator does **not** have a finalized step-by-step design yet. **Do not implement** TASK-410–413 (or guided routes/UI) until the owner completes and approves the Layer 1 spec (TASK-414). §5.11 below is **direction and hypotheses**, not an implementation contract. Appendix I validation-first rules apply here too.
 
 #### Scope decisions
 
