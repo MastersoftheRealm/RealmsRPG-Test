@@ -10,10 +10,8 @@ import { requireLiveAdminSession } from '@/lib/admin';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import {
   IMAGE_TOO_LARGE_MESSAGE,
-  MAX_IMAGE_UPLOAD_BYTES,
-  detectImageMime,
-  extensionForImageMime,
-  validateImageMagicBytes,
+  MAX_IMAGE_MULTIPART_BODY_BYTES,
+  readAcceptedImageFile,
 } from '@/lib/validate-image';
 import { buildRateLimitKey, resolveClientIp, uploadLimiter } from '@/lib/rate-limit';
 import {
@@ -38,16 +36,12 @@ import {
 } from '@/lib/realms-images-list-cursor';
 import {
   REALMS_IMAGE_SELECT,
-  fetchRealmsImageById,
   mapRealmsImageRow,
   replaceImageCategories,
   type RealmsImageRow,
 } from '@/lib/realms-images-server';
 
 export const dynamic = 'force-dynamic';
-
-/** Raw multipart cap: file limit plus typical boundaries and small text fields. */
-const MAX_POST_BODY_BYTES = MAX_IMAGE_UPLOAD_BYTES + 384 * 1024;
 
 function parseCategoryFilter(raw: string | null): RealmsImageCategory[] | null {
   if (!raw?.trim()) return [];
@@ -81,38 +75,19 @@ export async function GET(request: NextRequest) {
     // Public reads: cookie-aware anon/authenticated client so RLS governs visibility (SEC audit M3).
     const supabase = await createClient();
 
-    // Category filter: resolve matching image ids via join table, then hydrate full rows
-    // (inner-join select can truncate sibling tags / confuse typed select strings).
-    let filteredIds: string[] | null = null;
-    if (categories.length > 0) {
-      const { data: catRows, error: catError } = await supabase
-        .from('realms_image_categories')
-        .select('image_id')
-        .in('category', categories);
-      if (catError) {
-        return apiErrorResponse(
-          'Failed to list images',
-          500,
-          'GET /api/images (categories)',
-          catError,
-        );
-      }
-      filteredIds = Array.from(
-        new Set((catRows ?? []).map((r) => String((r as { image_id: string }).image_id))),
-      );
-      if (filteredIds.length === 0) {
-        return NextResponse.json({ images: [], hasMore: false, nextCursor: null });
-      }
-    }
+    const listSelect =
+      categories.length > 0
+        ? `${REALMS_IMAGE_SELECT}, filter_cats:realms_image_categories!inner(category)`
+        : REALMS_IMAGE_SELECT;
 
     let query = supabase
       .from('realms_images')
-      .select(REALMS_IMAGE_SELECT)
+      .select(listSelect)
       .order('name', { ascending: true })
       .order('id', { ascending: true });
 
-    if (filteredIds) {
-      query = query.in('id', filteredIds);
+    if (categories.length > 0) {
+      query = query.in('filter_cats.category', categories);
     }
     if (q) {
       const pattern = `%${escapeIlikePattern(q)}%`;
@@ -126,7 +101,7 @@ export async function GET(request: NextRequest) {
       return apiErrorResponse('Failed to list images', 500, 'GET /api/images', error);
     }
 
-    const rows = (data ?? []) as RealmsImageRow[];
+    const rows = (data ?? []) as unknown as RealmsImageRow[];
     const hasMore = rows.length > pageSize;
     const pageRows = hasMore ? rows.slice(0, pageSize) : rows;
     const images = pageRows.map(mapRealmsImageRow);
@@ -162,7 +137,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await readFormDataWithLimit(request, {
-      maxBytes: MAX_POST_BODY_BYTES,
+      maxBytes: MAX_IMAGE_MULTIPART_BODY_BYTES,
       tooLargeResponse: () =>
         NextResponse.json({ error: IMAGE_TOO_LARGE_MESSAGE }, { status: 400 }),
     });
@@ -183,21 +158,12 @@ export async function POST(request: NextRequest) {
     if (categories === null) {
       return NextResponse.json({ error: 'Invalid categories' }, { status: 400 });
     }
-    if (!file.type.startsWith('image/')) {
-      return NextResponse.json({ error: 'Must be an image file' }, { status: 400 });
+    const accepted = await readAcceptedImageFile(file);
+    if (!accepted.ok) {
+      return NextResponse.json({ error: accepted.error }, { status: accepted.status });
     }
-    if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
-      return NextResponse.json({ error: IMAGE_TOO_LARGE_MESSAGE }, { status: 400 });
-    }
-    if (!(await validateImageMagicBytes(file))) {
-      return NextResponse.json({ error: 'Invalid image file' }, { status: 400 });
-    }
-
-    const mime = await detectImageMime(file);
-    if (!mime) {
-      return NextResponse.json({ error: 'Invalid image file' }, { status: 400 });
-    }
-    const ext = extensionForImageMime(mime);
+    const mime = accepted.mime;
+    const ext = accepted.ext;
     const contentType = mime;
     const imageId = randomUUID();
     const storagePath = realmsImageStoragePath(imageId, ext);
@@ -221,18 +187,19 @@ export async function POST(request: NextRequest) {
       data: { publicUrl },
     } = supabase.storage.from(REALMS_IMAGES_BUCKET).getPublicUrl(storagePath);
 
-    const now = new Date().toISOString();
-    const { error: insertError } = await supabase.from('realms_images').insert({
-      id: imageId,
-      name,
-      storage_path: storagePath,
-      public_url: publicUrl,
-      created_at: now,
-      updated_at: now,
-      created_by: user.uid,
-    });
+    const { data: row, error: insertError } = await supabase
+      .from('realms_images')
+      .insert({
+        id: imageId,
+        name,
+        storage_path: storagePath,
+        public_url: publicUrl,
+        created_by: user.uid,
+      })
+      .select(REALMS_IMAGE_SELECT)
+      .maybeSingle();
 
-    if (insertError) {
+    if (insertError || !row) {
       await supabase.storage.from(REALMS_IMAGES_BUCKET).remove([storagePath]);
       return apiErrorResponse('Upload failed', 500, 'POST /api/images (insert)', insertError);
     }
@@ -244,11 +211,10 @@ export async function POST(request: NextRequest) {
       return apiErrorResponse('Upload failed', 500, 'POST /api/images (categories)', cats.message);
     }
 
-    const image = await fetchRealmsImageById(supabase, imageId);
-    if (!image) {
-      return NextResponse.json({ error: 'Created but failed to reload image' }, { status: 500 });
-    }
-    return NextResponse.json(image, { status: 201 });
+    return NextResponse.json(
+      { ...mapRealmsImageRow(row as RealmsImageRow), categories: [...categories].sort() },
+      { status: 201 },
+    );
   } catch (err) {
     logApiError('POST /api/images', err);
     return apiErrorResponse('Upload failed', 500);

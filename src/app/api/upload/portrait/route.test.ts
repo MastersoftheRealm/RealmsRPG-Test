@@ -21,14 +21,6 @@ vi.mock('@/lib/rate-limit', async (importOriginal) => {
   };
 });
 
-vi.mock('@/lib/validate-image', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/validate-image')>();
-  return {
-    ...actual,
-    detectImageMime: vi.fn(actual.detectImageMime),
-  };
-});
-
 import { MAX_IMAGE_UPLOAD_BYTES } from '@/lib/validate-image';
 import { POST } from './route';
 import { getSession } from '@/lib/supabase/session';
@@ -130,8 +122,9 @@ describe('POST /api/upload/portrait', () => {
     expect(mockCreateClient).not.toHaveBeenCalled();
   });
 
-  it('returns 400 when the file is not an image MIME type', async () => {
+  it('accepts PNG bytes when the declared MIME type is not image/*', async () => {
     mockGetSession.mockResolvedValue({ user: OWNER, error: null });
+    mockCreateClient.mockResolvedValue(createPortraitSupabase(true) as never);
 
     const response = await POST(
       makePostRequest(CHAR_ID, {
@@ -139,9 +132,10 @@ describe('POST /api/upload/portrait', () => {
       }),
     );
 
-    expect(response.status).toBe(400);
-    await expect(readJson(response)).resolves.toEqual({ error: 'Must be an image file' });
-    expect(mockCreateClient).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    await expect(readJson(response)).resolves.toEqual({
+      url: 'https://cdn.test/owner-user/11111111-1111-1111-1111-111111111111.png',
+    });
   });
 
   it('returns 400 when the image exceeds the upload size limit', async () => {

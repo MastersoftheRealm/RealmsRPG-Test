@@ -121,7 +121,6 @@ All **columnar** (scalars + `payload` JSONB). Species matches codex_species colu
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
 | GET | `/api/images?category=&q=` | Public | List/filter by category (comma OR) + name search |
-| GET | `/api/images/[id]` | Public | Single asset |
 | POST | `/api/images` | Admin | Create: multipart `file` + `name` + `categories` (JSON/CSV) |
 | PATCH | `/api/images/[id]` | Admin | Update name and/or categories |
 | POST | `/api/images/[id]/replace` | Admin | Replace master file; sync consumer `image_url` caches |

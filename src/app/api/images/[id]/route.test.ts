@@ -6,40 +6,17 @@ vi.mock('@/lib/admin', () => ({
 }));
 
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: vi.fn(),
   createServiceRoleClient: vi.fn(),
 }));
 
-vi.mock('@/lib/realms-images-server', () => ({
-  fetchRealmsImageById: vi.fn(),
-}));
-
-import { GET, PATCH, DELETE } from './route';
+import { PATCH, DELETE } from './route';
 import { requireLiveAdminSession } from '@/lib/admin';
-import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
-import { fetchRealmsImageById } from '@/lib/realms-images-server';
+import { createServiceRoleClient } from '@/lib/supabase/server';
 
 const mockRequireLiveAdminSession = vi.mocked(requireLiveAdminSession);
-const mockCreateClient = vi.mocked(createClient);
 const mockCreateServiceRoleClient = vi.mocked(createServiceRoleClient);
-const mockFetchRealmsImageById = vi.mocked(fetchRealmsImageById);
 
 const IMAGE_ID = 'img-1';
-
-const PUBLIC_IMAGE = {
-  id: IMAGE_ID,
-  name: 'Dagger',
-  categories: ['weapon'],
-  storagePath: 'realms/img-1.png',
-  publicUrl: 'https://cdn.test/img-1.png',
-  createdAt: '2026-08-01T00:00:00.000Z',
-  updatedAt: '2026-08-01T00:00:00.000Z',
-  createdBy: 'admin-user',
-};
-
-function makeGetRequest(id: string) {
-  return new NextRequest(`http://localhost/api/images/${id}`);
-}
 
 function makePatchRequest(id: string) {
   return new NextRequest(`http://localhost/api/images/${id}`, {
@@ -61,25 +38,6 @@ async function readJson<T>(response: Response): Promise<T> {
 }
 
 const params = (id: string) => ({ params: Promise.resolve({ id }) });
-
-describe('GET /api/images/[id]', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('returns a public image without a session', async () => {
-    mockCreateClient.mockResolvedValue({} as never);
-    mockFetchRealmsImageById.mockResolvedValue(PUBLIC_IMAGE as never);
-
-    const response = await GET(makeGetRequest(IMAGE_ID), params(IMAGE_ID));
-
-    expect(response.status).toBe(200);
-    const body = await readJson<{ id: string; name: string }>(response);
-    expect(body.id).toBe(IMAGE_ID);
-    expect(body.name).toBe('Dagger');
-    expect(mockRequireLiveAdminSession).not.toHaveBeenCalled();
-  });
-});
 
 describe('PATCH /api/images/[id]', () => {
   beforeEach(() => {
