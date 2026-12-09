@@ -2,17 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { getSession } from '@/lib/supabase/session';
 import { verifyMutationRequest } from '@/lib/api-validation';
-import { validateImageMagicBytes } from '@/lib/validate-image';
+import { readAcceptedImageFile } from '@/lib/validate-image';
 import { buildRateLimitKey, resolveClientIp, uploadLimiter } from '@/lib/rate-limit';
 import { getSceneAccess, getTabletopState, VTT_MAPS_BUCKET } from '@/lib/tabletop/server';
 
 const MAX_SIZE = 12 * 1024 * 1024;
-
-function extensionForType(type: string): string {
-  if (type === 'image/png') return 'png';
-  if (type === 'image/webp') return 'webp';
-  return 'jpg';
-}
 
 export async function POST(request: NextRequest) {
   try {
@@ -48,14 +42,12 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       );
     }
-    if (!file.type.startsWith('image/')) {
-      return NextResponse.json({ error: 'Must be an image file' }, { status: 400 });
-    }
-    if (file.size > MAX_SIZE) {
-      return NextResponse.json({ error: 'Map image must be less than 12MB' }, { status: 400 });
-    }
-    if (!(await validateImageMagicBytes(file))) {
-      return NextResponse.json({ error: 'Invalid image file' }, { status: 400 });
+    const accepted = await readAcceptedImageFile(file, {
+      maxBytes: MAX_SIZE,
+      tooLargeMessage: 'Map image must be less than 12MB',
+    });
+    if (!accepted.ok) {
+      return NextResponse.json({ error: accepted.error }, { status: accepted.status });
     }
 
     const supabase = await createClient();
@@ -69,11 +61,11 @@ export async function POST(request: NextRequest) {
     }
 
     const service = createServiceRoleClient();
-    const ext = extensionForType(file.type);
+    const ext = accepted.ext;
     const path = `${access.scene.campaignId}/${sceneId}/${crypto.randomUUID()}.${ext}`;
     const { error: uploadErr } = await service.storage
       .from(VTT_MAPS_BUCKET)
-      .upload(path, file, { contentType: file.type, upsert: false });
+      .upload(path, file, { contentType: accepted.mime, upsert: false });
     if (uploadErr) throw uploadErr;
 
     const map = {
@@ -81,7 +73,7 @@ export async function POST(request: NextRequest) {
       width: Math.round(width),
       height: Math.round(height),
       fileName: file.name,
-      contentType: file.type,
+      contentType: accepted.mime,
       uploadedAt: new Date().toISOString(),
     };
     const { error: updateErr } = await supabase

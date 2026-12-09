@@ -139,15 +139,19 @@ describe('POST /api/upload/profile-picture', () => {
     });
   });
 
-  it('returns 400 when the file is not an image MIME type', async () => {
+  it('accepts PNG bytes when the declared MIME type is not image/*', async () => {
     mockGetSession.mockResolvedValue({ user: USER, error: null });
     mockGetRolePolicyForUser.mockResolvedValue(getDefaultRolePolicy('playtester'));
+    const { sessionClient, adminClient } = createProfilePictureUploadSupabase();
+    mockCreateClient.mockResolvedValue(sessionClient as never);
+    mockCreateServiceRoleClient.mockReturnValue(adminClient as never);
 
     const response = await POST(makePostRequest(minimalPngFile('notes.txt', 'text/plain')));
 
-    expect(response.status).toBe(400);
-    await expect(readJson(response)).resolves.toEqual({ error: 'Must be an image file' });
-    expect(mockCreateServiceRoleClient).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    await expect(readJson(response)).resolves.toEqual({
+      url: 'https://cdn.test/profile-pictures/user-123.png',
+    });
   });
 
   it('returns 400 when the image exceeds the upload size limit', async () => {

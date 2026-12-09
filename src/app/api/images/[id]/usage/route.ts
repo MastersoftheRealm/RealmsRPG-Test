@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdminSession } from '@/lib/admin';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { resourceIdParamSchema, validateRouteParams } from '@/lib/api-validation';
+import { apiErrorResponse, logApiError } from '@/lib/api-error';
 import { listRealmsImageUsages } from '@/lib/realms-image-consumers';
 import { fetchRealmsImageById } from '@/lib/realms-images-server';
 
@@ -35,7 +36,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     const usages = await listRealmsImageUsages(supabase, id);
     return NextResponse.json({ imageId: id, usages });
   } catch (err) {
-    console.error('[API Error] GET /api/images/[id]/usage:', err);
-    return NextResponse.json({ error: 'Failed to load usage' }, { status: 500 });
+    logApiError('GET /api/images/[id]/usage', err);
+    return apiErrorResponse('Failed to load usage', 500);
   }
 }

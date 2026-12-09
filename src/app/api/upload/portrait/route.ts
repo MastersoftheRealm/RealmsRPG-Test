@@ -9,12 +9,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getSession } from '@/lib/supabase/session';
 import { characterPortraitStoragePaths } from '@/lib/portrait-storage';
-import {
-  IMAGE_TOO_LARGE_MESSAGE,
-  MAX_IMAGE_UPLOAD_BYTES,
-  detectImageMime,
-  extensionForImageMime,
-} from '@/lib/validate-image';
+import { readAcceptedImageFile } from '@/lib/validate-image';
 import { buildRateLimitKey, resolveClientIp, uploadLimiter } from '@/lib/rate-limit';
 import { apiErrorResponse, logApiError } from '@/lib/api-error';
 import { verifyMutationRequest } from '@/lib/api-validation';
@@ -57,20 +52,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid characterId' }, { status: 400 });
   }
 
-  if (!file.type.startsWith('image/')) {
-    return NextResponse.json({ error: 'Must be an image file' }, { status: 400 });
+  const accepted = await readAcceptedImageFile(file);
+  if (!accepted.ok) {
+    return NextResponse.json({ error: accepted.error }, { status: accepted.status });
   }
-
-  if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
-    return NextResponse.json({ error: IMAGE_TOO_LARGE_MESSAGE }, { status: 400 });
-  }
-
-  const detectedMime = await detectImageMime(file);
-  if (!detectedMime) {
-    return NextResponse.json({ error: 'Invalid image file' }, { status: 400 });
-  }
-
-  const ext = extensionForImageMime(detectedMime);
+  const detectedMime = accepted.mime;
+  const ext = accepted.ext;
   const path = `${user.uid}/${charId}.${ext}`;
 
   try {
