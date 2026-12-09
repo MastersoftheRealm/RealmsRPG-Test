@@ -69,12 +69,15 @@ export async function GET(request: Request) {
 
   const u = data.user;
   const email = u.email ?? '';
-  await createUserProfileAction({
+  const profileResult = await createUserProfileAction({
     uid: u.id,
     email,
     username: undefined,
     displayName: undefined,
   });
+  if (!profileResult.success) {
+    console.error('Auth callback profile error:', profileResult.error);
+  }
 
   const nowSec = Math.floor(Date.now() / 1000);
   const accessToken = data.session?.access_token;
