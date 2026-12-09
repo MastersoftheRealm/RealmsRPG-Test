@@ -58,12 +58,6 @@ export default function AdminCodexPage() {
   const [activeTab, setActiveTab] = useState<TabId>('feats');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
 
-  const tabs = TABS.map((tab) => ({
-    id: tab.id,
-    label: tab.label,
-    labelMobile: tab.labelMobile,
-  }));
-
   return (
     <PageContainer size="xl">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
@@ -87,7 +81,7 @@ export default function AdminCodexPage() {
       </div>
 
       <TabNavigation
-        tabs={tabs}
+        tabs={TABS}
         activeTab={activeTab}
         onTabChange={(tabId) => setActiveTab(tabId as TabId)}
         variant="underline"

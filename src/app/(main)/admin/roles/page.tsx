@@ -8,7 +8,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Alert,
   Button,
@@ -45,6 +45,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 export default function AdminRolesPage() {
+  const queryClient = useQueryClient();
   const [rows, setRows] = useState<RolePolicyRow[]>([]);
   const [syncedAt, setSyncedAt] = useState(0);
   const [savingRole, setSavingRole] = useState<UserRole | null>(null);
@@ -111,6 +112,9 @@ export default function AdminRolesPage() {
         }),
       });
       setRows((prev) => prev.map((r) => (r.role === row.role ? data : r)));
+      queryClient.setQueryData(['admin', 'role-policies'], (prev: RolePolicyRow[] | undefined) =>
+        (prev ?? []).map((r) => (r.role === row.role ? data : r)),
+      );
       setMessage({ type: 'success', text: `${ROLE_LABELS[row.role]} policy saved.` });
     } catch (err) {
       setMessage({
