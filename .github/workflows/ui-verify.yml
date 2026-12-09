@@ -73,6 +73,8 @@ jobs:
       - name: Visual + accessibility (Playwright)
         # Core gate only: screenshots.pw.ts + a11y.pw.ts (audit suites use dedicated configs).
         run: npm run verify:visual && npm run verify:a11y
+      - name: Guided feat-cards height audit (Playwright)
+        run: npx playwright test -c playwright.feat-cards-audit.config.ts
       - name: Shell-creators chrome audit (Playwright)
         # 8 deterministic tests across six CreatorPageShell routes; no auth/data deps.
         # Uses npx playwright (not npm run verify:shell-creators-audit) to avoid a second build.

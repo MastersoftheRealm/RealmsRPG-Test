@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { THEMES, A11Y_PAGES, themeInit } from './targets';
-import { keyFor, loadBaseline, recordKeys, isUpdateMode } from './a11y-ratchet';
+import { keyFor, loadBaseline } from './a11y-ratchet';
 
 /**
  * Automated accessibility scan (axe-core) across themes. Catches ~30-40% of WCAG
@@ -23,15 +23,6 @@ test.describe('accessibility', () => {
         const ruleIds = [...new Set(results.violations.map((v) => v.id))].sort();
         const keys = ruleIds.map((id) => keyFor(path, theme, id));
 
-        if (isUpdateMode) {
-          recordKeys(keys);
-          test.info().annotations.push({
-            type: 'a11y-baseline',
-            description: `Recorded ${keys.length} rule(s): ${ruleIds.join(', ') || 'none'}`,
-          });
-          return;
-        }
-
         const baseline = loadBaseline();
         const newViolations = keys.filter((k) => !baseline.has(k));
         const details = results.violations
@@ -41,8 +32,7 @@ test.describe('accessibility', () => {
 
         expect(
           newViolations,
-          `New accessibility violations on ${path} [${theme}]:\n${details}\n` +
-            `If intentional/unavoidable, run: npm run verify:a11y:update`,
+          `Accessibility violations on ${path} [${theme}]:\n${details}`,
         ).toEqual([]);
       });
     }
