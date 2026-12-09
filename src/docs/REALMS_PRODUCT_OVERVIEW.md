@@ -220,11 +220,9 @@ Landing-page secondary CTAs for "create a custom power" and "create custom weapo
 
 **Decision:** Scrap and rebuild [`page.tsx`](<../app/(main)/page.tsx>) — not incrementally patch the current layout. Target a **modern, marketing-research-aligned TTRPG startup landing page** that follows Realms pillars and the single-primary-CTA discipline.
 
-### What to remove from the current home page
+### Home page now
 
-- **Logged-in welcome banner** with many parallel links — replace with a minimal continue/create prompt if needed, never competing with the hero CTA.
-- **Low-yield CTAs:** "Browse Codex," "Browse Realms Library," and similar reference-first links — **remove from the landing page**. Codex and Library remain reachable via nav for users who seek them; they are not conversion paths for first visits.
-- **Review carousel / feature sprawl** if it dilutes the primary message — replace with one strong proof block or social proof section, not many equal-weight cards.
+`src/app/(main)/page.tsx` renders HeroSection, UniquenessSection, HowItWorksSection, SecondaryDiscoverySection, and CommunitySection. A new visitor gets one hero control, **Create Character** → `/characters/new`. A returning visitor (signed in, with at least one character) gets **Continue your adventure** → `/characters` and **Create another character** → `/characters/new` (`hero-section.tsx:79-98`). No landing link to `/codex` or `/library`.
 
 ### Research-backed landing structure (TTRPG / hobby product)
 
@@ -265,7 +263,7 @@ Apply patterns common to high-converting hobby and TTRPG product pages (AIDA flo
 
 ### Current gap
 
-Today's home page mixes hero, reviews, multiple feature cards, welcome banner, onboarding tour trigger, and Codex/Library CTAs — the opposite of this spec.
+Current home: a new visitor gets **Create Character**; a returning visitor (signed in, with at least one character) gets **Continue your adventure** and **Create another character** (`hero-section.tsx:79-98`). Below that: uniqueness, how-it-works, power and item creators, and Discord. No Codex or Library landing link.
 
 ---
 
@@ -332,7 +330,7 @@ Existing `path_data` already supports `guidance_groups` (feat groups use explici
 
 - `codex_species.is_starter` (BOOLEAN) — curate the Layer-1 starter set (only species curation lever).
 - Archetype **recommended abilities** (e.g. `codex_archetypes.level1_recommended_abilities`) — power the editable recommended array (soft default).
-- Archetype **level-1 Loadout recommendation pools** - flat curated lists of weapons/shields, armor, and Equipment (plus `armorStep` / shared Equipment metadata on `level1_loadouts`). **Not** bundled “quick kit” presets (removed TASK-442).
+- Archetype **level-1 Loadout recommendation pools** — curated weapon/shield, armor, and Equipment lists. Column roles: [`SUPABASE_SCHEMA.md`](./SUPABASE_SCHEMA.md) `codex_archetypes`. Not quick-kit presets (removed TASK-442).
 - **Choice-card art** (TASK-405, TASK-491+): entities store `image_id` → Realms Image Library (optional denormalized `image_url` cache). Guests and signed-in users pick; admin-only bank writes. See §5.0.3.
 
 Admin tooling (later phase): replace the archetype edit **modal** ([`AdminArchetypesTab.tsx`](<../app/(main)/admin/codex/AdminArchetypesTab.tsx>)) with a robust admin-only **archetype creator**, and improve species editing for trait options + the starter flag.
@@ -467,7 +465,7 @@ The user selects a species. The feeling to evoke: "I see who I am becoming."
 | Layer 1 | Grid cards: art + short copy + See more; stats/tags stay out of the default card unless they add real value |
 | Card deep-dive | **More details** → species modal (overview + trait/characteristic/flaw option lists; Close \| Select). Not catalog Layer 2. |
 
-**Current gap:** Advanced creator still denser than guided elsewhere. **Guided creator:** hero layout + deep-dive shell (TASK-432); species (TASK-433) + path (TASK-434) modals + shared `DetailOptionList` rows (TASK-435, also remodeled species-modal trait lists); **codex art fields** pending TASK-405.
+**Shipped:** Guided hero layout + deep-dive shell (TASK-432); species (TASK-433) + path (TASK-434) modals + shared `DetailOptionList` rows (TASK-435). The separate Advanced character creator is deleted (§5.0, TASK-912). Choice-card art shipped (TASK-405, ADR-0003); see §5.0.3.
 
 ### 5.3 Ancestry (identity step)
 
@@ -491,7 +489,7 @@ The user assigns abilities, understanding what each one does and which their pat
 | Path guidance | Primary and secondary abilities auto-highlighted; an optional one-click suggested array in Layer 1 |
 | Layer 2 / 3 | Free point-buy as today via [`ability-score-editor.tsx`](../components/creator/ability-score-editor.tsx) |
 
-**Shipped (guided):** Recommended ability array as soft default; **Customize scores** via `GuidedLayerNav` (§3.1 soft automation OK here). **Advanced gap:** [`PathHelpCard`](../components/patterns/help/path-help-card.tsx) text nudge only.
+**Shipped (guided):** Recommended ability array as soft default; **Customize Abilities** via `GuidedLayerNav` into `GuidedAbilitiesCustomizePanel` (`abilities-step.tsx`). `PathHelpCard` is only on the character sheet (`archetype-path-identity.tsx`).
 
 ### 5.5 Skills Selection
 
@@ -546,9 +544,9 @@ Powers and techniques follow the same unified pattern as the other steps (§3.1)
 | Prefer visible choice over silent auto-all | Layer 1 may soft-seed affordable recommendations; regular picks stay optional (align with §3.1 choice principle) |
 | Training Points | Shared budget with Loadout on **regular** powers/techniques; per-choice cost visible; overspend blocked with a clear reason |
 | Innate vs regular (Power / Powered-Martial) | Sequential inner screens like Loadout `equipmentPhase` (`powersPhase`): **Innate Powers** then **Powers**; Martial is techniques only; Powered-Martial then continues to **Techniques**. No combined dual list or L3 innate-scope filter |
-| Innate Energy fill | Soft-warn only (Continue stays enabled); Innate Energy bar + help tips on the innate screen. Budget from `calculateArchetypeProgression(...).innateEnergy` (L1 Power 16 / PM 6) — not `ARCHETYPE_CONFIGS.innateEnergy` (Threshold mislabel) |
+| Innate Energy fill | Soft-warn only (Continue stays enabled); Innate Energy bar + help tips on the innate screen. Budget from `calculateArchetypeProgression(...).innateEnergy`. Values: [`GAME_RULES.md`](./GAME_RULES.md) Archetype Progression (live `core_rules` if they disagree). |
 | Contextual synergy copy | Why a power fits the build's role |
-| Layer 2 (guided) | **See more options** → `UnifiedSelectionModal` + GridListRow (Energy ≤ theoretical L1 max; fallback Energy > 20 excluded); innate See more → threshold-filtered modal |
+| Layer 2 (guided) | **See more options** → `UnifiedSelectionModal` + GridListRow (Energy ≤ theoretical L1 max; otherwise `GUIDED_L2_ENERGY_FALLBACK_MAX` in `powers-techniques-energy-filter.ts`); innate See more → threshold-filtered modal |
 
 **Shipped (guided):** [`powers-techniques-step.tsx`](../components/guided-creator/steps/powers-techniques-step.tsx) — inner `powersPhase` screens (TASK-756; nav in [`powers-phase-nav.ts`](../lib/guided-creator/powers-phase-nav.ts)); Loadout-style L1 cards (title-adjacent Training Points; Action Type value-only + Energy in See more); shared **LoadoutBudgetBar** with Innate Energy as `leading` on the innate screen + Training Points across all screens (TASK-706); L2 via [`GuidedPowersTechniquesL2Modal`](../components/guided-creator/guided-powers-techniques-l2-modal.tsx) (TASK-463/470–472). Path recommended innates from `level1.innatePowers` when authored (TASK-473 admin field). Legacy powers step deleted (TASK-912).
 
@@ -580,7 +578,7 @@ The final step delivers a fulfilling character reveal, then the identity details
 
 ### 5.11 Standalone creators (power, technique, item) — DECIDED 2026-07-01
 
-Standalone creators are **conversion surfaces** (landing secondary CTAs) and **homebrew tools** for players who want custom Powers and Armaments. They must follow the same philosophy as character creation: **build Layer 1 first on a parallel route, keep the existing calculator/save stack, validate with owner feedback, then evolve the current full builder toward Layer 2 face value and Layer 3 on deliberate expand.**
+Standalone creators are **conversion surfaces** (landing secondary CTAs) and **homebrew tools** for players who want custom Powers and Armaments. **Build Layer 1 first on a parallel route**, keep the existing calculator/save stack, validate with owner feedback, then evolve the current full builder toward Layer 2 face value and Layer 3 on deliberate expand. Do not implement guided routes/UI until the owner approves TASK-414 (spec lock below).
 
 **Owner review (2026-07-01):** Implementation is iterative and requires owner feedback at each milestone. Do not treat this section as a frozen spec until the power-creator guided prototype is playtested.
 
@@ -596,17 +594,9 @@ Standalone creators are **conversion surfaces** (landing secondary CTAs) and **h
 | **Empowered technique creator** | **No L1** | Afterthought / advanced-only; link from power advanced, not landing |
 | **Species / creature creators** | **Deferred** | RM/homebrew complexity; not beginner funnel; keep Layer 3 until reprioritized |
 
-#### Two-route model (same as character creator)
+#### Not the character-creator split
 
-Do **not** rewrite [`power-creator/page.tsx`](<../app/(main)/power-creator/page.tsx>) in place. Ship parallel routes:
-
-| Route | Layer | Behavior |
-|-------|-------|----------|
-| `/power-creator` | Entry | Chooser: **Guided** vs **Advanced** (terms TBD) |
-| `/power-creator/guided` | **L1** (new) | Step wizard; category + template flow; hands off to advanced |
-| `/power-creator/advanced` (or current page) | **L2/L3 today → L2 face value later** | Today's full builder; calculators unchanged |
-
-Item creator mirrors: `/item-creator` chooser → `/item-creator/guided` → `/item-creator/advanced`.
+§5.0 (2026-08-01) retired Guided vs Advanced for the character creator only. `/characters/new/advanced` redirects to `/characters/new`. Standalone Layer 1 remains a parallel route (§5.11 opening paragraph) and stays owner-gated by TASK-414. Do not add a Guided-vs-Advanced chooser or a separate advanced route. Today the power, item, and technique creators are each one `page.tsx`.
 
 **Preserve:** `lib/calculators`, `useCreatorSave`, `CreatorSummaryPanel`, localStorage draft cache, load-from-library. **Replace over time:** scroll-wall UX, default-expanded sections, missing `InfoTippy`, landing links that dump users into L3.
 
@@ -618,8 +608,6 @@ Guided standalone creators reuse guided character creator chrome where possible:
 - `font-display` / `font-nunito` typography (landing cohesion)
 - `InfoTippy` on every decision point (copy draft: [`human/POWER_CREATOR_TOOLTIPS_DRAFT.md`](./human/POWER_CREATOR_TOOLTIPS_DRAFT.md) → `src/lib/tooltips/tooltip-text.tsx`)
 - Live preview sidebar (evolve `CreatorSummaryPanel` toward narrative “your power so far”)
-
-Advanced routes keep collapsible sections but should **default collapsed** except identity (name) as L2 polish.
 
 #### Power creator — guided Layer 1 flow (draft hypothesis — not locked)
 
@@ -635,21 +623,21 @@ flowchart LR
   S4["4 Delivery + damage prompts"]
   S5["5 Template or start blank"]
   S6["6 Name flavor + preview"]
-  S7["7 Save or open Advanced"]
+  S7["7 Save"]
   S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7
 ```
 
 | Step | User question | Layer 1 behavior |
 |------|---------------|------------------|
 | **Audience** | Who is this for? | Optional: pick a **saved character** (level, archetype) **or** generic **Power** vs **Powered-Martial** + level. Enables innate threshold and TP context. `InfoTippy` on archetype terms. |
-| **Innate** | Innate or standard? | Toggle with rules tooltips. If innate: filter templates and validate action type (Basic/Basic Reaction only), duration Instant or ≤1 minute, no Adaptation-category parts, no healing/energy-gain parts, energy ≤ **Innate Threshold** for level/archetype ([`GAME_RULES.md`](./GAME_RULES.md): L1 threshold **8** Power, **6** Powered-Martial). |
+| **Innate** | Innate or standard? | Toggle with rules tooltips. If innate: filter templates and validate action type (Basic/Basic Reaction only), duration Instant or ≤1 minute, no Adaptation-category parts, no healing/energy-gain parts, energy ≤ **Innate Threshold** for level/archetype ([`GAME_RULES.md`](./GAME_RULES.md) Archetype Progression). |
 | **Category** | What kind of power? | `GuidedChoiceCard` grid mapped to part categories — not raw part names. |
 | **Delivery** | How does it reach targets? | Melee / ranged / area cards; hides steppers and mechanic jargon. |
 | **Damage** | Does it deal damage? | Yes/no → simple presets (light / moderate / heavy) before die math. |
 | **Template** | Start from example? | Load from **`official_powers`** (Realms Library) as presets; “start blank” always available. |
-| **Identity + review** | Name, description, preview | Example description style in tooltip draft; save to My Library or **Customize in Advanced** with state handoff. |
+| **Identity + review** | Name, description, preview | Example description style in tooltip draft; save to My Library. |
 
-**Template content:** Use existing **`official_powers`** rows (31 in library as of 2026-07-01) — no new DB table required for MVP. Curate a small set per category for Layer 1 cards; full library remains Layer 2/3. Example starter set: *Fireball* (offense/area), *Icebolt* (offense/ranged), *Healing Incantation* (utility), *Protective Ward* (defense/reaction), *Charm Creature* (control), *Fog Cloud* (utility/area). Load full payload via existing official-library API; hand off to advanced editor for edits.
+**Template content:** Use existing **`official_powers`** rows (31 in library as of 2026-07-01) — no new DB table required for MVP. Curate a small set per category for Layer 1 cards; full library remains Layer 2/3. Example starter set: *Fireball* (offense/area), *Icebolt* (offense/ranged), *Healing Incantation* (utility), *Protective Ward* (defense/reaction), *Charm Creature* (control), *Fog Cloud* (utility/area). Load full payload via existing official-library API.
 
 **Layer 2 (within guided or expand):** Filtered part groups via `UnifiedSelectionModal`; ranked by category + build state.
 
@@ -689,12 +677,11 @@ Before large guided UI work:
 | Tooltips | Power creator advanced sections wired (TASK-408); other standalone creators still none |
 | Templates | No guided entry; official library exists but unused for onboarding |
 | Character context | No innate-threshold or armament-prof filtering by character |
-| File size | Power ~3.4k lines, item ~4.3k lines — blocks safe iteration |
+| File size | power-creator/page.tsx is 627 lines; item-creator/page.tsx is 418. |
 
 #### Success criteria (power guided pilot)
 
 - New visitor from landing completes a saved custom power in **&lt;5 minutes** without learning part option levels.
-- “Customize in Advanced” opens full builder with guided state intact.
 - Innate toggle correctly filters by archetype/level threshold when character selected.
 - Owner sign-off on step order and template set before item guided ships.
 
@@ -716,7 +703,7 @@ Consistency across **all surfaces** is **mandatory** — this is a **sitewide** 
 - **Do** pick a page, apply this document's principles, ship, then move to the next.
 - **Priority order (recommended):**
   1. Landing page (Section 4) — full rebuild ✅
-  2. Character creator guided (Section 5) — Simple/Guided in progress; Advanced → L2 later
+  2. Character creator (Section 5.0) — one shell. Legacy Advanced is deleted (TASK-912).
   3. Standalone creators — **power guided pilot** (Section 5.11), then item, then technique
   4. Character sheet + post-activation flow (Section 11)
   5. Encounters, campaigns, crafting
@@ -727,7 +714,7 @@ Each page refactor must still feel like one product: same step chrome, same laye
 
 **Surfaces to unify (phased):**
 
-1. Character creator guided (Phases 1–2); Advanced evolves to L2 face value after validation
+1. Character creator is the one shell in §5.0 (Legacy Advanced deleted, TASK-912).
 2. Standalone creators: **power** (pilot), **item**, **technique** — see Section 5.11
 3. Crafting ([`crafting/page.tsx`](<../app/(main)/crafting/page.tsx>))
 4. Realms Library and Codex browse (Layer 1 curated → Layer 2 filtered → Layer 3 full tables)
@@ -906,7 +893,7 @@ Verified against the codebase (June 2026; Legacy wizard files deleted TASK-912).
 
 | Surface | Route / file | UX layer today | Target |
 |---------|--------------|----------------|--------|
-| Home | `(main)/page.tsx` | Multi-CTA, onboarding tour | Section 4 rebuild |
+| Home | `(main)/page.tsx` | New visitor: Create Character. Returning (signed in, with characters): Continue your adventure and Create another character | Section 4 |
 | Character creator (cohesive) | `characters/new/guided` | Mostly L1 + some L2 | One shell; L1/L2/L3 per step (§5.0); Custom chooser → L3 |
 | Character creator (retired Legacy) | `characters/new/advanced` | Deleted TASK-912 | 308 → `/characters/new` |
 | Power creator | `power-creator/page.tsx` (+ future `/guided`) | Layer 3 | L1 guided route + `official_powers` templates (§5.11) |
@@ -919,13 +906,6 @@ Verified against the codebase (June 2026; Legacy wizard files deleted TASK-912).
 | Campaigns | `campaigns/` | Full UI | Post-save CTA target |
 | Crafting | `crafting/` | Full UI | L1 recipes when prioritized |
 | Codex / Library | `codex`, `library` | Full browse (L3) | Nav-only for landing; L1 curated later |
-
-### Home page — remove on rebuild
-
-| Remove | File / component |
-|--------|------------------|
-| Codex / Library hero CTAs | Feature cards linking to `/codex`, `/library` |
-| Welcome banner link farm | Multi-link logged-in strip (replace with minimal continue/create) |
 
 ---
 
@@ -980,11 +960,11 @@ flowchart LR
 | Phase | Scope | Ship criteria |
 |-------|-------|---------------|
 | **Phase 0** | **Landing page rebuild** (Section 4) | Landing matches Section 4 spec; one obvious "Create Character" path |
-| **Phase 1** | **Character creator guided** (Section 5.0) — Simple creator chapters; Advanced coexists | One path completable in guided flow; owner sign-off |
+| **Phase 1** | **Character creator** (§5.0) — one shell. Legacy Advanced does not coexist (deleted TASK-912) | One path completable in the guided flow; owner sign-off |
 | **Phase 1b** | **Creator engineering Phase 0** — TASK-380 `CreatorPageShell`, TASK-381 god-file decomposition (power + item first), power-creator `InfoTippy` from tooltip draft | Safe to iterate on guided standalone routes |
 | **Phase 2** | **Power creator guided** (Section 5.11) — **after TASK-414 spec APPROVED**; then TASK-410–412 | New visitor saves a custom power without part jargon |
 | **Phase 2b** | Post-activation (Section 11): play-together prompt, optional sheet tour, level-up milestone tutorials | First save → play prompt; sheet tour skippable |
-| **Phase 3** | **Item creator guided**, then **technique guided**; advanced builders evolve toward L2 face value | Item landing CTA → guided entry |
+| **Phase 3** | **Item creator guided**, then **technique guided**; the current full builder evolves toward Layer 2 face value | Item landing CTA → guided entry |
 | **Phase 4** | Character L2 positioning, encounters/campaigns/crafting, codex/library L1 curated | Sitewide layer model |
 
 **Deferred (not in beginner funnel):** species creator, creature creator, empowered technique guided (advanced-only link from power advanced).
@@ -1043,7 +1023,7 @@ Everything else stays on current UI until each phase validates the pattern.
 - **Cohesive character creator** — single shell at `/characters/new/guided` with per-step L1/L2/L3 (partial layers OK). The tabbed Legacy wizard at `/characters/new/advanced` was deleted (TASK-912; 308 to the chooser).
 - **Guided power creator route** — future L1 flow at `/power-creator/guided` when built (standalone creators still mostly L3 today).
 - **Innate Power** — a power whose Energy is at or below your Innate Threshold; usable without spending pool Energy when qualified (Basic/Basic Reaction only; duration Instant or ≤1 minute; no healing/energy-gain or Adaptation-category parts).
-- **Innate Threshold** — max Energy for an innate power; level 1: 8 (Power), 6 (Powered-Martial); +1 every 3 levels from 4.
+- **Innate Threshold** — max Energy for an innate power. Numbers and level scaling: [`GAME_RULES.md`](./GAME_RULES.md) Archetype Progression.
 - **Archetype feat** — a feat oriented toward combat and high-stakes situations.
 - **Character feat** — a feat oriented toward identity and build expression.
 - **Training Points (TP)** — the resource that bounds proficiency, weapon, and power investment.
@@ -1076,7 +1056,7 @@ Everything else stays on current UI until each phase validates the pattern.
 - **Three-layer model (Section 3)** — Clearer articulation of “quick build vs full system” than ad hoc toggles in code today.
 - **Post-activation shift (Section 11)** — Moving guidance after first save aligns with SaaS/TTRPG onboarding research; correctly retires pre-creation `OnboardingTour` (Codex → Library → Creator).
 - **Honest codebase gaps (Appendix B)** — Partial path mode, missing `level1_notes` in creator, finalize as save-not-reveal — matches repo reality.
-- **Landing simplification (Section 4)** — Correct diagnosis of today’s multi-CTA vs single “Create Character” funnel.
+- **Landing simplification (Section 4)** — The old multi-CTA home is gone. New visitors get Create Character; returning visitors with characters get Continue your adventure and Create another character.
 
 ---
 
@@ -1084,9 +1064,9 @@ Everything else stays on current UI until each phase validates the pattern.
 
 | Topic | This doc (target) | Codebase today | Planning risk |
 |-------|-------------------|----------------|---------------|
-| Post-save flow | Play-together prompt on sheet | `finalize-step.tsx` → toast + redirect only | Section 11 entirely aspirational until TASK-388 |
-| Path as default | Path-first from landing | `archetype-step.tsx` fork: Path **or** Forge | New users can still enter full L3 via Forge |
-| Path L1 strictness | Continue when step is complete | Tab bar allows **Continue anyway** | Undermines guided path if not path-gated |
+| Post-save flow | Play-together prompt on sheet | `reveal-step.tsx` opens `PlayTogetherModal` (TASK-388). No `finalize-step.tsx` | Shipped (TASK-388) |
+| Path as default | Path-first from landing | No `archetype-step.tsx`. Custom archetype is `guided-path-custom-archetype.tsx`. `/characters/new/advanced` redirects in `next.config.ts` | §5.0 |
+| Path L1 strictness | Continue when step is complete | That label is not in tsx | — |
 | Tooltips | `InfoTippy` first-exposure (Section 2.6) | Creator, navbar, campaigns wired (TASK-376 ✅); Floating UI engine (TASK-392 ✅); **power creator advanced** (TASK-408 ✅) | Extend to remaining standalone creators; guided power L1 deferred (TASK-410–414) |
 | Campaign CTA | “Start a campaign” post-save | Create (RM) vs join (invite code + character) are different flows | Single CTA oversimplifies player vs RM jobs |
 | Guest → save | Account at value, not at door | Full guest build → `LoginPromptModal` at finalize; **Continue without signing in** writes a local sheet (ADR-0026 / TASK-904) | Cloud keep + campaigns still need an account |
