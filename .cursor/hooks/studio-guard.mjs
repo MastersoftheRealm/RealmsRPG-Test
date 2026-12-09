@@ -28,7 +28,7 @@ process.stdin.on('end', () => {
   const cwd = String(input.cwd ?? '');
   const mcpServer = String(input.mcp_server_name ?? '').toLowerCase();
   const toolName = String(input.tool_name ?? '').toLowerCase();
-  const cloudAgentDelivery = cwd.includes('/agent/repos/');
+  const cloudAgentDelivery = input.sandbox === true || /\/agent\/repos\//.test(cwd);
 
   const denyMcp =
     /supabase|clickup|vercel|github/.test(mcpServer) || /supabase|clickup|vercel|github/.test(toolName);
