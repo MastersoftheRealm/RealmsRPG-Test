@@ -77,4 +77,50 @@ describe('getVerifiedClaims', () => {
     });
     expect(getClaims).toHaveBeenCalledWith(undefined, undefined);
   });
+
+  it('still serves cached JWKS eleven minutes after fetch when refetch fails', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', SUPABASE_URL);
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json(JWKS))
+      .mockResolvedValueOnce(new Response('no', { status: 500 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const getClaims = vi.fn(async (_jwt?: string, options?: { jwks?: typeof JWKS }) => ({
+      data: { claims: { sub: 'user-1' }, header: {}, signature: new Uint8Array() },
+      error: null,
+      options,
+    }));
+
+    await getVerifiedClaims(clientWithClaims(getClaims));
+    vi.advanceTimersByTime(11 * 60 * 1000);
+    await getVerifiedClaims(clientWithClaims(getClaims));
+
+    expect(getClaims).toHaveBeenLastCalledWith(undefined, { jwks: JWKS });
+    vi.useRealTimers();
+  });
+
+  it('does not serve cached JWKS sixty-one minutes after fetch when refetch fails', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', SUPABASE_URL);
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json(JWKS))
+      .mockResolvedValueOnce(new Response('no', { status: 500 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const getClaims = vi.fn(async (_jwt?: string, options?: { jwks?: typeof JWKS }) => ({
+      data: { claims: { sub: 'user-1' }, header: {}, signature: new Uint8Array() },
+      error: null,
+      options,
+    }));
+
+    await getVerifiedClaims(clientWithClaims(getClaims));
+    vi.advanceTimersByTime(61 * 60 * 1000);
+    await getVerifiedClaims(clientWithClaims(getClaims));
+
+    expect(getClaims).toHaveBeenLastCalledWith(undefined, undefined);
+    vi.useRealTimers();
+  });
 });

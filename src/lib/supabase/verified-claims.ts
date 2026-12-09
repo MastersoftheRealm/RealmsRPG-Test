@@ -11,6 +11,8 @@
 import type { JWK, JwtPayload, SupabaseClient } from '@supabase/supabase-js';
 
 const JWKS_TTL_MS = 10 * 60 * 1000;
+/** Max age for serving cached JWKS after a failed refetch (not exported). */
+const JWKS_STALE_MAX_MS = 60 * 60 * 1000;
 const JWKS_FETCH_TIMEOUT_MS = 3000;
 
 interface CachedJwks {
@@ -41,6 +43,12 @@ function isJwksBody(value: unknown): value is { keys: JWK[] } {
   return Array.isArray(keys) && keys.length > 0;
 }
 
+function staleCachedJwks(supabaseUrl: string, now: number): { keys: JWK[] } | undefined {
+  if (!cachedJwks || cachedJwks.url !== supabaseUrl) return undefined;
+  if (now - cachedJwks.fetchedAt >= JWKS_STALE_MAX_MS) return undefined;
+  return cachedJwks.jwks;
+}
+
 async function jwksForUrl(supabaseUrl: string): Promise<{ keys: JWK[] } | undefined> {
   const now = Date.now();
   if (cachedJwks && cachedJwks.url === supabaseUrl && now - cachedJwks.fetchedAt < JWKS_TTL_MS) {
@@ -52,16 +60,16 @@ async function jwksForUrl(supabaseUrl: string): Promise<{ keys: JWK[] } | undefi
       signal: AbortSignal.timeout(JWKS_FETCH_TIMEOUT_MS),
     });
     if (!response.ok) {
-      return cachedJwks?.url === supabaseUrl ? cachedJwks.jwks : undefined;
+      return staleCachedJwks(supabaseUrl, now);
     }
     const body: unknown = await response.json();
     if (!isJwksBody(body)) {
-      return cachedJwks?.url === supabaseUrl ? cachedJwks.jwks : undefined;
+      return staleCachedJwks(supabaseUrl, now);
     }
     cachedJwks = { url: supabaseUrl, fetchedAt: now, jwks: { keys: body.keys } };
     return cachedJwks.jwks;
   } catch {
-    return cachedJwks?.url === supabaseUrl ? cachedJwks.jwks : undefined;
+    return staleCachedJwks(supabaseUrl, now);
   }
 }
 
