@@ -36,7 +36,8 @@ import {
 } from '@/lib/calculators';
 import type { AttackMode } from '@/lib/attack-mode';
 import type { SelectedPart, AdvancedPart, DamageConfig, RangeConfig } from './power-creator-types';
-import { POWER_CREATOR_CACHE_KEY, EXCLUDED_PARTS } from './power-creator-constants';
+import { CREATOR_CACHE_KEYS } from '@/lib/game/creator-constants';
+import { POWER_AUTO_MECHANIC_PART_NAMES } from '@/lib/calculators/power-mechanic-constants';
 import {
   emptyPowerCreatorFormState,
   powerLibraryRecordToFormState,
@@ -160,7 +161,7 @@ export function usePowerCreatorWorkspace({
   const composition = variants.composition;
   const topForm = composition ? topLevelForm(variants.collected) : liveForm;
   const sessionCacheKey = useMemo(
-    () => creatorSessionCacheKey(POWER_CREATOR_CACHE_KEY, editPowerId, editReplacesDraft),
+    () => creatorSessionCacheKey(CREATOR_CACHE_KEYS.POWER, editPowerId, editReplacesDraft),
     [editPowerId, editReplacesDraft],
   );
 
@@ -169,7 +170,7 @@ export function usePowerCreatorWorkspace({
   const { discardDraft } = useCreatorEditDraftDecision(
     true,
     editReplacesDraft,
-    POWER_CREATOR_CACHE_KEY,
+    CREATOR_CACHE_KEYS.POWER,
   );
 
   useEffect(() => {
@@ -205,7 +206,7 @@ export function usePowerCreatorWorkspace({
       timestamp: Date.now(),
     };
     persistCreatorSessionDraft(
-      POWER_CREATOR_CACHE_KEY,
+      CREATOR_CACHE_KEYS.POWER,
       editPowerId,
       editReplacesDraft,
       cache,
@@ -234,7 +235,9 @@ export function usePowerCreatorWorkspace({
     () =>
       powerParts.filter(
         (p: PowerPart) =>
-          p.mechanic && !EXCLUDED_PARTS.has(p.name) && !isPowerCompositionMechanicPart(p),
+          p.mechanic &&
+          !POWER_AUTO_MECHANIC_PART_NAMES.has(p.name) &&
+          !isPowerCompositionMechanicPart(p),
       ),
     [powerParts],
   );
@@ -362,7 +365,7 @@ export function usePowerCreatorWorkspace({
     resetFields();
     save.forgetLoadedLibraryItem();
     save.setSaveMessage(null);
-    clearCreatorSessionDraft(POWER_CREATOR_CACHE_KEY, editPowerId, editReplacesDraft);
+    clearCreatorSessionDraft(CREATOR_CACHE_KEYS.POWER, editPowerId, editReplacesDraft);
     scheduleCreatorEditClear(editPowerId, onEditResetCommitted);
   }, [editPowerId, editReplacesDraft, onEditResetCommitted, resetFields, save]);
 
