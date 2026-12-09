@@ -496,31 +496,22 @@ export function useItemCreatorWorkspace({
   );
 
   const handleReset = useCallback(() => {
-    setName('');
-    setDescription('');
-    setArmamentType('Weapon');
-    setSelectedProperties([]);
-    setDamage({ amount: 1, size: 4, type: 'slashing' });
-    setIsTwoHanded(false);
-    setRangeTypeState('melee');
-    setRangeSpaces(0);
-    setAttackAbility('strength');
-    setDamageReduction(0);
-    setAgilityReduction(0);
-    setCriticalRangeIncrease(0);
-    setShieldDR({ amount: 1, size: 4 });
-    setHasShieldDamage(false);
-    setShieldDamage({ amount: 1, size: 4 });
-    setAbilityRequirement(null);
-    setImageId(null);
-    setImageUrl(null);
+    applyFormState(emptyItemCreatorFormState());
     save.forgetLoadedLibraryItem();
     save.setSaveMessage(null);
     clearCreatorSessionDraft(ITEM_CREATOR_CACHE_KEY, editItemId, editReplacesDraft);
     scheduleCreatorEditClear(editItemId, clearEditQuery);
     acceptDraft();
     alignTypeQuery('Weapon');
-  }, [acceptDraft, alignTypeQuery, clearEditQuery, editItemId, editReplacesDraft, save]);
+  }, [
+    acceptDraft,
+    alignTypeQuery,
+    applyFormState,
+    clearEditQuery,
+    editItemId,
+    editReplacesDraft,
+    save,
+  ]);
 
   const keepDraft = useCallback(() => {
     alignTypeQuery(armamentType);
