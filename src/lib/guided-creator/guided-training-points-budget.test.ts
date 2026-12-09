@@ -86,7 +86,7 @@ describe('computeGuidedTrainingPointsBudgetSpent', () => {
     const tpCostOf = (id: string) => listedTpById[id] ?? 0;
 
     const deduped = computeGuidedRequiredTrainingSpent(draft, ctx);
-    expect(deduped).toBeLessThan(27);
+    expect(deduped).toBe(2);
 
     const poolSpent = computeGuidedTrainingPointsBudgetSpent(draft, ctx, 0, tpCostOf);
     expect(poolSpent).toBe(deduped);
@@ -116,6 +116,6 @@ describe('computeGuidedTrainingPointsBudgetSpent', () => {
     const deduped = computeGuidedRequiredTrainingSpent(draft, ctx);
     const poolSpent = computeGuidedTrainingPointsBudgetSpent(draft, ctx, 0, tpCostOf);
     expect(poolSpent).toBe(deduped);
-    expect(poolSpent).toBeLessThanOrEqual(25);
+    expect(poolSpent).toBe(1);
   });
 });

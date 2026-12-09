@@ -49,7 +49,7 @@ describe('LoadoutBudgetBar Training Points over pool', () => {
       tpCostOf,
     );
     expect(poolSpent).toBe(deduped);
-    expect(poolSpent).toBeLessThan(27);
+    expect(poolSpent).toBe(2);
 
     render(<LoadoutBudgetBar tpTotal={25} tpSpent={poolSpent} />);
 
