@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeMCPExecution": [
+      {
+        "command": "node .cursor/hooks/studio-guard.mjs",
+        "failClosed": true
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "node .cursor/hooks/studio-guard.mjs",
+        "failClosed": true
+      }
+    ]
+  }
+}
