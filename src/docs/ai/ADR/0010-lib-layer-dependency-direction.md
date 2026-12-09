@@ -28,6 +28,5 @@ Moved shared pieces for TASK-662:
 
 ## Consequences
 
-- Positive: Calculators and game are safe foundations for library, creators, and sheet without circular imports.
 - Negative / follow-ups: prefer `@/lib/calculators/part-training-points` and `@/lib/game/loadout-entries` over library/guided-creator re-exports (shims removed in TASK-662 cleanup).
 - Rejected alternatives: New `lib/rules/` folder (game + calculators already cover the neutral layer); re-export shims from guided-creator (removed when consumers pointed at canonical paths).

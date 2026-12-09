@@ -380,11 +380,11 @@ All card/list art comes from the **Realms Image Library**: one master Storage ob
 
 | Order | Task | Scope |
 |-------|------|--------|
-| 1 | TASK-491 | Architect ADR + docs — **done** |
+| 1 | TASK-491 | Architect ADR + docs. See [ADR-0003](ai/ADR/0003-realms-image-library.md) (Status: Accepted). |
 | 2 | TASK-492 | Schema, Storage, CRUD API |
 | 3 | TASK-493 ‖ TASK-495 | Admin `/admin/images` ‖ shared `RealmsImagePicker` |
 | 4 | TASK-494 / 496 / 497 / 499 | Entity `image_id`, wire editors/publish, user-library parity, portrait pick |
-| 5 | TASK-498 | Migrate existing `codex-art` entity files into the bank — **done** |
+| 5 | TASK-498 | Migrate existing `codex-art` entity files into the bank. See [SUPABASE_SCHEMA.md](./SUPABASE_SCHEMA.md) (Legacy migration, TASK-498, applied 2026-07-17). |
 | later | TASK-500 | Enhanced-item images (deferred) |
 
 > The subsections below (5.1–5.10) describe the **per-step UX vision** for the cohesive character creator.
