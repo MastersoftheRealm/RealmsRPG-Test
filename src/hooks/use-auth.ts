@@ -63,7 +63,6 @@ function toAuthUser(
       ((user.user_metadata?.avatar_url ??
         user.user_metadata?.picture ??
         user.user_metadata?.photo_url) as string | null) ?? null,
-    emailVerified: !!user.user_metadata?.email_verified,
     provider,
   };
 }
