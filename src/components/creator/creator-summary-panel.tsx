@@ -5,7 +5,6 @@
  * Supports:
  * - Cost stat boxes (Energy, TP, Currency, etc.)
  * - Quick stats (HP, EN, SPD, etc.)
- * - Resource items with remaining points
  * - Stat rows (key-value pairs)
  * - Breakdown lists (TP sources, properties, etc.)
  * - Custom content via children
@@ -75,8 +74,6 @@ export interface CreatorSummaryPanelProps {
         className?: string | undefined;
       }
     | undefined;
-  /** Summary items to display (resource tracking with remaining points) */
-  items?: SummaryItem[] | undefined;
   /** Optional quick stats section (HP, EN, SPD chips) */
   quickStats?:
     | {
@@ -143,7 +140,6 @@ export function CreatorSummaryPanel({
   title,
   costStats,
   badge,
-  items,
   quickStats,
   statRows,
   breakdowns,
@@ -284,29 +280,6 @@ export function CreatorSummaryPanel({
               <span className="text-text-secondary dark:text-text-primary">{row.label}:</span>
               <span className={cn('font-medium text-text-primary', row.valueColor)}>
                 {row.value}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Resource Items (with remaining points) */}
-      {items && items.length > 0 && (
-        <div className="space-y-3">
-          {items.map((item, index) => (
-            <div
-              key={index}
-              className={cn(
-                'flex items-center justify-between rounded-lg p-3',
-                getVariantClasses(item.variant, item.remaining),
-              )}
-            >
-              <span className="text-sm font-medium text-inherit opacity-80">{item.label}</span>
-              <span className="font-bold">
-                {item.remaining}
-                {typeof item.total === 'number' && (
-                  <span className="ml-1 text-xs text-text-muted">/ {item.total}</span>
-                )}
               </span>
             </div>
           ))}
