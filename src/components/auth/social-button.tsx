@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
 interface SocialButtonProps {
-  provider: 'google' | 'apple';
+  provider: 'google';
   onClick: () => void;
   disabled?: boolean | undefined;
   className?: string | undefined;
@@ -20,12 +20,6 @@ const providerConfig = {
     icon: '/images/Google.png',
     bg: 'bg-white hover:bg-gray-100',
     text: 'text-gray-800',
-  },
-  apple: {
-    label: 'Continue with Apple',
-    icon: '/images/Apple.png',
-    bg: 'bg-black hover:bg-gray-900',
-    text: 'text-white',
   },
 };
 

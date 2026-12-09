@@ -268,31 +268,6 @@
       "kind": "export"
     },
     {
-      "file": "src/components/creator/CreatorPageShell.tsx",
-      "name": "CreatorPageAuthConfig",
-      "kind": "type"
-    },
-    {
-      "file": "src/components/creator/CreatorPageShell.tsx",
-      "name": "CreatorPageLoadingConfig",
-      "kind": "type"
-    },
-    {
-      "file": "src/components/creator/CreatorPageShell.tsx",
-      "name": "CreatorPagePublishConfig",
-      "kind": "type"
-    },
-    {
-      "file": "src/components/creator/CreatorPageShell.tsx",
-      "name": "CreatorPageResetConfirmConfig",
-      "kind": "type"
-    },
-    {
-      "file": "src/components/creator/CreatorPageShell.tsx",
-      "name": "CreatorPageShellProps",
-      "kind": "type"
-    },
-    {
       "file": "src/components/creator/CreatorSaveToolbar.tsx",
       "name": "CREATOR_SAVE_DISABLED_CLASS",
       "kind": "export"
