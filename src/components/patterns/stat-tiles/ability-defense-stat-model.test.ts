@@ -49,7 +49,7 @@ describe('player sheet ability cap (86e3k01q7)', () => {
     expect(hint).not.toMatch(/Max ability/i);
     expect(hint).not.toMatch(/\+5/);
     expect(hint).toMatch(/above \+4/i);
-    expect(hint).toContain('−5');
+    expect(hint).toContain('−2');
     expect(hint).toContain('+10');
     expect(hint).toContain('max +4');
 

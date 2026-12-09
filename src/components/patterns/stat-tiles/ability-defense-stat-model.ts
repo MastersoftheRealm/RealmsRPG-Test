@@ -106,14 +106,14 @@ export const ABILITY_CONSTRAINTS = {
 export const SHEET_ABILITY_MAX = ABILITY_LIMITS.MAX_ABSOLUTE;
 
 /**
- * Spend hint. Doubling after +4 stays. Written hard caps stay −5 and +10.
+ * Spend hint. Doubling after +4 stays. Written hard caps stay −2 and +10.
  * Does not present +5 as a maximum.
  */
 export function sheetAbilityBudgetHint(
   defenseIncreaseCost: number,
   maxDefenseSkill: number,
 ): string {
-  return `Above +4 costs 2 ability points (hard caps −5 / +10). Defense: ${defenseIncreaseCost}sp per +1 (max +${maxDefenseSkill})`;
+  return `Above +4 costs 2 ability points (hard caps −2 / +10). Defense: ${defenseIncreaseCost}sp per +1 (max +${maxDefenseSkill})`;
 }
 
 export function sheetAbilityIncreaseTitle(
