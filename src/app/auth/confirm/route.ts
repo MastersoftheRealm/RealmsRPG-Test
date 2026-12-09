@@ -13,6 +13,15 @@ import { buildAuthRedirectUrl } from '@/lib/auth-redirect';
 import { sanitizeRedirectPath } from '@/lib/safe-redirect';
 import { createClient } from '@/lib/supabase/server';
 
+const ALLOWED_EMAIL_OTP_TYPES = new Set<EmailOtpType>([
+  'signup',
+  'invite',
+  'magiclink',
+  'recovery',
+  'email_change',
+  'email',
+]);
+
 function getUsernameFromUser(user: User): string | undefined {
   const meta = user.user_metadata ?? {};
   const display = meta.username_display ?? meta.username;
@@ -66,8 +75,12 @@ export async function GET(request: Request) {
     return successRedirect;
   }
 
+  if (!type || !ALLOWED_EMAIL_OTP_TYPES.has(type)) {
+    return failureRedirect;
+  }
+
   const { data, error } = await supabase.auth.verifyOtp({
-    type: type as EmailOtpType,
+    type,
     token_hash: tokenHash as string,
   });
   if (error || !data.user) {

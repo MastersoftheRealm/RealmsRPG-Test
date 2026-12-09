@@ -343,6 +343,27 @@ describe('GET /auth/callback', () => {
     expect(response.cookies.get('sb-auth-token')?.value).toBe('session');
   });
 
+  it('logs profile creation failure and still redirects to the sanitized next', async () => {
+    exchangeCodeForSession.mockResolvedValue({
+      data: {
+        user: dualOAuthUser({ updated_at: freshGoogleUpdatedAt }),
+        session: { access_token: accessToken('sess-login') },
+      },
+      error: null,
+    });
+    createUserProfileAction.mockResolvedValue({ success: false, error: 'db down' });
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const response = await GET(
+      new Request('http://localhost/auth/callback?code=pkce-code&next=%2Fcharacters'),
+    );
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toBe('http://localhost/characters');
+    expect(errorSpy).toHaveBeenCalledWith('Auth callback profile error:', 'db down');
+    errorSpy.mockRestore();
+  });
+
   it('does not mint an OAuth delete grant for an ordinary OAuth sign-in', async () => {
     installIntentWithVerifier('user-1', GOOGLE_VERIFIER, now);
     exchangeCodeForSession.mockResolvedValue({

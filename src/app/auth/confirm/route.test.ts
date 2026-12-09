@@ -155,6 +155,15 @@ describe('GET /auth/confirm', () => {
     expect(createUserProfileAction).not.toHaveBeenCalled();
   });
 
+  it('rejects an unknown token type without calling verifyOtp', async () => {
+    const response = await GET(confirmRequest('?token_hash=hash-1&type=foo&next=%2F'));
+
+    expect(response.headers.get('location')).toBe('http://localhost/login?error=confirm');
+    expect(verifyOtp).not.toHaveBeenCalled();
+    expect(createUserProfileAction).not.toHaveBeenCalled();
+    expect(exchangeCodeForSession).not.toHaveBeenCalled();
+  });
+
   it('still verifies a token hash link and stores the username', async () => {
     verifyOtp.mockResolvedValue({
       data: { user: confirmedUser({ username: 'TokenName' }) },
