@@ -109,7 +109,10 @@ export async function updateSession(request: NextRequest) {
   // pages are redirected to login (preserving the destination) at the edge. Missing
   // env skips this gate (see above). `ProtectedRoute` remains as defense-in-depth.
   if (!userId && hardProtected) {
-    return redirectSignedOutFromProtectedPage(request);
+    return applyPendingCookiesToResponse(
+      redirectSignedOutFromProtectedPage(request),
+      pendingCookies,
+    );
   }
 
   return applyPendingCookiesToResponse(NextResponse.next({ request }), pendingCookies);
