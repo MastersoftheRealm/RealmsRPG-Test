@@ -72,6 +72,7 @@ interface GuidedEquipmentL1PhaseProps {
   draft: GuidedDraft;
   pool: PathItemRecommendation[];
   officialItems: LibraryItem[];
+  userItems: LibraryItem[];
   codexEquipment: CodexEquipmentItem[];
   armorOptional?: boolean | undefined;
   /** Remaining Currency after arms + current gear (PointStatus). */
@@ -84,16 +85,18 @@ export function GuidedEquipmentL1Phase({
   draft,
   pool,
   officialItems,
+  userItems,
   codexEquipment,
   armorOptional = false,
   currencyRemaining,
   onDraftChange,
 }: GuidedEquipmentL1PhaseProps) {
   const copy = phaseCopy[`${phase}Phase` as 'weaponPhase' | 'armorPhase' | 'gearPhase'];
-  const { catalog, itemProperties, rules } = useGuidedEquipmentCatalog(
+  const { catalog, itemProperties, rules, allOfficial } = useGuidedEquipmentCatalog(
     draft,
     officialItems,
     codexEquipment,
+    { userItems, source: 'public' },
   );
   const [handMessage, setHandMessage] = useState<string | null>(null);
 
@@ -156,9 +159,7 @@ export function GuidedEquipmentL1Phase({
       }
 
       if (phase !== 'gear') {
-        if (
-          wouldExceedLoadoutTp(draft, ref, officialItems, codexEquipment, itemProperties, rules)
-        ) {
+        if (wouldExceedLoadoutTp(draft, ref, allOfficial, codexEquipment, itemProperties, rules)) {
           setHandMessage(
             phase === 'armor' ? phaseCopy.armorPhase.tpBlocked : phaseCopy.weaponPhase.tpBlocked,
           );
@@ -211,7 +212,7 @@ export function GuidedEquipmentL1Phase({
       phase,
       draft,
       onDraftChange,
-      officialItems,
+      allOfficial,
       codexEquipment,
       itemProperties,
       rules,
@@ -320,7 +321,7 @@ export function GuidedEquipmentL1Phase({
             quantity: 1,
           };
           const selected = isSelectedInPhase(phase, draft, row.id);
-          const libraryRow = libraryRowForRef(row.id, officialItems, codexEquipment);
+          const libraryRow = libraryRowForRef(row.id, allOfficial, codexEquipment);
           const unitCost = resolveCatalogRowUnitCost(row);
           const description =
             libraryRow && 'description' in libraryRow
@@ -332,7 +333,7 @@ export function GuidedEquipmentL1Phase({
             stats = buildEquipmentPhaseCardStats({
               category: 'weapon',
               properties: row.properties,
-              damageLine: weaponDamageLineForRef(row.id, officialItems, codexEquipment),
+              damageLine: weaponDamageLineForRef(row.id, allOfficial, codexEquipment),
               unitCost,
               trainingPoints: row.trainingPoints,
               abilityRequirement: row.abilityRequirement,
@@ -340,7 +341,7 @@ export function GuidedEquipmentL1Phase({
               storedRange: row.range,
             });
           } else if (phase === 'armor') {
-            const armorStats = armorStatsForRef(row.id, officialItems, codexEquipment);
+            const armorStats = armorStatsForRef(row.id, allOfficial, codexEquipment);
             stats = buildEquipmentPhaseCardStats({
               category: 'armor',
               properties: row.properties,
