@@ -1,11 +1,8 @@
 // @vitest-environment happy-dom
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getGameRulesFallback } from '@/hooks';
-import { codexKeys } from '@/hooks/use-codex';
+import { getGameRulesFallback } from '@/hooks/use-game-rules';
 import type { GuidedDraft } from '@/stores/guided-creator-store';
 import { PowersTechniquesStep } from './powers-techniques-step';
 
@@ -27,8 +24,8 @@ vi.mock('@/lib/guided-creator/use-guided-deep-entry-on-arrival', () => ({
 
 const setSelectedPathIds = vi.fn();
 
-vi.mock('@/hooks', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/hooks')>();
+vi.mock('@/hooks/use-user-library', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/hooks/use-user-library')>();
   return {
     ...actual,
     useUserItems: () => ({
@@ -44,14 +41,51 @@ vi.mock('@/hooks', async (importOriginal) => {
     }),
     useUserPowers: () => ({ data: [], isLoading: false }),
     useUserTechniques: () => ({ data: [], isLoading: false }),
+  };
+});
+
+vi.mock('@/hooks/use-official-library', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/hooks/use-official-library')>();
+  return {
+    ...actual,
     useOfficialLibrary: () => ({ data: [], isLoading: false }),
-    useItemProperties: () => ({
+  };
+});
+
+vi.mock('@/hooks/use-game-rules', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/hooks/use-game-rules')>();
+  return {
+    ...actual,
+    useGameRules: () => ({
+      rules: getGameRulesFallback(),
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: vi.fn(),
+    }),
+  };
+});
+
+vi.mock('@/hooks/use-codex', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/hooks/use-codex')>();
+  return {
+    ...actual,
+    useCodexItemProperties: () => ({
       data: [{ id: 1, name: 'Sharp', base_tp: 7 }],
       isLoading: false,
     }),
-    useEquipment: () => ({ data: [], isLoading: false }),
-    usePowerParts: () => ({ data: [], isLoading: false }),
-    useTechniqueParts: () => ({ data: [], isLoading: false }),
+    useCodexEquipment: () => ({ data: [], isLoading: false }),
+    useCodexPowerParts: () => ({ data: [], isLoading: false }),
+    useCodexTechniqueParts: () => ({ data: [], isLoading: false }),
+    useCodexArchetypes: () => ({ data: [], isLoading: false }),
+  };
+});
+
+vi.mock('@/hooks/use-path-recommendation-index', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@/hooks/use-path-recommendation-index')>();
+  return {
+    ...actual,
     usePathListFilter: () => ({
       selectedPathIds: [],
       setSelectedPathIds,
@@ -62,18 +96,13 @@ vi.mock('@/hooks', async (importOriginal) => {
   };
 });
 
-function renderWithQuery(ui: ReactElement) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: 0 } },
-  });
-  queryClient.setQueryData(codexKeys.collection('coreRules'), getGameRulesFallback());
-  queryClient.setQueryData(codexKeys.collection('itemProperties'), [
-    { id: 1, name: 'Sharp', base_tp: 7 },
-  ]);
-  queryClient.setQueryData(codexKeys.collection('equipment'), []);
-  queryClient.setQueryData(codexKeys.collection('parts'), []);
-  queryClient.setQueryData(codexKeys.collection('archetypes'), []);
-  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+function trainingPointsPill(): HTMLElement {
+  const label = screen.getByText('Training Points');
+  const pill = label.closest('span.inline-flex.items-center.gap-2.px-3');
+  if (!pill) {
+    throw new Error('Training Points PointStatus pill not found');
+  }
+  return pill as HTMLElement;
 }
 
 function patchDraft(overrides: Partial<GuidedDraft>) {
@@ -105,8 +134,7 @@ describe('PowersTechniquesStep loadout Training Points', () => {
   });
 
   it('counts My Library loadout property TP in the Training Points status pill', () => {
-    renderWithQuery(<PowersTechniquesStep />);
-    const budgetBar = screen.getByRole('status', { name: 'Character resources' });
-    expect(budgetBar.textContent).toMatch(/15\s*\/\s*22/);
+    render(<PowersTechniquesStep />);
+    expect(trainingPointsPill().textContent).toMatch(/15\s*\/\s*22/);
   });
 });

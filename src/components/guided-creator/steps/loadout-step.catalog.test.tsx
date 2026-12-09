@@ -1,11 +1,7 @@
 // @vitest-environment happy-dom
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getGameRulesFallback } from '@/hooks';
-import { codexKeys } from '@/hooks/use-codex';
 import type { GuidedDraft } from '@/stores/guided-creator-store';
 import { LoadoutStep } from './loadout-step';
 
@@ -29,14 +25,21 @@ vi.mock('@/lib/guided-creator/use-guided-deep-entry-on-arrival', () => ({
   useGuidedDeepEntryOnArrival: () => {},
 }));
 
-vi.mock('@/hooks', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/hooks')>();
+vi.mock('@/hooks/use-user-library', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/hooks/use-user-library')>();
   return {
     ...actual,
     useUserItems: () => ({
       data: [{ id: 'user-w', name: 'user-w', type: 'weapon', properties: [] }],
       isLoading: false,
     }),
+  };
+});
+
+vi.mock('@/hooks/use-official-library', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/hooks/use-official-library')>();
+  return {
+    ...actual,
     useOfficialLibrary: () => ({
       data: [{ id: 'path-w', name: 'Battleaxe', type: 'weapon', properties: [] }],
       isLoading: false,
@@ -44,15 +47,29 @@ vi.mock('@/hooks', async (importOriginal) => {
   };
 });
 
-function renderWithQuery(ui: ReactElement) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: 0 } },
-  });
-  queryClient.setQueryData(codexKeys.collection('coreRules'), getGameRulesFallback());
-  queryClient.setQueryData(codexKeys.collection('itemProperties'), []);
-  queryClient.setQueryData(codexKeys.collection('equipment'), []);
-  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
-}
+vi.mock('@/hooks/use-game-rules', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/hooks/use-game-rules')>();
+  return {
+    ...actual,
+    useGameRules: () => ({
+      rules: {},
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: vi.fn(),
+    }),
+  };
+});
+
+vi.mock('@/hooks/use-codex', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/hooks/use-codex')>();
+  return {
+    ...actual,
+    useCodexEquipment: () => ({ data: [], isLoading: false }),
+    useCodexItemProperties: () => ({ data: [], isLoading: false }),
+    useCodexArchetypes: () => ({ data: [], isLoading: false }),
+  };
+});
 
 function patchDraft(overrides: Partial<GuidedDraft>) {
   return {
@@ -79,7 +96,7 @@ describe('LoadoutStep path L1 catalog', () => {
   });
 
   it('shows My Library selected weapon on path recommendation cards alongside path gear', () => {
-    renderWithQuery(<LoadoutStep />);
+    render(<LoadoutStep />);
     expect(screen.getByText('user-w')).toBeTruthy();
     expect(screen.getByText('Battleaxe')).toBeTruthy();
   });
