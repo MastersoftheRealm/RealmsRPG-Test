@@ -531,7 +531,7 @@ describe('species height/weight columnar (1dfe8wf5dbx)', () => {
     expect(payload).not.toHaveProperty('ave_height');
   });
 
-  it('composed read maps payload-only anthropometrics through mapCodexSpecies', () => {
+  it('rowToItemSpecies ignores payload-only ave_height / ave_weight (columns win)', () => {
     const row = {
       id: 'sp-payload',
       name: 'Payload Only',
@@ -540,9 +540,26 @@ describe('species height/weight columnar (1dfe8wf5dbx)', () => {
       ave_wgt_kg: null,
       payload: { ave_height: 170, ave_weight: 65 },
     };
-    const mapped = mapCodexSpecies(rowToItemSpecies(row));
-    expect(mapped.ave_height).toBe(170);
-    expect(mapped.ave_weight).toBe(65);
+    const item = rowToItemSpecies(row);
+    expect(item.ave_height).toBeUndefined();
+    expect(item.ave_weight).toBeUndefined();
+    const mapped = mapCodexSpecies(item);
+    expect(mapped.ave_height).toBeUndefined();
+    expect(mapped.ave_weight).toBeUndefined();
+  });
+
+  it('rowToItemSpecies reads ave_height / ave_weight from columns only', () => {
+    const row = {
+      id: 'sp-col',
+      name: 'Column Species',
+      type: 'humanoid',
+      ave_hgt_cm: 180,
+      ave_wgt_kg: 72,
+      payload: { ave_height: 170, ave_weight: 65 },
+    };
+    const item = rowToItemSpecies(row);
+    expect(item.ave_height).toBe(180);
+    expect(item.ave_weight).toBe(72);
   });
 });
 
