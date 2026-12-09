@@ -1,6 +1,6 @@
 -- Rename or merge one codex source across the nine sources text[] columns.
 -- Replaces `public.rename_codex_source(text, text, uuid)` and its grants only; does not UPDATE rows
--- until an admin calls the function. Safe to re-run for function definition changes.
+-- until an admin calls the function.
 -- The first real rename is a live data change and needs a backup first.
 -- A second call of the function with the old name changes zero rows, because
 -- those rows no longer contain that name and rows already stored with the
