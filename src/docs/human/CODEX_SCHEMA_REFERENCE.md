@@ -44,7 +44,7 @@
 | `name` | string | Skill name | Display name in Codex, creators, and character sheet skill lists. | | "Acrobatics" |
 | `description` | string | Core skill description | Main explanation of what the skill covers; always shown anywhere the skill appears. | | "You can tumble, balance, and perform agile movements…" |
 | `ability` | text (comma-joined) | Governing ability or abilities | One or more abilities that govern the skill; used for display chips and for any logic that references the governing ability. | See GAME_RULES abilities | Agility |
-| `base_skill_id` | number | Base-skill relationship for sub-skills | If set, this skill is a sub-skill of the base skill with that ID; blank/undefined means this is a base skill; `0` means it can be treated as a sub-skill of any base skill. | From `codex_skills` IDs (or 0) | 1 |
+| `base_skill` | text | Parent-skill marker | Nullable text on codex_skills. Null or empty is a base skill. The text 0 is an any-base sub-skill. Any other integer text is that parent skill's id. The app reads it with parseInt (null, empty, and NaN become no parent) and writes it back with String. | null, empty, 0, or a skill id as text | "0" |
 | `success_desc` | string | Success outcome description | Narrative description of what happens on successes; appended after the main description and surfaced as an expandable chip in skill item cards. | | "On 1–2 successes, you keep your footing; on 3+ you can also reposition…" |
 | `failure_desc` | string | Failure outcome description | Narrative description of what happens on failures; appended after the main description and surfaced as an expandable chip. | | "On failure you fall prone; on 2+ failures you also drop held items…" |
 | `ds_calc` | string | Difficulty score guidance | Text guidance for RMs on how to calculate the DS for this skill (e.g. base DS, modifiers); shown as an expandable chip and used as a rules reference. | | "Base DS = 10 + ½ Party Level; +2 if surface is slick." |
@@ -214,8 +214,8 @@ Source: `src/lib/game/constants.ts` — `ABILITIES_AND_DEFENSES`
 
 ---
 
-## Array Field Conventions
+## Comma-joined text fields
 
-- **ID arrays (species skills/traits and feat skill_req):** CSV stores comma-separated string IDs (e.g. `"7,42"`). Admin UI should show names via lookup but always save IDs.
-- **Name arrays (ability_req, ability):** Use ability/defense names (one of the 12 canonical options) for clarity.
-- **Paired arrays (ability_req + abil_req_val, skill_req + skill_req_val):** Same length; index i pairs requirement with its value.
+- **ID text fields (species skills/traits and feat skill_req):** CSV stores comma-separated string IDs (e.g. `"7,42"`). Admin UI should show names via lookup but always save IDs.
+- **Name text fields (ability_req, ability):** Use ability/defense names (one of the 12 canonical options) for clarity.
+- **Paired text fields (ability_req + abil_req_val, skill_req + skill_req_val):** Same length; index i pairs requirement with its value.
