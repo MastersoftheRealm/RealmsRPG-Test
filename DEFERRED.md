@@ -12,25 +12,11 @@ These trees are out of scope as **pattern sources** for new work elsewhere in th
 
 ## Encounter tracker (legacy helpers)
 
-Play pages under `src/app/(main)/encounters/[id]/` are active pattern targets after the shared shell work; do not copy from these legacy trees. The one-line `DEFERRED.md` files that used to sit inside these folders were removed with the encounter shell work. This list is the marker. Character-sheet pool allocation is the locked autosave in `src/lib/character/`, not a helper under `src/lib/encounter/`.
+Play pages under `src/app/(main)/encounters/[id]/` are active pattern targets after the shared shell work; do not copy from these legacy trees. This list is the marker. Character-sheet pool allocation is the locked autosave in `src/lib/character/`, not a helper under `src/lib/encounter/`.
 
-- `src/components/encounters/`
+- `src/components/encounters/` except `src/components/encounters/add-combatant-modal.tsx` (extend that file; realms-unification.mdc:23). Do not copy any other file in this folder.
 - `src/lib/encounter/`
 
 ## Empowered technique creator
 
 - `src/app/(main)/empowered-technique-creator/`
-
-## VTT
-
-A first tabletop slice is in the repo, rendered with **Konva** (`konva`, `react-konva`). The renderer choice (Konva as built vs. PixiJS v8 as earlier planned) is an open decision for Collin; do not copy tabletop patterns until it is settled. Supabase `vtt_*` tables: `src/docs/SUPABASE_SCHEMA.md`.
-
-- `src/app/(main)/campaigns/[id]/tabletop/`
-- `src/components/tabletop/`
-- `src/lib/tabletop/`
-- `src/app/api/tabletop/`
-- `src/app/api/encounters/[id]/tabletop/`
-- `src/app/api/upload/vtt-map/`
-- `src/hooks/use-tabletop.ts`
-- `src/services/tabletop-service.ts`
-- `src/types/tabletop.ts`

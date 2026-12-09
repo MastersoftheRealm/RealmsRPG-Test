@@ -30,6 +30,7 @@ The coding pipeline, statuses, review, and merge are root **`AGENTS.md`** only. 
 
 - Website MVP due **Dec 22, 2026**. Live scope = ClickUp tasks tagged `m1-mvp` (prefer over legacy `mvp`).
 - VTT stays in Dec 22 MVP goal. Secure campaign joins and role-based security are urgent.
+- VTT renderer (ClickUp 86e2y4dmy, Oct 13, 2026; that comment labels the decisions "relayed by Web Manager"): "Renderer: PixiJS v8 replaces the Konva canvas on feat/virtual-tabletop (Collin is fine with it). Live sync uses Supabase Realtime." Until the PixiJS rewrite replaces `src/components/tabletop/tabletop-canvas.tsx`, do not copy the Konva tabletop: `src/app/(main)/campaigns/[id]/tabletop/`, `src/components/tabletop/`, `src/lib/tabletop/`, `src/app/api/tabletop/`, `src/app/api/encounters/[id]/tabletop/`, `src/app/api/upload/vtt-map/`, `src/hooks/use-tabletop.ts`, `src/services/tabletop-service.ts`, `src/types/tabletop.ts`.
 - Outside Open Beta scope (low priority): downtime, crafting, harvesting, companions, user homebrew rules, user custom codex. Craft Creator is a later expansion during Open Beta.
 - Online rulebook can lag Drive; text Drive never had, or missing/garbled/misplaced text = bug.
 - Codex Alpha in Drive is an artifact; website/Supabase is Codex SoT for sub rules.
