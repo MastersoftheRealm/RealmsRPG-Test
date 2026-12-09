@@ -8,7 +8,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils/cn';
 import { ChevronDown } from 'lucide-react';
-import { FieldLabel, FieldMessage, fieldControlClass } from './input';
+import { FieldLabel, FieldMessage, fieldControlClass, useFieldDescribedBy } from './input';
 
 export interface SelectOption {
   value: string;
@@ -26,17 +26,14 @@ interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>
 
 const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
   ({ className, label, error, helperText, options, placeholder, id, ...props }, ref) => {
-    const generatedId = React.useId();
-    const selectId = id || generatedId;
-    const errorId = `${selectId}-error`;
-    const helperId = `${selectId}-helper`;
+    const field = useFieldDescribedBy(id, error, helperText);
 
     return (
       <div className="w-full min-w-0">
-        {label && <FieldLabel htmlFor={selectId}>{label}</FieldLabel>}
+        {label && <FieldLabel htmlFor={field.controlId}>{label}</FieldLabel>}
         <div className="relative min-w-0">
           <select
-            id={selectId}
+            id={field.controlId}
             ref={ref}
             className={cn(
               'touch-tier-standard flex h-10 w-full min-w-0 appearance-none truncate rounded-lg border bg-surface px-4 py-2.5 pr-10 text-sm',
@@ -44,8 +41,8 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
               fieldControlClass(error),
               className,
             )}
-            aria-invalid={error ? 'true' : undefined}
-            aria-describedby={error ? errorId : helperText ? helperId : undefined}
+            aria-invalid={field.invalid}
+            aria-describedby={field.describedBy}
             {...props}
           >
             {placeholder && (
@@ -61,7 +58,12 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           </select>
           <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-text-muted" />
         </div>
-        <FieldMessage errorId={errorId} helperId={helperId} error={error} helperText={helperText} />
+        <FieldMessage
+          errorId={field.errorId}
+          helperId={field.helperId}
+          error={error}
+          helperText={helperText}
+        />
       </div>
     );
   },

@@ -7,7 +7,7 @@
 
 import * as React from 'react';
 import { cn } from '@/lib/utils/cn';
-import { FieldLabel, FieldMessage, fieldControlClass } from './input';
+import { FieldLabel, FieldMessage, fieldControlClass, useFieldDescribedBy } from './input';
 
 interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string | undefined;
@@ -17,16 +17,13 @@ interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ className, label, error, helperText, id, ...props }, ref) => {
-    const generatedId = React.useId();
-    const textareaId = id || generatedId;
-    const errorId = `${textareaId}-error`;
-    const helperId = `${textareaId}-helper`;
+    const field = useFieldDescribedBy(id, error, helperText);
 
     return (
       <div className="w-full">
-        {label && <FieldLabel htmlFor={textareaId}>{label}</FieldLabel>}
+        {label && <FieldLabel htmlFor={field.controlId}>{label}</FieldLabel>}
         <textarea
-          id={textareaId}
+          id={field.controlId}
           ref={ref}
           className={cn(
             'touch-tier-standard flex min-h-[100px] w-full rounded-lg border bg-surface px-4 py-2.5 text-sm',
@@ -35,11 +32,16 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             fieldControlClass(error),
             className,
           )}
-          aria-invalid={error ? 'true' : undefined}
-          aria-describedby={error ? errorId : helperText ? helperId : undefined}
+          aria-invalid={field.invalid}
+          aria-describedby={field.describedBy}
           {...props}
         />
-        <FieldMessage errorId={errorId} helperId={helperId} error={error} helperText={helperText} />
+        <FieldMessage
+          errorId={field.errorId}
+          helperId={field.helperId}
+          error={error}
+          helperText={helperText}
+        />
       </div>
     );
   },
