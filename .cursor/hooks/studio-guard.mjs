@@ -25,14 +25,16 @@ process.stdin.on('end', () => {
   }
 
   const command = String(input.command ?? '');
+  const cwd = String(input.cwd ?? '');
   const mcpServer = String(input.mcp_server_name ?? '').toLowerCase();
   const toolName = String(input.tool_name ?? '').toLowerCase();
+  const cloudAgentDelivery = cwd.includes('/agent/repos/');
 
   const denyMcp =
     /supabase|clickup|vercel|github/.test(mcpServer) || /supabase|clickup|vercel|github/.test(toolName);
 
   const denyShell =
-    (/\bgit\b.*\bpush\b/i.test(command) && process.env.CURSOR_AGENT !== '1') ||
+    (/\bgit\b.*\bpush\b/i.test(command) && !cloudAgentDelivery) ||
     /\bgh\b\s+(pr|issue|repo)/i.test(command) ||
     /\bvercel\b/i.test(command);
 
