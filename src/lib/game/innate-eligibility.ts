@@ -3,7 +3,6 @@
  * Used by admin path publish validation (TASK-473). Guided creator (TASK-471/472) may reuse.
  *
  * Budget source of truth: calculateArchetypeProgression(...).innateEnergy / innateThreshold.
- * Do NOT use ARCHETYPE_CONFIGS.innateEnergy as Innate Energy budget (mislabeled Threshold for Power).
  * Prefer `calculateArchetypeProgression(...).innateEnergy`.
  */
 
@@ -281,7 +280,7 @@ function formatSavedActionHint(actionType?: string | null, isReaction?: boolean)
   return isReaction ? `${base} Reaction` : `${base} Action`;
 }
 
-/** L1 progression budget from archetype type + starting profs (not ARCHETYPE_CONFIGS.innateEnergy threshold). */
+/** L1 progression budget from archetype type + starting profs. */
 export function getLevel1InnateBudget(
   archetypeType: ArchetypeCategory,
   powerProfStart?: number | null,

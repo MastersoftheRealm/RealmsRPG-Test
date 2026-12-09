@@ -49,7 +49,7 @@ Future **Archetypes** (ready-to-play character builds) will live in Realms Libra
 
 ### 2.1 Landing and first touch
 
-- **Home:** Hero tagline (“Create your character your way — use what’s in the game or build your own”), two primary paths (Browse Codex, Browse Realms Library, Create a character), “Join the Community” (Discord) in hero/features and footer.
+- **Home:** New visitors get **Create Character** → `/characters/new`. Returning visitors (signed in, with at least one character) get **Continue your adventure** → `/characters` and **Create another character** → `/characters/new` (`hero-section.tsx`). The landing page does not link to Codex or Library.
 - **No login required** for: Home, About, Rules, Codex, character creator (guest), **guest local character sheet** (this browser only, ADR-0026), public character sheet, **and** read-only Realms Library on the Library page (`/library` shows official content to guests; the My-Library toggle and "Add to my library" are hidden when logged out). The former standalone `/browse` route was a duplicate and now redirects to `/library` (TASK-336).
 - **Gated (login required):** Cloud character list (signed-in `/characters` besides browser-local cards), **My Library** (the user's own collection / add-to-library actions), Campaigns, Encounters (cloud; guests already have local encounters), My Account. The Library *page* itself is guest-viewable in Realms mode; only My-Library features require auth.
 
@@ -58,7 +58,7 @@ Future **Archetypes** (ready-to-play character builds) will live in Realms Libra
 - **Guest flow:** Full wizard with localStorage drafts; login to save to the account. Finalize tertiary **Continue without signing in** writes a finished character locally (`local-` id, cap 3) and opens the real sheet (ADR-0026). Sign-in migrates those characters onto the account.
 - **Defaults:** In steps that use official content (Species, Feats, Powers, Techniques, Equipment), source filter defaults to **Realms Library** / Codex so “From Realms Library” / “From Codex” is first; “Create your own” is secondary. No “pre-made” label.
 - **Finalize step:** When not logged in, prompt to save to the account, with **Continue without signing in** to play the sheet in this browser.
-- **Step progress:** Subtitle shows “Step X of 9”; tab bar shows checkmarks for completed steps.
+- **Step progress:** The guided creator uses the chapter rail (`guided-creator-shell.tsx`).
 - **On save:** Success toast “Your character is ready!” then redirect to character sheet (or `returnTo`).
 
 ### 2.3 Realms Library and Codex
@@ -78,7 +78,7 @@ Future **Archetypes** (ready-to-play character builds) will live in Realms Libra
 
 ### 2.6 Progression and tone
 
-- **Character creator:** Step X of 9, checkmarks on completed steps; on finalize/save, positive message (“Your character is ready!”) instead of bare “Saved.”
+- **Character creator:** Chapter rail on the guided creator; on save, “Your character is ready!” (`reveal-step.tsx`) instead of bare “Saved.”
 - **Library:** Toast on add from Realms Library reinforces ownership: “Added to My Library. You can use it as-is or edit a copy.”
 - **Tone:** Epic but not over the top — “ready,” “set,” “your character,” “your library.” No generic “Achievement unlocked!” or juvenile copy.
 
@@ -87,12 +87,12 @@ Future **Archetypes** (ready-to-play character builds) will live in Realms Libra
 ## 3. What We Have Done (Implemented)
 
 - [x] **Terminology:** “Public Codex” → “Realms Codex,” “Public Library” → “Realms Library” across UI, nav, Library page, Codex tabs, creators, filters, toasts, and admin. “My Library” clear; copy “Add to My Library to use as-is or customize.”
-- [x] **Landing and CTAs:** Hero tagline; feature cards for Create a character, Browse Codex, Browse Realms Library (→ `/codex`, `/library`); “Join the Community” (Discord) on home and in nav/footer/About.
+- [x] **Landing and CTAs:** New visitors: **Create Character**. Returning visitors with characters: **Continue your adventure** and **Create another character**. Uniqueness cards link to `/characters/new`, `/power-creator`, and `/rules`.
 - [x] **Character creator defaults:** Source filter default “Realms Library” in powers, equipment, species steps; modal copy “Choose from Realms Library or your library” and “Create your own” secondary; guest flow intact; “Create account to save” on finalize when not logged in.
 - [x] **Realms Library without login:** Library page (`/library`) shows Realms content read-only to guests via `LibraryPublicContent` with `readOnly`; My-Library toggle + Add button hidden until login. (Former `/browse` route consolidated here — redirects to `/library`, TASK-336.)
 - [x] **Landing rebuild:** Pre-creation `OnboardingTour` + welcome tour link removed (TASK-387); home is CTA-led (**Create Character** → `/characters/new`; TASK-763). How-it-works: Create a character → Find a table (Discord) → Start playing.
 - [x] **Post-activation onboarding (TASK-388):** Play-together after save; optional sheet tour; milestone level-up highlight cards; tutorials on/off (My Account; localStorage).
-- [x] **Progression/dopamine:** “Step X of 9” on character creator page; success toast “Your character is ready!” on save; Library add-toast “Added to My Library. You can use it as-is or edit a copy.”
+- [x] **Progression/dopamine:** Guided creator chapter rail; success toast “Your character is ready!” on save; Library add-toast “Added to My Library. You can use it as-is or edit a copy.”
 - [x] **Quick start placeholder:** Character creator shows a short callout that ready-to-play Archetypes (e.g. Martial striker, Power caster) will be available soon in Realms Library; for now, choose from Codex and Realms Library in each step.
 - [x] **Discord and community links:** “Join the Community” in header nav (external), footer, About, and home CTAs; single Discord invite URL used everywhere.
 
@@ -115,7 +115,7 @@ When implementing or reviewing **any** UI, copy, or flow that touches onboarding
 
 | Topic | Document |
 |-------|----------|
-| **UX goals, terminology, done/backlog** | This file: `src/docs/USER_EXPERIENCE_GOALS.md` |
+| **UX goals, terminology, done/backlog** | This file: `src/docs/human/USER_EXPERIENCE_GOALS.md` |
 | **Full UX plan (source)** | Plan doc (e.g. `realms_ux_retention_onboarding_*.plan.md`) — goals, personas, journey, priorities |
 | **Responsive / touch** | `src/docs/MOBILE_UX.md` (ADR-0023) — six-width contracts, tiered touch targets, fullScreenOnMobile, side-scroll/collapse |
 | **Accessibility and contrast** | `src/docs/ACCESSIBILITY.md`, `.cursor/rules/realms-accessibility.mdc` — WCAG 2.2 AA, labels, headings, modals |
@@ -127,7 +127,7 @@ When implementing or reviewing **any** UI, copy, or flow that touches onboarding
 - **Terminology:** Use “Realms Codex” and “Realms Library” (never “Public Codex/Library”). Use “My Library” for user content. Prefer “from the Codex,” “from Realms Library,” “Create your own” over “pre-made.”
 - **Account friction:** Don’t add new gates that block unauthenticated users from seeing Codex, the Realms Library (Library page in public mode), the guest character creator, or a locally persisted try-out sheet. Require login for cloud save, “Add to My Library,” or gated features (My Library actions, Campaigns, etc.).
 - **Character creator:** Keep guest flow; default to Realms Library/Codex in selection steps; show “Create account to save” when not logged in; keep step progress and success message on save.
-- **CTAs:** Any new landing or nav should consider “Create a character,” “Browse Codex,” “Browse Realms Library,” and “Join the Community” (Discord) where relevant.
+- **CTAs:** Landing hero for a new visitor is **Create Character** → `/characters/new`. A returning visitor with characters gets **Continue your adventure** and **Create another character** (`hero-section.tsx`). Codex and Library stay in nav, not on the landing page.
 - **Tone:** Epic but not childish; avoid heavy gamification or “Achievement unlocked!” style copy.
 - **Responsive:** New pages/modals follow MOBILE_UX.md (fullScreenOnMobile for large modals, tiered touch targets, C1–C6 layout contracts; verify at 360 / 390 / 768 / 1024 / 1280 / 1440).
 - **Accessibility:** New controls have labels or aria-label; status/copy use contrast-safe tokens (see ACCESSIBILITY.md).

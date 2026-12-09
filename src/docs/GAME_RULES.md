@@ -858,7 +858,7 @@ Conditions are temporary effects. Leveled conditions have proportional effects. 
 | **Restrained** | Cannot take Actions or Reactions requiring arms. RM may allow limited-mobility arm actions. |
 | **Dazed** | Cannot take Reactions. |
 | **Deafened** | Cannot hear. Resistance to Sonic damage. Hearing-based Acuity rolls auto-fail. |
-| **Dying** | HP at 0 or negative. Prone, 1 AP/turn. Take 1d4 irreducible damage at start of turn, doubling each turn (1d4, 1d8, 2d8, 4d8...). AP reduced to 1 on entry. |
+| **Dying** | HP at 0 or negative. Prone, 1 AP/turn. Take 1d4 irreducible damage at start of turn, doubling each turn (1d4, then 2d4, 4d4, 8d4, and so on). AP reduced to 1 on entry. |
 | **Faint** | -1 to Evasion, Might, Reflex, and all D20 rolls requiring balance/poise. Outside forces gain +1 to D20 rolls and potency to make you prone, knock back, or grapple. |
 | **Grappled** | -2 to Attack rolls, +2 to be hit, cannot move away from grappler, cannot take Movement Actions. |
 | **Hidden** | +2 bonus on Attack rolls vs unaware creatures (plus Obscurity bonus). Location unknown until Perceive/Search roll vs Stealth/Hide Score. |
@@ -887,7 +887,7 @@ Conditions are temporary effects. Leveled conditions have proportional effects. 
 ## Death & Dying
 
 - **0 or negative HP:** Enter Dying, fall prone, 1 AP/turn
-- **Negative HP damage:** 1d4 turn 1, 2d4 turn 2, 4d4 turn 3, doubling each turn
+- **Negative HP damage:** 1d4 turn 1, 2d4 turn 2, 4d4 turn 3, 8d4 turn 4, doubling each turn
 - **Stabilization:** Medicine, bandages, potions, Healing Powers stop escalation
 - **Death:** HP ≤ −(max HP)
 
