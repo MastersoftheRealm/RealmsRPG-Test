@@ -62,5 +62,11 @@ export async function createClient(options?: CreateClientOptions) {
 export function createServiceRoleClient(): ServiceRoleSupabaseClient {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !key) throw new Error('Supabase service role not configured');
-  return createSupabaseClient<Database>(supabaseUrl, key);
+  return createSupabaseClient<Database>(supabaseUrl, key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
 }
