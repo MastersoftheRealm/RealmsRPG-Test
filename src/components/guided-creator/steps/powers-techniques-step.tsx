@@ -21,6 +21,7 @@ import {
   useItemProperties,
   useUserPowers,
   useUserTechniques,
+  useUserItems,
   useGameRules,
   usePathListFilter,
 } from '@/hooks';
@@ -140,13 +141,18 @@ export function PowersTechniquesStep() {
     enabled: needsTechniques,
   });
   const { data: officialItems = [] } = useOfficialLibrary('items');
+  const { data: userItems = [], isLoading: userItemsLoading } = useUserItems();
   const { data: codexEquipment = [] } = useEquipment();
-  const { tpSummary: loadoutTp } = useGuidedEquipmentCatalog(draft, officialItems, codexEquipment);
+  const { tpSummary: loadoutTp } = useGuidedEquipmentCatalog(draft, officialItems, codexEquipment, {
+    userItems,
+    source: 'public',
+  });
   const { data: powerPartsDb = [] } = usePowerParts();
   const { data: techniquePartsDb = [] } = useTechniqueParts();
   const { data: itemPropertiesDb = [] } = useItemProperties();
 
   const isLoading =
+    userItemsLoading ||
     (needsPowers && (powersLoading || userPowersLoading)) ||
     (needsTechniques && (techniquesLoading || userTechniquesLoading));
 
@@ -343,7 +349,7 @@ export function PowersTechniquesStep() {
     () => ({
       officialPowers: powerLibraryItems,
       officialTechniques: techniqueLibraryItems,
-      officialItems,
+      officialItems: mergeLibraryBySource('all', officialItems, userItems),
       codexEquipment,
       powerPartsDb,
       techniquePartsDb,
@@ -353,6 +359,7 @@ export function PowersTechniquesStep() {
       powerLibraryItems,
       techniqueLibraryItems,
       officialItems,
+      userItems,
       codexEquipment,
       powerPartsDb,
       techniquePartsDb,

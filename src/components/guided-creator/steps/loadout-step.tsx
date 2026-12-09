@@ -565,6 +565,7 @@ export function LoadoutStep() {
               draft={draft}
               pool={itemPool}
               officialItems={officialItems}
+              userItems={userItems}
               codexEquipment={codexEquipment}
               armorOptional={armorMode === 'optional' || !phaseVisibility.includeArmor}
               currencyRemaining={currencyRemaining}
