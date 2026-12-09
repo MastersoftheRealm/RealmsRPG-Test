@@ -6,11 +6,7 @@ import type {
   LibraryTechnique,
   LibraryItem,
 } from '@/types/library';
-import {
-  normalizePublicItem,
-  normalizePublicPower,
-  normalizePublicTechnique,
-} from './normalize-public';
+import { normalizePublicTechnique } from './normalize-public';
 import type { AddLibraryItemType, EqItem, WithSource } from './types';
 
 interface RawItemsInput {
@@ -50,7 +46,7 @@ export function loadRawItemsForType(input: RawItemsInput): {
     case 'power': {
       const my = input.userPowers.map((i): WithSource<UserPower> => ({ ...i, _source: 'my' }));
       const pub = input.publicPowers.map(
-        (p): WithSource<UserPower> => ({ ...normalizePublicPower(p), _source: 'public' }),
+        (p): WithSource<UserPower> => ({ ...p, _source: 'public' }),
       );
       return {
         rawItems: [...my, ...pub],
@@ -69,49 +65,18 @@ export function loadRawItemsForType(input: RawItemsInput): {
         isLoading: loading.techniquesLoading || loading.publicTechniquesLoading,
       };
     }
-    case 'weapon': {
-      const my = input.userItems
-        .filter((i) => (i.type || '').toString().toLowerCase() === 'weapon')
-        .map((i): WithSource<UserItem> => ({ ...i, _source: 'my' }));
-      const pub = input.publicItems
-        .filter((i) => (i.type || '').toString().toLowerCase() === 'weapon')
-        .map(
-          (i): WithSource<UserItem> => ({
-            ...(normalizePublicItem(i) as UserItem),
-            _source: 'public',
-          }),
-        );
-      return {
-        rawItems: [...my, ...pub],
-        isLoading: loading.itemsLoading || loading.publicItemsLoading,
-      };
-    }
-    case 'armor': {
-      const my = input.userItems
-        .filter((i) => (i.type || '').toString().toLowerCase() === 'armor')
-        .map((i): WithSource<UserItem> => ({ ...i, _source: 'my' }));
-      const pub = input.publicItems
-        .filter((i) => (i.type || '').toString().toLowerCase() === 'armor')
-        .map(
-          (i): WithSource<UserItem> => ({
-            ...(normalizePublicItem(i) as UserItem),
-            _source: 'public',
-          }),
-        );
-      return {
-        rawItems: [...my, ...pub],
-        isLoading: loading.itemsLoading || loading.publicItemsLoading,
-      };
-    }
+    case 'weapon':
+    case 'armor':
     case 'shield': {
+      const kind = itemType;
       const my = input.userItems
-        .filter((i) => (i.type || '').toString().toLowerCase() === 'shield')
+        .filter((i) => (i.type || '').toString().toLowerCase() === kind)
         .map((i): WithSource<UserItem> => ({ ...i, _source: 'my' }));
       const pub = input.publicItems
-        .filter((i) => (i.type || '').toString().toLowerCase() === 'shield')
+        .filter((i) => (i.type || '').toString().toLowerCase() === kind)
         .map(
           (i): WithSource<UserItem> => ({
-            ...(normalizePublicItem(i) as UserItem),
+            ...(i as UserItem),
             _source: 'public',
           }),
         );
@@ -125,9 +90,9 @@ export function loadRawItemsForType(input: RawItemsInput): {
         (e) => (e.type || 'equipment') === 'equipment',
       );
       const userEquip = input.userItems.filter((i) => (i.type || '').toLowerCase() === 'equipment');
-      const publicEquip = input.publicItems
-        .filter((i) => (i.type || 'equipment').toString().toLowerCase() === 'equipment')
-        .map(normalizePublicItem);
+      const publicEquip = input.publicItems.filter(
+        (i) => (i.type || 'equipment').toString().toLowerCase() === 'equipment',
+      );
       const merged: WithSource<EqItem>[] = [
         ...codexEquip.map(
           (e): WithSource<EqItem> => ({

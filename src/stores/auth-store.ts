@@ -19,7 +19,6 @@ interface AuthState {
   setError: (error: string | null) => void;
   setInitialized: (initialized: boolean) => void;
   clearError: () => void;
-  reset: () => void;
 }
 
 const initialState = {
@@ -37,5 +36,4 @@ export const useAuthStore = create<AuthState>((set) => ({
   setError: (error) => set({ error, loading: false }),
   setInitialized: (initialized) => set({ initialized, loading: false }),
   clearError: () => set({ error: null }),
-  reset: () => set(initialState),
 }));

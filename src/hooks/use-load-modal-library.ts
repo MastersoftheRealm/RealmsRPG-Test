@@ -34,11 +34,7 @@ import {
   type LibraryItemType,
   type EqItem,
 } from '@/lib/library-selectable-builders';
-import {
-  normalizePublicPower,
-  normalizePublicTechnique,
-  normalizePublicItem,
-} from './add-library-item/normalize-public';
+import { normalizePublicTechnique } from './add-library-item/normalize-public';
 import { buildEmpoweredPowerSelectableItem } from './add-library-item/build-empowered-selectable-item';
 import {
   buildCreatureSelectableItem,
@@ -212,8 +208,7 @@ export function useLoadModalLibrary(
         source === 'my' || source === 'all'
           ? (userPowers as (UserPower | UserTechnique | UserItem | EqItem)[])
           : [];
-      const pub =
-        source === 'public' || source === 'all' ? publicPowers.map(normalizePublicPower) : [];
+      const pub = source === 'public' || source === 'all' ? publicPowers : [];
       const raw = [...my, ...pub];
       const loading =
         (source !== 'public' && powersLoading) || (source !== 'my' && publicPowersLoading);
@@ -343,9 +338,9 @@ export function useLoadModalLibrary(
         : [];
     const pub =
       source === 'public' || source === 'all'
-        ? publicItems
-            .filter((i) => ['weapon', 'armor', 'shield'].includes((i.type || '').toLowerCase()))
-            .map(normalizePublicItem)
+        ? publicItems.filter((i) =>
+            ['weapon', 'armor', 'shield'].includes((i.type || '').toLowerCase()),
+          )
         : [];
     const raw = [...my, ...pub] as (UserPower | UserTechnique | UserItem | EqItem)[];
     const loading =

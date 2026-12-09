@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadEmpoweredRawItems, loadRawItemsForType } from './load-raw-items';
-import type { LibraryTechnique, UserTechnique } from '@/types/library';
+import type { LibraryItem, LibraryTechnique, UserItem, UserTechnique } from '@/types/library';
 
 const idleLoading = {
   powersLoading: false,
@@ -11,6 +11,94 @@ const idleLoading = {
   publicTechniquesLoading: false,
   publicItemsLoading: false,
 };
+
+const weaponArmorShieldFixtures = {
+  userPowers: [],
+  userTechniques: [],
+  codexEquipment: [],
+  publicPowers: [],
+  publicTechniques: [],
+  loading: idleLoading,
+  userItems: [
+    { id: 'u-weapon', docId: 'u-weapon', name: 'User Sword', type: 'weapon', properties: [] },
+    { id: 'u-armor', docId: 'u-armor', name: 'User Mail', type: 'armor', properties: [] },
+    { id: 'u-shield', docId: 'u-shield', name: 'User Shield', type: 'shield', properties: [] },
+    { id: 'u-equip', docId: 'u-equip', name: 'User Rope', type: 'equipment', properties: [] },
+  ] satisfies UserItem[],
+  publicItems: [
+    { id: 'p-weapon', docId: 'p-weapon', name: 'Public Sword', type: 'weapon', properties: [] },
+    { id: 'p-armor', docId: 'p-armor', name: 'Public Mail', type: 'armor', properties: [] },
+    { id: 'p-shield', docId: 'p-shield', name: 'Public Shield', type: 'shield', properties: [] },
+    { id: 'p-equip', docId: 'p-equip', name: 'Public Rope', type: 'equipment', properties: [] },
+  ] satisfies LibraryItem[],
+};
+
+describe('loadRawItemsForType weapon, armor, shield', () => {
+  it('returns my and public rows per kind and excludes equipment', () => {
+    const weapon = loadRawItemsForType({ ...weaponArmorShieldFixtures, itemType: 'weapon' });
+    expect(weapon.rawItems).toEqual([
+      {
+        id: 'u-weapon',
+        docId: 'u-weapon',
+        name: 'User Sword',
+        type: 'weapon',
+        properties: [],
+        _source: 'my',
+      },
+      {
+        id: 'p-weapon',
+        docId: 'p-weapon',
+        name: 'Public Sword',
+        type: 'weapon',
+        properties: [],
+        _source: 'public',
+      },
+    ]);
+    expect(weapon.isLoading).toBe(false);
+
+    const armor = loadRawItemsForType({ ...weaponArmorShieldFixtures, itemType: 'armor' });
+    expect(armor.rawItems).toEqual([
+      {
+        id: 'u-armor',
+        docId: 'u-armor',
+        name: 'User Mail',
+        type: 'armor',
+        properties: [],
+        _source: 'my',
+      },
+      {
+        id: 'p-armor',
+        docId: 'p-armor',
+        name: 'Public Mail',
+        type: 'armor',
+        properties: [],
+        _source: 'public',
+      },
+    ]);
+    expect(armor.isLoading).toBe(false);
+
+    const shield = loadRawItemsForType({ ...weaponArmorShieldFixtures, itemType: 'shield' });
+    expect(shield.rawItems).toEqual([
+      {
+        id: 'u-shield',
+        docId: 'u-shield',
+        name: 'User Shield',
+        type: 'shield',
+        properties: [],
+        _source: 'my',
+      },
+      {
+        id: 'p-shield',
+        docId: 'p-shield',
+        name: 'Public Shield',
+        type: 'shield',
+        properties: [],
+        _source: 'public',
+      },
+    ]);
+    expect(shield.isLoading).toBe(false);
+  });
+});
 
 describe('loadRawItemsForType equipment', () => {
   it('does not copy properties from official codex equipment rows', () => {

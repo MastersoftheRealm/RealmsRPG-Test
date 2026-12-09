@@ -25,7 +25,6 @@ export const campaignKeys = {
   list: () => [...campaignKeys.lists()] as const,
   details: () => [...campaignKeys.all, 'detail'] as const,
   detail: (id: string) => [...campaignKeys.details(), id] as const,
-  inviteCode: (code: string) => [...campaignKeys.all, 'invite', code] as const,
   /**
    * Realm Master read-only character view. Campaign-scoped (access depends on the
    * roster + RM authorization, not on `characterKeys`) and viewer-segmented like
