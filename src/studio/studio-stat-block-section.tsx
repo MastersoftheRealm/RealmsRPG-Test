@@ -1,40 +1,27 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { CreatureLibraryStatBlockRow } from '@/components/patterns/list/creature-library-stat-block-rows';
-import { readNewCreatorDraftCache } from '@/lib/game/creator-cache';
-import { CREATURE_CREATOR_CACHE_KEY } from '@/app/(main)/creature-creator/creature-creator-constants';
-import type { CreatureState } from '@/app/(main)/creature-creator/creature-creator-types';
-import { rawRecordToCreatureState } from '@/app/(main)/creature-creator/creature-skill-utils';
 import {
+  StudioCreatureStatBlockCurrent,
   StudioCreatureStatBlockVariantA,
   StudioCreatureStatBlockVariantB,
 } from './studio-creature-stat-block-variants';
-import { buildStudioSampleCreatureState, creatureStateToLibraryCreature } from './studio-sample';
-
-function readCachedCreature(): CreatureState {
-  if (typeof window === 'undefined') return buildStudioSampleCreatureState();
-  const parsed = readNewCreatorDraftCache<{ creature?: CreatureState; timestamp?: number }>(
-    CREATURE_CREATOR_CACHE_KEY,
-  );
-  if (parsed?.creature) {
-    return rawRecordToCreatureState(parsed.creature as unknown as Record<string, unknown>);
-  }
-  return buildStudioSampleCreatureState();
-}
+import { creatureStateToLibraryCreature } from './studio-sample';
+import {
+  getStudioCreatureDraftClientSnapshot,
+  getStudioCreatureDraftServerSnapshot,
+  subscribeStudioCreatureDraft,
+} from './studio-creature-draft-subscribe';
 
 export default function StudioStatBlockSection() {
   const searchParams = useSearchParams();
   const sbv = searchParams.get('sbv') ?? 'current';
-  const [creatureState, setCreatureState] = useState(buildStudioSampleCreatureState);
-
-  useEffect(() => {
-    const refresh = () => setCreatureState(readCachedCreature());
-    refresh();
-    const id = window.setInterval(refresh, 1000);
-    return () => window.clearInterval(id);
-  }, []);
+  const creatureState = useSyncExternalStore(
+    subscribeStudioCreatureDraft,
+    getStudioCreatureDraftClientSnapshot,
+    getStudioCreatureDraftServerSnapshot,
+  );
 
   const libraryCreature = useMemo(
     () => creatureStateToLibraryCreature(creatureState),
@@ -52,11 +39,7 @@ export default function StudioStatBlockSection() {
       {sbv === 'a' ? <StudioCreatureStatBlockVariantA creature={libraryCreature} /> : null}
       {sbv === 'b' ? <StudioCreatureStatBlockVariantB creature={libraryCreature} /> : null}
       {sbv === 'current' || sbv === '' ? (
-        <CreatureLibraryStatBlockRow
-          creature={libraryCreature}
-          showActions={false}
-          expanded={false}
-        />
+        <StudioCreatureStatBlockCurrent creature={libraryCreature} />
       ) : null}
     </section>
   );

@@ -69,6 +69,7 @@ export default function StudioToolbar() {
         {(['current', 'a', 'b'] as const).map((value) => (
           <Link
             key={`sbv-${value}`}
+            data-testid={`studio-sbv-link-${value}`}
             href={variantHref(pathname, searchParams, 'sbv', value)}
             className={
               sbv === value ? 'font-semibold underline' : 'underline-offset-2 hover:underline'

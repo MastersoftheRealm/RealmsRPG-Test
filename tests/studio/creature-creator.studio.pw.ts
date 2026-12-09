@@ -76,16 +76,25 @@ test.describe('creature creator studio', () => {
 
     expect(apiNetworkCount).toBe(0);
 
-    await page.goto(`${STUDIO_PATH}?sbv=a`);
-    await expect(page.getByTestId('studio-stat-block-section')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId('studio-stat-block-variant-a')).toBeVisible({
-      timeout: 30_000,
-    });
+    await page.goto(STUDIO_PATH);
+    await expect(page.getByTestId('studio-stat-block-current')).toBeVisible({ timeout: 30_000 });
+    const statSection = page.getByTestId('studio-stat-block-section');
+    await expect(statSection.getByText('Health', { exact: true })).toBeVisible();
+    await expect(statSection.getByText('Energy', { exact: true })).toBeVisible();
 
-    await page.goto(`${STUDIO_PATH}?sbv=b`);
-    await expect(page.getByTestId('studio-stat-block-section')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId('studio-stat-block-variant-b')).toBeVisible({
-      timeout: 30_000,
+    await page.getByTestId('studio-sbv-link-a').click();
+    await expect(page).toHaveURL(/sbv=a/);
+    await expect(page.getByText('STUDIO VARIANT A')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('studio-stat-block-variant-a').getByText('Health', { exact: true })).toBeVisible();
+
+    await page.getByTestId('studio-sbv-link-b').click();
+    await expect(page).toHaveURL(/sbv=b/);
+    await expect(page.getByText('STUDIO VARIANT B')).toBeVisible({ timeout: 30_000 });
+
+    await page.getByTestId('studio-sbv-link-current').click();
+    await page.getByLabel('Name').fill('STUDIO EDIT');
+    await expect(page.getByTestId('studio-stat-block-section')).toContainText('STUDIO EDIT', {
+      timeout: 5_000,
     });
   });
 

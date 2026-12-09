@@ -7,6 +7,10 @@ import { useAuthStore } from '@/stores/auth-store';
 import { STUDIO_FAKE_USER } from './studio-fake-user';
 import { buildStudioSampleCreatureState } from './studio-sample';
 import { installStudioFetch, resetStudioInMemorySaves } from './studio-fetch';
+import {
+  installStudioCreatureDraftListeners,
+  notifyStudioCreatureDraftChange,
+} from './studio-creature-draft-subscribe';
 
 const STUDIO_SCOPED_NEW_CACHE_KEY = `${CREATURE_CREATOR_CACHE_KEY}::__new__`;
 
@@ -52,6 +56,7 @@ export function studioResetSample(): void {
   } catch {
     // ignore
   }
+  notifyStudioCreatureDraftChange();
   window.location.reload();
 }
 
@@ -59,9 +64,14 @@ export default function StudioBoot() {
   useLayoutEffect(() => {
     resetStudioInMemorySaves();
     writeSampleCache();
-    const uninstall = installStudioFetch();
+    const uninstallFetch = installStudioFetch();
+    const uninstallDraftListeners = installStudioCreatureDraftListeners();
+    notifyStudioCreatureDraftChange();
     applyStudioFakeUser();
-    return uninstall;
+    return () => {
+      uninstallFetch();
+      uninstallDraftListeners();
+    };
   }, []);
 
   useEffect(() => {
