@@ -1,16 +1,37 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const getClaims = vi.fn();
-const signOut = vi.fn();
+const { getClaims, signOut, getLastCookieAdapter, createServerClient } = vi.hoisted(() => {
+  const getClaims = vi.fn();
+  const signOut = vi.fn();
+  let lastCookieAdapter:
+    | {
+        setAll: (cookies: { name: string; value: string; options?: { maxAge?: number } }[]) => void;
+      }
+    | undefined;
+
+  const createServerClient = vi.fn(
+    (_url: string, _key: string, options: { cookies?: typeof lastCookieAdapter }) => {
+      lastCookieAdapter = options?.cookies;
+      return {
+        auth: {
+          getClaims,
+          signOut,
+        },
+      };
+    },
+  );
+
+  return {
+    getClaims,
+    signOut,
+    createServerClient,
+    getLastCookieAdapter: () => lastCookieAdapter,
+  };
+});
 
 vi.mock('@supabase/ssr', () => ({
-  createServerClient: vi.fn(() => ({
-    auth: {
-      getClaims,
-      signOut,
-    },
-  })),
+  createServerClient,
 }));
 
 import { updateSession } from './middleware';
@@ -119,6 +140,37 @@ describe('updateSession auth refresh gating', () => {
     expect(response.status).not.toBe(307);
   });
 
+  it('applies session cookie clears on hard-protected redirect when refresh_token_not_found', async () => {
+    getClaims.mockResolvedValue({
+      data: null,
+      error: { message: 'Refresh Token Not Found', code: 'refresh_token_not_found' },
+    });
+    signOut.mockImplementation(async () => {
+      getLastCookieAdapter()?.setAll([
+        { name: 'sb-example-auth-token', value: '', options: { maxAge: 0 } },
+      ]);
+      return { error: null };
+    });
+
+    const response = await updateSession(
+      envRequest('/my-account', {
+        cookies: [{ name: 'sb-example-auth-token', value: 'session' }],
+      }),
+    );
+
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toContain('/login');
+    const setCookies = response.headers.getSetCookie();
+    expect(
+      setCookies.some(
+        (header) =>
+          header.startsWith('sb-example-auth-token=') &&
+          (header.includes('Max-Age=0') || header.includes('sb-example-auth-token=;')),
+      ),
+    ).toBe(true);
+  });
+
   it('redirects signed-out visitors from hard-protected pages when ?code= is present', async () => {
     const myAccount = await updateSession(envRequest('/my-account?code=pkce'));
     expect(myAccount.status).toBe(307);
@@ -141,7 +193,7 @@ describe('updateSession auth refresh gating', () => {
 
   it('does not redirect signed-out visitors from guest-soft pages when ?code= is present', async () => {
     const response = await updateSession(envRequest('/codex?code=pkce'));
-    expect(response.status).not.toBe(307);
+    expect(response.status).toBe(200);
     expect(getClaims).not.toHaveBeenCalled();
   });
 });
