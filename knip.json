@@ -11,7 +11,7 @@
     "config": ["playwright.config.ts", "playwright.*.config.ts"],
     "entry": ["tests/**/*.{ts,tsx}"]
   },
-  "entry": ["scripts/**/*.{js,mjs,cjs}", "src/lib/tooltips/tooltip-text.tsx!"],
+  "entry": ["scripts/**/*.{js,mjs,cjs}"],
   "project": [
     "src/**/*.{ts,tsx}!",
     "scripts/**/*.{js,mjs,cjs}",
