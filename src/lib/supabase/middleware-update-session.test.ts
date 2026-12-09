@@ -118,4 +118,30 @@ describe('updateSession auth refresh gating', () => {
     expect(signOut).toHaveBeenCalledTimes(1);
     expect(response.status).not.toBe(307);
   });
+
+  it('redirects signed-out visitors from hard-protected pages when ?code= is present', async () => {
+    const myAccount = await updateSession(envRequest('/my-account?code=pkce'));
+    expect(myAccount.status).toBe(307);
+    expect(myAccount.headers.get('location')).toContain('/login');
+
+    const campaign = await updateSession(envRequest('/campaigns/abc?code=pkce'));
+    expect(campaign.status).toBe(307);
+    expect(campaign.headers.get('location')).toContain('/login');
+    expect(getClaims).not.toHaveBeenCalled();
+  });
+
+  it('still verifies claims on hard-protected pages with ?code= when a session cookie is present', async () => {
+    await updateSession(
+      envRequest('/my-account?code=pkce', {
+        cookies: [{ name: 'sb-example-auth-token', value: 'session' }],
+      }),
+    );
+    expect(getClaims).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not redirect signed-out visitors from guest-soft pages when ?code= is present', async () => {
+    const response = await updateSession(envRequest('/codex?code=pkce'));
+    expect(response.status).not.toBe(307);
+    expect(getClaims).not.toHaveBeenCalled();
+  });
 });

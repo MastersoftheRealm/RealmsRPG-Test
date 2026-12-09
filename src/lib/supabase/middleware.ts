@@ -18,10 +18,6 @@ import {
 import { getVerifiedClaims } from '@/lib/supabase/verified-claims';
 import { buildLoginRedirectUrl, sanitizeRedirectPath } from '@/lib/safe-redirect';
 
-function isOAuthCallbackInProgress(request: NextRequest): boolean {
-  return request.nextUrl.searchParams.has('code');
-}
-
 /** Anonymous/static requests have no session — not an operational error. */
 function isExpectedAnonymousAuthError(message: string): boolean {
   const lower = message.toLowerCase();
@@ -52,12 +48,6 @@ function redirectSignedOutFromProtectedPage(request: NextRequest): NextResponse 
 }
 
 export async function updateSession(request: NextRequest) {
-  // Never refresh session during OAuth PKCE exchange — stale refresh attempts can
-  // clear PKCE cookies and cause flow_state_not_found on /auth/callback.
-  if (isOAuthCallbackInProgress(request)) {
-    return NextResponse.next({ request });
-  }
-
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY;
 
@@ -115,9 +105,9 @@ export async function updateSession(request: NextRequest) {
     // Pass through — don't block the request; auth-required routes will handle 401
   }
 
-  // AUTH-01: centralized hard gate. Unauthenticated requests to protected pages are
-  // redirected to login (preserving the destination) at the edge — no protected
-  // content is ever sent to the client. `ProtectedRoute` remains as defense-in-depth.
+  // AUTH-01: when Supabase env is configured, unauthenticated requests to protected
+  // pages are redirected to login (preserving the destination) at the edge. Missing
+  // env skips this gate (see above). `ProtectedRoute` remains as defense-in-depth.
   if (!userId && hardProtected) {
     return redirectSignedOutFromProtectedPage(request);
   }
