@@ -1,6 +1,8 @@
 import type { User } from '@supabase/supabase-js';
+import { AUTH_RATE_LIMIT_MESSAGE } from '@/lib/auth-errors';
 import { assertOAuthDeleteSessionGrant } from '@/lib/auth/oauth-delete-grant.server';
-import { createClient } from '@/lib/supabase/server';
+import { authActionLimiter, buildRateLimitKey } from '@/lib/rate-limit';
+import { createPublicClient } from '@/lib/supabase/public-client';
 import { requireLiveUser } from '@/lib/supabase/session';
 
 export function authUserHasPasswordLogin(user: User): boolean {
@@ -26,7 +28,6 @@ export async function assertSensitiveAccountReauth(
   input: SensitiveAccountReauthInput,
 ): Promise<{ ok: true; user: User } | { ok: false; error: string }> {
   const { authUser } = await requireLiveUser();
-  const supabase = await createClient();
 
   if (authUserHasPasswordLogin(authUser)) {
     const password = input.currentPassword ?? '';
@@ -37,10 +38,29 @@ export async function assertSensitiveAccountReauth(
     if (!email) {
       return { ok: false, error: 'Authentication required' };
     }
-    const { error: reauthError } = await supabase.auth.signInWithPassword({ email, password });
+
+    const { success } = await authActionLimiter.check(
+      buildRateLimitKey('auth-reauth', { userId: authUser.id }),
+    );
+    if (!success) {
+      return { ok: false, error: AUTH_RATE_LIMIT_MESSAGE };
+    }
+
+    const publicClient = createPublicClient();
+    if (!publicClient) {
+      return { ok: false, error: 'Authentication required' };
+    }
+
+    const { error: reauthError } = await publicClient.auth.signInWithPassword({ email, password });
     if (reauthError) {
       return { ok: false, error: 'Current password is incorrect' };
     }
+
+    const { error: signOutError } = await publicClient.auth.signOut({ scope: 'local' });
+    if (signOutError?.status === 500) {
+      return { ok: false, error: 'Authentication required' };
+    }
+
     return { ok: true, user: authUser };
   }
 
@@ -48,11 +68,8 @@ export async function assertSensitiveAccountReauth(
     if (input.deleteConfirm !== 'DELETE') {
       return { ok: false, error: 'Failed to delete account. Please try again.' };
     }
-    if (!authUserHasPasswordLogin(authUser)) {
-      const grant = await assertOAuthDeleteSessionGrant(authUser.id, input.oauthDeleteGrantToken);
-      if (!grant.ok) return grant;
-      return { ok: true, user: authUser };
-    }
+    const grant = await assertOAuthDeleteSessionGrant(authUser.id, input.oauthDeleteGrantToken);
+    if (!grant.ok) return grant;
     return { ok: true, user: authUser };
   }
 

@@ -1,8 +1,21 @@
 import type { JwtPayload, User } from '@supabase/supabase-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mockGetUser = vi.fn();
-const mockGetVerifiedClaims = vi.fn();
+const {
+  mockGetUser,
+  mockGetVerifiedClaims,
+  mockPublicSignInWithPassword,
+  mockPublicSignOut,
+  mockCreatePublicClient,
+  mockLimiterCheck,
+} = vi.hoisted(() => ({
+  mockGetUser: vi.fn(),
+  mockGetVerifiedClaims: vi.fn(),
+  mockPublicSignInWithPassword: vi.fn(),
+  mockPublicSignOut: vi.fn(),
+  mockCreatePublicClient: vi.fn(),
+  mockLimiterCheck: vi.fn(),
+}));
 
 vi.mock('./server', () => ({
   createClient: vi.fn(async () => ({
@@ -20,10 +33,21 @@ vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
     auth: {
       getUser: mockGetUser,
-      signInWithPassword: vi.fn(async () => ({ error: null })),
     },
   })),
 }));
+
+vi.mock('@/lib/supabase/public-client', () => ({
+  createPublicClient: () => mockCreatePublicClient(),
+}));
+
+vi.mock('@/lib/rate-limit', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/rate-limit')>();
+  return {
+    ...actual,
+    authActionLimiter: { check: mockLimiterCheck },
+  };
+});
 
 import { assertSensitiveAccountReauth } from '@/lib/auth/sensitive-account-auth';
 import { getSession, requireLiveUser } from './session';
@@ -53,6 +77,15 @@ describe('session live user parity', () => {
     vi.clearAllMocks();
     mockGetVerifiedClaims.mockResolvedValue({ claims: CLAIMS, error: null });
     mockGetUser.mockResolvedValue({ data: { user: AUTH_USER }, error: null });
+    mockLimiterCheck.mockResolvedValue({ success: true, remaining: 4, reset: Date.now() + 60_000 });
+    mockCreatePublicClient.mockReturnValue({
+      auth: {
+        signInWithPassword: mockPublicSignInWithPassword,
+        signOut: mockPublicSignOut,
+      },
+    });
+    mockPublicSignInWithPassword.mockResolvedValue({ error: null });
+    mockPublicSignOut.mockResolvedValue({ error: null });
   });
 
   it('getSession and requireLiveUser return the same user for one identity', async () => {
