@@ -1,16 +1,4 @@
-import type {
-  UserItem,
-  UserPower,
-  UserTechnique,
-  LibraryPower,
-  LibraryTechnique,
-  LibraryItem,
-} from '@/types/library';
-import type { EqItem } from './types';
-
-export function normalizePublicPower(p: LibraryPower): UserPower {
-  return p;
-}
+import type { UserTechnique, LibraryTechnique } from '@/types/library';
 
 export function normalizePublicTechnique(t: LibraryTechnique): UserTechnique {
   return {
@@ -18,8 +6,4 @@ export function normalizePublicTechnique(t: LibraryTechnique): UserTechnique {
     docId: t.docId || t.id,
     isReaction: t.isReaction ?? false,
   };
-}
-
-export function normalizePublicItem(i: LibraryItem): UserItem | EqItem {
-  return i;
 }
