@@ -25,6 +25,13 @@ import { LandingDiceDecor } from '@/components/landing/landing-dice-decor';
 import { AboutCarouselSection } from '@/components/about/about-carousel-section';
 import { AboutSlideBodyView } from '@/components/about/about-slide-body';
 import type { AboutCarouselSlide } from '@/components/about/about-carousel-section';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'About',
+  description: ABOUT_COPY.pageDescription,
+  alternates: { canonical: '/about' },
+};
 
 const CAROUSEL_SLIDES: AboutCarouselSlide[] = ABOUT_CAROUSEL_SLIDES.map((slide) => ({
   title: slide.title,

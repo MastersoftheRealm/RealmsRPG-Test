@@ -8,6 +8,13 @@ import { Download, FileText, BookOpen, Users } from 'lucide-react';
 import Link from 'next/link';
 import { PageContainer, PageHeader, Button, Card } from '@/components/ui';
 import { RESOURCES_COPY } from '@/lib/constants/site-copy';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: RESOURCES_COPY.pageTitle,
+  description: RESOURCES_COPY.seoDescription,
+  alternates: { canonical: '/resources' },
+};
 
 const COMING_SOON_ICONS = [BookOpen, FileText, Users] as const;
 
