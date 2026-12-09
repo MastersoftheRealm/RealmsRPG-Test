@@ -1,5 +1,5 @@
 /**
- * reportError — the one call site app code should use instead of a bare `console.error`
+ * reportError — structured server and client error logging with optional Sentry forward
  * ====================================================================================
  * Works in server routes, server components and client components. Always logs locally, and
  * additionally forwards to Sentry when a DSN is configured. Sentry is loaded lazily so an

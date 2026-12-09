@@ -15,22 +15,18 @@ describe('resolveAuthEmailSiteOrigin', () => {
 
   it('prefers NEXT_PUBLIC_SITE_URL without a trailing slash', () => {
     process.env.NEXT_PUBLIC_SITE_URL = 'https://realmsrpg.com/';
-    expect(resolveAuthEmailSiteOrigin(new Headers())).toBe('https://realmsrpg.com');
+    expect(resolveAuthEmailSiteOrigin()).toBe('https://realmsrpg.com');
   });
 
   it('falls back to localhost in non-production when env is unset', () => {
     delete process.env.NEXT_PUBLIC_SITE_URL;
     vi.stubEnv('NODE_ENV', 'development');
-    expect(resolveAuthEmailSiteOrigin(new Headers())).toBe('http://localhost:3000');
+    expect(resolveAuthEmailSiteOrigin()).toBe('http://localhost:3000');
   });
 
-  it('uses canonical SITE_URL in production when env is unset (ignores hostile forwarded headers)', () => {
+  it('uses canonical SITE_URL in production when env is unset', () => {
     delete process.env.NEXT_PUBLIC_SITE_URL;
     vi.stubEnv('NODE_ENV', 'production');
-    const headers = new Headers({
-      'x-forwarded-host': 'evil.example',
-      'x-forwarded-proto': 'https',
-    });
-    expect(resolveAuthEmailSiteOrigin(headers)).toBe(SITE_URL);
+    expect(resolveAuthEmailSiteOrigin()).toBe(SITE_URL);
   });
 });

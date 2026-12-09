@@ -488,19 +488,6 @@ export async function changeAccountPasswordAction(
   }
 }
 
-/**
- * Delete the caller's account and all of their content.
- *
- * Runs with the service role: the session client has no DELETE policy on
- * `user_profiles`, so the row it must remove — the one whose cascade takes the
- * rest of the user's content with it — would be silently filtered out and leave
- * an orphaned profile behind. Authorization is a live Auth user check below
- * (a revoked or banned session must not delete an account) and every
- * statement is scoped to that uid.
- *
- * Every step is checked and the auth identity is destroyed last: a half-finished
- * cascade with no matching auth user is unrecoverable, so a failure must abort.
- */
 export async function beginGoogleDeleteReauthAction(): Promise<
   { success: true; url: string } | { success: false; error: string }
 > {
@@ -544,6 +531,19 @@ export async function beginGoogleDeleteReauthAction(): Promise<
   }
 }
 
+/**
+ * Delete the caller's account and all of their content.
+ *
+ * Runs with the service role: the session client has no DELETE policy on
+ * `user_profiles`, so the row it must remove — the one whose cascade takes the
+ * rest of the user's content with it — would be silently filtered out and leave
+ * an orphaned profile behind. Authorization is a live Auth user check below
+ * (a revoked or banned session must not delete an account) and every
+ * statement is scoped to that uid.
+ *
+ * Every step is checked and the auth identity is destroyed last: a half-finished
+ * cascade with no matching auth user is unrecoverable, so a failure must abort.
+ */
 export async function deleteAccountAction(options?: {
   currentPassword?: string | undefined;
   deleteConfirm?: string | undefined;
