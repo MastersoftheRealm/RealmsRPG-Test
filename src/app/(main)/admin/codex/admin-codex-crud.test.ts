@@ -208,3 +208,18 @@ describe('Admin Codex copy-source banner (TASK-852)', () => {
     }
   });
 });
+
+describe('Admin codex area review hoists (1dfe8wf5dax PR-B)', () => {
+  it('builds species trait map once per render', () => {
+    const species = readAdmin('AdminSpeciesTab.tsx');
+    const mapIndex = species.indexOf('const traitIdToTrait = new Map<string, Trait>');
+    const loopIndex = species.indexOf('filtered.map((s: Species)');
+    expect(mapIndex).toBeGreaterThan(-1);
+    expect(loopIndex).toBeGreaterThan(mapIndex);
+  });
+
+  it('drops getSelectedLabels from unknown selection messages', () => {
+    const file = readAdmin('admin-archetype-workspace-unknown-selections.ts');
+    expect(file).not.toContain('getSelectedLabels');
+  });
+});

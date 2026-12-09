@@ -43,11 +43,8 @@ export function AdminFeatEditModal({
   levelFeats: Feat[];
   skills: Skill[];
   filterOptions: {
-    levels: number[];
-    abilities: string[];
     categories: string[];
     tags: string[];
-    abilReqAbilities: string[];
   };
   abilityOptions: { value: string; label: string }[];
   saving: boolean;
