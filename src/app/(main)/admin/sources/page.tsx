@@ -94,7 +94,6 @@ import {
   ADMIN_SOURCES_SECTION_ADD_BUTTON,
   ADMIN_SOURCES_SELECT_LABEL,
   ADMIN_SOURCES_SELECT_PLACEHOLDER,
-  adminSourcesAddItemsLabel,
   adminSourcesAddModalTitle,
   adminSourcesBatchStoppedMessage,
   adminSourcesRemoveButtonLabel,
@@ -102,12 +101,9 @@ import {
   adminSourcesRemoveConfirmTitle,
   adminSourcesRemoveLastSourceBody,
   adminSourcesMergeConfirmBody,
-  adminSourcesRemoveWithError,
   adminSourcesRenameButtonLabel,
   adminSourcesRenameConfirmBody,
-  adminSourcesSectionAddLabel,
   adminSourcesSectionSearchLabel,
-  adminSourcesRowDetailLine,
 } from './admin-sources-copy';
 
 /** Same prefix as `useCodexSourceCatalog` so an admin save refreshes this page. */
@@ -240,7 +236,7 @@ function AdminSourceTypeSection({
           onClick={onAdd}
           disabled={isSaving}
           className="shrink-0"
-          aria-label={adminSourcesSectionAddLabel(sectionLabel)}
+          aria-label={`Add ${sectionLabel}`}
         >
           {ADMIN_SOURCES_SECTION_ADD_BUTTON}
         </Button>
@@ -261,9 +257,7 @@ function AdminSourceTypeSection({
         {filtered.map((row) => {
           const itemName = row.name ?? ADMIN_SOURCES_UNNAMED_ITEM;
           const rowDetail = adminSourceRowDetail(sectionTable, row);
-          const detailLine = rowDetail
-            ? adminSourcesRowDetailLine(rowDetail.field, rowDetail.value)
-            : null;
+          const detailLine = rowDetail ? `${rowDetail.field} ${rowDetail.value}` : null;
           const canRemove = codexSourceMembershipRemoveOffered(
             row.sources,
             selectedSource,
@@ -849,7 +843,7 @@ export default function AdminSourcesPage() {
             className="w-full sm:w-auto"
             onClick={() => openAddModal('all')}
             disabled={isSaving}
-            aria-label={adminSourcesAddItemsLabel(selectedSource)}
+            aria-label={`Add items to ${selectedSource}`}
           >
             {ADMIN_SOURCES_ADD_ITEMS_BUTTON}
           </Button>
@@ -919,11 +913,7 @@ export default function AdminSourcesPage() {
         }}
         onConfirm={() => void handleRemoveConfirm()}
         title={adminSourcesRemoveConfirmTitle(selectedSource)}
-        description={
-          removeError
-            ? adminSourcesRemoveWithError(removeConfirmBody, removeError)
-            : removeConfirmBody
-        }
+        description={removeError ? `${removeConfirmBody} ${removeError}` : removeConfirmBody}
         confirmLabel={ADMIN_SOURCES_REMOVE_CONFIRM_BUTTON}
         cancelLabel={ADMIN_SOURCES_CANCEL}
         confirmVariant="danger"

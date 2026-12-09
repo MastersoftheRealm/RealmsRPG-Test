@@ -31,7 +31,6 @@ import {
   createEmptyAdminUsersDirectorySlice,
   type AdminUsersDirectorySlice,
 } from './admin-users-directory-state';
-import { shouldApplyAdminUsersSearchChange } from './admin-users-search-applied';
 import { useAdminUsersLoadMore } from './use-admin-users-load-more';
 
 type UserRole = 'new_player' | 'playtester' | 'developer' | 'admin';
@@ -130,7 +129,7 @@ export default function AdminUsersPage() {
 
   useEffect(() => {
     const handle = window.setTimeout(() => {
-      if (!shouldApplyAdminUsersSearchChange(searchAppliedRef.current, searchQuery)) return;
+      if (searchAppliedRef.current === searchQuery) return;
       listEpochRef.current += 1;
       const owner = { generation: listEpochRef.current, q: searchQuery };
       flushSync(() => {
