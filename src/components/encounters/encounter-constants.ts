@@ -37,7 +37,7 @@ export const CONDITION_OPTIONS: ConditionDef[] = [
     name: 'Dying',
     leveled: false,
     description:
-      'HP at 0 or negative. Prone, 1 AP/turn. Take 1d4 irreducible damage at start of turn, doubling each turn (1d4, 1d8, 2d8, 4d8...). AP reduced to 1 on entry.',
+      'HP at 0 or negative. Prone, 1 AP/turn. Take 1d4 irreducible damage at start of turn, doubling each turn (1d4, then 2d4, 4d4, 8d4, and so on). AP reduced to 1 on entry.',
   },
   {
     name: 'Exhausted',
