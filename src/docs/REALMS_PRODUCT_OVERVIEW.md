@@ -677,7 +677,7 @@ Before large guided UI work:
 | Tooltips | Power creator advanced sections wired (TASK-408); other standalone creators still none |
 | Templates | No guided entry; official library exists but unused for onboarding |
 | Character context | No innate-threshold or armament-prof filtering by character |
-| File size | power-creator/page.tsx is 627 lines; item-creator/page.tsx is 418. |
+| File size | `power-creator/page.tsx` is 627 lines; `item-creator/page.tsx` is 418. |
 
 #### Success criteria (power guided pilot)
 
