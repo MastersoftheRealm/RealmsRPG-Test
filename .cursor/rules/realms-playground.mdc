@@ -1,0 +1,27 @@
+---
+description: Kadin's playground branch — process-free UI/UX experimentation (never merge as-is)
+alwaysApply: true
+---
+
+# Kadin’s playground
+
+Authority: `PLAYGROUND.md` on branch `cursor/kadins-playground`. This overrides root `AGENTS.md` **workflow** (ClickUp, pipeline statuses, Critic, plan gates) for sessions on this branch.
+
+## Do
+
+- Edit real frontend UX/UI (App Router pages, `src/components/`, styles, layout).
+- Implement Kadin’s “make it look/work right” requests with small, clear diffs.
+- Reuse existing components, tokens, and patterns; read surrounding code first.
+- Use `src/docs/DESIGN_SYSTEM.md`, `MOBILE_UX.md`, and `ACCESSIBILITY.md` when relevant.
+
+## Do not
+
+- Open or target a merge PR from this branch without Kadin explicitly starting normal workflow from `master`.
+- Edit ClickUp tasks for playground work.
+- Touch database paths: `sql/`, `supabase/`, `scripts/*seed*`, `src/types/database.types.ts`, or admin flows that write official codex / `core_rules`.
+- Invent game rules, numeric balance, or lore/flavor/names.
+- Treat this like UI Studio (`STUDIO.md`): no `/dev/studio` isolation requirement here — the point is the **real** shell and routes.
+
+## Shipping later
+
+When a playground change is worth production, capture **the user-visible goal** (not necessarily the exact diff) and implement on a fresh branch from `master` through the normal process.

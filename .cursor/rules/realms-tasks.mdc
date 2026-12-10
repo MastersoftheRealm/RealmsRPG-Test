@@ -1,6 +1,6 @@
 ---
 description: ClickUp task order — the pipeline lives in AGENTS.md
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Task order
