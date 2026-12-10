@@ -1,0 +1,169 @@
+name: ClickUp PR sync
+
+# Posts PR links and moves AI Dev Pipeline tasks to Testing after merge.
+# Not a required check; all paths exit 0 (continue-on-error on the job).
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, closed]
+    branches: [master]
+
+permissions: {}
+
+jobs:
+  sync:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Sync ClickUp task
+        uses: actions/github-script@v7
+        env:
+          CLICKUP_API_TOKEN: ${{ secrets.CLICKUP_API_TOKEN }}
+        with:
+          script: |
+            const AI_DEV_LIST = '1600280000004696';
+            const TASK_ID_SEGMENT = /1[0-9a-z]{9,12}/;
+            const TASK_ID_WORD = new RegExp(`\\b(${TASK_ID_SEGMENT.source})\\b`, 'g');
+            const CLICKUP_TASK_IN_URL = new RegExp(`/t/(${TASK_ID_SEGMENT.source})\\b`, 'gi');
+
+            function extractTaskLine(body) {
+              if (!body) return null;
+              const idx = body.indexOf('## ClickUp');
+              if (idx === -1) return null;
+              const rest = body.slice(idx);
+              const sectionMatch = rest.match(/^## ClickUp\r?\n([\s\S]*?)(?=^## )/m);
+              const section = sectionMatch ? sectionMatch[1] : rest.slice('## ClickUp'.length);
+              for (const line of section.split(/\r?\n/)) {
+                if (/^-\s*Task\s*:/i.test(line)) return line;
+              }
+              return null;
+            }
+
+            function taskIdsFromLine(taskLine) {
+              const fromUrl = [...taskLine.matchAll(CLICKUP_TASK_IN_URL)].map((m) => m[1]);
+              const fromBare = [...taskLine.matchAll(TASK_ID_WORD)].map((m) => m[1]);
+              return [...new Set([...fromUrl, ...fromBare])];
+            }
+
+            function notice(msg) {
+              core.notice(msg);
+            }
+
+            async function cuFetch(path, options = {}) {
+              const token = process.env.CLICKUP_API_TOKEN;
+              if (!token) {
+                notice('clickup-pr-sync: CLICKUP_API_TOKEN not set; skipping');
+                return null;
+              }
+              const url = path.startsWith('http') ? path : `https://api.clickup.com/api/v2${path}`;
+              const res = await fetch(url, {
+                ...options,
+                headers: {
+                  ...(options.headers || {}),
+                  Authorization: token,
+                  'Content-Type': 'application/json',
+                },
+              });
+              if (!res.ok) {
+                notice(`clickup-pr-sync: ClickUp ${options.method || 'GET'} ${path} returned ${res.status}`);
+                return null;
+              }
+              if (res.status === 204) return {};
+              return res.json();
+            }
+
+            const pr = context.payload.pull_request;
+            const headRef = pr.head.ref || '';
+            const title = pr.title || '';
+            if (headRef.startsWith('studio/') || headRef.startsWith('cursor/studio-')) {
+              notice('clickup-pr-sync: skipped studio branch');
+              return;
+            }
+            if (title.includes('DO NOT MERGE')) {
+              notice('clickup-pr-sync: skipped DO NOT MERGE title');
+              return;
+            }
+
+            const taskLine = extractTaskLine(pr.body || '');
+            if (!taskLine) {
+              notice('clickup-pr-sync: no - Task: line under ## ClickUp');
+              return;
+            }
+            const ids = taskIdsFromLine(taskLine);
+            if (ids.length === 0) {
+              notice('clickup-pr-sync: no task id on - Task: line');
+              return;
+            }
+            if (ids.length > 1) {
+              notice(`clickup-pr-sync: multiple task ids on - Task: line (${ids.join(', ')})`);
+              return;
+            }
+            const taskId = ids[0];
+
+            const task = await cuFetch(`/task/${taskId}`);
+            if (!task) return;
+            const listId = task.list?.id != null ? String(task.list.id) : '';
+            if (listId !== AI_DEV_LIST) {
+              notice(`clickup-pr-sync: task ${taskId} not on AI Dev Pipeline list`);
+              return;
+            }
+
+            const prUrl = pr.html_url;
+            const prNum = pr.number;
+            const action = context.payload.action;
+
+            async function commentsContainUrl() {
+              const data = await cuFetch(`/task/${taskId}/comment`);
+              if (!data?.comments) return false;
+              return data.comments.some((c) => {
+                const text = c.comment_text || c.text_content || '';
+                return text.includes(prUrl);
+              });
+            }
+
+            async function postComment(template) {
+              if (await commentsContainUrl()) return;
+              await cuFetch(`/task/${taskId}/comment`, {
+                method: 'POST',
+                body: JSON.stringify({ comment_text: template, notify_all: false }),
+              });
+            }
+
+            if (action === 'opened' || action === 'ready_for_review') {
+              await postComment(`PR #${prNum}: ${prUrl}`);
+              return;
+            }
+
+            if (action === 'closed') {
+              if (!pr.merged) return;
+              await postComment(`Merged PR #${prNum}: ${prUrl}`);
+
+              const statusName = (task.status?.status || task.status || '').toString().toLowerCase();
+              if (statusName !== 'in progress' && statusName !== 'in review') {
+                return;
+              }
+
+              const openPrs = await github.paginate(github.rest.pulls.list, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: 'open',
+                per_page: 100,
+              });
+
+              for (const openPr of openPrs) {
+                if (openPr.number === prNum) continue;
+                const line = extractTaskLine(openPr.body || '');
+                if (!line) continue;
+                const openIds = taskIdsFromLine(line);
+                if (openIds.includes(taskId)) {
+                  notice(`clickup-pr-sync: another open PR #${openPr.number} shares task ${taskId}; not moving to Testing`);
+                  return;
+                }
+              }
+
+              await cuFetch(`/task/${taskId}`, {
+                method: 'PUT',
+                body: JSON.stringify({ status: 'testing' }),
+              });
+            }
