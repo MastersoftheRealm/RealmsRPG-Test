@@ -42,3 +42,7 @@ npm run lint
 ```
 
 Full CI is not required for every playground tweak.
+
+## Session notes
+
+- 10 Dec 2026 creature-creator pass: what held up, what looped, and the causes behind the repeated UI notes — `src/docs/ai/playground-session-2026-12-10.md`. That note is not a workflow authority.
