@@ -512,7 +512,9 @@ export function SkillsSection({
       <table className="w-full table-fixed text-sm">
         <thead>
           <tr className="border-b-2 border-border-light text-xs tracking-wider text-text-muted uppercase">
-            <th className="w-10 min-w-10 py-2 text-center [@media(pointer:coarse)]:py-4">Prof</th>
+            <th className="w-10 min-w-10 py-2 pl-3 text-center [@media(pointer:coarse)]:py-4">
+              Prof
+            </th>
             <th className="min-w-0 py-2 pl-2 text-left [@media(pointer:coarse)]:py-4">Skill</th>
             <th className="w-16 min-w-16 py-2 text-center [@media(pointer:coarse)]:py-4">
               Ability

@@ -27,7 +27,9 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils/cn';
 
-const pointStatusVariants = cva('font-semibold transition-colors', {
+type PointStatusState = 'remaining' | 'balanced' | 'overspent' | 'partial';
+
+const pointStatusLayout = cva('font-semibold transition-colors', {
   variants: {
     variant: {
       /** Block layout with Total - Spent = Remaining breakdown */
@@ -37,24 +39,41 @@ const pointStatusVariants = cva('font-semibold transition-colors', {
       /** Compact pill for tight spaces */
       compact: 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm',
     },
-    status: {
-      /** Points remaining to spend */
-      remaining: 'bg-success-light text-success-fg border-success-200',
-      /** All points spent (balanced) */
-      balanced: 'bg-info-light text-info-fg border-info-200',
-      /** Over budget */
-      overspent: 'bg-danger-light text-danger-fg border-danger-200',
-      /** Has points but some spent */
-      partial: 'bg-primary-subtle-bg text-primary-subtle-fg border-primary-subtle-border',
-    },
   },
   defaultVariants: {
     variant: 'inline',
-    status: 'partial',
   },
 });
 
-interface PointStatusProps extends Omit<VariantProps<typeof pointStatusVariants>, 'status'> {
+const POINT_STATUS_SEMANTIC: Record<PointStatusState, string> = {
+  remaining: 'bg-success-light text-success-fg border-success-200',
+  balanced: 'bg-info-light text-info-fg border-info-200',
+  overspent: 'bg-danger-light text-danger-fg border-danger-200',
+  partial: 'bg-primary-subtle-bg text-primary-subtle-fg border-primary-subtle-border',
+};
+
+/** Muted fills for section headers (CollapsibleSection) — danger stays loud when over budget. */
+const POINT_STATUS_SUBTLE: Record<PointStatusState, string> = {
+  remaining: 'border border-border-light bg-surface-alt text-text-primary',
+  balanced: 'border border-border-light bg-surface-alt text-text-muted',
+  overspent: 'bg-danger-light text-danger-fg border-danger-200',
+  partial: 'border border-border-light bg-surface-alt text-text-primary',
+};
+
+function pointStatusShellClasses(
+  variant: NonNullable<VariantProps<typeof pointStatusLayout>['variant']>,
+  status: PointStatusState,
+  emphasis: 'default' | 'subtle',
+  className?: string | undefined,
+) {
+  return cn(
+    pointStatusLayout({ variant }),
+    emphasis === 'subtle' ? POINT_STATUS_SUBTLE[status] : POINT_STATUS_SEMANTIC[status],
+    className,
+  );
+}
+
+interface PointStatusProps extends VariantProps<typeof pointStatusLayout> {
   /** Total points available */
   total: number;
   /** Points currently spent */
@@ -74,12 +93,14 @@ interface PointStatusProps extends Omit<VariantProps<typeof pointStatusVariants>
   className?: string | undefined;
   /** Inline/compact: floor remaining at 0 instead of showing negatives (off by default). */
   clampRemainingAtZero?: boolean | undefined;
+  /** Muted pill for collapsible section headers and similar chrome (default semantic colors elsewhere). */
+  emphasis?: 'default' | 'subtle' | undefined;
 }
 
 /**
  * Determine the status based on remaining points
  */
-function getStatus(remaining: number): 'remaining' | 'balanced' | 'overspent' | 'partial' {
+function getStatus(remaining: number): PointStatusState {
   if (remaining < 0) return 'overspent';
   if (remaining === 0) return 'balanced';
   return 'remaining';
@@ -99,7 +120,9 @@ export function PointStatus({
   showCalculation = false,
   className,
   clampRemainingAtZero = false,
+  emphasis = 'default',
 }: PointStatusProps) {
+  const resolvedVariant = variant ?? 'inline';
   const remaining = total - spent;
   const status = getStatus(remaining);
   const remainingForDisplay = clampRemainingAtZero ? Math.max(0, remaining) : remaining;
@@ -116,7 +139,7 @@ export function PointStatus({
   // Block variant with calculation breakdown
   if (variant === 'block') {
     return (
-      <div className={cn(pointStatusVariants({ variant, status }), className)}>
+      <div className={pointStatusShellClasses(resolvedVariant, status, emphasis, className)}>
         {showCalculation ? (
           <>
             <div className="text-center">
@@ -156,7 +179,7 @@ export function PointStatus({
   // Compact variant - just numbers
   if (variant === 'compact') {
     return (
-      <span className={cn(pointStatusVariants({ variant, status }), className)}>
+      <span className={pointStatusShellClasses(resolvedVariant, status, emphasis, className)}>
         {displayValue} / {total}
         {label ? <span className="font-normal"> {label}</span> : null}
       </span>
@@ -165,7 +188,7 @@ export function PointStatus({
 
   // Inline variant (default)
   return (
-    <span className={cn(pointStatusVariants({ variant, status }), className)}>
+    <span className={pointStatusShellClasses(resolvedVariant, status, emphasis, className)}>
       {labelNode}
       <span className="font-bold">{displayValue}</span>
       <span className="font-normal">/ {total}</span>

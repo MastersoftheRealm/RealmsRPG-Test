@@ -53,7 +53,7 @@ import {
   DefenseStatTile,
   ABILITY_INFO,
   ABILITY_CONSTRAINTS,
-  SHEET_STAT_GRID_CLASS,
+  CREATOR_ALLOCATION_GRID_CLASS,
 } from '../stat-tiles';
 import { Button, Spinner, Alert, Card, PageHeader, TableScroll } from '@/components/ui';
 import { ABILITY_ORDER, type Abilities, type DefenseSkills } from '@/types';
@@ -67,6 +67,8 @@ export interface DefenseBonusesCardProps {
   abilities: Abilities;
   skillRules: ReturnType<typeof resolveSkillAllocationRules>;
   className?: string | undefined;
+  /** Nested under SkillsAllocationPage shell — no outer card or uppercase title. */
+  embedded?: boolean | undefined;
 }
 
 export function DefenseBonusesCard({
@@ -77,6 +79,7 @@ export function DefenseBonusesCard({
   abilities,
   skillRules,
   className,
+  embedded = false,
 }: DefenseBonusesCardProps) {
   const maxDefenseSkill = ABILITY_CONSTRAINTS.getMaxDefenseSkill(level);
 
@@ -87,16 +90,16 @@ export function DefenseBonusesCard({
     [defenseSkills, onDefenseChange],
   );
 
-  return (
-    <Card className={cn('p-4 shadow-md', className)}>
-      <h2 className="mb-2 text-lg font-semibold tracking-wide text-text-primary uppercase">
-        Defense Bonuses
-      </h2>
-      <p className="mb-4 text-sm text-text-muted">
-        Spend {skillRules.defenseIncreaseCost} Skill points to increase a defense bonus by 1.
-        Defense bonus from Skill points cannot exceed your level.
+  const body = (
+    <>
+      <h3 className={cn('font-bold text-primary-fg', embedded ? 'mb-1 text-base' : 'mb-2 text-lg')}>
+        Defense bonuses
+      </h3>
+      <p className={cn('text-sm text-text-muted', embedded ? 'mb-3' : 'mb-4')}>
+        Spend {skillRules.defenseIncreaseCost} skill points to increase a defense bonus by 1 (max
+        bonus equals your level).
       </p>
-      <div className={SHEET_STAT_GRID_CLASS}>
+      <div className={CREATOR_ALLOCATION_GRID_CLASS}>
         {ABILITY_ORDER.map((ability) => {
           const defenseKey = ABILITY_INFO[ability].defenseKey;
           return (
@@ -113,12 +116,19 @@ export function DefenseBonusesCard({
               enforceSkillPointBudget
               defenseIncreaseCost={skillRules.defenseIncreaseCost}
               onDefenseChange={handleDefenseChange}
+              layout="creator"
             />
           );
         })}
       </div>
-    </Card>
+    </>
   );
+
+  if (embedded) {
+    return <div className={cn('mt-2 border-t border-border-light pt-4', className)}>{body}</div>;
+  }
+
+  return <Card className={cn('p-4 shadow-md', className)}>{body}</Card>;
 }
 
 export interface SkillsAllocationPageProps {
@@ -160,6 +170,8 @@ export interface SkillsAllocationPageProps {
   hideSubSkills?: boolean | undefined;
   /** When true, omit the page title/description (parent shell owns the step header). */
   embeddedInShell?: boolean | undefined;
+  /** When true with embeddedInShell, omit the duplicate compact PointStatus (header badge shows pool). */
+  hidePointsTracker?: boolean | undefined;
   /** Optional className */
   className?: string | undefined;
 }
@@ -185,6 +197,7 @@ export function SkillsAllocationPage({
   hideDefenseBonuses = false,
   hideSubSkills = false,
   embeddedInShell = false,
+  hidePointsTracker = false,
   className,
 }: SkillsAllocationPageProps) {
   const { data: allSkills = [], isLoading } = useCodexSkills();
@@ -390,11 +403,13 @@ export function SkillsAllocationPage({
     : orderedSkills;
 
   return (
-    <div className={cn('mx-auto max-w-5xl', className)}>
+    <div className={cn(embeddedInShell ? 'min-w-0' : 'mx-auto max-w-5xl', className)}>
       {embeddedInShell ? (
-        <div className="mb-4 flex justify-end">
-          <PointStatus total={totalPoints} spent={spentPoints} variant="compact" />
-        </div>
+        hidePointsTracker ? null : (
+          <div className="mb-4 flex justify-end">
+            <PointStatus total={totalPoints} spent={spentPoints} variant="compact" />
+          </div>
+        )
       ) : (
         <PageHeader
           title={
@@ -417,8 +432,17 @@ export function SkillsAllocationPage({
         />
       )}
 
+      {embeddedInShell ? (
+        <p className="mb-4 text-sm text-text-muted">
+          Spend skill points on proficiencies, skill values, and defense bonuses. Species skills
+          stay proficient and cannot be removed.
+          {speciesSkillIds.has('0') && ' Species option "Any" grants one extra skill point.'}
+          {afterDescription != null && <span className="mt-2 block">{afterDescription}</span>}
+        </p>
+      ) : null}
+
       {/* Add Skill / Add Sub-Skill — always openable to browse; budget warning lives in the modal */}
-      <div className="mb-6 flex gap-3">
+      <div className={cn('flex flex-wrap gap-3', embeddedInShell ? 'mb-4' : 'mb-6')}>
         <Button size="sm" onClick={() => setAddSkillModalOpen(true)}>
           <Plus size={14} />
           Add Skill
@@ -427,8 +451,7 @@ export function SkillsAllocationPage({
           <span className="inline-flex items-center gap-1">
             <Button
               size="sm"
-              variant="secondary"
-              className="dark:border-border dark:bg-surface dark:text-text-secondary dark:hover:bg-surface-alt"
+              variant="outline"
               onClick={() => setAddSubSkillModalOpen(true)}
               disabled={remainingPoints < 1}
               title={remainingPoints < 1 ? 'No Skill points remaining' : undefined}
@@ -436,22 +459,30 @@ export function SkillsAllocationPage({
               <Plus size={14} />
               Add Sub-Skill
             </Button>
-            {addSubSkillAddon}
+            {addSubSkillAddon ? (
+              <span className="pointer-events-auto inline-flex shrink-0 items-center">
+                {addSubSkillAddon}
+              </span>
+            ) : null}
           </span>
         )}
       </div>
 
       {/* Single flat Skills table — same layout as character sheet (Prof, Skill, Ability, Bonus, Value) */}
-      <Card className="mb-8 overflow-hidden p-0 shadow-md">
+      <Card
+        className={cn(
+          'overflow-hidden p-0',
+          embeddedInShell ? 'mb-6 border border-border-light shadow-sm' : 'mb-8 shadow-md',
+        )}
+      >
         <TableScroll>
           <table className="w-full min-w-[32rem] text-sm">
             <thead>
               <tr className="border-b-2 border-border-light text-xs tracking-wider text-text-muted uppercase">
-                <th className="w-10 min-w-10 py-2 text-center">Prof</th>
+                <th className="w-10 min-w-10 py-2 pl-3 text-center">Prof</th>
                 <th className="py-2 pl-2 text-left">Skill</th>
                 <th className="min-w-16 px-1 py-2 text-center whitespace-nowrap">Ability</th>
-                <th className="w-20 min-w-20 py-2 text-center">Bonus</th>
-                <th className="w-28 min-w-[7rem] py-2 text-center whitespace-nowrap">Value</th>
+                <th className="w-28 min-w-[7rem] py-2 text-center whitespace-nowrap">Bonus</th>
                 <th className="w-10 min-w-10 py-2">
                   <span className="sr-only">Remove</span>
                 </th>
@@ -566,7 +597,8 @@ export function SkillsAllocationPage({
 
       {!hideDefenseBonuses && (
         <DefenseBonusesCard
-          className="mb-8"
+          embedded={embeddedInShell}
+          className={embeddedInShell ? undefined : 'mb-8'}
           defenseSkills={defenseSkills}
           onDefenseChange={onDefenseChange}
           level={level}

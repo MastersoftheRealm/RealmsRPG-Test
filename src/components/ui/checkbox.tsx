@@ -21,8 +21,8 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
     const errorId = `${checkboxId}-error`;
 
     return (
-      <div className="flex items-start">
-        <div className="flex h-5 items-center">
+      <div className={cn('flex', description || error ? 'items-start' : 'items-center')}>
+        <div className={cn('flex items-center', (description || error) && 'h-5')}>
           <input
             type="checkbox"
             id={checkboxId}

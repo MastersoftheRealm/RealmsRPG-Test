@@ -53,12 +53,12 @@ describe('ability tile render lock', () => {
     );
   });
 
-  it('locks compact AbilityScoreEditor short names, gap-3, and the Points cost line', () => {
+  it('locks compact AbilityScoreEditor short names, shared creator grid, and point block', () => {
     const html = renderToStaticMarkup(
       <AbilityScoreEditor abilities={ab} totalPoints={10} onAbilityChange={() => {}} compact />,
     );
-    expect(html).toContain('gap-3');
-    expect(html).toContain('Points');
+    expect(html).toContain('gap-1.5');
+    expect(html).toContain('Remaining');
     for (const name of SHORT_NAMES) expect(html).toContain(name);
     const positions = orderOf(html, SHORT_NAMES);
     expect(positions.every((index) => index >= 0)).toBe(true);

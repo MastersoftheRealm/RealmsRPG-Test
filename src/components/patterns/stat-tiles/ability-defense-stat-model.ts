@@ -36,6 +36,34 @@ export const SHEET_STAT_TILE_CLASS =
 export const SHEET_STAT_GRID_CLASS =
   'grid min-w-0 grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6 md:gap-3';
 
+/** Creator skill/ability/defense allocation — one grid + tile chrome (character/creature/guided). */
+export const CREATOR_ALLOCATION_GRID_CLASS =
+  'grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6';
+
+export const CREATOR_ALLOCATION_TILE_SHELL_CLASS = 'flex min-w-0 flex-col';
+
+/**
+ * One allocation tile. Tall enough for a label and a horizontal stepper, not a square:
+ * `aspect-square` on a 6-column track left a band of empty space around two lines.
+ */
+export const CREATOR_ALLOCATION_TILE_CLASS =
+  'flex min-h-[5.75rem] w-full min-w-0 flex-col items-center justify-center gap-1.5 rounded-lg border border-border-light bg-surface px-2 py-2.5 transition-all';
+
+export const CREATOR_ALLOCATION_LABEL_WRAPPER_CLASS = 'mb-0.5 text-center';
+
+export const CREATOR_ALLOCATION_LABEL_CLASS =
+  'w-full justify-center text-xs leading-tight font-semibold tracking-wide text-text-secondary uppercase';
+
+export const CREATOR_ALLOCATION_STEPPER_ROW_CLASS =
+  'flex min-w-0 items-center justify-center gap-1';
+
+export function creatorAllocationValueClass(value: number): string {
+  return cn(
+    'min-w-[2rem] text-center text-lg font-bold',
+    value > 0 ? 'text-success-fg' : value < 0 ? 'text-danger-fg' : 'text-text-secondary',
+  );
+}
+
 export const ABILITY_INFO: Record<
   AbilityName,
   { name: string; shortName: string; defenseKey: keyof DefenseSkills }

@@ -2,7 +2,11 @@ import { AbilityName } from '@/types';
 import { ABILITIES } from '@/types/abilities';
 import type { CoreRulesMap } from '@/types/core-rules';
 import type { DefenseSkills } from '@/types/skills';
-import { calculateAbilityPoints, calculateSkillPointsForEntity } from '@/lib/game/formulas';
+import {
+  calculateAbilityPoints,
+  calculateHealthEnergyPool,
+  calculateSkillPointsForEntity,
+} from '@/lib/game/formulas';
 import { powerCompositionHelpText } from '@/lib/calculators';
 
 // Navbar
@@ -228,6 +232,32 @@ export function getAbilityPointsHelp(level: number, rules: CoreRulesMap) {
       <div>
         Total negative adjustments cannot go below <strong>{maxNegative}</strong> (sum of all
         negative values).
+      </div>
+    </div>
+  );
+}
+
+export function getHealthEnergyPoolHelp(
+  level: number,
+  rules: CoreRulesMap,
+  entityType: 'character' | 'creature' = 'creature',
+) {
+  const pool = calculateHealthEnergyPool(
+    level,
+    entityType === 'creature' ? 'CREATURE' : 'PLAYER',
+    entityType === 'creature',
+    rules,
+  );
+  return (
+    <div>
+      <div>Health &amp; Energy pool</div>
+      <div>
+        At level <strong>{level}</strong>, you have <strong>{pool} pool points</strong> to split
+        between bonus maximum Health and bonus maximum Energy.
+      </div>
+      <div>
+        Vitality, archetype, and other stats still apply to the totals — pool points add on top of
+        those bases.
       </div>
     </div>
   );

@@ -29,7 +29,7 @@ import { ABILITY_OPTIONS } from '@/lib/constants/skills';
 import type { AbilityName } from '@/types';
 import { formatBonus } from '@/lib/utils';
 import { IconButton } from '@/components/ui';
-import { ValueStepper } from '../select/value-stepper';
+import { DecrementButton, IncrementButton, ValueStepper } from '../select/value-stepper';
 import { RollButton } from '../chrome/roll-button';
 import { WordHelpTip } from '../help/info-tippy';
 
@@ -83,7 +83,7 @@ export interface SkillRowProps {
   isEditing?: boolean | undefined;
   /**
    * Where spend/temp steppers go in the table variant.
-   * `column` (default) = extra Value cell (creator/allocation).
+   * `column` (default) = ± around bonus in the Bonus cell (creator/allocation; adjusts ranks).
    * `inline` = stepper + bonus caption in the Bonus cell (narrow sheet Skills panel).
    */
   editControlsPlacement?: 'column' | 'inline' | undefined;
@@ -205,12 +205,17 @@ export const SkillRow = memo(function SkillRow({
   const bonusTintClass =
     bonusClassName ||
     (bonus > 0 ? 'text-success-fg' : bonus < 0 ? 'text-danger-fg' : 'text-text-secondary');
+  const stepperMin = maxValue !== undefined ? minValue : proficient ? -Infinity : minValue;
+  const stepperMax = maxValue !== undefined ? maxValue : canIncrease ? Infinity : value;
+  const canDecrementValue = Boolean(onValueChange && value > stepperMin);
+  const canIncrementValue = Boolean(onValueChange && value < stepperMax);
+
   const valueStepper = onValueChange ? (
     <ValueStepper
       value={value}
       onChange={(newValue) => onValueChange(newValue - value)}
-      min={maxValue !== undefined ? minValue : proficient ? -Infinity : minValue}
-      max={maxValue !== undefined ? maxValue : canIncrease ? undefined : value}
+      min={stepperMin}
+      max={stepperMax}
       size="sm"
       variant="compact"
       decrementTitle={`Decrease ${name}`}
@@ -218,6 +223,31 @@ export const SkillRow = memo(function SkillRow({
       className="inline-flex justify-center"
     />
   ) : null;
+
+  const bonusStepperRow =
+    onValueChange && editControlsPlacement === 'column' ? (
+      <div className="inline-flex items-center justify-center gap-0.5">
+        <DecrementButton
+          onClick={() => onValueChange(-1)}
+          disabled={!canDecrementValue}
+          size="sm"
+          title={`Decrease ${name}`}
+        />
+        <span
+          className={cn('min-w-[2rem] text-lg font-bold tabular-nums', bonusTintClass)}
+          aria-live="polite"
+          aria-label={`Bonus ${formatBonus(bonus)}`}
+        >
+          {formatBonus(bonus)}
+        </span>
+        <IncrementButton
+          onClick={() => onValueChange(1)}
+          disabled={!canIncrementValue}
+          size="sm"
+          title={`Increase ${name}`}
+        />
+      </div>
+    ) : null;
 
   // Dense 16px paint + 44px hit (TASK-836). Coarse py-4 keeps an 8px gap between
   // stacked ::after overlays so they do not swallow the next row or the name cell.
@@ -244,7 +274,7 @@ export const SkillRow = memo(function SkillRow({
       )}
     >
       {/* Proficiency Dot — play view: identical styling for species vs other proficient skills */}
-      <td className={cn('overflow-hidden text-center', tableCellY)}>
+      <td className={cn('overflow-hidden pl-3 text-center', tableCellY)}>
         {!isSubSkill && (
           <button
             type="button"
@@ -333,12 +363,14 @@ export const SkillRow = memo(function SkillRow({
           'text-center',
           tableCellY,
           isEditing &&
-            editControlsPlacement === 'inline' &&
+            (editControlsPlacement === 'inline' || editControlsPlacement === 'column') &&
             onValueChange &&
-            'min-w-[7.25rem] px-0.5 md:min-w-20',
+            'min-w-[7.25rem] px-0.5 md:min-w-[7rem]',
         )}
       >
-        {isEditing && editControlsPlacement === 'inline' && valueStepper ? (
+        {isEditing && editControlsPlacement === 'column' && bonusStepperRow ? (
+          bonusStepperRow
+        ) : isEditing && editControlsPlacement === 'inline' && valueStepper ? (
           <div className="flex flex-col items-center gap-0.5">
             {valueStepper}
             <span
@@ -356,11 +388,6 @@ export const SkillRow = memo(function SkillRow({
           <RollButton value={bonus} onClick={() => onRoll?.()} size="sm" title={`Roll ${name}`} />
         )}
       </td>
-
-      {/* DESIGN_INTENT: creator/allocation keep a Value column; sheet uses inline (TASK-800) */}
-      {isEditing && editControlsPlacement === 'column' && valueStepper && (
-        <td className={cn('px-1 text-center whitespace-nowrap', tableCellY)}>{valueStepper}</td>
-      )}
 
       {/* Remove button (edit mode) — omit column when onRemove unset (sheet uses − path, TASK-584) */}
       {isEditing && onRemove && (

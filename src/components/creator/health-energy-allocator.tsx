@@ -45,6 +45,8 @@ export interface HealthEnergyAllocatorProps {
   enableHoldRepeat?: boolean | undefined;
   /** Allow allocating more points than the pool provides (for manual overrides) */
   allowOverallocation?: boolean | undefined;
+  /** Omit outer chrome when a parent CollapsibleSection shows the pool in its header. */
+  hideChrome?: boolean | undefined;
 }
 
 function ResourceName({ full, abbrev }: { full: string; abbrev: string }) {
@@ -68,6 +70,7 @@ export function HealthEnergyAllocator({
   disabled = false,
   enableHoldRepeat = false,
   allowOverallocation = false,
+  hideChrome = false,
 }: HealthEnergyAllocatorProps) {
   const spent = hpBonus + energyBonus;
   const remaining = poolTotal - spent;
@@ -90,6 +93,59 @@ export function HealthEnergyAllocator({
 
   const healthLabel = compactLabels ? 'HP' : 'Health';
   const energyLabel = compactLabels ? 'EN' : 'Energy';
+
+  const stepperGrid = (
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+        <span className="min-w-[4.5rem] shrink-0 text-xl font-bold text-success-fg lg:min-w-[7.5rem]">
+          {maxHp} <ResourceName full="Health" abbrev="HP" />
+        </span>
+        <ValueStepper
+          value={hpBonus}
+          onChange={onHpChange}
+          min={0}
+          max={maxHpBonus}
+          size={variant === 'inline' ? 'sm' : 'lg'}
+          variant={variant === 'inline' ? 'compact' : 'default'}
+          colorVariant="health"
+          enableHoldRepeat={enableHoldRepeat}
+          disabled={disabled}
+          decrementTitle="Remove Health points"
+          incrementTitle="Add Health points"
+        />
+        <span className="shrink-0 text-sm whitespace-nowrap text-text-muted">pts</span>
+      </div>
+
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+        <span
+          className={cn(
+            'min-w-[4.5rem] shrink-0 text-xl font-bold lg:min-w-[7.5rem]',
+            variant === 'inline' ? 'text-info-fg' : 'text-info-fg',
+          )}
+        >
+          {maxEnergy} <ResourceName full="Energy" abbrev="EN" />
+        </span>
+        <ValueStepper
+          value={energyBonus}
+          onChange={onEnergyChange}
+          min={0}
+          max={maxEnergyBonus}
+          size={variant === 'inline' ? 'sm' : 'lg'}
+          variant={variant === 'inline' ? 'compact' : 'default'}
+          colorVariant="energy"
+          enableHoldRepeat={enableHoldRepeat}
+          disabled={disabled}
+          decrementTitle="Remove Energy points"
+          incrementTitle="Add Energy points"
+        />
+        <span className="shrink-0 text-sm whitespace-nowrap text-text-muted">pts</span>
+      </div>
+    </div>
+  );
+
+  if (hideChrome && variant === 'card') {
+    return stepperGrid;
+  }
 
   if (variant === 'inline') {
     return (
@@ -185,45 +241,7 @@ export function HealthEnergyAllocator({
         {poolStatus}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="min-w-[4.5rem] shrink-0 text-xl font-bold text-success-fg lg:min-w-[7.5rem]">
-            {maxHp} <ResourceName full="Health" abbrev="HP" />
-          </span>
-          <ValueStepper
-            value={hpBonus}
-            onChange={onHpChange}
-            min={0}
-            max={maxHpBonus}
-            size="lg"
-            colorVariant="health"
-            enableHoldRepeat={enableHoldRepeat}
-            disabled={disabled}
-            decrementTitle="Remove Health points"
-            incrementTitle="Add Health points"
-          />
-          <span className="shrink-0 text-sm whitespace-nowrap text-text-muted">pts</span>
-        </div>
-
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="min-w-[4.5rem] shrink-0 text-xl font-bold text-info-fg lg:min-w-[7.5rem]">
-            {maxEnergy} <ResourceName full="Energy" abbrev="EN" />
-          </span>
-          <ValueStepper
-            value={energyBonus}
-            onChange={onEnergyChange}
-            min={0}
-            max={maxEnergyBonus}
-            size="lg"
-            colorVariant="energy"
-            enableHoldRepeat={enableHoldRepeat}
-            disabled={disabled}
-            decrementTitle="Remove Energy points"
-            incrementTitle="Add Energy points"
-          />
-          <span className="shrink-0 text-sm whitespace-nowrap text-text-muted">pts</span>
-        </div>
-      </div>
+      <div className="p-4">{stepperGrid}</div>
     </div>
   );
 }

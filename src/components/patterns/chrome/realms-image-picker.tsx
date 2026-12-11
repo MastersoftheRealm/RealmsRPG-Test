@@ -8,10 +8,11 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Check, ImageIcon, Upload } from 'lucide-react';
+import { Check, ImageIcon, Upload, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ChipSelect } from '../filters';
 import { ImageUploadModal } from './image-upload-modal';
+import { InfoTippy } from '../help/info-tippy';
 import { Alert, Button, Input, Modal, SearchInput } from '@/components/ui';
 import { useAdmin } from '@/hooks';
 import {
@@ -58,6 +59,8 @@ export interface RealmsImagePickerProps {
   };
 }
 
+export type RealmsImageFieldVariant = 'default' | 'compact';
+
 export interface RealmsImageFieldProps {
   categories: RealmsImagePickerFilter;
   imageId: string | null;
@@ -66,6 +69,11 @@ export interface RealmsImageFieldProps {
   entityName?: string | undefined;
   label?: string | undefined;
   hint?: string | undefined;
+  /** `compact`: icon/thumbnail control with tooltip only (no visible label row). */
+  variant?: RealmsImageFieldVariant | undefined;
+  /** Compact control size; `lg` matches creator name-row height. */
+  compactSize?: 'md' | 'lg' | undefined;
+  className?: string | undefined;
 }
 
 /**
@@ -80,11 +88,79 @@ export function RealmsImageField({
   entityName,
   label = 'Card art',
   hint = 'Choose shared art from the Realms Image Library. Anyone can pick; only admins can upload new bank images.',
+  variant = 'default',
+  compactSize = 'md',
+  className,
 }: RealmsImageFieldProps) {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const hasImage = Boolean(imageId || imageUrl);
+  const openPicker = () => setIsPickerOpen(true);
+
+  const picker = (
+    <RealmsImagePicker
+      isOpen={isPickerOpen}
+      onClose={() => setIsPickerOpen(false)}
+      onSelect={({ imageId: selectedId, image }) =>
+        onChange({ imageId: selectedId, imageUrl: image.publicUrl })
+      }
+      categories={categories}
+      selectedImageId={imageId}
+      uploadDefaults={{ name: entityName }}
+    />
+  );
+
+  if (variant === 'compact') {
+    const actionLabel = hasImage
+      ? `Change ${label.toLowerCase()}`
+      : `Choose ${label.toLowerCase()}`;
+    return (
+      <div className={cn('relative shrink-0', className)}>
+        <InfoTippy
+          label={label}
+          placement="top"
+          content={
+            <>
+              <strong className="text-text-primary">{label}</strong>
+              <p className="mt-1">{hint}</p>
+            </>
+          }
+        >
+          <button
+            type="button"
+            onClick={openPicker}
+            aria-label={actionLabel}
+            className={cn(
+              'touch-tier-standard flex items-center justify-center overflow-hidden rounded-card border border-border-light bg-image-matte',
+              'text-text-muted transition-colors hover:border-primary-outline-border hover:bg-primary-subtle-bg-hover/40',
+              'focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none',
+              compactSize === 'lg' ? 'h-14 w-14' : 'h-11 w-11',
+            )}
+          >
+            {imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={imageUrl} alt="" className="h-full w-full object-contain" />
+            ) : (
+              <ImageIcon className={compactSize === 'lg' ? 'h-6 w-6' : 'h-5 w-5'} aria-hidden />
+            )}
+          </button>
+        </InfoTippy>
+        {hasImage ? (
+          <button
+            type="button"
+            className="hit-area-dense-square absolute -top-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-border-light bg-surface text-text-secondary shadow-sm hover:bg-surface-alt hover:text-text-primary"
+            aria-label={`Remove ${label.toLowerCase()}`}
+            onClick={() => onChange({ imageId: null, imageUrl: null })}
+          >
+            <X className="h-3.5 w-3.5" aria-hidden />
+          </button>
+        ) : null}
+        {picker}
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-2">
+    <div className={cn('space-y-2', className)}>
       <div>
         <p className="text-sm font-medium text-text-secondary">{label}</p>
         <p className="text-xs text-text-secondary">{hint}</p>
@@ -121,16 +197,7 @@ export function RealmsImageField({
           )}
         </div>
       </div>
-      <RealmsImagePicker
-        isOpen={isPickerOpen}
-        onClose={() => setIsPickerOpen(false)}
-        onSelect={({ imageId: selectedId, image }) =>
-          onChange({ imageId: selectedId, imageUrl: image.publicUrl })
-        }
-        categories={categories}
-        selectedImageId={imageId}
-        uploadDefaults={{ name: entityName }}
-      />
+      {picker}
     </div>
   );
 }

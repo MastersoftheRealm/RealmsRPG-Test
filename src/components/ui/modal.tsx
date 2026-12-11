@@ -354,20 +354,31 @@ export function Modal({
         {hasSimpleHeader && (
           <div
             className={cn(
-              'shrink-0 rounded-xl border-b border-border-light bg-primary-subtle-bg',
+              'flex shrink-0 items-center gap-2 rounded-xl border-b border-border-light bg-primary-subtle-bg',
               useFullScreenMobile ? 'mx-4 mt-2 mb-0 px-4 py-1.5' : 'mx-4 mt-4 mb-2 px-4 py-3',
-              showCloseButton && 'pr-12',
             )}
           >
-            {title && (
-              <h2 id={titleId} className="text-xl font-semibold text-text-primary">
-                {title}
-              </h2>
-            )}
-            {description && (
-              <p id={descriptionId} className="mt-1 text-sm text-text-secondary">
-                {description}
-              </p>
+            <div className="min-w-0 flex-1">
+              {title && (
+                <h2 id={titleId} className="text-xl font-semibold text-text-primary">
+                  {title}
+                </h2>
+              )}
+              {description && (
+                <p id={descriptionId} className="mt-1 text-sm text-text-secondary">
+                  {description}
+                </p>
+              )}
+            </div>
+            {showCloseButton && (
+              <IconButton
+                variant="ghost"
+                onClick={handlePointerClose}
+                label="Close modal"
+                className="shrink-0"
+              >
+                <X className="h-5 w-5" />
+              </IconButton>
             )}
           </div>
         )}
@@ -375,8 +386,8 @@ export function Modal({
         {/* Custom Header (slot mode) */}
         {hasCustomHeader && <div className="shrink-0">{header}</div>}
 
-        {/* Close button */}
-        {showCloseButton && !hasCustomHeader && (
+        {/* Close button when there is no title row to center it in */}
+        {showCloseButton && !hasCustomHeader && !hasSimpleHeader && (
           <IconButton
             variant="ghost"
             onClick={handlePointerClose}
@@ -415,7 +426,9 @@ export function Modal({
               // re-pad Cancel/Confirm rows inside `footer` (double gutter).
               useFullScreenMobile
                 ? 'shrink-0 px-4 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]'
-                : 'shrink-0 px-4 pt-3 pb-3 md:px-6 md:pt-4 md:pb-4',
+                : flexLayout
+                  ? 'shrink-0 px-4 py-2 md:px-6 md:py-3'
+                  : 'shrink-0 px-4 pt-3 pb-3 md:px-6 md:pt-4 md:pb-4',
             )}
           >
             {footer}

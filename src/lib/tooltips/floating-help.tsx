@@ -25,7 +25,13 @@ import {
   useTransitionStyles,
   type Placement,
 } from '@floating-ui/react';
-import { useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react';
 import { cn } from '@/lib/utils';
 import type { TooltipPlacement } from '@/types/tooltips';
 
@@ -62,6 +68,7 @@ export function useFloatingHelpPopover({
     open,
     onOpenChange,
     placement,
+    strategy: 'fixed',
     whileElementsMounted: autoUpdate,
     middleware: [
       offset(8),
@@ -130,33 +137,64 @@ export function FloatingHelpPanel({
   getFloatingProps,
   children,
 }: FloatingHelpPanelProps) {
+  const floatingNodeRef = useRef<HTMLDivElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (!isMounted) return;
+    const node = floatingNodeRef.current;
+    if (!node || node.matches(':popover-open')) return;
+    node.showPopover();
+    return () => {
+      if (node.matches(':popover-open')) node.hidePopover();
+    };
+  }, [isMounted]);
+
   if (!isMounted) return null;
 
+  // DESIGN_INTENT: `popover=manual` paints on the top layer, above the sticky header
+  // (z-header inside overflow-x-clip) and above section cards. Opacity stays on the
+  // inner copy so the plate itself is never semi-transparent.
   const floatingProps = getFloatingProps({
     id,
     className: cn(
-      'z-popover rounded-lg border border-border-light bg-surface text-text-primary shadow-xl text-left',
-      'outline-none will-change-opacity p-3',
+      'floating-help-popover rounded-lg border border-border-light bg-surface-alt text-text-primary shadow-overlay text-left',
+      'outline-none p-3',
       floatingHelpPanelPointerClass(interactive),
       className,
     ),
-    style: { ...floatingStyles, ...transitionStyles } as CSSProperties,
+    style: {
+      ...floatingStyles,
+      right: 'auto',
+      bottom: 'auto',
+      margin: 0,
+      backgroundColor: 'var(--color-surface-alt)',
+    } as CSSProperties,
   }) as HTMLAttributes<HTMLDivElement>;
 
   return (
     <FloatingPortal>
-      <div ref={refs.setFloating} {...floatingProps}>
-        <FloatingArrow
-          ref={arrowRef}
-          context={context}
-          width={14}
-          height={7}
-          tipRadius={2}
-          fill="var(--color-surface)"
-          stroke="var(--color-border-light)"
-          strokeWidth={1}
-        />
-        {children}
+      <div
+        ref={(node) => {
+          floatingNodeRef.current = node;
+          if (node && !node.matches(':popover-open')) node.showPopover();
+          refs.setFloating(node);
+        }}
+        popover="manual"
+        {...floatingProps}
+      >
+        <div className="will-change-opacity" style={transitionStyles as CSSProperties}>
+          <FloatingArrow
+            ref={arrowRef}
+            context={context}
+            width={14}
+            height={7}
+            tipRadius={2}
+            fill="var(--color-surface-alt)"
+            stroke="var(--color-border-light)"
+            strokeWidth={1}
+          />
+          {children}
+        </div>
       </div>
     </FloatingPortal>
   );

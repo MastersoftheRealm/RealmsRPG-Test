@@ -11,7 +11,11 @@
 
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { getSkillPointsHelp } from '@/lib/tooltips/tooltip-text';
+import {
+  getAbilityPointsHelp,
+  getHealthEnergyPoolHelp,
+  getSkillPointsHelp,
+} from '@/lib/tooltips/tooltip-text';
 import type { SourceFilterValue } from '@/components/patterns/filters/source-filter';
 import { useAuthStore } from '@/stores/auth-store';
 import {
@@ -129,6 +133,14 @@ export function useCreatureCreatorWorkspace() {
   const creatureLevel = Math.max(1, Math.floor(creature.level));
   const skillPointsHelp = useMemo(
     () => getSkillPointsHelp(creatureLevel, rules, 'creature'),
+    [creatureLevel, rules],
+  );
+  const abilityPointsHelp = useMemo(
+    () => getAbilityPointsHelp(creatureLevel, rules),
+    [creatureLevel, rules],
+  );
+  const healthEnergyPoolHelp = useMemo(
+    () => getHealthEnergyPoolHelp(creatureLevel, rules, 'creature'),
     [creatureLevel, rules],
   );
   const [showPowerModal, setShowPowerModal] = useState(false);
@@ -538,6 +550,8 @@ export function useCreatureCreatorWorkspace() {
     setCreature,
     creatureLevel,
     skillPointsHelp,
+    abilityPointsHelp,
+    healthEnergyPoolHelp,
     stats,
     rules,
     isOverBudget,

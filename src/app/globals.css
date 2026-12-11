@@ -353,6 +353,9 @@
   --z-index-floating: 1000;
   /* Sheet modals cover the roll-log dock (z-floating). Toasts stay on z-toast-stack. */
   --z-index-modal: 1050;
+  /* Portaled InfoTippy / floating help. The panel also uses popover=manual (top layer)
+     so sticky header and overflow clipping cannot cover it. */
+  --z-index-modal-popover: 1060;
   --z-index-tour: 1100;
   --z-index-skip-link: 9999;
   --z-index-toast-stack: 10000;
@@ -1044,6 +1047,17 @@
   .animate-modal-pop {
     animation: modal-pop var(--duration-base) var(--ease-standard);
   }
+
+  /* Undo the UA [popover] sheet (inset:0, margin:auto, Canvas fill) so Floating UI
+     coordinates and our surface color win. */
+  [popover].floating-help-popover {
+    inset: unset;
+    width: max-content;
+    height: max-content;
+    max-width: min(20rem, calc(100vw - 1rem));
+    overflow: visible;
+    color: inherit;
+  }
 }
 
 /* =============================================================================
@@ -1207,7 +1221,7 @@
    * DecrementButton / IncrementButton (QuantitySelector wraps ValueStepper).
    */
   .btn-stepper {
-    @apply flex items-center justify-center rounded-lg bg-surface-alt p-0 leading-none font-bold text-text-primary transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-text-muted;
+    @apply flex items-center justify-center rounded-lg border border-transparent bg-surface-alt p-0 leading-none font-bold text-text-primary transition-colors hover:border-border-light hover:bg-surface-alt hover:shadow-sm disabled:cursor-not-allowed disabled:border-border-light/50 disabled:bg-surface-alt disabled:text-text-muted;
     transition-duration: var(--duration-fast);
   }
 

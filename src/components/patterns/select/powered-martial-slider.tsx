@@ -5,7 +5,7 @@
  * Used in both Creature Creator and Character Sheet edit mode for powered-martial characters.
  *
  * Features:
- * - Visual gradient slider from Power (violet) to Martial (red)
+ * - Track gradient uses archetype fill hues (power/martial), not -fg text tokens
  * - Tick marks for each point
  * - Responsive labels showing current allocation
  * - Compact variant for character sheet use
@@ -107,7 +107,14 @@ export function PoweredMartialSlider({
         className={cn('relative flex touch-pan-y items-center', compact ? 'h-5' : 'h-6')}
         style={{ touchAction: 'pan-y' }}
       >
-        <div className="pointer-events-none absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-gradient-to-r from-power-fg to-martial-fg" />
+        <div
+          className={cn(
+            'pointer-events-none absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full border',
+            'border-border-light bg-gradient-to-r from-power/30 via-surface-alt to-martial/30',
+            'dark:border-power-border/40 dark:from-power/45 dark:via-surface-secondary dark:to-martial/45',
+          )}
+          aria-hidden
+        />
         <input
           type="range"
           min={minMartial}

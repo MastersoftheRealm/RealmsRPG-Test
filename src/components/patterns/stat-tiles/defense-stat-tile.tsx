@@ -17,6 +17,12 @@ import {
 import type { AbilityName, CharacterTempModifiers, DefenseName, DefenseSkills } from '@/types';
 import {
   ABILITY_INFO,
+  CREATOR_ALLOCATION_LABEL_CLASS,
+  CREATOR_ALLOCATION_LABEL_WRAPPER_CLASS,
+  CREATOR_ALLOCATION_STEPPER_ROW_CLASS,
+  CREATOR_ALLOCATION_TILE_CLASS,
+  CREATOR_ALLOCATION_TILE_SHELL_CLASS,
+  creatorAllocationValueClass,
   DEFENSE_INFO,
   SHEET_SCORE_TIP_CLASS,
   SHEET_STAT_TIP_CLASS,
@@ -39,6 +45,7 @@ export function DefenseStatTile({
   defenseScore,
   onDefenseChange,
   onTempModifiersChange,
+  layout = 'sheet',
 }: {
   ability: AbilityName;
   abilities: { [K in AbilityName]?: number };
@@ -58,6 +65,8 @@ export function DefenseStatTile({
   defenseScore?: number | undefined;
   onDefenseChange?: ((defense: keyof DefenseSkills, value: number) => void) | undefined;
   onTempModifiersChange?: ((patch: CharacterTempModifiers) => void) | undefined;
+  /** Creator embed: compact tiles aligned with AbilityScoreEditor; stepper shows skill ranks only. */
+  layout?: 'sheet' | 'creator' | undefined;
 }) {
   const rollContext = useRollsOptional();
   const info = ABILITY_INFO[ability];
@@ -76,8 +85,29 @@ export function DefenseStatTile({
     defenseValue < maxDefenseSkill &&
     (!enforceSkillPointBudget || skillPointsRemaining >= defenseIncreaseCost);
 
-  return (
-    <div className={cn(SHEET_STAT_TILE_CLASS, 'border-border-light bg-surface-alt')}>
+  const isCreatorLayout = layout === 'creator';
+
+  const creatorLabel = (
+    <WordHelpTip
+      content={
+        <>
+          {getDefenseHelp(defenseKey)}
+          {defenseScoreHelp}
+        </>
+      }
+      label={`About ${defenseInfo.name}. Defense score ${glanceDefenseScore}`}
+      compact
+      className={CREATOR_ALLOCATION_LABEL_CLASS}
+    >
+      <>
+        <span className="lg:hidden">{defenseInfo.shortName}</span>
+        <span className="hidden truncate lg:inline">{defenseInfo.name}</span>
+      </>
+    </WordHelpTip>
+  );
+
+  const sheetBody = (
+    <>
       <WordHelpTip
         content={getDefenseHelp(defenseKey)}
         label={`About ${defenseInfo.name}`}
@@ -98,16 +128,42 @@ export function DefenseStatTile({
       >
         {glanceDefenseScore}
       </WordHelpTip>
+    </>
+  );
+
+  const tile = (
+    <div
+      className={cn(
+        isCreatorLayout
+          ? CREATOR_ALLOCATION_TILE_CLASS
+          : cn(SHEET_STAT_TILE_CLASS, 'border-border-light bg-surface-alt'),
+      )}
+    >
+      {isCreatorLayout ? (
+        <div className={CREATOR_ALLOCATION_LABEL_WRAPPER_CLASS}>{creatorLabel}</div>
+      ) : (
+        sheetBody
+      )}
 
       {showSpendControls ? (
-        <div className="flex items-center gap-0.5">
+        <div
+          className={
+            isCreatorLayout ? CREATOR_ALLOCATION_STEPPER_ROW_CLASS : 'flex items-center gap-0.5'
+          }
+        >
           <DecrementButton
             onClick={() => onDefenseChange?.(defenseKey, Math.max(0, defenseValue - 1))}
             disabled={!canDecreaseDefense}
             size="sm"
           />
-          <span className="min-w-[2rem] text-center text-sm leading-none font-bold text-primary-link-fg tabular-nums">
-            {formatBonus(spendDefenseBonus)}
+          <span
+            className={cn(
+              isCreatorLayout
+                ? creatorAllocationValueClass(defenseValue)
+                : 'min-w-[2rem] text-center text-sm leading-none font-bold text-primary-link-fg tabular-nums',
+            )}
+          >
+            {formatBonus(isCreatorLayout ? defenseValue : spendDefenseBonus)}
           </span>
           <IncrementButton
             onClick={() => onDefenseChange?.(defenseKey, defenseValue + 1)}
@@ -172,7 +228,7 @@ export function DefenseStatTile({
         </span>
       )}
 
-      {showSpendControls && defenseValue > 0 && (
+      {showSpendControls && defenseValue > 0 && !isCreatorLayout && (
         <span className="text-[10px] leading-none font-medium text-primary-link-fg">
           +{defenseValue} ({defenseValue * defenseIncreaseCost}sp)
         </span>
@@ -184,4 +240,6 @@ export function DefenseStatTile({
       )}
     </div>
   );
+
+  return isCreatorLayout ? <div className={CREATOR_ALLOCATION_TILE_SHELL_CLASS}>{tile}</div> : tile;
 }

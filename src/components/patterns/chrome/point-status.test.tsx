@@ -10,6 +10,16 @@ describe('PointStatus remaining display', () => {
     expect(screen.getByText('-2')).toBeTruthy();
   });
 
+  it('uses neutral shell classes for subtle emphasis while in budget', () => {
+    const { container } = render(
+      <PointStatus total={126} spent={15} variant="compact" emphasis="subtle" metric="remaining" />,
+    );
+    const pill = container.querySelector('span');
+    expect(pill?.className).toContain('bg-surface-alt');
+    expect(pill?.className).not.toContain('bg-warning-light');
+    expect(pill?.className).not.toContain('bg-success-light');
+  });
+
   it('floors remaining at 0 only when clampRemainingAtZero is set', () => {
     const { container } = render(
       <PointStatus

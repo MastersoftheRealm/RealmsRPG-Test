@@ -12,7 +12,11 @@ export { HealthEnergyAllocator } from './health-energy-allocator';
 export { AbilityScoreEditor } from './ability-score-editor';
 export { ArchetypeSelector, type ArchetypeType } from './archetype-selector';
 export { CollapsibleSection } from './collapsible-section';
-export { CreatorSummaryPanel } from './creator-summary-panel';
+export {
+  CreatorSummaryPanel,
+  type CreatorSummaryArchetypeBanner,
+  type CreatorSummaryQuickReference,
+} from './creator-summary-panel';
 export { CreatorLayout } from './CreatorLayout';
 export { CreatorPageShell } from './CreatorPageShell';
 export { AdvancedCalculationsPanel } from './advanced-calculations-panel';

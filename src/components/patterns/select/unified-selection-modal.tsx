@@ -15,10 +15,14 @@
  * - Flexible column/chip configuration per item type
  */
 
-import { useState, useMemo, useCallback, useId } from 'react';
+import { useState, useMemo, useCallback, useId, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { Alert, Modal } from '@/components/ui';
 import { useSort } from '@/hooks/use-sort';
+import {
+  scrollPinnedFooterDivider,
+  useScrollContainerEdges,
+} from '@/hooks/use-scroll-container-edges';
 import {
   itemsWithSelectionQuantity,
   selectionDiffersFromInitial,
@@ -298,6 +302,9 @@ export function UnifiedSelectionModal({
   const resolvedEmptyMessage = emptyMessage || `No ${itemLabel}s found`;
   const selectionLimitId = useId();
   const confirmDescribedBy = limitWarningText && isConfirmDisabled ? selectionLimitId : undefined;
+  const listScrollRef = useRef<HTMLDivElement>(null);
+  const listScrollEdges = useScrollContainerEdges(listScrollRef, isOpen);
+  const showFooterDivider = scrollPinnedFooterDivider(listScrollEdges);
 
   return (
     <>
@@ -327,6 +334,7 @@ export function UnifiedSelectionModal({
             confirmLabel={confirmLabel}
             primaryActions={primaryActions}
             wrapFooterActions={wrapFooterActions}
+            showDivider={showFooterDivider}
           />
         }
       >
@@ -363,6 +371,7 @@ export function UnifiedSelectionModal({
         />
 
         <UnifiedSelectionModalList
+          scrollContainerRef={listScrollRef}
           isLoading={isLoading}
           error={error}
           filteredItems={filteredItems}

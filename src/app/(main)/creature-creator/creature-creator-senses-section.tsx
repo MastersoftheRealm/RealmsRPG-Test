@@ -1,6 +1,7 @@
 'use client';
 
-import { Card, Checkbox } from '@/components/ui';
+import { Checkbox } from '@/components/ui';
+import { CollapsibleSection } from '@/components/creator';
 import { DecrementButton, IncrementButton, InfoTippy } from '@/components/patterns';
 import type { CreatureFeat as CodexCreatureFeat } from '@/hooks';
 import type { CreatureState } from './creature-creator-types';
@@ -108,14 +109,21 @@ export function CreatureCreatorSensesSection({
   );
 
   return (
-    <Card className="p-6 shadow-md">
-      <h2 className="mb-4 text-lg font-bold text-text-primary">Senses</h2>
-      {pointTotal !== 0 && (
-        <p className="mb-3 text-sm text-text-secondary">
-          Feat points {pointTotal > 0 ? '+' : ''}
-          {formatSensesPointCost(pointTotal)}
-        </p>
-      )}
+    <CollapsibleSection
+      title="Senses"
+      subtitle="Built-in sense tiers and feat toggles"
+      titleAddon={
+        pointTotal === 0 ? null : (
+          <span className="pointer-events-none inline-flex items-baseline gap-1">
+            <span className="inline-flex items-center rounded-full border border-border-light bg-surface-alt px-2 py-0.5 text-xs font-medium text-text-primary tabular-nums">
+              {pointTotal > 0 ? '+' : ''}
+              {formatSensesPointCost(pointTotal)}
+            </span>
+            <span className="text-xs font-medium text-text-muted">pts</span>
+          </span>
+        )
+      }
+    >
       <div className="flex flex-col gap-2">
         {senseFamilies.map((family) => {
           const level = readBuiltInSenseLevel(creature.senses, family.kind);
@@ -174,6 +182,6 @@ export function CreatureCreatorSensesSection({
           })}
         </div>
       )}
-    </Card>
+    </CollapsibleSection>
   );
 }

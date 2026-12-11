@@ -9,7 +9,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { PoweredMartialSlider } from '@/components/patterns';
+import { PoweredMartialSlider, InfoTippy } from '@/components/patterns';
 import { ARCHETYPE_CATEGORY_INFO } from '@/lib/constants/copy';
 
 export type ArchetypeType = 'martial' | 'power' | 'powered-martial';
@@ -33,6 +33,10 @@ export interface ArchetypeSelectorProps {
   disabled?: boolean | undefined;
   /** Allow 0 power or 0 martial on the PM slider (creature creator) */
   allowZeroEnds?: boolean | undefined;
+  /** Long descriptions in hover tooltips instead of card body copy. */
+  descriptionsInTooltip?: boolean | undefined;
+  /** Hide the read-only proficiency row for pure Power/Martial (summary may show it). */
+  hideDedicatedProficiencyRow?: boolean | undefined;
 }
 
 /** Selector-only icons; titles/descriptions come from ARCHETYPE_CATEGORY_INFO. */
@@ -52,6 +56,8 @@ export function ArchetypeSelector({
   compact = false,
   disabled = false,
   allowZeroEnds = false,
+  descriptionsInTooltip = false,
+  hideDedicatedProficiencyRow = false,
 }: ArchetypeSelectorProps) {
   const handleTypeChange = (type: ArchetypeType) => {
     if (disabled) return;
@@ -77,32 +83,59 @@ export function ArchetypeSelector({
           const info = ARCHETYPE_CATEGORY_INFO[type];
           const isSelected = value === type;
 
-          return (
+          const card = (
             <button
               key={type}
+              type="button"
               onClick={() => handleTypeChange(type)}
               disabled={disabled}
               className={cn(
-                'rounded-xl border-2 p-4 text-left transition-all',
+                'w-full transition-colors',
+                descriptionsInTooltip
+                  ? 'flex min-h-[5.25rem] flex-col items-center justify-center gap-1.5 rounded-lg border-2 px-2 py-3 text-center'
+                  : 'rounded-xl border-2 p-4 text-left',
                 isSelected
-                  ? 'border-primary-outline-border bg-primary-subtle-bg shadow-md'
-                  : 'border-border-light bg-surface hover:border-border hover:shadow',
+                  ? 'border-primary-outline-border bg-primary-subtle-bg ring-2 ring-primary-500/25'
+                  : 'border-border-light bg-surface hover:border-border',
                 disabled && 'cursor-not-allowed opacity-50',
               )}
             >
-              <div className="mb-2 flex items-center gap-2">
-                <span className="text-2xl" aria-hidden="true">
-                  {ARCHETYPE_ICONS[type]}
-                </span>
-                <h3 className="font-bold text-primary-fg">{info.title}</h3>
-              </div>
-              {!compact && (
-                <p className="text-secondary text-xs dark:text-text-secondary">
-                  {info.description}
-                </p>
+              {descriptionsInTooltip ? (
+                <>
+                  <span className="text-2xl leading-none" aria-hidden="true">
+                    {ARCHETYPE_ICONS[type]}
+                  </span>
+                  <span className="text-sm leading-tight font-bold text-primary-fg">
+                    {info.title}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <div className="mb-2 flex items-center gap-2">
+                    <span className="text-2xl" aria-hidden="true">
+                      {ARCHETYPE_ICONS[type]}
+                    </span>
+                    <h3 className="font-bold text-primary-fg">{info.title}</h3>
+                  </div>
+                  {!compact && (
+                    <p className="text-secondary text-xs dark:text-text-secondary">
+                      {info.description}
+                    </p>
+                  )}
+                </>
               )}
             </button>
           );
+
+          if (descriptionsInTooltip) {
+            return (
+              <InfoTippy key={type} content={info.description} label={`About ${info.title}`}>
+                {card}
+              </InfoTippy>
+            );
+          }
+
+          return card;
         })}
       </div>
 
@@ -119,7 +152,7 @@ export function ArchetypeSelector({
       )}
 
       {/* Non-slider display for Martial/Power */}
-      {value !== 'powered-martial' && (
+      {value !== 'powered-martial' && !hideDedicatedProficiencyRow && (
         <div className="rounded-xl border border-border-light bg-surface-secondary p-4">
           <div className="flex items-center justify-between">
             <span className="text-secondary text-sm dark:text-text-secondary">

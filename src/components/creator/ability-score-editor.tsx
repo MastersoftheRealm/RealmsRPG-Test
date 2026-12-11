@@ -25,6 +25,13 @@ import {
   IncrementButton,
   AbilityScoreGrid,
   WordHelpTip,
+  CREATOR_ALLOCATION_GRID_CLASS,
+  CREATOR_ALLOCATION_TILE_SHELL_CLASS,
+  CREATOR_ALLOCATION_TILE_CLASS,
+  CREATOR_ALLOCATION_LABEL_WRAPPER_CLASS,
+  CREATOR_ALLOCATION_LABEL_CLASS,
+  CREATOR_ALLOCATION_STEPPER_ROW_CLASS,
+  creatorAllocationValueClass,
 } from '@/components/patterns';
 import { ABILITY_ORDER, type AbilityName, type Abilities } from '@/types';
 import { ABILITY_ABBR, ABILITY_DISPLAY_NAMES } from '@/lib/game/constants';
@@ -128,7 +135,7 @@ export function AbilityScoreEditor({
   };
 
   return (
-    <div className="space-y-4">
+    <div className={cn('space-y-3', compact && 'space-y-2')}>
       {!hidePointsStatus && (
         <PointStatus total={totalPoints} spent={spentPoints} variant="block" showCalculation />
       )}
@@ -150,7 +157,13 @@ export function AbilityScoreEditor({
           }
         />
       ) : (
-        <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div
+          className={cn(
+            compact
+              ? CREATOR_ALLOCATION_GRID_CLASS
+              : 'grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6',
+          )}
+        >
           {ABILITY_ORDER.map((ability) => {
             const value = abilities[ability] || 0;
             const name = ABILITY_DISPLAY_NAMES[ability];
@@ -177,26 +190,54 @@ export function AbilityScoreEditor({
             }
 
             return (
-              <div key={ability} className="flex min-w-0 flex-col">
+              <div
+                key={ability}
+                className={compact ? CREATOR_ALLOCATION_TILE_SHELL_CLASS : 'flex min-w-0 flex-col'}
+              >
                 <div
                   className={cn(
-                    'min-w-0 flex-1 rounded-xl border-2 p-3 transition-all',
+                    compact
+                      ? CREATOR_ALLOCATION_TILE_CLASS
+                      : 'min-w-0 flex-1 rounded-xl border-2 p-3 transition-all',
+                    !compact && 'min-w-0 flex-1',
                     borderClass,
                     bgClass,
                     !isEditMode && 'text-text-muted',
                   )}
                 >
-                  <div className="mb-2 text-center">
+                  <div
+                    className={
+                      compact ? CREATOR_ALLOCATION_LABEL_WRAPPER_CLASS : cn('mb-2 text-center')
+                    }
+                  >
                     <WordHelpTip
                       content={getAbilityHelp(ability)}
                       label={`About ${name}`}
-                      className="text-sm font-bold text-text-primary capitalize"
+                      compact={compact}
+                      className={
+                        compact
+                          ? CREATOR_ALLOCATION_LABEL_CLASS
+                          : 'w-full justify-center text-sm font-semibold tracking-wide text-text-secondary uppercase'
+                      }
                     >
-                      {compact ? shortName : name}
+                      {compact ? (
+                        <>
+                          <span className="lg:hidden">{shortName}</span>
+                          <span className="hidden truncate lg:inline">{name}</span>
+                        </>
+                      ) : (
+                        name
+                      )}
                     </WordHelpTip>
                   </div>
 
-                  <div className="flex min-w-0 items-center justify-center gap-2">
+                  <div
+                    className={
+                      compact
+                        ? CREATOR_ALLOCATION_STEPPER_ROW_CLASS
+                        : 'flex min-w-0 items-center justify-center gap-2'
+                    }
+                  >
                     {isEditMode && (
                       <DecrementButton
                         onClick={() => onAbilityChange(ability, value - 1)}
@@ -207,15 +248,18 @@ export function AbilityScoreEditor({
                     )}
 
                     <div
-                      className={cn(
-                        'text-center font-bold',
-                        compact ? 'min-w-[2.25rem] text-xl' : 'min-w-[3rem] text-2xl',
-                        value > 0
-                          ? 'text-success-fg'
-                          : value < 0
-                            ? 'text-danger-fg'
-                            : 'text-text-secondary',
-                      )}
+                      className={
+                        compact
+                          ? creatorAllocationValueClass(value)
+                          : cn(
+                              'min-w-[3rem] text-center text-2xl font-bold',
+                              value > 0
+                                ? 'text-success-fg'
+                                : value < 0
+                                  ? 'text-danger-fg'
+                                  : 'text-text-secondary',
+                            )
+                      }
                     >
                       {formatBonus(value)}
                     </div>
@@ -234,18 +278,13 @@ export function AbilityScoreEditor({
                     )}
                   </div>
 
-                  {isEditMode && useHighAbilityCost && (
-                    <p
-                      className={cn(
-                        'mt-1 text-center text-[10px] font-medium',
-                        abilityNextCostVisible(increaseCost, value, maxAbility)
-                          ? 'text-warning-fg'
-                          : 'invisible',
-                      )}
-                    >
-                      Next: {increaseCost} Points
+                  {isEditMode &&
+                  useHighAbilityCost &&
+                  abilityNextCostVisible(increaseCost, value, maxAbility) ? (
+                    <p className="mt-0.5 text-center text-[10px] leading-tight font-medium text-text-muted">
+                      Next: {increaseCost} points
                     </p>
-                  )}
+                  ) : null}
                 </div>
               </div>
             );

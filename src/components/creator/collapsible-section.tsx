@@ -4,7 +4,8 @@
  * Expandable card section for creator optional/primary blocks.
  * Expand control is a dedicated <button> (full-header hit target via overlay).
  * titleAddon, optional Remove, and rightSlot sit above it with pointer-events (no nested interactives).
- * The chevron is always the last column. Optional Remove sits immediately before it.
+ * The chevron is always the last column, vertically centered in the header (title + subtitle).
+ * Optional Remove sits immediately before it.
  * rightSlot (cost badges, trait actions) sits before that column. actionsOnOwnRow still
  * wraps those actions under the title below lg (order-last) without moving the chevron.
  * Header stays put on expand (stable expand toggle — content opens below).
@@ -18,7 +19,7 @@ import { useState, type ElementType, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button, Card } from '@/components/ui';
-import { ConfirmActionModal } from '@/components/patterns';
+import { ConfirmActionModal, PointStatus } from '@/components/patterns';
 
 type CollapsibleSectionRemoveConfirmCopy = {
   title: string;
@@ -37,6 +38,8 @@ export interface CollapsibleSectionProps {
   defaultExpanded?: boolean | undefined;
   itemCount?: number | undefined;
   points?: { spent: number; total: number } | undefined;
+  /** Unit after the compact counter. Default `pts`. Inventory uses `c`. */
+  pointsUnit?: string | undefined;
   icon?: ReactNode | undefined;
   /**
    * Inline content immediately after the title (e.g. compact InfoTippy).
@@ -74,6 +77,7 @@ export function CollapsibleSection({
   defaultExpanded = false,
   itemCount,
   points,
+  pointsUnit = 'pts',
   icon,
   titleAddon,
   rightSlot,
@@ -91,8 +95,6 @@ export function CollapsibleSection({
   const metaText = isExpanded ? subtitleText : collapsedText || subtitleText;
   const showMetaLine = Boolean(metaText);
   // Creature feats pass remaining points in `spent` (shown as remaining/total).
-  // Over budget is a negative remainder, or a real spent value above total.
-  const pointsOverBudget = Boolean(points && (points.spent < 0 || points.spent > points.total));
 
   if (optional && !enabled) {
     return (
@@ -137,12 +139,18 @@ export function CollapsibleSection({
   }
 
   return (
-    <Card className={cn('overflow-hidden p-0', className)}>
-      <div className="relative p-4">
+    <Card
+      className={cn(
+        'overflow-hidden p-0 transition-colors duration-150',
+        'has-[button.collapse-toggle:focus-visible]:bg-surface-alt/25 has-[button.collapse-toggle:hover]:bg-surface-alt/25',
+        className,
+      )}
+    >
+      <div className={cn('relative p-4', isExpanded && 'border-b border-border-light')}>
         <button
           type="button"
           onClick={() => setIsExpanded((prev) => !prev)}
-          className="absolute inset-0 z-0 rounded-lg transition-colors hover:bg-surface-alt/80"
+          className="collapse-toggle absolute inset-0 z-0 rounded-lg focus-visible:ring-2 focus-visible:ring-primary-outline-border focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
           aria-expanded={isExpanded}
           aria-label={isExpanded ? `Collapse ${title}` : `Expand ${title}`}
         />
@@ -159,18 +167,19 @@ export function CollapsibleSection({
               {titleAddon ? (
                 <span className="pointer-events-auto inline-flex items-center">{titleAddon}</span>
               ) : null}
-              {points && (
-                <span
-                  className={cn(
-                    'flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
-                    pointsOverBudget
-                      ? 'bg-danger-light text-danger-fg'
-                      : 'bg-warning-light text-warning-fg',
-                  )}
-                >
-                  {points.spent}/{points.total} pts
+              {points ? (
+                <span className="pointer-events-none inline-flex shrink-0 items-baseline gap-1">
+                  <PointStatus
+                    variant="compact"
+                    emphasis="subtle"
+                    total={points.total}
+                    spent={points.total - points.spent}
+                    metric="remaining"
+                    className="px-2 py-0.5 text-xs font-medium"
+                  />
+                  <span className="text-xs font-medium text-text-muted">{pointsUnit}</span>
                 </span>
-              )}
+              ) : null}
               {itemCount !== undefined && itemCount > 0 && (
                 <span className="text-xs text-text-muted">({itemCount})</span>
               )}
@@ -193,7 +202,7 @@ export function CollapsibleSection({
           ) : null}
           <div
             className={cn(
-              'flex flex-shrink-0 items-center self-start pt-0.5',
+              'flex flex-shrink-0 items-center self-center',
               !rightSlot && 'ml-auto',
               actionsOnOwnRow && 'max-lg:ml-auto',
               optional ? 'gap-6' : 'min-w-[5.75rem] justify-end',
@@ -224,7 +233,7 @@ export function CollapsibleSection({
         </div>
       </div>
 
-      {isExpanded && <div className="p-4 pt-0">{children}</div>}
+      {isExpanded ? <div className="p-4">{children}</div> : null}
       {optional && removeConfirm ? (
         <ConfirmActionModal
           isOpen={showRemoveConfirm}

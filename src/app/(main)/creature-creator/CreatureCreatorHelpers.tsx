@@ -30,7 +30,9 @@ export function ChipList({
   /** Accessible name for the remove control. Default "Remove {item}". */
   removeLabel?: ((item: string) => string) | undefined;
 }) {
-  if (items.length === 0) return <p className="text-sm text-text-muted italic">None</p>;
+  if (items.length === 0) {
+    return <p className="min-h-5 text-sm leading-5 text-text-muted italic">None</p>;
+  }
 
   return (
     <div className="flex flex-wrap gap-1">

@@ -254,14 +254,9 @@ export function AbilityScoreGrid({
                         }
                       />
                     </div>
-                    {getIncreaseCost ? (
-                      <span
-                        className={cn(
-                          'text-[10px] leading-none font-medium',
-                          increaseCost > 1 && canInc ? 'text-warning-fg' : 'invisible',
-                        )}
-                      >
-                        Next: {increaseCost} Pts
+                    {getIncreaseCost && increaseCost > 1 ? (
+                      <span className="text-[10px] leading-none font-medium text-text-muted">
+                        Next: {increaseCost} pts
                       </span>
                     ) : null}
                   </div>

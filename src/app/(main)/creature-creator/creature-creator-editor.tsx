@@ -8,14 +8,20 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { cn, formatListCellLabel } from '@/lib/utils';
 import { SkillsAllocationPage, InfoTippy, RealmsImageField } from '@/components/patterns';
 import { subSkillsHelp } from '@/lib/tooltips/tooltip-text';
-import { Select, Card } from '@/components/ui';
+import { Select } from '@/components/ui';
 import {
   CreatorDescriptionField,
   CreatorNameField,
 } from '@/components/creator/creator-text-fields';
-import { HealthEnergyAllocator, AbilityScoreEditor, ArchetypeSelector } from '@/components/creator';
+import {
+  AbilityScoreEditor,
+  ArchetypeSelector,
+  CollapsibleSection,
+  HealthEnergyAllocator,
+} from '@/components/creator';
 import type { AbilityName } from '@/types';
 import type { CreatureFeat as CodexCreatureFeat, Feat } from '@/hooks';
 import type { SortState } from '@/components/patterns/list/list-header';
@@ -38,6 +44,11 @@ type CreatureCreatorStatsSlice = {
   maxHealth: number;
   maxEnergy: number;
   abilityPoints: number;
+  abilitySpent: number;
+  abilityRemaining: number;
+  skillPoints: number;
+  skillRemaining: number;
+  heRemaining: number;
   resistanceFeatCost: number;
   weaknessFeatCost: number;
   immunityFeatCost: number;
@@ -60,6 +71,8 @@ export type CreatureCreatorEditorProps = {
   creatureAbilityMax: number;
   stats: CreatureCreatorStatsSlice;
   skillPointsHelp: ReactNode;
+  abilityPointsHelp: ReactNode;
+  healthEnergyPoolHelp: ReactNode;
   skillAllocations: Record<string, number>;
   featsSummary: string;
   powersSummary: string;
@@ -129,6 +142,8 @@ export function CreatureCreatorEditor(props: CreatureCreatorEditorProps) {
     creatureAbilityMax,
     stats,
     skillPointsHelp,
+    abilityPointsHelp,
+    healthEnergyPoolHelp,
     skillAllocations,
     onSkillAllocationsChange,
     onDefenseChange,
@@ -138,22 +153,51 @@ export function CreatureCreatorEditor(props: CreatureCreatorEditorProps) {
 
   return (
     <div className="creature-creator-dock-frame space-y-6">
-      <Card className="p-6 shadow-md">
-        <h2 className="mb-4 text-lg font-bold text-text-primary">Basic Information</h2>
+      <CollapsibleSection
+        title="Basic information"
+        defaultExpanded
+        collapsedSummary={
+          creature.name.trim() || `${formatListCellLabel(creature.type)} · level ${creature.level}`
+        }
+      >
         <div className="space-y-4">
-          <div>
+          <div
+            className={cn(
+              'grid min-w-0 gap-x-3 gap-y-1',
+              isAdmin ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1',
+            )}
+          >
+            {isAdmin ? (
+              <RealmsImageField
+                variant="compact"
+                compactSize="lg"
+                className="row-span-2 self-end"
+                categories="creature"
+                imageId={creature.imageId}
+                imageUrl={creature.imageUrl}
+                onChange={({ imageId, imageUrl }) => updateCreature({ imageId, imageUrl })}
+                entityName={creature.name}
+                label="Creature card art"
+                hint="Pick shared art from the image library. Uploads are saved to the shared image bank."
+              />
+            ) : null}
             <label
               htmlFor="creature-creator-name"
-              className="mb-1 block text-sm font-medium text-text-secondary"
+              className={cn(
+                'block text-sm font-medium text-text-secondary',
+                isAdmin && 'col-start-2',
+              )}
             >
               Name
             </label>
-            <CreatorNameField
-              id="creature-creator-name"
-              value={creature.name}
-              onChange={(name) => updateCreature({ name })}
-              placeholder="Creature name..."
-            />
+            <div className={cn('min-w-0', isAdmin && 'col-start-2')}>
+              <CreatorNameField
+                id="creature-creator-name"
+                value={creature.name}
+                onChange={(name) => updateCreature({ name })}
+                placeholder="Creature name..."
+              />
+            </div>
           </div>
           <div>
             <label
@@ -170,17 +214,6 @@ export function CreatureCreatorEditor(props: CreatureCreatorEditorProps) {
               rows={3}
             />
           </div>
-          {isAdmin && (
-            <RealmsImageField
-              categories="creature"
-              imageId={creature.imageId}
-              imageUrl={creature.imageUrl}
-              onChange={({ imageId, imageUrl }) => updateCreature({ imageId, imageUrl })}
-              entityName={creature.name}
-              label="Creature card art"
-              hint="Uploads are saved to the shared image bank."
-            />
-          )}
           <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-4">
             <Select
               label="Level"
@@ -205,10 +238,13 @@ export function CreatureCreatorEditor(props: CreatureCreatorEditorProps) {
             />
           </div>
         </div>
-      </Card>
+      </CollapsibleSection>
 
-      <Card className="p-6 shadow-md">
-        <h2 className="mb-4 text-lg font-bold text-text-primary">Archetype</h2>
+      <CollapsibleSection
+        title="Archetype"
+        subtitle="Martial, power, or powered-martial proficiency"
+        collapsedSummary={formatListCellLabel(creature.archetypeType)}
+      >
         <ArchetypeSelector
           value={creature.archetypeType}
           powerProficiency={creature.powerProficiency}
@@ -222,11 +258,20 @@ export function CreatureCreatorEditor(props: CreatureCreatorEditorProps) {
             })
           }
           allowZeroEnds
+          descriptionsInTooltip
+          hideDedicatedProficiencyRow
         />
-      </Card>
+      </CollapsibleSection>
 
-      <Card className="p-6 shadow-md">
-        <h2 className="mb-4 text-lg font-bold text-text-primary">Health & Energy</h2>
+      <CollapsibleSection
+        title="Health & energy"
+        subtitle="Split H/E pool points between max Health and max Energy"
+        collapsedSummary={`${stats.maxHealth} HP · ${stats.maxEnergy} EN`}
+        titleAddon={
+          <InfoTippy content={healthEnergyPoolHelp} label="Health and Energy pool help" />
+        }
+        points={{ spent: stats.heRemaining, total: stats.hePool }}
+      >
         <HealthEnergyAllocator
           hpBonus={creature.hitPoints}
           energyBonus={creature.energyPoints}
@@ -236,11 +281,16 @@ export function CreatureCreatorEditor(props: CreatureCreatorEditorProps) {
           onHpChange={(val) => updateCreature({ hitPoints: val })}
           onEnergyChange={(val) => updateCreature({ energyPoints: val })}
           enableHoldRepeat
+          hideChrome
         />
-      </Card>
+      </CollapsibleSection>
 
-      <Card className="p-6 shadow-md">
-        <h2 className="mb-4 text-lg font-bold text-text-primary">Abilities</h2>
+      <CollapsibleSection
+        title="Abilities"
+        subtitle="Ability scores and point-buy costs"
+        titleAddon={<InfoTippy content={abilityPointsHelp} label="Ability point rules" />}
+        points={{ spent: stats.abilityRemaining, total: stats.abilityPoints }}
+      >
         <AbilityScoreEditor
           abilities={creature.abilities}
           totalPoints={stats.abilityPoints}
@@ -250,25 +300,35 @@ export function CreatureCreatorEditor(props: CreatureCreatorEditorProps) {
           maxNegativeSum={null}
           isEditMode={true}
           compact={true}
+          hidePointsStatus
           useHighAbilityCost={true}
         />
-      </Card>
+      </CollapsibleSection>
 
-      <SkillsAllocationPage
-        entityType="creature"
-        level={creatureLevel}
-        abilities={creature.abilities}
-        allocations={skillAllocations}
-        defenseSkills={creature.defenses}
-        speciesSkillIds={EMPTY_SPECIES_SKILL_IDS}
-        onAllocationsChange={onSkillAllocationsChange}
-        onDefenseChange={onDefenseChange}
-        className="max-w-none"
-        headingAddon={<InfoTippy content={skillPointsHelp} label="Skill allocation help" />}
-        addSubSkillAddon={
-          <InfoTippy content={subSkillsHelp} label="Sub-skill help" placement="top" />
-        }
-      />
+      <CollapsibleSection
+        title="Skills & defenses"
+        subtitle="Proficiencies, skill values, and defense bonuses"
+        titleAddon={<InfoTippy content={skillPointsHelp} label="Skill allocation help" />}
+        itemCount={Object.keys(skillAllocations).length}
+        points={{ spent: stats.skillRemaining, total: stats.skillPoints }}
+      >
+        <SkillsAllocationPage
+          entityType="creature"
+          level={creatureLevel}
+          abilities={creature.abilities}
+          allocations={skillAllocations}
+          defenseSkills={creature.defenses}
+          speciesSkillIds={EMPTY_SPECIES_SKILL_IDS}
+          onAllocationsChange={onSkillAllocationsChange}
+          onDefenseChange={onDefenseChange}
+          embeddedInShell
+          hidePointsTracker
+          className="max-w-none"
+          addSubSkillAddon={
+            <InfoTippy content={subSkillsHelp} label="Sub-skill help" placement="top" />
+          }
+        />
+      </CollapsibleSection>
 
       <CreatureCreatorEditorTraitsSection {...props} />
       <CreatureCreatorMovementSection

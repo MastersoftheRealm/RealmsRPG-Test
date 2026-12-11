@@ -124,7 +124,7 @@ export function CreatureCreatorEditorLoadoutSections({
         {creature.feats.length === 0 ? (
           <p className="mb-4 text-sm text-text-muted italic">No feats added</p>
         ) : (
-          <div className="mb-4 overflow-hidden rounded-lg border border-border-light">
+          <div className="mb-4">
             <ListHeader
               columns={[
                 { key: 'name', label: 'NAME' },
@@ -250,7 +250,7 @@ export function CreatureCreatorEditorLoadoutSections({
         {creature.powers.length === 0 ? (
           <p className="mb-4 text-sm text-text-muted italic">No powers added</p>
         ) : (
-          <div className="mb-4 overflow-hidden rounded-lg border border-border-light">
+          <div className="mb-4">
             <ListHeader
               columns={[
                 { key: 'name', label: 'NAME', width: '1.4fr', align: 'left' },
@@ -310,6 +310,7 @@ export function CreatureCreatorEditorLoadoutSections({
                       : undefined
                   }
                   innate={power.innate === true}
+                  hideInnateBadge
                   warningMessage={
                     power.innate === true &&
                     isInnatePowerOverThreshold(
@@ -359,7 +360,7 @@ export function CreatureCreatorEditorLoadoutSections({
         {creature.techniques.length === 0 ? (
           <p className="mb-4 text-sm text-text-muted italic">No techniques added</p>
         ) : (
-          <div className="mb-4 overflow-hidden rounded-lg border border-border-light">
+          <div className="mb-4">
             <ListHeader
               columns={[
                 { key: 'name', label: 'Name', width: '1.4fr' },
@@ -373,10 +374,7 @@ export function CreatureCreatorEditorLoadoutSections({
             />
             <div className="flex flex-col gap-1">
               {creature.techniques.map((tech) => {
-                const trainingPoints = publishedTechniqueTrainingPoints(
-                  tech,
-                  techniquePartsDb,
-                ).tp;
+                const trainingPoints = publishedTechniqueTrainingPoints(tech, techniquePartsDb).tp;
                 return (
                   <GridListRow
                     key={tech.id}

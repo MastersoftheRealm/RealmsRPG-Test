@@ -1,8 +1,9 @@
 'use client';
 
-import { Card, Checkbox } from '@/components/ui';
+import { Checkbox } from '@/components/ui';
+import { CollapsibleSection } from '@/components/creator';
 import { DecrementButton, IncrementButton, InfoTippy } from '@/components/patterns';
-import { LargeStatBlock } from '@/components/character-sheet/sheet-large-stat-block';
+import { CREATOR_ALLOCATION_TILE_CLASS } from '@/components/patterns/stat-tiles/ability-defense-stat-model';
 import type { CreatureFeat as CodexCreatureFeat } from '@/hooks';
 import {
   formatMovementPointCost,
@@ -31,34 +32,58 @@ function LevelStepper({
   value,
   min,
   max,
-  text,
+  speedText,
+  stepsText,
   onChange,
 }: {
   label: string;
   value: number;
   min: number;
   max: number;
-  text: string;
+  /** Derived speed (or jump distance) the buttons sit around. */
+  speedText: string;
+  /** Step count the buttons actually change. Omitted when it is the same number. */
+  stepsText?: string | undefined;
   onChange: (next: number) => void;
 }) {
   return (
-    <div className="mt-2 flex items-center gap-1">
-      <DecrementButton
-        size="sm"
-        disabled={value <= min}
-        onClick={() => onChange(value - 1)}
-        title={`Decrease ${label}`}
-      />
-      <span className="min-w-[2.5rem] text-center text-xs font-medium text-text-muted tabular-nums">
-        {text}
-      </span>
-      <IncrementButton
-        size="sm"
-        disabled={value >= max}
-        onClick={() => onChange(value + 1)}
-        title={`Increase ${label}`}
-      />
+    <div className="flex flex-col items-center gap-0.5">
+      <div className="flex items-center justify-center gap-1">
+        <DecrementButton
+          size="sm"
+          disabled={value <= min}
+          onClick={() => onChange(value - 1)}
+          title={`Decrease ${label}`}
+        />
+        <span className="min-w-[2rem] text-center text-lg font-bold text-text-primary tabular-nums">
+          {speedText}
+        </span>
+        <IncrementButton
+          size="sm"
+          disabled={value >= max}
+          onClick={() => onChange(value + 1)}
+          title={`Increase ${label}`}
+        />
+      </div>
+      {stepsText ? (
+        <span className="text-[10px] leading-none font-medium text-text-muted tabular-nums">
+          {stepsText} {Math.abs(Number(stepsText)) === 1 ? 'step' : 'steps'}
+        </span>
+      ) : null}
     </div>
+  );
+}
+
+function sectionPointPill(pointTotal: number) {
+  if (pointTotal === 0) return null;
+  const signed = `${pointTotal > 0 ? '+' : ''}${formatMovementPointCost(pointTotal)}`;
+  return (
+    <span className="pointer-events-none inline-flex items-baseline gap-1">
+      <span className="inline-flex items-center rounded-full border border-border-light bg-surface-alt px-2 py-0.5 text-xs font-medium text-text-primary tabular-nums">
+        {signed}
+      </span>
+      <span className="text-xs font-medium text-text-muted">pts</span>
+    </span>
   );
 }
 
@@ -87,23 +112,23 @@ function ModeControlBox({
       ? String(level)
       : formatMovementSpeed(movementTravelSpeedCreatorDisplay(walkSpeed, level));
   return (
-    <LargeStatBlock
-      label={label}
-      labelAccessory={
-        tooltip ? <InfoTippy content={tooltip} label={`${label} description`} /> : null
-      }
-      value={displayValue}
-      footer={
-        <LevelStepper
-          label={label}
-          value={level}
-          min={ACTIVE_MODE_STEPPER_MIN}
-          max={max}
-          text={stepperText}
-          onChange={(next) => onChange(Math.max(ACTIVE_MODE_STEPPER_MIN, Math.min(max, next)))}
-        />
-      }
-    />
+    <div className={CREATOR_ALLOCATION_TILE_CLASS}>
+      <div className="flex items-center justify-center gap-0.5">
+        <span className="text-center text-xs font-semibold tracking-wide text-text-secondary uppercase">
+          {label}
+        </span>
+        {tooltip ? <InfoTippy content={tooltip} label={`${label} description`} /> : null}
+      </div>
+      <LevelStepper
+        label={label}
+        value={level}
+        min={ACTIVE_MODE_STEPPER_MIN}
+        max={max}
+        speedText={displayValue}
+        stepsText={kind === 'jump' ? undefined : stepperText}
+        onChange={(next) => onChange(Math.max(ACTIVE_MODE_STEPPER_MIN, Math.min(max, next)))}
+      />
+    </div>
   );
 }
 
@@ -118,7 +143,7 @@ function MovementSectionToggle({
 }) {
   const description = feat.description?.trim();
   return (
-    <div className="flex max-w-full min-w-0 items-center gap-2">
+    <div className="flex max-w-full min-w-0 items-center gap-0.5">
       <Checkbox
         checked={checked}
         label={feat.name}
@@ -148,29 +173,26 @@ export function CreatureCreatorMovementSection({
   const checkboxToggles = movementCheckboxFeats(catalog);
 
   return (
-    <Card className="p-6 shadow-md">
-      <h2 className="mb-4 text-lg font-bold text-text-primary">Movement</h2>
-      {pointTotal !== 0 && (
-        <p className="mb-3 text-sm text-text-secondary">
-          Feat points {pointTotal > 0 ? '+' : ''}
-          {formatMovementPointCost(pointTotal)}
-        </p>
-      )}
-      <div className="flex flex-wrap items-stretch gap-3">
-        <LargeStatBlock
-          label="Speed"
-          value={formatMovementSpeed(walkSpeed)}
-          footer={
-            <LevelStepper
-              label="Speed"
-              value={walk}
-              min={-caps.down}
-              max={caps.up}
-              text={walk > 0 ? `+${walk}` : String(walk)}
-              onChange={(next) => updateCreature(movementAfterWalkLevel(creature, next, catalog))}
-            />
-          }
-        />
+    <CollapsibleSection
+      title="Movement"
+      subtitle="Walk speed and travel modes"
+      titleAddon={sectionPointPill(pointTotal)}
+    >
+      <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <div className={CREATOR_ALLOCATION_TILE_CLASS}>
+          <span className="text-center text-xs font-semibold tracking-wide text-text-secondary uppercase">
+            Speed
+          </span>
+          <LevelStepper
+            label="Speed"
+            value={walk}
+            min={-caps.down}
+            max={caps.up}
+            speedText={formatMovementSpeed(walkSpeed)}
+            stepsText={walk > 0 ? `+${walk}` : String(walk)}
+            onChange={(next) => updateCreature(movementAfterWalkLevel(creature, next, catalog))}
+          />
+        </div>
         {movementModes.map((mode) => {
           const level = readBuiltInMovementLevel(creature.movementTypes, mode.kind);
           const max = movementModeCap(catalog, mode.kind);
@@ -193,7 +215,7 @@ export function CreatureCreatorMovementSection({
         })}
       </div>
       {(movementModes.length > 0 || plainToggles.length > 0 || checkboxToggles.length > 0) && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
           {movementModes.map((mode) => {
             const level = readBuiltInMovementLevel(creature.movementTypes, mode.kind);
             return (
@@ -247,6 +269,6 @@ export function CreatureCreatorMovementSection({
           })}
         </div>
       )}
-    </Card>
+    </CollapsibleSection>
   );
 }

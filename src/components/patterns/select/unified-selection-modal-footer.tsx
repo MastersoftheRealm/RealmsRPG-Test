@@ -19,6 +19,8 @@ interface UnifiedSelectionModalFooterProps {
   confirmLabel: string;
   primaryActions?: ReactNode | ((selectedItems: SelectableItem[]) => ReactNode) | undefined;
   wrapFooterActions?: boolean | undefined;
+  /** When true, hairline above actions (list content is clipped — see useScrollContainerEdges). */
+  showDivider?: boolean | undefined;
 }
 
 export function UnifiedSelectionModalFooter({
@@ -34,13 +36,14 @@ export function UnifiedSelectionModalFooter({
   confirmLabel,
   primaryActions,
   wrapFooterActions = false,
+  showDivider = false,
 }: UnifiedSelectionModalFooterProps) {
   const countLabel = `${selectedCount} ${itemLabel}${selectedCount !== 1 ? 's' : ''} selected${
     maxSelections !== undefined && maxSelections !== 1 ? ` (max ${maxSelections})` : ''
   }`;
 
   return (
-    <div className="flex flex-col gap-2 border-t border-border-light bg-surface">
+    <div className={cn('flex flex-col gap-2', showDivider && 'border-t border-border-light pt-3')}>
       {footerExtra?.(selectedItems)}
       <div
         className={cn(
@@ -59,13 +62,13 @@ export function UnifiedSelectionModalFooter({
         </span>
         <div
           className={cn(
-            'flex min-w-0 gap-2',
+            'flex min-w-0 items-center gap-2',
             wrapFooterActions
               ? 'w-full max-w-full flex-wrap justify-end [&_button]:h-auto [&_button]:min-h-12 [&_button]:max-w-full [&_button]:whitespace-normal'
               : 'w-full sm:w-auto [&_button]:flex-1 sm:[&_button]:flex-initial',
           )}
         >
-          <Button variant="secondary" onClick={onRequestClose}>
+          <Button variant="secondary" size="lg" onClick={onRequestClose}>
             Cancel
           </Button>
           {primaryActions ? (

@@ -16,8 +16,11 @@ import { CODEX_DESC_MAX_LENGTH } from '@/lib/codex-columnar-keys';
 export const CREATOR_NAME_MAX_LENGTH = CHARACTER_NAME_MAX_LENGTH;
 export const CREATOR_DESCRIPTION_MAX_LENGTH = CODEX_DESC_MAX_LENGTH;
 
-/** Show the description counter once it is this long. The name counter is always shown. */
+/** Show the description counter once it is this long. */
 export const CREATOR_DESCRIPTION_COUNTER_FROM = 9_000;
+
+/** Hide the name counter until the user is close to the limit or a paste was shortened. */
+export const CREATOR_NAME_COUNTER_FROM = 85;
 
 /** Same grouping as the paste notes ("10,000"), independent of the browser locale. */
 function formatCreatorTextCount(value: number): string {

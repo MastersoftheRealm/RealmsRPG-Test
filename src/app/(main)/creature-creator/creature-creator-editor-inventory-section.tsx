@@ -5,7 +5,6 @@
 
 'use client';
 
-import { cn } from '@/lib/utils';
 import {
   WeaponsListSection,
   ShieldsListSection,
@@ -16,7 +15,6 @@ import { CollapsibleSection } from '@/components/creator';
 import type { CreatureCreatorEditorProps } from './creature-creator-editor';
 import { collectCreatureInventoryItems } from '@/lib/game/creature-inventory';
 import { mapCreatureSelectedInventoryRows } from './map-creature-inventory-rows';
-import { formatCreatureGroupedNumber } from './creature-trait-labels';
 import { creatureCreatorOptionalSectionRemoveConfirm } from './creature-creator-remove-section-confirm-placeholder';
 
 const CREATURE_INVENTORY_ROW_CHROME = { delete: true } as const;
@@ -62,25 +60,10 @@ export function CreatureCreatorEditorInventorySection({
       onEnabledChange={(enabled) => updateCreature({ enableArmaments: enabled })}
       removeConfirm={creatureCreatorOptionalSectionRemoveConfirm('Inventory')}
       itemCount={collectCreatureInventoryItems(creature).length}
+      points={{ spent: stats.currencyRemaining, total: stats.currency }}
+      pointsUnit="c"
     >
       <div className="mb-4 flex flex-col gap-3">
-        <div className="rounded-lg border border-border-light bg-surface-alt p-3 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-medium text-text-secondary">Currency from inventory</span>
-            <span
-              className={cn(
-                'font-semibold',
-                stats.currencyRemaining < 0 ? 'text-danger-fg' : 'text-text-primary',
-              )}
-            >
-              {formatCreatureGroupedNumber(stats.currencyRemaining)}c /{' '}
-              {formatCreatureGroupedNumber(stats.currency)}c
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-text-muted">
-            Spent {formatCreatureGroupedNumber(stats.currencySpent)}c from selected inventory items.
-          </p>
-        </div>
         <WeaponsListSection
           layout="characterSheet"
           title="Weapons"

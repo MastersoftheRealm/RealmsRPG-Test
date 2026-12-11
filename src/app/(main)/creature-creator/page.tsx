@@ -34,7 +34,11 @@ import {
   creatorPublishSaveAsCopyActions,
   creatorToolbarSaveAsCopyHandler,
 } from '@/lib/creator/creator-save-as-copy';
-import { CreatorSummaryPanel, CreatorPageShell } from '@/components/creator';
+import {
+  CreatorSummaryPanel,
+  CreatorPageShell,
+  type CreatorSummaryArchetypeBanner,
+} from '@/components/creator';
 import { isListedSavedCreatureSkill } from '@/components/patterns/list/creature-stat-block-helpers';
 import { getCreatureAbilityBounds } from '@/lib/game/creature-ability-bounds';
 import { formatCreatureAbilityPointsValue } from './creature-ability-points-display';
@@ -50,6 +54,19 @@ import { AddCreatureFeatModal } from './AddCreatureFeatModal';
 import { CreatureCreatorEditor } from './creature-creator-editor';
 import { useCreatureCreatorWorkspace } from './use-creature-creator-workspace';
 import { buildCreatureOverBudgetNotification } from './creature-over-budget-notification';
+import { buildCreatureArchetypeSummarySubtitle } from './creature-archetype-summary-copy';
+
+function creatureArchetypeSummaryTone(
+  archetypeType: string,
+): NonNullable<CreatorSummaryArchetypeBanner['tone']> {
+  const label = formatListCellLabel(archetypeType);
+  if (label === 'Power') return 'power';
+  if (label === 'Martial') return 'martial';
+  if (label.toLowerCase().includes('powered') && label.toLowerCase().includes('martial')) {
+    return 'powered-martial';
+  }
+  return 'default';
+}
 
 function CreatureCreatorContent() {
   const ws = useCreatureCreatorWorkspace();
@@ -60,6 +77,8 @@ function CreatureCreatorContent() {
     setCreature,
     creatureLevel,
     skillPointsHelp,
+    abilityPointsHelp,
+    healthEnergyPoolHelp,
     stats,
     isOverBudget,
     bootstrapApplied,
@@ -213,96 +232,64 @@ function CreatureCreatorContent() {
               ? { label: creature.name, className: 'bg-primary-subtle-bg text-primary-fg' }
               : undefined
           }
+          resourceSectionLabel="Build budget"
+          resourceBoxesNeutral
+          resourceBoxColumns={2}
           resourceBoxes={[
             {
-              label: 'Ability Pts',
+              label: 'Ability Points',
               value: formatCreatureAbilityPointsValue(stats.abilityPoints, creature.abilities),
-              variant:
-                stats.abilityRemaining < 0
-                  ? 'danger'
-                  : stats.abilityRemaining === 0
-                    ? 'success'
-                    : 'info',
+              variant: stats.abilityRemaining < 0 ? 'danger' : undefined,
             },
             {
-              label: 'Skill Pts',
+              label: 'Skill Points',
               value: `${stats.skillRemaining}/${stats.skillPoints}`,
-              variant:
-                stats.skillRemaining < 0
-                  ? 'danger'
-                  : stats.skillRemaining === 0
-                    ? 'success'
-                    : 'info',
+              variant: stats.skillRemaining < 0 ? 'danger' : undefined,
             },
             {
-              label: 'Feat Pts',
+              label: 'Feat Points',
               value: `${stats.featRemaining}/${stats.featPoints}`,
-              variant:
-                stats.featRemaining < 0
-                  ? 'danger'
-                  : stats.featRemaining === 0
-                    ? 'success'
-                    : 'warning',
+              variant: stats.featRemaining < 0 ? 'danger' : undefined,
             },
             {
-              label: 'Training Pts',
+              label: 'Training Points',
               value: `${stats.trainingRemaining}/${stats.trainingPoints}`,
-              variant:
-                stats.trainingRemaining < 0
-                  ? 'danger'
-                  : stats.trainingRemaining === 0
-                    ? 'success'
-                    : 'warning',
+              variant: stats.trainingRemaining < 0 ? 'danger' : undefined,
             },
             {
               label: 'Currency',
               value: `${formatCreatureGroupedNumber(stats.currencyRemaining)}/${formatCreatureGroupedNumber(stats.currency)}`,
-              variant:
-                stats.currencyRemaining < 0
-                  ? 'danger'
-                  : stats.currencyRemaining === 0
-                    ? 'success'
-                    : 'warning',
+              variant: stats.currencyRemaining < 0 ? 'danger' : undefined,
+            },
+            {
+              label: 'H/E Points',
+              value: `${stats.heRemaining}/${stats.hePool}`,
+              variant: stats.heRemaining < 0 ? 'danger' : undefined,
             },
           ]}
-          quickStats={[
-            {
-              label: 'Health',
-              value: stats.maxHealth,
-              color: 'bg-health-light text-health border border-border-light',
+          quickReference={{
+            archetype: {
+              label: formatListCellLabel(creature.archetypeType),
+              subtitle: buildCreatureArchetypeSummarySubtitle(
+                creature.archetypeType,
+                creature.powerProficiency,
+                creature.martialProficiency,
+              ),
+              tone: creatureArchetypeSummaryTone(creature.archetypeType),
             },
-            {
-              label: 'Energy',
-              value: stats.maxEnergy,
-              color: 'bg-energy-light text-energy border border-border-light',
+            vitals: {
+              health: stats.maxHealth,
+              energy: stats.maxEnergy,
+              speed: stats.speed,
+              evasion: stats.evasion,
+              damageReduction: stats.damageReduction > 0 ? stats.damageReduction : undefined,
             },
-            {
-              label: 'SPD',
-              value: stats.speed,
-              color: 'bg-surface-alt border border-border-light',
-            },
-            {
-              label: 'EVA',
-              value: stats.evasion,
-              color: 'bg-surface-alt border border-border-light',
-            },
-            {
-              label: 'Damage Reduction',
-              value: stats.damageReduction,
-              color: 'bg-surface-alt border border-border-light',
-            },
-            {
-              label: 'PROF',
-              value: `+${stats.proficiency}`,
-              color: 'bg-surface-alt border border-border-light',
-            },
-          ]}
-          abilitiesChips={ABILITY_ORDER.map((k) => ({
-            abbr: ABILITY_ABBR[k],
-            value: creature.abilities[k],
-          }))}
+            abilities: ABILITY_ORDER.map((k) => ({
+              abbr: ABILITY_ABBR[k],
+              value: creature.abilities[k],
+            })),
+          }}
           statRows={[
-            { label: 'Archetype', value: formatListCellLabel(creature.archetypeType) },
             { label: 'Level', value: formatCreatureLevel(creature.level) },
             { label: 'Type', value: formatListCellLabel(creature.type) },
             { label: 'Size', value: creatureSizeDisplayLabel(creature.size) },
@@ -320,12 +307,6 @@ function CreatureCreatorContent() {
             { label: 'Condition Immunities', items: creature.conditionImmunities },
             { label: 'Weaknesses', items: creature.weaknesses },
             { label: 'Languages', items: uniqueCreatureLanguages(creature.languages) },
-            {
-              label: 'Inventory Cost',
-              items: [
-                `${formatCreatureGroupedNumber(stats.currencySpent)}c spent / ${formatCreatureGroupedNumber(stats.currency)}c max`,
-              ],
-            },
           ]}
         />
       }
@@ -470,6 +451,8 @@ function CreatureCreatorContent() {
         creatureAbilityMax={getCreatureAbilityBounds().max}
         stats={stats}
         skillPointsHelp={skillPointsHelp}
+        abilityPointsHelp={abilityPointsHelp}
+        healthEnergyPoolHelp={healthEnergyPoolHelp}
         skillAllocations={skillAllocations}
         featsSummary={featsSummary}
         powersSummary={powersSummary}

@@ -6,6 +6,7 @@ import {
   CREATOR_DESCRIPTION_COUNTER_FROM,
   CREATOR_DESCRIPTION_MAX_LENGTH,
   CREATOR_DESCRIPTION_TRUNCATED_MESSAGE,
+  CREATOR_NAME_COUNTER_FROM,
   CREATOR_NAME_MAX_LENGTH,
   CREATOR_NAME_TRUNCATED_MESSAGE,
   clampCreatorText,
@@ -50,6 +51,7 @@ export function CreatorNameField({
   'aria-label'?: string;
 }) {
   const [truncated, setTruncated] = useState(false);
+  const showCounter = truncated || value.length >= CREATOR_NAME_COUNTER_FROM;
   const counter = formatCreatorTextCounter(value.length, CREATOR_NAME_MAX_LENGTH);
   return (
     <Input
@@ -71,7 +73,13 @@ export function CreatorNameField({
           onChange(next);
         })
       }
-      helperText={truncated ? `${CREATOR_NAME_TRUNCATED_MESSAGE} ${counter}` : counter}
+      helperText={
+        showCounter
+          ? truncated
+            ? `${CREATOR_NAME_TRUNCATED_MESSAGE} ${counter}`
+            : counter
+          : undefined
+      }
     />
   );
 }

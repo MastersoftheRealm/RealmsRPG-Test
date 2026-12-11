@@ -1,5 +1,6 @@
 'use client';
 
+import type { RefObject } from 'react';
 import { Alert } from '@/components/ui';
 import { GridListRow } from '../list/grid-list-row';
 import { ListHeader } from '../list/list-header';
@@ -33,6 +34,8 @@ interface UnifiedSelectionModalListProps {
         activeTab: string;
       }
     | undefined;
+  /** Scroll region for overflow / pinned-footer divider (UnifiedSelectionModal). */
+  scrollContainerRef?: RefObject<HTMLDivElement | null> | undefined;
 }
 
 export function UnifiedSelectionModalList({
@@ -48,7 +51,9 @@ export function UnifiedSelectionModalList({
   onToggleSelection,
   onQuantityChange,
   tabPanelA11y,
+  scrollContainerRef,
 }: UnifiedSelectionModalListProps) {
+  const scrollClassName = 'min-h-0 flex-1 overflow-x-auto overflow-y-auto';
   const listBody = (
     <>
       {isLoading ? (
@@ -120,17 +125,22 @@ export function UnifiedSelectionModalList({
   if (tabPanelA11y) {
     return (
       <TabContentPanel
+        ref={scrollContainerRef}
         tabGroupId={tabPanelA11y.tabGroupId}
         id={tabPanelA11y.id}
         activeTab={tabPanelA11y.activeTab}
-        className="min-h-0 flex-1 overflow-x-auto overflow-y-auto"
+        className={scrollClassName}
       >
         {listBody}
       </TabContentPanel>
     );
   }
 
-  return <div className="min-h-0 flex-1 overflow-x-auto overflow-y-auto">{listBody}</div>;
+  return (
+    <div ref={scrollContainerRef} className={scrollClassName}>
+      {listBody}
+    </div>
+  );
 }
 
 export function UnifiedSelectionModalColumnHeaders({

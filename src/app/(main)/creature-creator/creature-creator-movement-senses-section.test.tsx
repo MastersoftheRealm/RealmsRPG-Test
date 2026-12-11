@@ -52,6 +52,11 @@ const movementCatalog: CodexCreatureFeat[] = [
   },
 ];
 
+function expandSection(name: 'Movement' | 'Senses') {
+  const toggle = screen.queryByRole('button', { name: `Expand ${name}` });
+  if (toggle) fireEvent.click(toggle);
+}
+
 const senseCatalog: CodexCreatureFeat[] = [
   {
     id: String(CREATURE_FEAT_IDS.DARKVISION),
@@ -85,8 +90,9 @@ describe('CreatureCreatorMovementSection UI', () => {
         updateCreature={vi.fn()}
       />,
     );
+    expandSection('Movement');
     expect(screen.getByText('4')).toBeTruthy();
-    expect(screen.getByText('1')).toBeTruthy();
+    expect(screen.getByText('1 step')).toBeTruthy();
     expect(screen.queryByText('1/2')).toBeNull();
   });
 
@@ -99,6 +105,7 @@ describe('CreatureCreatorMovementSection UI', () => {
         updateCreature={vi.fn()}
       />,
     );
+    expandSection('Movement');
     expect(screen.queryByPlaceholderText(/add movement feat/i)).toBeNull();
     expect(screen.queryByTitle('Add flying speed')).toBeNull();
     expect(screen.queryByTitle('Add swimming speed')).toBeNull();
@@ -124,6 +131,7 @@ describe('CreatureCreatorMovementSection UI', () => {
         updateCreature={updateCreature}
       />,
     );
+    expandSection('Movement');
 
     expect(screen.getByTitle('Decrease Flying Speed')).toHaveProperty('disabled', true);
     expect(screen.getByTitle('Decrease Swimming Speed')).toHaveProperty('disabled', true);
@@ -152,6 +160,7 @@ describe('CreatureCreatorSensesSection UI', () => {
         updateCreature={vi.fn()}
       />,
     );
+    expandSection('Senses');
     expect(screen.getByRole('button', { name: 'Darkvision description' })).toBeTruthy();
     expect(screen.getAllByText('1').length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText('Sees in darkness out to 6 spaces.')).toBeNull();
@@ -164,6 +173,7 @@ describe('CreatureCreatorSensesSection UI', () => {
         updateCreature={vi.fn()}
       />,
     );
+    expandSection('Senses');
     expect(screen.queryByTitle(/Add Darkvision/i)).toBeNull();
     expect(screen.getByRole('checkbox', { name: 'Darkvision' })).toBeTruthy();
   });
@@ -179,6 +189,7 @@ describe('CreatureCreatorSensesSection UI', () => {
         updateCreature={updateCreature}
       />,
     );
+    expandSection('Senses');
 
     const decrease = screen.getByTitle('Decrease Darkvision');
     expect(decrease).toHaveProperty('disabled', true);
@@ -219,8 +230,8 @@ const cardCatalog: CodexCreatureFeat[] = [
 
 function featPointsLine(heading: 'Movement' | 'Senses'): string | null {
   const card = screen.getByRole('heading', { name: heading }).parentElement;
-  const match = card?.textContent?.match(/Feat points\s*[+-]\s*[0-9.]+/);
-  return match ? match[0].replace(/\s+/g, ' ') : null;
+  const match = card?.textContent?.match(/[+-][0-9.]+pts/);
+  return match ? match[0].replace('pts', ' pts') : null;
 }
 
 function MovementSensesCards() {
@@ -248,21 +259,23 @@ function MovementSensesCards() {
 describe('Movement and Senses feat-point subtotals', () => {
   it('counts only that card after Darkvision, Speed +1, Burrow, and unchecking Darkvision', () => {
     render(<MovementSensesCards />);
+    expandSection('Movement');
+    expandSection('Senses');
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Darkvision' }));
     expect(featPointsLine('Movement')).toBeNull();
-    expect(featPointsLine('Senses')).toBe('Feat points +1');
+    expect(featPointsLine('Senses')).toBe('+1 pts');
 
     fireEvent.click(screen.getByTitle('Increase Speed'));
-    expect(featPointsLine('Movement')).toBe('Feat points +0.5');
-    expect(featPointsLine('Senses')).toBe('Feat points +1');
+    expect(featPointsLine('Movement')).toBe('+0.5 pts');
+    expect(featPointsLine('Senses')).toBe('+1 pts');
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Burrow' }));
-    expect(featPointsLine('Movement')).toBe('Feat points +1.5');
-    expect(featPointsLine('Senses')).toBe('Feat points +1');
+    expect(featPointsLine('Movement')).toBe('+1.5 pts');
+    expect(featPointsLine('Senses')).toBe('+1 pts');
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Darkvision' }));
-    expect(featPointsLine('Movement')).toBe('Feat points +1.5');
+    expect(featPointsLine('Movement')).toBe('+1.5 pts');
     expect(featPointsLine('Senses')).toBeNull();
   });
 });
