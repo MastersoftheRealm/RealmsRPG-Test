@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   applyInnateSelection,
   buildLookup,
-  innateSelectionBlockMessage,
   innateSelectionWarnMessage,
   pickAffordableIds,
   pickInnateFillIds,
@@ -171,7 +170,7 @@ describe('applyInnateSelection', () => {
     ).toEqual({ ok: true, nextIds: ['d5'], warn: 'energy' });
   });
 
-  it('blocks when Training Points would be exceeded', () => {
+  it('still adds when Training Points would be exceeded', () => {
     expect(
       applyInnateSelection({
         ...base,
@@ -180,7 +179,7 @@ describe('applyInnateSelection', () => {
         otherTpSpent: 9,
         tpLimit: 10,
       }),
-    ).toEqual({ ok: false, reason: 'tp' });
+    ).toMatchObject({ ok: true, nextIds: ['a4', 'b2', 'e1'] });
   });
 });
 
@@ -208,14 +207,6 @@ describe('innateSelectionWarnMessage', () => {
     );
     expect(innateSelectionWarnMessage('energy')).toBe(
       'Not enough Innate Energy remaining for that choice.',
-    );
-  });
-});
-
-describe('innateSelectionBlockMessage', () => {
-  it('maps TP blocks onto powersTechniques copy', () => {
-    expect(innateSelectionBlockMessage('tp')).toBe(
-      'Not enough Training Points remaining for that choice.',
     );
   });
 });

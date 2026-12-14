@@ -48,13 +48,9 @@ const baseProps = {
 };
 
 describe('GuidedPowersTechniquesL2Modal Training Points confirm', () => {
-  it('keeps Confirm enabled when display spend is over the pool but deduped spend is not', () => {
+  it('keeps Confirm enabled when spend exceeds the pool', () => {
     render(
-      <GuidedPowersTechniquesL2Modal
-        {...baseProps}
-        resolveTotalTpSpent={() => 27}
-        resolveConfirmTpSpent={() => 2}
-      />,
+      <GuidedPowersTechniquesL2Modal {...baseProps} resolveTotalTpSpent={() => 30} tpLimit={25} />,
     );
     expect(screen.getByRole('button', { name: 'confirm' })).toHaveProperty('disabled', false);
   });

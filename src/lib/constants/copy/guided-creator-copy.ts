@@ -474,7 +474,6 @@ export const GUIDED_CREATOR_COPY = {
       seeMore: 'See more options',
       energyTag: (energy: number) => `${energy} Energy`,
       trainingPointsLabel: 'Training Points',
-      tpBlocked: 'Not enough Training Points remaining for that choice.',
       /** Subtle title-adjacent chip when L1 mixes path + catalog picks (TASK-458). */
       pathRecommendedChip: 'Path',
       otherPicksHeading: (kind: string) =>

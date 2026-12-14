@@ -2,20 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GuidedDraft } from '@/stores/guided-creator-store';
-import { wouldExceedSharedTp } from '@/lib/guided-creator/loadout-tp';
-import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import { normalizeId } from '@/lib/utils';
 import {
   applyInnateSelection,
-  innateSelectionBlockMessage,
   innateSelectionWarnMessage,
   pickAffordableIds,
   pickInnateFillIds,
   resolveLibraryItem,
   type GuidedPathLibraryRow,
 } from '@/lib/guided-creator/powers-techniques-step-helpers';
-
-const ptCopy = GUIDED_CREATOR_COPY.steps.powersTechniques;
 
 type PowersTechniquesSelectionArgs = {
   draft: GuidedDraft;
@@ -209,30 +204,12 @@ export function usePowersTechniquesSelection({
           updateDraft({ techniqueIds: removeSelectedAlias(draft.techniqueIds, key) });
           return;
         }
-        const addTp = resolveTpCost(key);
-        const othersSpent = draft.techniqueIds.reduce((sum, x) => sum + resolveTpCost(x), 0);
-        if (
-          wouldExceedSharedTp(loadoutTpSpent + siblingTpSpent + othersSpent, loadoutTpLimit, addTp)
-        ) {
-          setBudgetMessage(ptCopy.tpBlocked);
-          return;
-        }
         updateDraft({ techniqueIds: [...draft.techniqueIds, key] });
         return;
       }
 
       if (isSelectedId(key, draft.powerIds)) {
         updateDraft({ powerIds: removeSelectedAlias(draft.powerIds, key) });
-        return;
-      }
-      const addTp = resolveTpCost(key);
-      const othersSpent =
-        draft.powerIds.reduce((sum, x) => sum + resolveTpCost(x), 0) +
-        draft.innatePowerIds.reduce((sum, x) => sum + resolveTpCost(x), 0);
-      if (
-        wouldExceedSharedTp(loadoutTpSpent + siblingTpSpent + othersSpent, loadoutTpLimit, addTp)
-      ) {
-        setBudgetMessage(ptCopy.tpBlocked);
         return;
       }
       const nextInnate = isSelectedId(key, draft.innatePowerIds)
@@ -246,10 +223,6 @@ export function usePowersTechniquesSelection({
       draft.innatePowerIds,
       isTechniques,
       updateDraft,
-      resolveTpCost,
-      loadoutTpSpent,
-      loadoutTpLimit,
-      siblingTpSpent,
       isSelectedId,
       removeSelectedAlias,
     ],
@@ -274,10 +247,6 @@ export function usePowersTechniquesSelection({
         otherTpSpent: loadoutTpSpent + siblingTpSpent + regularTp,
         tpLimit: loadoutTpLimit,
       });
-      if (!applied.ok) {
-        setBudgetMessage(innateSelectionBlockMessage(applied.reason));
-        return;
-      }
       setBudgetMessage(applied.warn ? innateSelectionWarnMessage(applied.warn) : null);
       const nextRegular = isSelectedId(key, draft.powerIds)
         ? removeSelectedAlias(draft.powerIds, key)
@@ -300,50 +269,6 @@ export function usePowersTechniquesSelection({
       isSelectedId,
       removeSelectedAlias,
       updateDraft,
-    ],
-  );
-
-  const isRegularUnavailable = useCallback(
-    (id: string) => {
-      if (isSelectedId(id, selectedIds)) return false;
-      const othersSpent = regularTpSpent + innateTpSpent;
-      return wouldExceedSharedTp(
-        loadoutTpSpent + siblingTpSpent + othersSpent,
-        loadoutTpLimit,
-        resolveTpCost(id),
-      );
-    },
-    [
-      isSelectedId,
-      selectedIds,
-      resolveTpCost,
-      loadoutTpSpent,
-      loadoutTpLimit,
-      regularTpSpent,
-      innateTpSpent,
-      siblingTpSpent,
-    ],
-  );
-
-  const isInnateUnavailable = useCallback(
-    (id: string) => {
-      if (isSelectedId(id, selectedInnateIds)) return false;
-      const addTp = resolveTpCost(id);
-      const innateSpent = selectedInnateIds.reduce((sum, x) => sum + resolveTpCost(x), 0);
-      return wouldExceedSharedTp(
-        loadoutTpSpent + siblingTpSpent + regularTpSpent + innateSpent,
-        loadoutTpLimit,
-        addTp,
-      );
-    },
-    [
-      isSelectedId,
-      selectedInnateIds,
-      resolveTpCost,
-      loadoutTpSpent,
-      loadoutTpLimit,
-      siblingTpSpent,
-      regularTpSpent,
     ],
   );
 
@@ -373,8 +298,6 @@ export function usePowersTechniquesSelection({
     isSelectedId,
     toggleRegularId,
     toggleInnateId,
-    isRegularUnavailable,
-    isInnateUnavailable,
     handleL2Confirm,
   };
 }

@@ -160,18 +160,6 @@ export function trainingPointLimitFromRecommendedAbilities(
   return getTrainingPointLimit(1, highest, rules);
 }
 
-/** True when adding `addTp` would exceed the shared Training Points budget. */
-export function wouldExceedSharedTp(
-  spent: number,
-  limit: number,
-  addTp: number,
-  opts?: { alreadySelected?: boolean | undefined },
-): boolean {
-  if (opts?.alreadySelected) return false;
-  const add = Math.max(0, Math.floor(Number(addTp) || 0));
-  return spent + add > limit;
-}
-
 /** Training Points spent above the level-1 pool (warn-only in guided Loadout). */
 export function guidedTrainingPointsOverspendAmount(spent: number, limit: number): number {
   const spentN = Math.max(0, Math.floor(Number(spent)) || 0);
