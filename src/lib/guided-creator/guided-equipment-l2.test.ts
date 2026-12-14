@@ -389,6 +389,52 @@ describe('guided-equipment-l2', () => {
     expect(result.ok).toBe(true);
   });
 
+  it('applyGuidedEquipmentL2Selection allows weapon over the Training Points pool', () => {
+    const selected: SelectableItem[] = [
+      {
+        id: 'w2',
+        name: 'Greataxe',
+        data: {
+          ref: { id: 'w2', quantity: 1 },
+          category: 'weapon',
+          row: catalog.get('w2')!,
+        },
+      },
+    ];
+    const result = applyGuidedEquipmentL2Selection('weapon', baseDraft, selected, catalog, 4, 200);
+    expect(result.ok).toBe(true);
+    expect(result.partial?.loadoutWeapons).toEqual([{ id: 'w2', quantity: 1 }]);
+  });
+
+  it('applyGuidedEquipmentL2Selection allows armor over the Training Points pool', () => {
+    const selected: SelectableItem[] = [
+      {
+        id: 'a1',
+        name: 'Chain',
+        data: {
+          ref: { id: 'a1', quantity: 1 },
+          category: 'armor',
+          row: catalog.get('a1')!,
+        },
+      },
+    ];
+    const result = applyGuidedEquipmentL2Selection('armor', baseDraft, selected, catalog, 4, 200);
+    expect(result.ok).toBe(true);
+    expect(result.partial?.loadoutArmor).toEqual([{ id: 'a1', quantity: 1 }]);
+  });
+
+  it('buildGuidedEquipmentL2Items includes high-TP weapons when only the pool is tight', () => {
+    const tight = {
+      ...ctx,
+      selectedTpSpent: 0,
+      tpLimit: 4,
+    };
+    const items = buildGuidedEquipmentL2Items('weapon', catalog, tight, [], []);
+    const greataxe = items.find((i) => i.id === 'w2');
+    expect(greataxe).toBeTruthy();
+    expect(greataxe?.disabled).toBe(false);
+  });
+
   it('weapon eligibility keeps room after reclaiming current-phase TP', () => {
     const tight = {
       ...ctx,

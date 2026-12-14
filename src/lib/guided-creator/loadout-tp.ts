@@ -13,7 +13,6 @@ import {
 } from '@/lib/calculators/item-calc';
 import { getTrainingPointLimit } from '@/lib/proficiencies';
 import type { CoreRulesMap } from '@/types/core-rules';
-import { isItemSelectedInDraft } from '@/lib/guided-creator/loadout-pool';
 import { findByNormalizedId } from '@/lib/utils';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 
@@ -109,34 +108,6 @@ export function computeGuidedLoadoutTpSummary(
   );
   const limit = getTrainingPointLimit(1, archetypeAbility, rules);
   return { spent, limit, remaining: limit - spent };
-}
-
-export function wouldExceedLoadoutTp(
-  draft: {
-    armaments: PathItemRecommendation[];
-    equipment: PathItemRecommendation[];
-    abilities: Record<AbilityName, number>;
-    mart_abil: AbilityName | null;
-    pow_abil: AbilityName | null;
-  },
-  ref: PathItemRecommendation,
-  officialItems: LibraryItem[],
-  codexEquipment: CodexEquipmentItem[],
-  itemProperties: ItemPropertyTpRow[],
-  rules?: Partial<CoreRulesMap>,
-): boolean {
-  if (isItemSelectedInDraft(draft, ref.id)) return false;
-  const summary = computeGuidedLoadoutTpSummary(
-    draft,
-    officialItems,
-    codexEquipment,
-    itemProperties,
-    rules,
-  );
-  const addTp =
-    (resolveItemTrainingPoints(ref.id, officialItems, codexEquipment, itemProperties) ?? 0) *
-    Math.max(1, ref.quantity);
-  return summary.spent + addTp > summary.limit;
 }
 
 /** Build admin/codex TP resolver from library rows. */

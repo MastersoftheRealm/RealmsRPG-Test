@@ -35,7 +35,6 @@ import {
   removeItemFromGuidedDraft,
   setItemQuantityInGuidedDraft,
 } from '@/lib/guided-creator/loadout-pool';
-import { wouldExceedLoadoutTp } from '@/lib/guided-creator/loadout-tp';
 import { useGuidedEquipmentCatalog } from '@/hooks/use-guided-equipment-catalog';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 
@@ -92,7 +91,7 @@ export function GuidedEquipmentL1Phase({
   onDraftChange,
 }: GuidedEquipmentL1PhaseProps) {
   const copy = phaseCopy[`${phase}Phase` as 'weaponPhase' | 'armorPhase' | 'gearPhase'];
-  const { catalog, itemProperties, rules, allOfficial } = useGuidedEquipmentCatalog(
+  const { catalog, itemProperties, allOfficial } = useGuidedEquipmentCatalog(
     draft,
     officialItems,
     codexEquipment,
@@ -161,17 +160,6 @@ export function GuidedEquipmentL1Phase({
         return;
       }
 
-      if (phase !== 'gear') {
-        if (wouldExceedLoadoutTp(draft, ref, allOfficial, codexEquipment, itemProperties, rules)) {
-          setPhaseMessage({
-            message:
-              phase === 'armor' ? phaseCopy.armorPhase.tpBlocked : phaseCopy.weaponPhase.tpBlocked,
-            phase,
-          });
-          return;
-        }
-      }
-
       const unitCost = resolveCatalogRowUnitCost(catalog.get(normalizeId(ref.id)));
       const qty = Math.max(1, ref.quantity ?? 1);
       if (wouldExceedCurrency(currencyRemaining, unitCost, qty)) {
@@ -218,17 +206,7 @@ export function GuidedEquipmentL1Phase({
       const next = addItemToGuidedDraft(draft, ref, 'equipment');
       onDraftChange({ ...next });
     },
-    [
-      phase,
-      draft,
-      onDraftChange,
-      allOfficial,
-      codexEquipment,
-      itemProperties,
-      rules,
-      catalog,
-      currencyRemaining,
-    ],
+    [phase, draft, onDraftChange, catalog, currencyRemaining],
   );
 
   const handleQuantityChange = useCallback(

@@ -453,10 +453,6 @@ function applyGuidedEquipmentL2Refs(
     if (!handCheck.valid) {
       return { ok: false, message: handCheck.message };
     }
-    const tpSpent = crossPhaseTpSpent(phase, draft, catalog) + computeRefsTpSpent(refs, catalog);
-    if (tpSpent > tpLimit) {
-      return { ok: false, message: 'Not enough Training Points remaining' };
-    }
     return {
       ok: true,
       partial: {
@@ -470,10 +466,6 @@ function applyGuidedEquipmentL2Refs(
   }
 
   if (phase === 'armor') {
-    const tpSpent = crossPhaseTpSpent(phase, draft, catalog) + computeRefsTpSpent(refs, catalog);
-    if (tpSpent > tpLimit) {
-      return { ok: false, message: 'Not enough Training Points remaining' };
-    }
     return {
       ok: true,
       partial: {

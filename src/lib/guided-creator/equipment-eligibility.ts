@@ -107,13 +107,6 @@ export function isEligibleForGuidedEquipmentL2(
 
   if (ctx.phase === 'weapon' || ctx.phase === 'armor') {
     if (itemTp > armamentMax) return false;
-    /**
-     * selectedTpSpent must be CROSS-PHASE only (e.g. armor TP while browsing weapons).
-     * Current-phase draft spend is reclaimable when L2 replaces the selection.
-     */
-    const spent = ctx.selectedTpSpent ?? 0;
-    const limit = ctx.tpLimit ?? Infinity;
-    if (spent + itemTp > limit) return false;
   }
 
   if (ctx.phase === 'gear') {
