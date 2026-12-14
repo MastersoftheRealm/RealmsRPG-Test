@@ -98,7 +98,10 @@ export function GuidedEquipmentL1Phase({
     codexEquipment,
     { userItems, source: 'public' },
   );
-  const [handMessage, setHandMessage] = useState<string | null>(null);
+  const [phaseMessage, setPhaseMessage] = useState<{
+    message: string;
+    phase: GuidedEquipmentPhase;
+  } | null>(null);
 
   const pathRecommendedIds = useMemo(
     () => pathRecommendedIdSet(pool, phase, officialItems, codexEquipment),
@@ -149,7 +152,7 @@ export function GuidedEquipmentL1Phase({
 
   const toggleSelection = useCallback(
     (ref: PathItemRecommendation) => {
-      setHandMessage(null);
+      setPhaseMessage(null);
       const selected = isSelectedInPhase(phase, draft, ref.id);
 
       if (selected) {
@@ -160,9 +163,11 @@ export function GuidedEquipmentL1Phase({
 
       if (phase !== 'gear') {
         if (wouldExceedLoadoutTp(draft, ref, allOfficial, codexEquipment, itemProperties, rules)) {
-          setHandMessage(
-            phase === 'armor' ? phaseCopy.armorPhase.tpBlocked : phaseCopy.weaponPhase.tpBlocked,
-          );
+          setPhaseMessage({
+            message:
+              phase === 'armor' ? phaseCopy.armorPhase.tpBlocked : phaseCopy.weaponPhase.tpBlocked,
+            phase,
+          });
           return;
         }
       }
@@ -170,13 +175,15 @@ export function GuidedEquipmentL1Phase({
       const unitCost = resolveCatalogRowUnitCost(catalog.get(normalizeId(ref.id)));
       const qty = Math.max(1, ref.quantity ?? 1);
       if (wouldExceedCurrency(currencyRemaining, unitCost, qty)) {
-        setHandMessage(
-          phase === 'armor'
-            ? phaseCopy.armorPhase.currencyBlocked
-            : phase === 'weapon'
-              ? phaseCopy.weaponPhase.currencyBlocked
-              : phaseCopy.gearPhase.currencyBlocked,
-        );
+        setPhaseMessage({
+          message:
+            phase === 'armor'
+              ? phaseCopy.armorPhase.currencyBlocked
+              : phase === 'weapon'
+                ? phaseCopy.weaponPhase.currencyBlocked
+                : phaseCopy.gearPhase.currencyBlocked,
+          phase,
+        });
         return;
       }
 
@@ -198,7 +205,10 @@ export function GuidedEquipmentL1Phase({
           .filter((r): r is NonNullable<typeof r> => Boolean(r));
         const handCheck = validateWeaponHandSelection(nextRows);
         if (!handCheck.valid) {
-          setHandMessage(handCheck.message ?? phaseCopy.weaponPhase.handBlocked);
+          setPhaseMessage({
+            message: handCheck.message ?? phaseCopy.weaponPhase.handBlocked,
+            phase,
+          });
           return;
         }
         onDraftChange({ ...nextDraft });
@@ -228,13 +238,15 @@ export function GuidedEquipmentL1Phase({
       const currentQty = selectedQuantity(phase, draft, ref.id);
       const deltaCost = unitCost * (qty - currentQty);
       if (deltaCost > 0 && deltaCost > currencyRemaining) {
-        setHandMessage(
-          phase === 'armor'
-            ? phaseCopy.armorPhase.currencyBlocked
-            : phase === 'weapon'
-              ? phaseCopy.weaponPhase.currencyBlocked
-              : phaseCopy.gearPhase.currencyBlocked,
-        );
+        setPhaseMessage({
+          message:
+            phase === 'armor'
+              ? phaseCopy.armorPhase.currencyBlocked
+              : phase === 'weapon'
+                ? phaseCopy.weaponPhase.currencyBlocked
+                : phaseCopy.gearPhase.currencyBlocked,
+          phase,
+        });
         return;
       }
       const category = phase === 'weapon' ? 'weapon' : phase === 'armor' ? 'armor' : 'equipment';
@@ -264,12 +276,12 @@ export function GuidedEquipmentL1Phase({
         return !draft.equipment.some((e) => normalizeId(e.id) === key);
       })
     ) {
-      setHandMessage(phaseCopy.gearPhase.currencyBlocked);
+      setPhaseMessage({ message: phaseCopy.gearPhase.currencyBlocked, phase });
       return;
     }
     const next = addAllRecommendedEquipment(draft, affordable);
     onDraftChange({ ...next });
-  }, [draft, onDraftChange, recommendedGearRefs, catalog, currencyRemaining]);
+  }, [draft, onDraftChange, recommendedGearRefs, catalog, currencyRemaining, phase]);
 
   const handleUnarmored = useCallback(() => {
     onDraftChange({ loadoutArmor: [] });
@@ -295,9 +307,9 @@ export function GuidedEquipmentL1Phase({
 
   return (
     <div className="space-y-3">
-      {handMessage ? (
+      {phaseMessage?.phase === phase ? (
         <p className="font-nunito text-sm text-warning-fg" role="status">
-          {handMessage}
+          {phaseMessage.message}
         </p>
       ) : null}
 
