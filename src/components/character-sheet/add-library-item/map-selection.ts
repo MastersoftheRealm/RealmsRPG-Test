@@ -17,6 +17,24 @@ import {
 import { persistEquipmentCost } from '@/lib/codex/equipment-list';
 import { libraryItemToPowerDocument } from '@/lib/library-selectable-builders';
 
+/** Shown with the existing add-to-character toast. Do not put a new sentence here. */
+export class LibraryArmamentCostMissingError extends Error {
+  constructor() {
+    super('Failed to add to character');
+    this.name = 'LibraryArmamentCostMissingError';
+  }
+}
+
+function persistedLibraryRowCost(itemType: AddLibraryItemType, item: EqItem): number {
+  if (itemType === 'equipment') return persistEquipmentCost(item);
+  if (itemType !== 'weapon' && itemType !== 'armor' && itemType !== 'shield') return 0;
+  const total = item.costs?.totalCurrency;
+  if (typeof total !== 'number' || !Number.isFinite(total)) {
+    throw new LibraryArmamentCostMissingError();
+  }
+  return total;
+}
+
 interface SavedPartLike {
   id?: string | number | undefined;
   name?: string | undefined;
@@ -166,7 +184,7 @@ export function mapSelectedToCharacterItems(
       armor: i.armorValue ?? 0,
       equipped: false,
       quantity: Math.max(1, Math.floor(Number(qty)) || 1),
-      cost: itemType === 'equipment' ? persistEquipmentCost(i) : 0,
+      cost: persistedLibraryRowCost(itemType, i),
       category: itemType === 'equipment' ? i.category : undefined,
       rarity: itemType === 'equipment' ? (i.rarity as Item['rarity']) : undefined,
       image_id: i.image_id ?? null,
