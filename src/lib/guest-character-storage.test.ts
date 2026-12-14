@@ -1,8 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_ABILITIES } from '@/types/abilities';
 import {
-  GUEST_CHARACTER_CAP,
-  GuestCharacterCapError,
   createGuestCharacter,
   deleteGuestCharacter,
   duplicateGuestCharacter,
@@ -11,6 +9,8 @@ import {
   isGuestCharacterId,
   saveGuestCharacter,
 } from './guest-character-storage';
+
+const GUEST_LIST_KEY = 'realms_guest_characters';
 
 function installMemoryStorage() {
   const store = new Map<string, string>();
@@ -40,6 +40,17 @@ function installMemoryStorage() {
   });
 }
 
+function guestCharacterStorageKeys(): string[] {
+  const keys: string[] = [];
+  for (let i = 0; i < localStorage.length; i += 1) {
+    const key = localStorage.key(i);
+    if (key?.startsWith('realms_character_local-')) {
+      keys.push(key);
+    }
+  }
+  return keys;
+}
+
 describe('guest-character-storage', () => {
   beforeEach(() => {
     installMemoryStorage();
@@ -47,6 +58,7 @@ describe('guest-character-storage', () => {
 
   afterEach(() => {
     localStorage.clear();
+    vi.restoreAllMocks();
   });
 
   it('tags ids with local- prefix', () => {
@@ -109,13 +121,51 @@ describe('guest-character-storage', () => {
     expect(stored?.name).toBe('Aerin');
   });
 
-  it('enforces the browser cap', () => {
-    for (let i = 0; i < GUEST_CHARACTER_CAP; i += 1) {
+  it('allows more than the former cap of 3 guest characters', () => {
+    for (let i = 0; i < 3; i += 1) {
       createGuestCharacter({ name: `Hero ${i}`, level: 1, abilities: DEFAULT_ABILITIES });
     }
+    const fourthId = createGuestCharacter({
+      name: 'Hero 3',
+      level: 1,
+      abilities: DEFAULT_ABILITIES,
+    });
+    expect(getGuestCharacter(fourthId)?.name).toBe('Hero 3');
+    expect(getGuestCharactersList()).toHaveLength(4);
+
+    for (let i = 4; i < 10; i += 1) {
+      createGuestCharacter({ name: `Hero ${i}`, level: 1, abilities: DEFAULT_ABILITIES });
+    }
+    expect(getGuestCharactersList()).toHaveLength(10);
+  });
+
+  it('rolls back the character key when the list write hits storage quota', () => {
+    const seededIds = [
+      createGuestCharacter({ name: 'Seeded 0', level: 1, abilities: DEFAULT_ABILITIES }),
+      createGuestCharacter({ name: 'Seeded 1', level: 1, abilities: DEFAULT_ABILITIES }),
+    ];
+    const listBefore = localStorage.getItem(GUEST_LIST_KEY);
+    expect(listBefore).not.toBeNull();
+    const keysBefore = new Set(guestCharacterStorageKeys());
+
+    const quotaError = new DOMException('Quota exceeded', 'QuotaExceededError');
+    const setItem = localStorage.setItem.bind(localStorage);
+    vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+      if (key === GUEST_LIST_KEY) {
+        throw quotaError;
+      }
+      setItem(key, value);
+    });
+
     expect(() =>
-      createGuestCharacter({ name: 'Overflow', level: 1, abilities: DEFAULT_ABILITIES }),
-    ).toThrow(GuestCharacterCapError);
+      createGuestCharacter({ name: 'New', level: 1, abilities: DEFAULT_ABILITIES }),
+    ).toThrow(quotaError);
+
+    expect(guestCharacterStorageKeys().sort()).toEqual([...keysBefore].sort());
+    expect(localStorage.getItem(GUEST_LIST_KEY)).toBe(listBefore);
+    for (const id of seededIds) {
+      expect(getGuestCharacter(id)?.name).toMatch(/^Seeded /);
+    }
   });
 
   it('duplicates until the cap, then deletes', () => {
