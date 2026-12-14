@@ -1,13 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { GuidedDraft } from '@/stores/guided-creator-store';
 import { normalizeId } from '@/lib/utils';
 import {
   applyInnateSelection,
   innateSelectionWarnMessage,
-  pickAffordableIds,
-  pickInnateFillIds,
   resolveLibraryItem,
   type GuidedPathLibraryRow,
 } from '@/lib/guided-creator/powers-techniques-step-helpers';
@@ -44,17 +42,9 @@ export function usePowersTechniquesSelection({
   updateDraft,
   isTechniques,
   showInnateTrack,
-  isLoading,
-  pathData,
   lookup,
-  allOptionIds,
-  innateRecommendedIds,
-  selectedIds,
-  selectedInnateIds,
   loadoutTpSpent,
   loadoutTpLimit,
-  regularTpSpent,
-  innateTpSpent,
   siblingTpSpent = 0,
   innateEnergyMax,
   innateThreshold,
@@ -62,8 +52,6 @@ export function usePowersTechniquesSelection({
   resolveEnergy,
 }: PowersTechniquesSelectionArgs) {
   const [budgetMessage, setBudgetMessage] = useState<string | null>(null);
-  const didSeedSelection = useRef(false);
-  const didSeedInnate = useRef(false);
 
   const isSelectedId = useCallback(
     (id: string, pool: string[]) => {
@@ -98,84 +86,6 @@ export function usePowersTechniquesSelection({
     },
     [lookup],
   );
-
-  /**
-   * Soft-seed once: innate first (energy + TP), then regular with remaining TP,
-   * so innate recommendations are not starved by regular seed spend.
-   */
-  useEffect(() => {
-    if (isLoading || pathData == null) return;
-
-    if (showInnateTrack && !didSeedInnate.current) {
-      if (selectedInnateIds.length > 0) {
-        didSeedInnate.current = true;
-      } else if (innateRecommendedIds.length === 0 || innateEnergyMax <= 0) {
-        didSeedInnate.current = true;
-      } else {
-        const regularKeys = new Set(selectedIds.map((id) => normalizeId(id)));
-        const innatePool = innateRecommendedIds.filter((id) => !regularKeys.has(normalizeId(id)));
-        const seed = pickInnateFillIds(
-          innatePool,
-          resolveEnergy,
-          resolveTpCost,
-          innateThreshold,
-          innateEnergyMax,
-          loadoutTpSpent + regularTpSpent + siblingTpSpent,
-          loadoutTpLimit,
-        );
-        didSeedInnate.current = true;
-        if (seed.length > 0) {
-          updateDraft({ innatePowerIds: seed });
-          return;
-        }
-      }
-    }
-
-    if (didSeedSelection.current) return;
-    if (selectedIds.length > 0) {
-      didSeedSelection.current = true;
-      return;
-    }
-    if (showInnateTrack && !didSeedInnate.current) return;
-    if (allOptionIds.length === 0) {
-      didSeedSelection.current = true;
-      return;
-    }
-    const innateKeys = new Set(innateRecommendedIds.map((id) => normalizeId(id)));
-    const regularPool = allOptionIds.filter((id) => !innateKeys.has(normalizeId(id)));
-    const seed = pickAffordableIds(
-      regularPool,
-      resolveTpCost,
-      loadoutTpSpent + innateTpSpent + siblingTpSpent,
-      loadoutTpLimit,
-    );
-    didSeedSelection.current = true;
-    if (seed.length === 0) return;
-    if (isTechniques) {
-      updateDraft({ techniqueIds: seed });
-    } else {
-      updateDraft({ powerIds: seed });
-    }
-  }, [
-    allOptionIds,
-    innateRecommendedIds,
-    isTechniques,
-    showInnateTrack,
-    selectedIds,
-    selectedInnateIds.length,
-    updateDraft,
-    isLoading,
-    pathData,
-    resolveTpCost,
-    resolveEnergy,
-    loadoutTpSpent,
-    loadoutTpLimit,
-    innateEnergyMax,
-    innateThreshold,
-    regularTpSpent,
-    innateTpSpent,
-    siblingTpSpent,
-  ]);
 
   /** Keep innate vs regular exclusive if both lists somehow share a pick. */
   useEffect(() => {
@@ -301,3 +211,5 @@ export function usePowersTechniquesSelection({
     handleL2Confirm,
   };
 }
+
+export { useGuidedCombatSeed } from '../use-guided-combat-seed';

@@ -7,7 +7,7 @@ import {
   changeGuidedEquipmentL2Quantity,
   computeL2CurrencySpent,
   computeL2GearSpend,
-  computeL2TpSpent,
+  crossPhaseTpSpent,
   toggleGuidedEquipmentL2Ref,
 } from '@/lib/guided-creator/guided-equipment-l2';
 import type {
@@ -235,19 +235,9 @@ describe('guided-equipment-l2', () => {
       ...baseDraft,
       loadoutArmor: [{ id: 'a1', quantity: 1 }],
     };
-    const spent = computeL2TpSpent(
-      'weapon',
-      draft,
-      [
-        {
-          id: 'w1',
-          name: 'Axe',
-          data: { ref: { id: 'w1', quantity: 1 }, category: 'weapon', row: catalog.get('w1')! },
-        },
-      ],
-      catalog,
-    );
-    expect(spent).toBe(14);
+    const cross = crossPhaseTpSpent('weapon', draft, catalog);
+    const pendingWeaponTp = catalog.get('w1')!.trainingPoints ?? 0;
+    expect(cross + pendingWeaponTp).toBe(14);
   });
 
   it('weapon L2 row columns match header keys (except name)', () => {

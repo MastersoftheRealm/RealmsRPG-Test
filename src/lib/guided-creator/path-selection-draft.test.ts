@@ -86,6 +86,7 @@ describe('buildPathSelectionDraftPatch', () => {
     expect(patch.unarmedProwess).toBe(0);
     expect(patch.powerIds).toEqual([]);
     expect(patch.techniqueIds).toEqual([]);
+    expect(patch.guidedCombatSeedPathId).toBeNull();
   });
 
   it('first path pick (null current) is treated as a path change', () => {

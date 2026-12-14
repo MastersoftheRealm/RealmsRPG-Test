@@ -48,6 +48,8 @@ vi.mock('@/hooks/use-user-library', async (importOriginal) => {
   return {
     ...actual,
     useUserItems: () => ({ data: [], isLoading: false }),
+    useUserPowers: () => ({ data: [], isLoading: false }),
+    useUserTechniques: () => ({ data: [], isLoading: false }),
   };
 });
 
@@ -80,6 +82,8 @@ vi.mock('@/hooks/use-codex', async (importOriginal) => {
     useCodexEquipment: () => ({ data: [], isLoading: false }),
     useCodexItemProperties: () => ({ data: [], isLoading: false }),
     useCodexArchetypes: () => ({ data: [], isLoading: false }),
+    useCodexPowerParts: () => ({ data: [], isLoading: false }),
+    useCodexTechniqueParts: () => ({ data: [], isLoading: false }),
   };
 });
 

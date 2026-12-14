@@ -1,13 +1,25 @@
 'use client';
 
-import { useMemo, useState, useCallback, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import {
   UnifiedSelectionModal,
   LoadoutBudgetBar,
   type SelectableItem,
 } from '@/components/patterns';
 import { ArchetypePathFilter } from '@/components/patterns/filters';
-import { usePathListFilter } from '@/hooks';
+import {
+  useEquipment,
+  useItemProperties,
+  useOfficialLibrary,
+  usePathListFilter,
+  usePowerParts,
+  useTechniqueParts,
+  useUserItems,
+  useUserPowers,
+  useUserTechniques,
+} from '@/hooks';
+import { computeGuidedRequiredTrainingSpent } from '@/lib/guided-creator/build-character';
+import { useGuidedProficiencyContext } from '@/lib/guided-creator/guided-proficiency-context';
 import {
   applyLivePathFilter,
   pathFilterEmptyTitle,
@@ -18,12 +30,13 @@ import type { EligibleEquipmentRow } from '@/lib/guided-creator/equipment-eligib
 import {
   applyGuidedEquipmentL2Selection,
   computeL2CurrencySpent,
-  computeL2TpSpent,
+  guidedDraftWithEquipmentL2Selection,
   initialSelectedIdsForPhase,
   pathRecommendationKindForEquipmentPhase,
 } from '@/lib/guided-creator/guided-equipment-l2';
 import { guidedLoadoutTrainingPointsOverspendMessage } from '@/lib/guided-creator/loadout-tp';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
+import { mergeLibraryBySource } from '@/lib/library/source-scope';
 import { l2GridColumnsForPhase, l2HeaderColumnsForPhase } from './guided-equipment-l2-grid';
 
 const l2Copy = GUIDED_CREATOR_COPY.steps.loadout.phases.l2;
@@ -56,6 +69,36 @@ export function GuidedEquipmentL2Modal({
   onDraftChange,
 }: GuidedEquipmentL2ModalProps) {
   const [error, setError] = useState<string | null>(null);
+  const { data: officialItems = [] } = useOfficialLibrary('items');
+  const { data: officialPowers = [] } = useOfficialLibrary('powers');
+  const { data: officialTechniques = [] } = useOfficialLibrary('techniques');
+  const { data: userPowers = [] } = useUserPowers();
+  const { data: userTechniques = [] } = useUserTechniques();
+  const { data: userItems = [] } = useUserItems();
+  const { data: codexEquipment = [] } = useEquipment();
+  const { data: powerPartsDb = [] } = usePowerParts();
+  const { data: techniquePartsDb = [] } = useTechniqueParts();
+  const { data: itemPropertiesDb = [] } = useItemProperties();
+
+  const mergedOfficialPowers = useMemo(
+    () => mergeLibraryBySource('all', officialPowers, userPowers),
+    [officialPowers, userPowers],
+  );
+  const mergedOfficialTechniques = useMemo(
+    () => mergeLibraryBySource('all', officialTechniques, userTechniques),
+    [officialTechniques, userTechniques],
+  );
+
+  const guidedProfCtx = useGuidedProficiencyContext({
+    officialPowers: mergedOfficialPowers,
+    officialTechniques: mergedOfficialTechniques,
+    officialItems,
+    userItems,
+    codexEquipment,
+    powerPartsDb,
+    techniquePartsDb,
+    itemPropertiesDb,
+  });
 
   const initialSelectedIds = useMemo(
     () => initialSelectedIdsForPhase(phase, draft),
@@ -131,7 +174,8 @@ export function GuidedEquipmentL2Modal({
   const footerExtra = useCallback(
     (selected: SelectableItem[]) => {
       const currencySpent = computeL2CurrencySpent(phase, draft, selected, catalog);
-      const tpSpent = computeL2TpSpent(phase, draft, selected, catalog);
+      const previewDraft = guidedDraftWithEquipmentL2Selection(phase, draft, selected);
+      const tpSpent = computeGuidedRequiredTrainingSpent(previewDraft, guidedProfCtx);
       const tpOverspendMessage = guidedLoadoutTrainingPointsOverspendMessage(tpSpent, tpLimit);
       return (
         <LoadoutBudgetBar
@@ -156,7 +200,7 @@ export function GuidedEquipmentL2Modal({
         </LoadoutBudgetBar>
       );
     },
-    [phase, draft, catalog, tpLimit, currencyStarting, error],
+    [phase, draft, catalog, tpLimit, currencyStarting, error, guidedProfCtx],
   );
 
   const confirmDisabled = useCallback(
