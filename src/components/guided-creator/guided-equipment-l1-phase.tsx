@@ -237,28 +237,31 @@ export function GuidedEquipmentL1Phase({
   const handleAddAllRecommended = useCallback(() => {
     let remaining = currencyRemaining;
     const affordable: PathItemRecommendation[] = [];
+    let anySkippedForCurrency = false;
     for (const ref of recommendedGearRefs) {
       const key = normalizeId(ref.id);
       if (draft.equipment.some((e) => normalizeId(e.id) === key)) continue;
       const unitCost = resolveCatalogRowUnitCost(catalog.get(key));
       const qty = Math.max(1, ref.quantity ?? 1);
       const line = unitCost * qty;
-      if (line > remaining) continue;
+      if (line > remaining) {
+        anySkippedForCurrency = true;
+        continue;
+      }
       affordable.push(ref);
       remaining -= line;
     }
-    if (
-      affordable.length === 0 &&
-      recommendedGearRefs.some((ref) => {
-        const key = normalizeId(ref.id);
-        return !draft.equipment.some((e) => normalizeId(e.id) === key);
-      })
-    ) {
-      setPhaseMessage({ message: phaseCopy.gearPhase.currencyBlocked, phase });
+    if (affordable.length === 0) {
+      if (anySkippedForCurrency) {
+        setPhaseMessage({ message: phaseCopy.gearPhase.currencyBlocked, phase });
+      }
       return;
     }
     const next = addAllRecommendedEquipment(draft, affordable);
     onDraftChange({ ...next });
+    if (anySkippedForCurrency) {
+      setPhaseMessage({ message: phaseCopy.gearPhase.currencyBlocked, phase });
+    }
   }, [draft, onDraftChange, recommendedGearRefs, catalog, currencyRemaining, phase]);
 
   const handleUnarmored = useCallback(() => {

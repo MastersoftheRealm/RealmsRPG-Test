@@ -13,8 +13,11 @@ describe('GuidedStepFooter opacity (TASK-829)', () => {
     expect(footer).not.toMatch(/solid dock \(C4\)/);
   });
 
-  it('keeps GuidedStepLayout bottom reserve for the sticky bar', () => {
-    expect(layout).toMatch(/completionHint \? 'pb-32 sm:pb-24' : 'pb-24'/);
+  it('measures the sticky footer and applies clearance on GuidedStepLayout', () => {
+    expect(layout).toContain('ResizeObserver');
+    expect(layout).toContain('scrollPaddingBottom');
+    expect(layout).not.toMatch(/completionHint \? 'pb-32 sm:pb-24' : 'pb-24'/);
+    expect(footer).toContain('pb-[max(0.75rem,env(safe-area-inset-bottom))]');
   });
 
   it('makes the chapter rail opaque below md', () => {
