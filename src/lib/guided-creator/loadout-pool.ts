@@ -37,24 +37,6 @@ interface GuidedLoadoutDraftSelection {
   equipment: PathItemRecommendation[];
 }
 
-export function isItemSelectedInDraft(
-  draft: {
-    loadoutWeapons?: PathItemRecommendation[] | undefined;
-    loadoutArmor?: PathItemRecommendation[] | undefined;
-    armaments: PathItemRecommendation[];
-    equipment: PathItemRecommendation[];
-  },
-  itemId: string,
-): boolean {
-  const key = String(itemId).trim().toLowerCase();
-  return (
-    (draft.loadoutWeapons ?? []).some((a) => String(a.id).trim().toLowerCase() === key) ||
-    (draft.loadoutArmor ?? []).some((a) => String(a.id).trim().toLowerCase() === key) ||
-    draft.armaments.some((a) => String(a.id).trim().toLowerCase() === key) ||
-    draft.equipment.some((e) => String(e.id).trim().toLowerCase() === key)
-  );
-}
-
 export function addItemToGuidedDraft(
   draft: GuidedLoadoutDraftSelection,
   ref: PathItemRecommendation,

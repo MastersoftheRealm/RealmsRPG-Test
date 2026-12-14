@@ -162,10 +162,9 @@ export function GuidedEquipmentL2Modal({
   const confirmDisabled = useCallback(
     (selected: SelectableItem[]) => {
       if (computeL2CurrencySpent(phase, draft, selected, catalog) > currencyStarting) return true;
-      if (phase === 'gear') return false;
-      return computeL2TpSpent(phase, draft, selected, catalog) > tpLimit;
+      return false;
     },
-    [phase, draft, catalog, tpLimit, currencyStarting],
+    [phase, draft, catalog, currencyStarting],
   );
 
   return (
