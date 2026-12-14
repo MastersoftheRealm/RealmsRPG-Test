@@ -10,6 +10,37 @@ import type { CodexEquipmentItem, EnrichedItem } from './types';
 import { deriveAbilityRequirementFromProperties } from '@/lib/game/weapon-attack-ability';
 import { findByIdOrName } from '@/lib/utils';
 import { enrichedRefId } from './enriched-id';
+import { equipmentCurrency } from '@/lib/codex/equipment-list';
+
+function savedInventoryUnitCost(charItem: unknown): number | undefined {
+  if (!charItem || typeof charItem !== 'object') return undefined;
+  const cost = (charItem as { cost?: unknown }).cost;
+  if (cost == null) return undefined;
+  if (typeof cost === 'number' && Number.isFinite(cost)) return cost;
+  return undefined;
+}
+
+function catalogUnitCostForFill(source: {
+  currency?: number | undefined;
+  gold_cost?: number | undefined;
+}): number | undefined {
+  const value = equipmentCurrency(source);
+  return Number.isFinite(value) ? value : undefined;
+}
+
+function withResolvedCost<T extends Record<string, unknown>>(
+  row: T,
+  charItem: unknown,
+  catalogSource?: { currency?: number | undefined; gold_cost?: number | undefined },
+): T & { cost?: number } {
+  const saved = savedInventoryUnitCost(charItem);
+  if (saved !== undefined) return { ...row, cost: saved };
+  if (catalogSource) {
+    const filled = catalogUnitCostForFill(catalogSource);
+    if (filled !== undefined) return { ...row, cost: filled };
+  }
+  return row;
+}
 
 /**
  * Enrich character equipment with full data from the user and public item libraries.
@@ -25,6 +56,7 @@ export function enrichItems(
         equipped?: boolean | undefined;
         type?: string | undefined;
         quantity?: number | undefined;
+        cost?: number | undefined;
       }>
     | undefined,
   userItemLibrary: UserItem[],
@@ -80,28 +112,37 @@ export function enrichItems(
         itemType === 'armor'
           ? resolveArmorDamageReduction({ ...libraryItem, properties: props })
           : undefined;
-      return {
-        id: enrichedRefId(charItem, libraryItem.id),
-        name: libraryItem.name,
-        description: libraryItem.description ?? '',
-        type: libraryItem.type || itemType,
-        equipped,
-        quantity,
-        damage: libraryItem.damage,
-        armorValue,
-        properties: propertyNames,
-        range:
-          itemType === 'weapon' || itemType === 'shield'
-            ? resolveWeaponRangeDisplay(undefined, props)
-            : undefined,
-        // Armor-specific fields
-        critRange: libraryItem.criticalRangeIncrease,
-        agilityReduction: libraryItem.agilityReduction,
-        abilityRequirement,
-        shieldAmount,
-        shieldDamage,
-        libraryItem,
-      };
+      return withResolvedCost(
+        {
+          id: enrichedRefId(charItem, libraryItem.id),
+          name: libraryItem.name,
+          description: libraryItem.description ?? '',
+          type: libraryItem.type || itemType,
+          equipped,
+          quantity,
+          damage: libraryItem.damage,
+          armorValue,
+          properties: propertyNames,
+          range:
+            itemType === 'weapon' || itemType === 'shield'
+              ? resolveWeaponRangeDisplay(undefined, props)
+              : undefined,
+          // Armor-specific fields
+          critRange: libraryItem.criticalRangeIncrease,
+          agilityReduction: libraryItem.agilityReduction,
+          abilityRequirement,
+          shieldAmount,
+          shieldDamage,
+          libraryItem,
+        },
+        charItem,
+        itemType === 'equipment'
+          ? {
+              currency: (libraryItem as { currency?: number }).currency,
+              gold_cost: (libraryItem as { gold_cost?: number }).gold_cost,
+            }
+          : undefined,
+      );
     }
 
     // For equipment, also check Codex as fallback (by ID first, then name)
@@ -116,20 +157,24 @@ export function enrichItems(
       );
 
       if (codexItem) {
-        return {
-          id: enrichedRefId(charItem, codexItem.id),
-          name: codexItem.name,
-          description: codexItem.description || '',
-          type: codexItem.type || itemType,
-          equipped,
-          quantity,
-          damage: codexItem.damage,
-          armorValue: resolveArmorDamageReduction({
-            armor_value: codexItem.armor_value,
-            properties: (codexItem.properties ?? []).map((name) => ({ name })),
-          }),
-          properties: codexItem.properties || [],
-        };
+        return withResolvedCost(
+          {
+            id: enrichedRefId(charItem, codexItem.id),
+            name: codexItem.name,
+            description: codexItem.description || '',
+            type: codexItem.type || itemType,
+            equipped,
+            quantity,
+            damage: codexItem.damage,
+            armorValue: resolveArmorDamageReduction({
+              armor_value: codexItem.armor_value,
+              properties: (codexItem.properties ?? []).map((name) => ({ name })),
+            }),
+            properties: codexItem.properties || [],
+          },
+          charItem,
+          codexItem,
+        );
       }
     }
 
@@ -148,14 +193,17 @@ export function enrichItems(
       storedType === 'equipment'
         ? storedType
         : itemType;
-    return {
-      id: itemId,
-      name: name || itemId,
-      description: storedDescription || 'Item not found in your library',
-      type: resolvedType,
-      equipped,
-      quantity,
-      notInLibrary: true,
-    };
+    return withResolvedCost(
+      {
+        id: itemId,
+        name: name || itemId,
+        description: storedDescription || 'Item not found in your library',
+        type: resolvedType,
+        equipped,
+        quantity,
+        notInLibrary: true,
+      },
+      charItem,
+    );
   });
 }

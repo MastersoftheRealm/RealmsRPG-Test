@@ -11,13 +11,19 @@ import { PART_IDS } from '@/lib/id-constants';
 import { snapshotParts } from '@/lib/calculators/power-composition.fixture';
 import { CHARACTER_DEFAULT_NAME } from '@/lib/character/character-name-limit';
 import { cleanForSave } from '@/lib/data-enrichment';
+import {
+  buildEquipmentCatalogRows,
+  catalogRowForRef,
+} from '@/lib/guided-creator/equipment-catalog-rows';
+import { resolveCatalogRowUnitCost } from '@/lib/guided-creator/equipment-currency';
+import { inventoryRowCasSnapshot } from '@/lib/character/inventory-patch';
 import { calculateAllStats } from '@/lib/game/calculations';
 import { calculateProficiencyTP } from '@/lib/proficiencies';
 import type { CoreRulesMap } from '@/types/core-rules';
 import type { Character } from '@/types';
 import type { Item } from '@/types/equipment';
 import type { LibraryItem, LibraryPower } from '@/types/library';
-import type { CodexItemProperty, CodexPowerPart } from '@/types/codex';
+import type { CodexEquipmentItem, CodexItemProperty, CodexPowerPart } from '@/types/codex';
 
 function minimalDraft(overrides: Partial<GuidedDraft> = {}): GuidedDraft {
   return {
@@ -518,6 +524,76 @@ describe('buildGuidedCharacterPayload', () => {
     expect(payload.backstory).toBe('Raised in the marshes.');
     expect(payload.description).toBeUndefined();
     expect(payload.appearance).not.toContain('Age:');
+  });
+});
+
+describe('buildGuidedEquippedInventory catalog cost (creator codex gear)', () => {
+  const sharpProperty = {
+    id: 1,
+    name: 'Sharp',
+    base_c: 2,
+    base_ip: 2,
+    op_1_c: 0,
+    op_1_ip: 0,
+    base_tp: 4,
+  } as unknown as CodexItemProperty;
+
+  const ctx = {
+    officialItems: [
+      {
+        id: 'axe',
+        docId: 'axe',
+        name: 'Battleaxe',
+        type: 'weapon',
+        properties: [{ id: 1, name: 'Sharp', op_1_lvl: 0 }],
+      } as LibraryItem,
+    ],
+    codexEquipment: [
+      {
+        id: '2',
+        name: 'Bag',
+        type: 'equipment',
+        currency: 6,
+        gold_cost: 6,
+        description: '',
+        properties: [],
+      } as CodexEquipmentItem,
+    ],
+    itemPropertiesDb: [sharpProperty],
+  };
+
+  it('stamps catalog unit cost through cleanForSave and relational create CAS snapshot', () => {
+    const payload = buildGuidedCharacterPayload(
+      minimalDraft({
+        loadoutWeapons: [{ id: 'axe', quantity: 1 }],
+        armaments: [{ id: 'axe', quantity: 1 }],
+        equipment: [{ id: '2', quantity: 1 }],
+      }),
+      ctx,
+    );
+
+    expect(payload.equipment?.items?.[0]).toMatchObject({ id: '2', name: 'Bag', cost: 6 });
+
+    const catalog = buildEquipmentCatalogRows(
+      ctx.officialItems,
+      ctx.codexEquipment,
+      ctx.itemPropertiesDb,
+    );
+    const axeCost = resolveCatalogRowUnitCost(
+      catalogRowForRef('axe', catalog),
+      ctx.itemPropertiesDb,
+    );
+    expect(payload.equipment?.weapons?.[0]?.cost).toBe(axeCost);
+    expect(axeCost).toBeGreaterThan(0);
+
+    const lean = cleanForSave(payload as Character);
+    expect(lean.equipment?.items?.[0]).toMatchObject({ id: '2', name: 'Bag', cost: 6 });
+
+    const cas = inventoryRowCasSnapshot(
+      lean.equipment!.items![0] as unknown as Record<string, unknown>,
+      'items',
+    );
+    expect(cas.cost).toBe(6);
   });
 });
 
