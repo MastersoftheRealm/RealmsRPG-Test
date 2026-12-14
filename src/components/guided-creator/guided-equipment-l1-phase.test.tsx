@@ -16,6 +16,13 @@ const weaponRow = {
   trainingPoints: 99,
 };
 
+const armorRow = {
+  id: 'sample-armor',
+  name: 'Sample Armor',
+  type: 'armor',
+  trainingPoints: 1,
+};
+
 vi.mock('next/image', () => ({
   default: (props: { alt?: string }) => <span data-testid="next-image">{props.alt ?? ''}</span>,
 }));
@@ -33,6 +40,16 @@ vi.mock('@/hooks/use-guided-equipment-catalog', () => ({
           properties: [],
         },
       ],
+      [
+        armorRow.id,
+        {
+          id: armorRow.id,
+          name: armorRow.name,
+          type: armorRow.type,
+          trainingPoints: armorRow.trainingPoints,
+          properties: [],
+        },
+      ],
     ]),
     itemProperties: [],
     rules: {},
@@ -45,8 +62,11 @@ vi.mock('@/lib/guided-creator/equipment-phase-candidates', async (importOriginal
     await importOriginal<typeof import('@/lib/guided-creator/equipment-phase-candidates')>();
   return {
     ...actual,
-    getPhaseL1Candidates: (_pool: unknown, phase: 'weapon' | 'armor' | 'gear') =>
-      phase === 'weapon' ? [weaponRow] : [],
+    getPhaseL1Candidates: (_pool: unknown, phase: 'weapon' | 'armor' | 'gear') => {
+      if (phase === 'weapon') return [weaponRow];
+      if (phase === 'armor') return [armorRow];
+      return [];
+    },
     pathRecommendedIdSet: () => new Set<string>(),
     filterPoolToPhase: () => [],
   };
@@ -66,7 +86,10 @@ const sharedProps = {
     archetypeType: 'martial' as const,
     mart_abil: 'strength' as const,
   },
-  pool: [{ id: weaponRow.id, quantity: 1 }],
+  pool: [
+    { id: weaponRow.id, quantity: 1 },
+    { id: armorRow.id, quantity: 1 },
+  ],
   officialItems: [],
   userItems: [],
   codexEquipment: [],
@@ -86,6 +109,7 @@ describe('GuidedEquipmentL1Phase training point warning', () => {
 
     rerender(<GuidedEquipmentL1Phase {...sharedProps} phase="armor" />);
 
+    expect(screen.getByLabelText(`Select ${armorRow.name}`)).toBeTruthy();
     expect(screen.queryByRole('status')).toBeNull();
   });
 });
