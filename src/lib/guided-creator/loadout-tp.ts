@@ -136,7 +136,7 @@ export function wouldExceedLoadoutTp(
   const addTp =
     (resolveItemTrainingPoints(ref.id, officialItems, codexEquipment, itemProperties) ?? 0) *
     Math.max(1, ref.quantity);
-  return summary.spent + addTp > summary.limit;
+  return wouldExceedSharedTp(summary.spent, summary.limit, addTp);
 }
 
 /** Build admin/codex TP resolver from library rows. */

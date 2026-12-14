@@ -1,5 +1,4 @@
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
-import { wouldExceedSharedTp } from '@/lib/guided-creator/loadout-tp';
 import { indexByNormalizedIds, normalizeId } from '@/lib/utils/normalize-id';
 import type { LibraryPower, LibraryTechnique } from '@/types/library';
 
@@ -79,22 +78,11 @@ export function pickInnateFillIds(
 
 type InnateSelectionWarnReason = 'threshold' | 'energy';
 
-type InnateSelectionBlockReason = 'tp';
-
-type ApplyInnateSelectionResult =
-  | { ok: true; nextIds: string[]; warn?: InnateSelectionWarnReason }
-  | { ok: false; reason: InnateSelectionBlockReason };
+type ApplyInnateSelectionResult = { ok: true; nextIds: string[]; warn?: InnateSelectionWarnReason };
 
 export function innateSelectionWarnMessage(reason: InnateSelectionWarnReason): string {
   if (reason === 'threshold') return ptCopy.innateThresholdBlocked;
   return ptCopy.innateEnergyBlocked;
-}
-
-export function innateSelectionBlockMessage(reason: InnateSelectionBlockReason): string {
-  switch (reason) {
-    case 'tp':
-      return ptCopy.tpBlocked;
-  }
 }
 
 function sumResolvedEnergy(ids: string[], energyOf: (id: string) => number | undefined): number {
@@ -104,13 +92,9 @@ function sumResolvedEnergy(ids: string[], energyOf: (id: string) => number | und
   }, 0);
 }
 
-function sumTp(ids: string[], tpOf: (id: string) => number): number {
-  return ids.reduce((sum, id) => sum + tpOf(id), 0);
-}
-
 /**
  * Append an innate pick. Over-threshold or over-Innate-Energy totals warn (86e3pbwf7);
- * Training Points still block when the shared budget would be exceeded.
+ * Training Points no longer block.
  */
 export function applyInnateSelection(opts: {
   selectedIds: string[];
@@ -125,16 +109,6 @@ export function applyInnateSelection(opts: {
   const key = String(opts.id);
   const energy = opts.energyOf(key);
   const nextIds = [...opts.selectedIds, key];
-
-  if (
-    wouldExceedSharedTp(
-      opts.otherTpSpent + sumTp(opts.selectedIds, opts.tpOf),
-      opts.tpLimit,
-      opts.tpOf(key),
-    )
-  ) {
-    return { ok: false, reason: 'tp' };
-  }
 
   let warn: InnateSelectionWarnReason | undefined;
   if (energy == null || energy < 0 || energy > opts.threshold) {
