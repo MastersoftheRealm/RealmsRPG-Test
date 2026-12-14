@@ -21,7 +21,6 @@ import { cleanForSave } from '@/lib/data-enrichment';
 import type { Character, Item } from '@/types';
 import { useCodexItemProperties, useCodexPowerParts, useCodexTechniqueParts } from './use-codex';
 import { useCharacter, useSaveCharacter } from './use-characters';
-import { LibraryArmamentCostMissingError } from '@/components/character-sheet/add-library-item/map-selection';
 import {
   appendLibraryItemToCharacter,
   characterOwnsLibraryItem,
@@ -127,23 +126,13 @@ export function useAddToCharacterFromLibrary(kind: LibraryToCharacterKind, chara
         updatedAt: character.updatedAt,
         inventorySaveBaseline,
         mergeOnConflict: (remote) => {
-          try {
-            const next = mergeLibraryAddOnConflict(remote, kind, pending.raw, (c) =>
-              applyLibraryAddToCharacter(c, kind, pending.raw, dbs, buildRequiredForCharacter),
-            );
-            return {
-              ...next,
-              inventorySaveBaseline: cleanForSave(remote) as Record<string, unknown>,
-            };
-          } catch (e) {
-            if (!(e instanceof LibraryArmamentCostMissingError)) throw e;
-            showToast(getErrorMessage(e, 'Failed to add to character'), 'error');
-            return {
-              dirty: {},
-              updatedAt: remote.updatedAt,
-              inventorySaveBaseline: cleanForSave(remote) as Record<string, unknown>,
-            };
-          }
+          const next = mergeLibraryAddOnConflict(remote, kind, pending.raw, (c) =>
+            applyLibraryAddToCharacter(c, kind, pending.raw, dbs, buildRequiredForCharacter),
+          );
+          return {
+            ...next,
+            inventorySaveBaseline: cleanForSave(remote) as Record<string, unknown>,
+          };
         },
       },
       {
