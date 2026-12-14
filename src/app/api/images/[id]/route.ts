@@ -1,13 +1,12 @@
 /**
- * Realms Image Library — get (public) / update meta (admin) / delete (admin)
- * GET    /api/images/[id]
+ * Realms Image Library — update meta (admin) / delete (admin)
  * PATCH  /api/images/[id]  { name?, categories? }
  * DELETE /api/images/[id]  — clear refs everywhere, remove storage + row
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { requireLiveAdminSession } from '@/lib/admin';
-import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
+import { createServiceRoleClient } from '@/lib/supabase/server';
 import { REALMS_IMAGES_BUCKET, parseRealmsImageCategories } from '@/lib/realms-images';
 import { apiErrorResponse, logApiError } from '@/lib/api-error';
 import {
@@ -24,28 +23,6 @@ import { fetchRealmsImageById, replaceImageCategories } from '@/lib/realms-image
 export const dynamic = 'force-dynamic';
 
 type RouteContext = { params: Promise<{ id: string }> };
-
-export async function GET(_request: NextRequest, context: RouteContext) {
-  try {
-    const paramResult = await validateRouteParams(context.params, resourceIdParamSchema);
-    if (!paramResult.success) return paramResult.error;
-    const { id } = paramResult.data;
-
-    // Public reads: cookie-aware anon/authenticated client so RLS governs visibility (SEC audit M3).
-    const supabase = await createClient();
-    const image = await fetchRealmsImageById(
-      supabase as unknown as ReturnType<typeof createServiceRoleClient>,
-      id,
-    );
-    if (!image) {
-      return NextResponse.json({ error: 'Not found' }, { status: 404 });
-    }
-    return NextResponse.json(image);
-  } catch (err) {
-    logApiError('GET /api/images/[id]', err);
-    return apiErrorResponse('Failed to load image', 500);
-  }
-}
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
   const auth = await requireLiveAdminSession();
@@ -73,10 +50,15 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
     }
 
+    const updatedAt = new Date().toISOString();
+    let name = existing.name;
+    let categories = existing.categories;
+
     if (body.name !== undefined) {
+      name = body.name.trim();
       const { error } = await supabase
         .from('realms_images')
-        .update({ name: body.name.trim(), updated_at: new Date().toISOString() })
+        .update({ name, updated_at: updatedAt })
         .eq('id', id);
       if (error) {
         return apiErrorResponse('Update failed', 500, 'PATCH /api/images/[id] (name)', error);
@@ -84,11 +66,11 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     }
 
     if (body.categories !== undefined) {
-      const categories = parseRealmsImageCategories(body.categories);
-      if (categories === null) {
+      const nextCategories = parseRealmsImageCategories(body.categories);
+      if (nextCategories === null) {
         return NextResponse.json({ error: 'Invalid categories' }, { status: 400 });
       }
-      const result = await replaceImageCategories(supabase, id, categories);
+      const result = await replaceImageCategories(supabase, id, nextCategories);
       if (!result.ok) {
         return apiErrorResponse(
           'Update failed',
@@ -97,19 +79,22 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
           result.message,
         );
       }
+      categories = nextCategories;
       if (body.name === undefined) {
-        await supabase
-          .from('realms_images')
-          .update({ updated_at: new Date().toISOString() })
-          .eq('id', id);
+        await supabase.from('realms_images').update({ updated_at: updatedAt }).eq('id', id);
       }
     }
 
-    const image = await fetchRealmsImageById(supabase, id);
-    if (!image) {
-      return NextResponse.json({ error: 'Updated but failed to reload' }, { status: 500 });
-    }
-    return NextResponse.json(image);
+    return NextResponse.json({
+      id: existing.id,
+      name,
+      categories: [...categories].sort(),
+      storagePath: existing.storagePath,
+      publicUrl: existing.publicUrl,
+      createdAt: existing.createdAt,
+      updatedAt,
+      createdBy: existing.createdBy,
+    });
   } catch (err) {
     logApiError('PATCH /api/images/[id]', err);
     return apiErrorResponse('Update failed', 500);
