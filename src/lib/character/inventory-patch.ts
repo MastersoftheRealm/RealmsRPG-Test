@@ -395,11 +395,7 @@ export function mirrorInventoryRowIdsOntoSheetEquipment(
 
     if (!bucketChanged) continue;
     anyChanged = true;
-    if (bucket === 'armor') {
-      nextSheet.armor = nextRows[0] ?? null;
-    } else {
-      nextSheet[bucket] = nextRows;
-    }
+    nextSheet[bucket] = nextRows;
   }
 
   return anyChanged ? nextSheet : sheetEquipment;
@@ -498,11 +494,7 @@ export function applyInventoryPatchToEquipment(
       }
     }
 
-    if (bucket === 'armor') {
-      equip.armor = rows[0] ?? null;
-    } else {
-      equip[bucket] = rows;
-    }
+    equip[bucket] = rows;
   }
 
   return equip;
@@ -520,11 +512,7 @@ export function mergeInventoryCreatedRows(
     const index = rows.findIndex((row) => readInventoryRowId(row) === created.inventoryRowId);
     if (index < 0) continue;
     rows[index] = { ...rows[index], inventoryRowId: created.inventoryRowId };
-    if (bucket === 'armor') {
-      equip.armor = rows[0] ?? null;
-    } else {
-      equip[bucket] = rows;
-    }
+    equip[bucket] = rows;
   }
   return equip;
 }

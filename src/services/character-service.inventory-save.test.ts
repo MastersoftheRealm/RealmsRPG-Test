@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { saveCharacter, saveCharacterWithConflictRetry } from './character-service';
+import { getCharacter, saveCharacter, saveCharacterWithConflictRetry } from './character-service';
 import { apiFetch, isConflictError } from '@/lib/api-client';
 import { inventoryRowCasSnapshot } from '@/lib/character/inventory-patch';
 
@@ -20,6 +20,35 @@ vi.mock('@/lib/character/save-lock', () => ({
 
 const HEALTH_ROW = '10000000-0000-4000-8000-000000000001';
 const ENERGY_ROW = '20000000-0000-4000-8000-000000000002';
+
+const ARMOR_ROW = '30000000-0000-4000-8000-000000000003';
+
+describe('getCharacter armor object wrap', () => {
+  beforeEach(() => {
+    vi.mocked(apiFetchOrNull).mockReset();
+  });
+
+  it('wraps a singleton armor object into a one-element array with all fields', async () => {
+    const armorObject = {
+      inventoryRowId: ARMOR_ROW,
+      id: 'leather',
+      name: 'Leather Armor',
+      equipped: true,
+      cost: 40,
+    };
+    vi.mocked(apiFetchOrNull).mockResolvedValue({
+      character: {
+        id: 'char-1',
+        name: 'Test',
+        equipment: { armor: armorObject },
+      },
+    });
+
+    const result = await getCharacter('char-1');
+    expect(Array.isArray(result.character?.equipment?.armor)).toBe(true);
+    expect(result.character?.equipment?.armor).toEqual([armorObject]);
+  });
+});
 
 describe('character-service inventory CAS save', () => {
   beforeEach(() => {
