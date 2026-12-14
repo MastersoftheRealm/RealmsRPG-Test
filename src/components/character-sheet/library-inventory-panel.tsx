@@ -17,6 +17,7 @@ import {
 } from '@/components/patterns';
 import { armamentProficiencyHelp } from '@/lib/tooltips/tooltip-text';
 import { calculateArmamentProficiency } from '@/lib/game/formulas';
+import type { CoreRulesMap } from '@/types/core-rules';
 import { formatGroupedInteger } from '@/lib/utils/number';
 import { currencyDraftOnBlur, currencyDraftOnEnter } from './currency-field-commit';
 import { sheetCurrencyInputMaxWidthClass } from './sheet-currency-input-layout';
@@ -35,6 +36,7 @@ type LibraryInventoryPanelProps = {
   currency: number;
   onCurrencyChange?: ((value: number) => void) | undefined;
   martialProficiency?: number | undefined;
+  rules?: Partial<CoreRulesMap> | undefined;
   showLibraryEditControls: boolean;
   isEditMode?: boolean | undefined;
   sectionVisibility?: Partial<Record<CharacterLibrarySectionId, boolean>> | undefined;
@@ -67,6 +69,7 @@ export function LibraryInventoryPanel({
   currency,
   onCurrencyChange,
   martialProficiency,
+  rules,
   showLibraryEditControls,
   isEditMode = false,
   sectionVisibility,
@@ -193,7 +196,7 @@ export function LibraryInventoryPanel({
                 labelAccessory={
                   <InfoTippy content={armamentProficiencyHelp} label="About Armament Proficiency" />
                 }
-                value={`${calculateArmamentProficiency(martialProficiency)} TP`}
+                value={`${calculateArmamentProficiency(martialProficiency, rules)} TP`}
                 highlight
                 highlightColor="warning"
               />

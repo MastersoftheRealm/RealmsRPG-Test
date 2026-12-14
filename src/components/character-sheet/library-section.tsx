@@ -325,6 +325,7 @@ export function LibrarySection({
             currency={currency}
             onCurrencyChange={onCurrencyChange}
             martialProficiency={data.martialProficiency}
+            rules={rules}
             showLibraryEditControls={showLibraryEditControls}
             isEditMode={isEditMode}
             sectionVisibility={sectionVisibility}
