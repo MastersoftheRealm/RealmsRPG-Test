@@ -1247,16 +1247,6 @@
       "kind": "export"
     },
     {
-      "file": "src/lib/guest-character-storage.ts",
-      "name": "GUEST_CHARACTER_CAP",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/guest-character-storage.ts",
-      "name": "GuestCharacterCapError",
-      "kind": "export"
-    },
-    {
       "file": "src/lib/guided-creator/ancestry-pick-tasks.ts",
       "name": "AncestryPickSpeciesInput",
       "kind": "type"
