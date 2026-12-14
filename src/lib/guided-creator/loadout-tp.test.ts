@@ -3,16 +3,9 @@ import {
   guidedLoadoutTrainingPointsOverspendMessage,
   guidedTrainingPointsOverspendAmount,
   guidedTrainingPointsPointStatusInputs,
-  wouldExceedSharedTp,
 } from '@/lib/guided-creator/loadout-tp';
 
 describe('loadout-tp shared budgets', () => {
-  it('blocks adds that would exceed remaining Training Points', () => {
-    expect(wouldExceedSharedTp(28, 30, 3)).toBe(true);
-    expect(wouldExceedSharedTp(28, 30, 2)).toBe(false);
-    expect(wouldExceedSharedTp(28, 30, 5, { alreadySelected: true })).toBe(false);
-  });
-
   it('warns when Training Points spent exceed the guided pool without changing math', () => {
     expect(guidedTrainingPointsOverspendAmount(25, 25)).toBe(0);
     expect(guidedTrainingPointsOverspendAmount(24, 25)).toBe(0);

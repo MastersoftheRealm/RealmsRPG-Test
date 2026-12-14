@@ -1312,11 +1312,6 @@
       "kind": "export"
     },
     {
-      "file": "src/lib/guided-creator/loadout-tp.ts",
-      "name": "wouldExceedSharedTp",
-      "kind": "export"
-    },
-    {
       "file": "src/lib/guided-creator/powers-techniques-energy-filter.ts",
       "name": "GUIDED_L1_FULL_ENERGY_POOL",
       "kind": "export"
