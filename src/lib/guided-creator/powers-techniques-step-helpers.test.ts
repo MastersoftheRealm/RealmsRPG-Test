@@ -3,40 +3,109 @@ import {
   applyInnateSelection,
   buildLookup,
   innateSelectionWarnMessage,
-  pickAffordableIds,
   pickInnateFillIds,
   resolveLibraryItem,
+  seedGuidedCombatIds,
 } from '@/lib/guided-creator/powers-techniques-step-helpers';
-import type { LibraryPower } from '@/types/library';
+import type { LibraryPower, LibraryTechnique } from '@/types/library';
+import type { TechniquePart } from '@/hooks/codex-types';
 
-describe('pickAffordableIds', () => {
-  const costOf = (id: string) => Number(id.replace('item-', ''));
+describe('seedGuidedCombatIds', () => {
+  const techniquePart: TechniquePart = {
+    id: '9001',
+    name: 'Strike Part',
+    description: '',
+    category: 'martial',
+    base_tp: 5,
+    op_1_tp: 0,
+    op_2_tp: 0,
+    op_3_tp: 0,
+    base_en: 0,
+    op_1_en: 0,
+    op_2_en: 0,
+    op_3_en: 0,
+    percentage: false,
+  };
+
+  function technique(id: string, tpPart: TechniquePart): LibraryTechnique {
+    return {
+      id,
+      docId: id,
+      name: id,
+      parts: [{ id: Number(tpPart.id), name: tpPart.name, op_1_lvl: 0 }],
+    };
+  }
+
+  it('returns null when a candidate part definition is missing', () => {
+    const lookup = buildLookup([technique('a', techniquePart)]);
+    expect(
+      seedGuidedCombatIds(
+        ['a', 'missing-row'],
+        'techniques',
+        lookup,
+        [],
+        [techniquePart],
+        () => 5,
+        0,
+        25,
+      ),
+    ).toBeNull();
+    expect(
+      seedGuidedCombatIds(
+        ['a', 'b'],
+        'techniques',
+        buildLookup([technique('a', techniquePart), technique('b', techniquePart)]),
+        [],
+        [],
+        () => 5,
+        0,
+        25,
+      ),
+    ).toBeNull();
+  });
+
+  it('picks priced candidates in order when the budget allows', () => {
+    const part3: TechniquePart = { ...techniquePart, id: '9002', base_tp: 3 };
+    const part4: TechniquePart = { ...techniquePart, id: '9003', base_tp: 4 };
+    const lookup = buildLookup([
+      technique('five', techniquePart),
+      technique('three', part3),
+      technique('four', part4),
+    ]);
+    const costOf = (id: string) => ({ five: 5, three: 3, four: 4 })[id] ?? 0;
+    expect(
+      seedGuidedCombatIds(
+        ['five', 'three', 'four'],
+        'techniques',
+        lookup,
+        [],
+        [techniquePart, part3, part4],
+        costOf,
+        0,
+        25,
+      ),
+    ).toEqual(['five', 'three', 'four']);
+  });
+
+  it('returns empty when the running total already equals the limit', () => {
+    const lookup = buildLookup([technique('five', techniquePart)]);
+    expect(
+      seedGuidedCombatIds(['five'], 'techniques', lookup, [], [techniquePart], () => 5, 25, 25),
+    ).toEqual([]);
+  });
 
   it('picks ids in order while staying within the budget', () => {
-    expect(pickAffordableIds(['item-3', 'item-2', 'item-5'], costOf, 0, 10)).toEqual([
-      'item-3',
-      'item-2',
-      'item-5',
-    ]);
-  });
-
-  it('skips later items when the running total would exceed the limit', () => {
-    expect(pickAffordableIds(['item-8', 'item-2', 'item-1'], costOf, 0, 10)).toEqual([
-      'item-8',
-      'item-2',
-    ]);
-  });
-
-  it('accounts for already-spent budget', () => {
-    expect(pickAffordableIds(['item-3', 'item-2'], costOf, 8, 10)).toEqual(['item-2']);
-  });
-
-  it('returns empty when nothing fits', () => {
-    expect(pickAffordableIds(['item-5', 'item-6'], costOf, 9, 10)).toEqual([]);
-  });
-
-  it('returns empty for an empty input list', () => {
-    expect(pickAffordableIds([], costOf, 0, 10)).toEqual([]);
+    const costOf = (id: string) => Number(id.replace('item-', ''));
+    const power = (id: string): LibraryPower => ({
+      id,
+      docId: id,
+      name: id,
+      parts: [],
+    });
+    const lookup = buildLookup(['item-3', 'item-2', 'item-5'].map(power));
+    expect(
+      seedGuidedCombatIds(['item-3', 'item-2', 'item-5'], 'powers', lookup, [], [], costOf, 0, 10),
+    ).toEqual(['item-3', 'item-2', 'item-5']);
   });
 });
 

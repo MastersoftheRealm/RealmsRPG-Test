@@ -15,8 +15,14 @@ import {
   useGuidedEquipmentCatalog,
   useGuidedEquipmentL2Catalog,
   usePathListFilter,
+  usePowerParts,
+  useTechniqueParts,
   useUserItems,
+  useUserPowers,
+  useUserTechniques,
 } from '@/hooks';
+import { computeGuidedTrainingPointsBudgetSpent } from '@/lib/guided-creator/build-character';
+import { useGuidedProficiencyContext } from '@/lib/guided-creator/guided-proficiency-context';
 import { useGuidedCreatorStore } from '@/stores/guided-creator-store';
 import { useGuidedPathData } from '../use-guided-path-data';
 import { GuidedStepLayout } from '../guided-step-layout';
@@ -59,6 +65,7 @@ import {
   resolveRefUnitCost,
 } from '@/lib/guided-creator/equipment-currency';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
+import { mergeLibraryBySource } from '@/lib/library/source-scope';
 import {
   applyLivePathFilter,
   pathFilterEmptyTitle,
@@ -77,8 +84,14 @@ export function LoadoutStep() {
     useGuidedCreatorStore();
   const { pathData, archetype, isLoading: pathLoading } = useGuidedPathData();
   const { data: officialItems = [], isLoading: officialLoading } = useOfficialLibrary('items');
+  const { data: officialPowers = [] } = useOfficialLibrary('powers');
+  const { data: officialTechniques = [] } = useOfficialLibrary('techniques');
+  const { data: userPowers = [] } = useUserPowers();
+  const { data: userTechniques = [] } = useUserTechniques();
   const { data: userItems = [], isLoading: userItemsLoading } = useUserItems();
   const { data: codexEquipment = [], isLoading: codexLoading } = useEquipment();
+  const { data: powerPartsDb = [] } = usePowerParts();
+  const { data: techniquePartsDb = [] } = useTechniqueParts();
   const [l2Open, setL2Open] = useState(false);
   const [weaponsL2Open, setWeaponsL2Open] = useState(false);
   const [inlineErrorState, setInlineErrorState] = useState<{
@@ -97,6 +110,31 @@ export function LoadoutStep() {
     officialItems,
     codexEquipment,
     { userItems, source: librarySource },
+  );
+
+  const mergedOfficialPowers = useMemo(
+    () => mergeLibraryBySource('all', officialPowers, userPowers),
+    [officialPowers, userPowers],
+  );
+  const mergedOfficialTechniques = useMemo(
+    () => mergeLibraryBySource('all', officialTechniques, userTechniques),
+    [officialTechniques, userTechniques],
+  );
+
+  const guidedProfCtx = useGuidedProficiencyContext({
+    officialPowers: mergedOfficialPowers,
+    officialTechniques: mergedOfficialTechniques,
+    officialItems,
+    userItems,
+    codexEquipment,
+    powerPartsDb,
+    techniquePartsDb,
+    itemPropertiesDb: itemProperties,
+  });
+
+  const tpPoolSpent = useMemo(
+    () => computeGuidedTrainingPointsBudgetSpent(draft, guidedProfCtx, tpSummary.spent, () => 0),
+    [draft, guidedProfCtx, tpSummary.spent],
   );
 
   /**
@@ -489,7 +527,7 @@ export function LoadoutStep() {
             currencyTotal={currencyStarting}
             currencySpent={currencySpent}
             tpTotal={tpSummary.limit}
-            tpSpent={tpSummary.spent}
+            tpSpent={tpPoolSpent}
           >
             {inlineError ? (
               <p className="text-center font-nunito text-sm text-warning-fg" role="alert">
@@ -554,7 +592,7 @@ export function LoadoutStep() {
             currencyTotal={currencyStarting}
             currencySpent={currencySpent}
             tpTotal={tpSummary.limit}
-            tpSpent={tpSummary.spent}
+            tpSpent={tpPoolSpent}
             expandLabel={phaseCopy.seeMoreLabel}
             onExpand={() => setL2Open(true)}
             trailingExpandLabel={showWeaponsHatch ? stepCopy.seeWeapons : undefined}

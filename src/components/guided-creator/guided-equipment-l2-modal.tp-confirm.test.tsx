@@ -56,15 +56,27 @@ const expensiveSelection: SelectableItem[] = [
   },
 ];
 
-vi.mock('@/hooks', () => ({
-  usePathListFilter: () => ({
-    selectedPathIds: [],
-    setSelectedPathIds: vi.fn(),
-    pathIndex: { options: [] },
-    pathRecommendedIds: null,
-    pathFilterActive: false,
-  }),
-}));
+vi.mock('@/hooks', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/hooks')>();
+  return {
+    ...actual,
+    usePathListFilter: () => ({
+      selectedPathIds: [],
+      setSelectedPathIds: vi.fn(),
+      pathIndex: { options: [] },
+      pathRecommendedIds: null,
+      pathFilterActive: false,
+    }),
+    useOfficialLibrary: () => ({ data: [], isLoading: false }),
+    useUserPowers: () => ({ data: [], isLoading: false }),
+    useUserTechniques: () => ({ data: [], isLoading: false }),
+    useUserItems: () => ({ data: [], isLoading: false }),
+    useEquipment: () => ({ data: [], isLoading: false }),
+    useItemProperties: () => ({ data: [], isLoading: false }),
+    usePowerParts: () => ({ data: [], isLoading: false }),
+    useTechniqueParts: () => ({ data: [], isLoading: false }),
+  };
+});
 
 vi.mock('@/components/patterns', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/components/patterns')>();

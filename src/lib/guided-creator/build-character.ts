@@ -53,7 +53,7 @@ import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-red
 import { findByNormalizedId, normalizeId } from '@/lib/utils';
 import { dedupeEntityRefs } from '@/lib/game/dedupe-saved-parts';
 
-interface BuildGuidedCharacterContext {
+export interface BuildGuidedCharacterContext {
   archetype?: Archetype | undefined;
   pathData?: ArchetypePathData | undefined;
   species?: Species | null | undefined;
@@ -280,6 +280,7 @@ export function buildGuidedCharacterPayload(
   draft: GuidedDraft,
   ctx: BuildGuidedCharacterContext,
 ): Partial<Character> {
+  // `draft.guidedCombatSeedPathId` and other creator-only fields are intentionally omitted here.
   const level = 1;
   const abilities = draft.abilities;
   const powAbil = draft.pow_abil ?? undefined;
