@@ -19,6 +19,7 @@ import {
   getMissingRequiredProficiencies,
 } from '@/lib/proficiencies';
 import type { Character, Item } from '@/types';
+import type { CoreRulesMap } from '@/types/core-rules';
 import type { LibrarySectionData } from './library-section-props';
 
 export type ApplyAutoProficienciesResult = {
@@ -38,6 +39,7 @@ export function computeAutoProficiencies(
   next: Character,
   reason: string,
   buildRequiredForCharacter: (c: Character) => ReturnType<typeof buildRequiredProficiencies>,
+  rules: Partial<CoreRulesMap>,
 ): ApplyAutoProficienciesResult {
   const required = buildRequiredForCharacter(next);
   const merged = mergeOwnedWithRequired(next.proficiencies || [], required);
@@ -46,7 +48,7 @@ export function computeAutoProficiencies(
   const currentDeduped = dedupeHighestProficiencies(next.proficiencies || []);
   const currentSpent = currentDeduped.reduce((sum, p) => sum + calculateProficiencyTP(p), 0);
   const ability = getArchetypeAbilityScore(withAbilitiesForResourceMaxima(next));
-  const max = getTrainingPointLimit(next.level || 1, ability);
+  const max = getTrainingPointLimit(next.level || 1, ability, rules);
   const overLimit = newSpent > max;
   const thisActionAddedTp = newSpent > currentSpent;
   const overLimitWarning =
@@ -66,6 +68,7 @@ type UseSheetAutoProficienciesArgs = {
   powerPartsDb: LibrarySectionData['powerPartsDb'];
   techniquePartsDb: LibrarySectionData['techniquePartsDb'];
   itemPropertiesDb: LibrarySectionData['itemPropertiesDb'];
+  rules: Partial<CoreRulesMap>;
   showToast: ShowToast;
 };
 
@@ -75,6 +78,7 @@ export function useSheetAutoProficiencies({
   powerPartsDb,
   techniquePartsDb,
   itemPropertiesDb,
+  rules,
   showToast,
 }: UseSheetAutoProficienciesArgs) {
   // Add-modal existing ids are scoped in CharacterSheetModals.existingIdsForAddModal
@@ -101,9 +105,9 @@ export function useSheetAutoProficiencies({
 
   const applyAutoProficiencies = useCallback(
     (next: Character, reason: string): ApplyAutoProficienciesResult => {
-      return computeAutoProficiencies(next, reason, buildRequiredForCharacter);
+      return computeAutoProficiencies(next, reason, buildRequiredForCharacter, rules);
     },
-    [buildRequiredForCharacter],
+    [buildRequiredForCharacter, rules],
   );
 
   useEffect(() => {

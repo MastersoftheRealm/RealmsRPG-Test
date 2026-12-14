@@ -33,6 +33,7 @@ import {
   getTrainingPointLimit,
   isCustomProficiency,
 } from '@/lib/proficiencies';
+import type { CoreRulesMap } from '@/types/core-rules';
 
 interface ProficienciesTabProps {
   powers: CharacterPower[];
@@ -42,6 +43,7 @@ interface ProficienciesTabProps {
   armor: Item[];
   level: number;
   archetypeAbility: number;
+  rules: Partial<CoreRulesMap>;
   powerPartsDb?: CodexPowerPart[] | undefined;
   techniquePartsDb?: CodexTechniquePart[] | undefined;
   itemPropertiesDb?: CodexItemProperty[] | undefined;
@@ -174,6 +176,7 @@ export function ProficienciesTab({
   armor,
   level,
   archetypeAbility,
+  rules,
   powerPartsDb = [],
   techniquePartsDb = [],
   itemPropertiesDb = [],
@@ -228,8 +231,8 @@ export function ProficienciesTab({
     [owned],
   );
   const maxTp = useMemo(
-    () => getTrainingPointLimit(level, archetypeAbility),
-    [level, archetypeAbility],
+    () => getTrainingPointLimit(level, archetypeAbility, rules),
+    [level, archetypeAbility, rules],
   );
   const remaining = maxTp - spent;
 

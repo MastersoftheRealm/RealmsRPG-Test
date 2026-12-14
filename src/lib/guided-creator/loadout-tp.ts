@@ -12,7 +12,9 @@ import {
   type ItemPropertyTpRow,
 } from '@/lib/calculators/item-calc';
 import { getTrainingPointLimit } from '@/lib/proficiencies';
+import { getArchetypeAbilityScore } from '@/lib/game/calculations';
 import type { CoreRulesMap } from '@/types/core-rules';
+import type { ArchetypeCategory } from '@/types';
 import { findByNormalizedId } from '@/lib/utils';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 
@@ -89,6 +91,7 @@ export function computeGuidedLoadoutTpSummary(
     abilities: Record<AbilityName, number>;
     mart_abil: AbilityName | null;
     pow_abil: AbilityName | null;
+    archetypeType?: ArchetypeCategory | null;
   },
   officialItems: LibraryItem[],
   codexEquipment: CodexEquipmentItem[],
@@ -98,14 +101,12 @@ export function computeGuidedLoadoutTpSummary(
   const selections = flattenGuidedDraftSelections(draft);
   const spent = computeSelectedLoadoutTp(selections, officialItems, codexEquipment, itemProperties);
 
-  const getAbility = (key: AbilityName | null | undefined): number =>
-    key ? Number(draft.abilities[key] ?? 0) || 0 : 0;
-  const highestAbility = Math.max(...Object.values(draft.abilities), 0);
-  const archetypeAbility = Math.max(
-    getAbility(draft.pow_abil),
-    getAbility(draft.mart_abil),
-    highestAbility,
-  );
+  const archetypeAbility = getArchetypeAbilityScore({
+    abilities: draft.abilities,
+    pow_abil: draft.pow_abil ?? undefined,
+    mart_abil: draft.mart_abil ?? undefined,
+    archetype: draft.archetypeType ? { id: 'guided-draft', type: draft.archetypeType } : undefined,
+  });
   const limit = getTrainingPointLimit(1, archetypeAbility, rules);
   return { spent, limit, remaining: limit - spent };
 }

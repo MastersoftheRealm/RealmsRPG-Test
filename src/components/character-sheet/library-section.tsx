@@ -325,6 +325,7 @@ export function LibrarySection({
             currency={currency}
             onCurrencyChange={onCurrencyChange}
             martialProficiency={data.martialProficiency}
+            rules={rules}
             showLibraryEditControls={showLibraryEditControls}
             isEditMode={isEditMode}
             sectionVisibility={sectionVisibility}
@@ -398,6 +399,7 @@ export function LibrarySection({
             armor={armor}
             level={level}
             archetypeAbility={archetypeAbility}
+            rules={rules}
             powerPartsDb={powerPartsDb}
             techniquePartsDb={techniquePartsDb}
             itemPropertiesDb={itemPropertiesDb}

@@ -209,6 +209,8 @@ describe('guided-equipment-l2', () => {
     pathRecommendedIds: new Set(),
     selectedTpSpent: 0,
     tpLimit: 30,
+    martialProficiency: 2,
+    rules: { ARMAMENT_PROFICIENCY: { table: [{ martialProf: 2, armamentMax: 12 }] } },
   };
 
   it('rejects two-handed weapon with shield', () => {
