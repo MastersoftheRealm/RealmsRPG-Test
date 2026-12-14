@@ -21,7 +21,7 @@ import {
   calculateMaxCharacterFeats,
 } from '@/lib/game/formulas';
 import { getArchetypeAbilityScore } from '@/lib/game/calculations';
-import { useGameRules } from '@/hooks';
+import { useCodexSkills, useGameRules } from '@/hooks';
 import type { CoreRulesMap } from '@/types/core-rules';
 import type { Character, ArchetypeCategory } from '@/types';
 import { buildLevelDownOverspendWarning } from '@/lib/character/sheet-edit-notification';
@@ -98,6 +98,7 @@ export function LevelUpModal({
   onConfirm,
 }: LevelUpModalProps) {
   const { rules } = useGameRules();
+  const { data: codexSkills = [] } = useCodexSkills();
   const currentLevel = character.level || 1;
   const maxLevel = 20; // Max level cap
   // Fresh target per open — parent remounts when showLevelUpModal becomes true.
@@ -165,8 +166,18 @@ export function LevelUpModal({
       characterSpeciesSkills,
       featsDb,
       rules,
+      codexSkills,
     });
-  }, [character, targetLevel, characterSpeciesSkills, featsDb, rules, isLevelDown, isLevelChange]);
+  }, [
+    character,
+    targetLevel,
+    characterSpeciesSkills,
+    codexSkills,
+    featsDb,
+    rules,
+    isLevelDown,
+    isLevelChange,
+  ]);
 
   const featGainLines = [
     { label: 'Archetype', value: formatDelta(gains.archetypeFeats) },
