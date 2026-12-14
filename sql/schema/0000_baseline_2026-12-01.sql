@@ -3705,7 +3705,7 @@ BEGIN
   END IF;
   PERFORM public.assert_character_document_mapped(p_document);
 
-  v_skip_inventory := current_setting('app.skip_inventory_full_sync', true) = 'on';
+  v_skip_inventory := coalesce(current_setting('app.skip_inventory_full_sync', true), '') = 'on';
 
   FOREACH v_collection IN ARRAY ARRAY[
     'feats','archetypeFeats','skills','powers','techniques','traits',
