@@ -53,6 +53,10 @@ vi.mock('next/image', () => ({
   default: (props: { alt?: string }) => <span data-testid="next-image">{props.alt ?? ''}</span>,
 }));
 
+vi.mock('@/lib/guided-creator/use-guided-deep-entry-on-arrival', () => ({
+  useGuidedDeepEntryOnArrival: () => {},
+}));
+
 vi.mock('../use-guided-path-data', () => ({
   useGuidedPathData: () => ({
     pathData: {
@@ -76,6 +80,8 @@ vi.mock('@/hooks/use-user-library', async (importOriginal) => {
   return {
     ...actual,
     useUserItems: () => ({ data: [], isLoading: false }),
+    useUserPowers: () => ({ data: [], isLoading: false }),
+    useUserTechniques: () => ({ data: [], isLoading: false }),
   };
 });
 
@@ -83,7 +89,10 @@ vi.mock('@/hooks/use-official-library', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/hooks/use-official-library')>();
   return {
     ...actual,
-    useOfficialLibrary: () => ({ data: [], isLoading: false }),
+    useOfficialLibrary: (kind: string) => ({
+      data: kind === 'items' ? [] : [],
+      isLoading: false,
+    }),
   };
 });
 
@@ -108,6 +117,8 @@ vi.mock('@/hooks/use-codex', async (importOriginal) => {
     useCodexEquipment: () => ({ data: codexEquipment, isLoading: false }),
     useCodexItemProperties: () => ({ data: [], isLoading: false }),
     useCodexArchetypes: () => ({ data: [], isLoading: false }),
+    useCodexPowerParts: () => ({ data: [], isLoading: false }),
+    useCodexTechniqueParts: () => ({ data: [], isLoading: false }),
   };
 });
 
