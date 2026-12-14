@@ -36,7 +36,7 @@ type LibraryInventoryPanelProps = {
   currency: number;
   onCurrencyChange?: ((value: number) => void) | undefined;
   martialProficiency?: number | undefined;
-  rules?: Partial<CoreRulesMap> | undefined;
+  rules: Partial<CoreRulesMap>;
   showLibraryEditControls: boolean;
   isEditMode?: boolean | undefined;
   sectionVisibility?: Partial<Record<CharacterLibrarySectionId, boolean>> | undefined;

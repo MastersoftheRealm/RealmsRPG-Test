@@ -26,7 +26,7 @@ import { buildPathLoadoutPool } from '@/lib/guided-creator/loadout-pool';
 
 type GuidedEquipmentCatalogBase = Pick<
   ReturnType<typeof useGuidedEquipmentCatalog>,
-  'catalog' | 'tpSummary' | 'itemProperties'
+  'catalog' | 'tpSummary' | 'itemProperties' | 'rules'
 >;
 
 export function useGuidedEquipmentL2Catalog(
@@ -42,7 +42,7 @@ export function useGuidedEquipmentL2Catalog(
   /** Shared base catalog from the step — avoids a second `useGuidedEquipmentCatalog`. */
   base: GuidedEquipmentCatalogBase,
 ) {
-  const { catalog, tpSummary, itemProperties } = base;
+  const { catalog, tpSummary, itemProperties, rules } = base;
 
   const pool = useMemo(() => buildPathLoadoutPool(pathLevel1), [pathLevel1]);
 
@@ -70,9 +70,10 @@ export function useGuidedEquipmentL2Catalog(
         draft,
         { spent: crossPhaseTp, limit: tpSummary.limit },
         pathRecommendedIds,
+        rules,
         phase === 'gear' ? gearBudget : undefined,
       ),
-    [phase, draft, crossPhaseTp, tpSummary.limit, pathRecommendedIds, gearBudget],
+    [phase, draft, crossPhaseTp, tpSummary.limit, pathRecommendedIds, rules, gearBudget],
   );
 
   const items = useMemo(

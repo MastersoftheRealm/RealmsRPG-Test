@@ -92,7 +92,7 @@ export function LoadoutStep() {
     isInlineCatalog ? 'all' : 'public',
   );
 
-  const { catalog, itemProperties, tpSummary, allOfficial } = useGuidedEquipmentCatalog(
+  const { catalog, itemProperties, tpSummary, allOfficial, rules } = useGuidedEquipmentCatalog(
     draft,
     officialItems,
     codexEquipment,
@@ -221,7 +221,7 @@ export function LoadoutStep() {
     librarySource === 'my' ? [] : codexEquipment,
     currencyStarting,
     armsSpent,
-    { catalog, tpSummary, itemProperties },
+    { catalog, tpSummary, itemProperties, rules },
   );
 
   const inlineSelectedIds = useMemo(

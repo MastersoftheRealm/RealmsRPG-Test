@@ -399,6 +399,7 @@ export function LibrarySection({
             armor={armor}
             level={level}
             archetypeAbility={archetypeAbility}
+            rules={rules}
             powerPartsDb={powerPartsDb}
             techniquePartsDb={techniquePartsDb}
             itemPropertiesDb={itemPropertiesDb}
