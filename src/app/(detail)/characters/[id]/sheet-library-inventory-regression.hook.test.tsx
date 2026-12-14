@@ -119,7 +119,7 @@ vi.mock('@/hooks/use-game-rules', async () => {
   return {
     ...actual,
     useGameRules: () => ({
-      rules: undefined,
+      rules: actual.getGameRulesFallback(),
       isLoading: false,
       isFetching: false,
       error: null,
