@@ -141,7 +141,12 @@ describe('GuidedEquipmentL1Phase add all recommended gear', () => {
 
     expect(onDraftChange).toHaveBeenCalled();
     const lastCall = vi.mocked(onDraftChange).mock.calls.at(-1)?.[0] as Partial<GuidedDraft>;
-    expect(lastCall.equipment).toEqual([{ id: '5', quantity: 2 }]);
+    // 51 covers the cheap lines (4 + 6 + 8) and not the 50-cost pair once those are taken.
+    expect(lastCall.equipment).toEqual([
+      { id: '2', quantity: 1 },
+      { id: '3', quantity: 2 },
+      { id: '8', quantity: 1 },
+    ]);
     expect(screen.getByRole('status').textContent).toBe(phaseCopy.gearPhase.currencyBlocked);
   });
 
