@@ -4,7 +4,7 @@ import {
   draftArmamentRefs,
   pruneUnresolvedLoadoutRefs,
   rebucketLoadoutByLookup,
-  resolveDraftArmaments,
+  resolveRevealLoadoutItems,
 } from '@/lib/guided-creator/resolve-loadout-items';
 
 const GREATSword = '486b9ac9-16e3-49f8-80de-6d4c9ebbf3bc';
@@ -114,11 +114,12 @@ describe('resolve-loadout-items', () => {
       ],
       [],
     );
-    const items = resolveDraftArmaments(
+    const items = resolveRevealLoadoutItems(
       {
         loadoutWeapons: [{ id: GREATSword.toUpperCase(), quantity: 1 }],
         loadoutArmor: [],
         armaments: [{ id: 'stale-uuid', quantity: 1 }],
+        equipment: [],
       },
       lookup,
     );
@@ -128,11 +129,12 @@ describe('resolve-loadout-items', () => {
   });
 
   it('resolves official and codex refs on draft armaments', () => {
-    const items = resolveDraftArmaments(
+    const items = resolveRevealLoadoutItems(
       {
         loadoutWeapons: [{ id: GREATSword, quantity: 1 }],
         loadoutArmor: [],
         armaments: [{ id: GREATSword, quantity: 1 }],
+        equipment: [],
       },
       lookup,
     );
@@ -142,11 +144,12 @@ describe('resolve-loadout-items', () => {
   });
 
   it('marks missing draft refs as unresolved', () => {
-    const items = resolveDraftArmaments(
+    const items = resolveRevealLoadoutItems(
       {
         loadoutWeapons: [],
         loadoutArmor: [{ id: SCALEMAIL, quantity: 1 }],
         armaments: [{ id: SCALEMAIL, quantity: 1 }],
+        equipment: [],
       },
       lookup,
       'Missing',
@@ -173,5 +176,40 @@ describe('resolve-loadout-items', () => {
         armaments: [{ id: GREATSword, quantity: 1 }],
       }),
     ).toEqual([{ id: GREATSword, quantity: 1 }]);
+  });
+
+  it('resolveRevealLoadoutItems appends general equipment after armaments', () => {
+    const lookup = buildEquipmentLookup(
+      [
+        {
+          id: 'gs',
+          docId: 'gs',
+          name: 'Greatsword',
+          type: 'weapon',
+          properties: [],
+        },
+      ],
+      [
+        {
+          id: 'bag',
+          name: 'Bag',
+          type: 'equipment',
+          description: '',
+          currency: 0,
+          gold_cost: 0,
+          properties: [],
+        },
+      ],
+    );
+    const names = resolveRevealLoadoutItems(
+      {
+        loadoutWeapons: [{ id: 'gs', quantity: 1 }],
+        loadoutArmor: [],
+        armaments: [{ id: 'gs', quantity: 1 }],
+        equipment: [{ id: 'bag', quantity: 1 }],
+      },
+      lookup,
+    ).map((item) => item.name);
+    expect(names).toEqual(['Greatsword', 'Bag']);
   });
 });

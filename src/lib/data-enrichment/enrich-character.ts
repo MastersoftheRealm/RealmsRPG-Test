@@ -14,6 +14,7 @@ function toEquipmentArray(items: unknown): Array<{
   type?: string | undefined;
   equipped?: boolean | undefined;
   quantity?: number | undefined;
+  cost?: number | undefined;
 }> {
   if (!items) return [];
   if (Array.isArray(items)) {
@@ -29,6 +30,7 @@ function toEquipmentArray(items: unknown): Array<{
             type?: string | undefined;
             equipped?: boolean | undefined;
             quantity?: number | undefined;
+            cost?: number | undefined;
           } = {};
           if (obj.id) result.id = obj.id as string | number;
           if (obj.name) result.name = obj.name as string;
@@ -39,6 +41,9 @@ function toEquipmentArray(items: unknown): Array<{
             result.type = obj.type.trim();
           }
           if (obj.equipped) result.equipped = true;
+          if (typeof obj.cost === 'number' && Number.isFinite(obj.cost)) {
+            result.cost = obj.cost;
+          }
           // Quantity 0 is stored. Quantity 1 stays omitted as the default.
           if (obj.quantity === 0 || (obj.quantity && obj.quantity !== 1)) {
             result.quantity = obj.quantity as number;
@@ -59,6 +64,7 @@ function toEquipmentArray(items: unknown): Array<{
           name: obj.name as string | undefined,
           equipped: !!obj.equipped,
           quantity: obj.quantity as number | undefined,
+          ...(typeof obj.cost === 'number' && Number.isFinite(obj.cost) ? { cost: obj.cost } : {}),
         },
       ];
     }
