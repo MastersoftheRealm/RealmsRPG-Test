@@ -235,28 +235,41 @@ export function GuidedEquipmentL1Phase({
   );
 
   const handleAddAllRecommended = useCallback(() => {
+    const pending = recommendedGearRefs
+      .map((ref, index) => ({ ref, index }))
+      .filter(({ ref }) => !draft.equipment.some((e) => normalizeId(e.id) === normalizeId(ref.id)));
+    const lineCost = (ref: PathItemRecommendation) => {
+      const unitCost = resolveCatalogRowUnitCost(catalog.get(normalizeId(ref.id)));
+      return unitCost * Math.max(1, ref.quantity ?? 1);
+    };
+    // Spend the pool cheapest line first so one expensive recommendation cannot
+    // crowd out several cheaper ones. Equal lines keep path order.
+    const byCost = [...pending].sort((a, b) => {
+      const diff = lineCost(a.ref) - lineCost(b.ref);
+      return diff !== 0 ? diff : a.index - b.index;
+    });
+
     let remaining = currencyRemaining;
-    const affordable: PathItemRecommendation[] = [];
+    const affordableIndexes = new Set<number>();
     let anySkippedForCurrency = false;
-    for (const ref of recommendedGearRefs) {
-      const key = normalizeId(ref.id);
-      if (draft.equipment.some((e) => normalizeId(e.id) === key)) continue;
-      const unitCost = resolveCatalogRowUnitCost(catalog.get(key));
-      const qty = Math.max(1, ref.quantity ?? 1);
-      const line = unitCost * qty;
+    for (const entry of byCost) {
+      const line = lineCost(entry.ref);
       if (line > remaining) {
         anySkippedForCurrency = true;
         continue;
       }
-      affordable.push(ref);
+      affordableIndexes.add(entry.index);
       remaining -= line;
     }
-    if (affordable.length === 0) {
+    if (affordableIndexes.size === 0) {
       if (anySkippedForCurrency) {
         setPhaseMessage({ message: phaseCopy.gearPhase.currencyBlocked, phase });
       }
       return;
     }
+    const affordable = pending
+      .filter((entry) => affordableIndexes.has(entry.index))
+      .map((entry) => entry.ref);
     const next = addAllRecommendedEquipment(draft, affordable);
     onDraftChange({ ...next });
     if (anySkippedForCurrency) {
