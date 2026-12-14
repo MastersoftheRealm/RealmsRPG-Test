@@ -103,13 +103,19 @@ export function useAddToCharacterFromLibrary(kind: LibraryToCharacterKind, chara
   const handleConfirm = useCallback(() => {
     if (!pending || !character) return;
     const dbs: CodexDbRefs = { powerPartsDb, techniquePartsDb, itemPropertiesDb };
-    const first = applyLibraryAddToCharacter(
-      character,
-      kind,
-      pending.raw,
-      dbs,
-      buildRequiredForCharacter,
-    );
+    let first: ReturnType<typeof applyLibraryAddToCharacter>;
+    try {
+      first = applyLibraryAddToCharacter(
+        character,
+        kind,
+        pending.raw,
+        dbs,
+        buildRequiredForCharacter,
+      );
+    } catch (e) {
+      showToast(getErrorMessage(e, 'Failed to add to character'), 'error');
+      return;
+    }
     const inventorySaveBaseline = cleanForSave(character) as Record<string, unknown>;
     const dirty = libraryAddDirtyFields(kind, first.character) as Record<string, unknown>;
     prepareInventoryPatchForAutosave(inventorySaveBaseline, dirty);

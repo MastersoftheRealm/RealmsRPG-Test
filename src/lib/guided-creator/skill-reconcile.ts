@@ -17,6 +17,7 @@ import {
   calculateSimpleSkillPointsSpent,
   getTotalSkillPoints,
   resolveSkillAllocationRules,
+  speciesAnySkillBonusPoints,
 } from '@/lib/game/skill-allocation';
 import { isCodexSubSkill } from '@/lib/game/codex-base-skill';
 import { DEFAULT_DEFENSE_SKILLS, type DefenseSkills } from '@/types';
@@ -153,7 +154,7 @@ export function calculateGuidedSkillPointBudget(args: {
     declinedPathSkillIds: new Set((args.declinedPathSkillIds ?? []).map(String)),
     skillMeta,
   });
-  const extraSkillPoints = speciesSkillIds.has('0') ? 1 : 0;
+  const extraSkillPoints = speciesAnySkillBonusPoints([...speciesSkillIds]);
   const skillRules = resolveSkillAllocationRules(args.rules);
   const totalPoints = getTotalSkillPoints(1, 'character', args.rules) + extraSkillPoints;
   const spentPoints = calculateSimpleSkillPointsSpent(

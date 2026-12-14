@@ -37,6 +37,7 @@ const sampleWeapon: LibraryItem = {
   name: 'Mace',
   type: 'weapon',
   properties: [],
+  costs: { totalCurrency: 4, totalIP: 0, totalTP: 0 },
 };
 
 describe('map-library-to-character', () => {
@@ -69,7 +70,10 @@ describe('map-library-to-character', () => {
       itemPropertiesDb: [],
     });
     expect(next.equipment?.weapons).toHaveLength(2);
-    expect((next.equipment?.weapons as { id: string }[])?.[1]?.id).toBe('new-weapon');
+    expect((next.equipment?.weapons as { id: string; cost?: number }[])?.[1]?.id).toBe(
+      'new-weapon',
+    );
+    expect((next.equipment?.weapons as { cost?: number }[])?.[1]?.cost).toBe(4);
   });
 
   it('entityBucketLabel covers armament kinds', () => {

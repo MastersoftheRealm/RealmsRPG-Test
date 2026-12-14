@@ -7,7 +7,11 @@
 import type { Campaign, CampaignCharacterEncounterData, CampaignSummary } from '@/types/campaign';
 import type { Character } from '@/types';
 import { apiFetch, apiFetchOrNull } from '@/lib/api-client';
-import type { GetCharacterResult, LibraryForView } from '@/services/character-service';
+import {
+  type GetCharacterResult,
+  type LibraryForView,
+  wrapCharacterSheetArmorObject,
+} from '@/services/character-service';
 import type { CharacterViewEnrichment } from '@/lib/character-view-enrichment';
 
 const API_BASE = '/api/campaigns';
@@ -54,7 +58,7 @@ export async function getCampaignCharacterForView(
     { cache: 'no-store' },
   );
   const { libraryForView, enrichment, ...character } = data;
-  return { character, libraryForView, enrichment };
+  return { character: wrapCharacterSheetArmorObject(character), libraryForView, enrichment };
 }
 
 /**

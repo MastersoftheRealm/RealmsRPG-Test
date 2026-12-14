@@ -39,6 +39,18 @@ export interface GetCharacterResult {
   enrichment?: CharacterViewEnrichment | undefined;
 }
 
+export function wrapCharacterSheetArmorObject(character: Character): Character {
+  const armor = character.equipment?.armor;
+  if (!armor || typeof armor !== 'object' || Array.isArray(armor)) return character;
+  return {
+    ...character,
+    equipment: {
+      ...character.equipment,
+      armor: [armor],
+    },
+  };
+}
+
 /**
  * Get all characters for the current user.
  */
@@ -56,7 +68,8 @@ export async function getCharacter(characterId: string): Promise<GetCharacterRes
   }
 
   if (isGuestCharacterId(characterId)) {
-    return { character: getGuestCharacter(characterId.trim()) };
+    const guest = getGuestCharacter(characterId.trim());
+    return { character: guest ? wrapCharacterSheetArmorObject(guest) : guest };
   }
 
   const data = await apiFetchOrNull<GetCharacterResult | Character>(
@@ -72,7 +85,9 @@ export async function getCharacter(characterId: string): Promise<GetCharacterRes
       rememberCharacterLockToken(wrapped.character.id, wrapped.character.updatedAt);
     }
     return {
-      character: wrapped.character,
+      character: wrapped.character
+        ? wrapCharacterSheetArmorObject(wrapped.character)
+        : wrapped.character,
       libraryForView: wrapped.libraryForView,
       enrichment: wrapped.enrichment,
     };
@@ -80,9 +95,10 @@ export async function getCharacter(characterId: string): Promise<GetCharacterRes
   if (data && typeof data === 'object' && !Array.isArray(data)) {
     const character = data as Character;
     if (character.id) rememberCharacterLockToken(character.id, character.updatedAt);
-    return { character };
+    return { character: wrapCharacterSheetArmorObject(character) };
   }
-  return { character: data as Character };
+  const character = data as Character;
+  return { character: character ? wrapCharacterSheetArmorObject(character) : character };
 }
 
 /**

@@ -58,6 +58,34 @@ describe('getCampaignCharacterForView', () => {
       enrichment: { feats: [] },
     });
   });
+
+  it('wraps a singleton armor object into a one-element array for sheet stats', async () => {
+    const armorObject = {
+      inventoryRowId: '30000000-0000-4000-8000-000000000003',
+      id: 'leather',
+      name: 'Leather Armor',
+      equipped: true,
+      cost: 40,
+    };
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        id: 'char1',
+        name: 'Hero',
+        equipment: { armor: armorObject },
+        libraryForView: { powers: [], techniques: [], items: [], creatures: [] },
+        enrichment: { feats: [] },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await getCampaignCharacterForView('camp1', 'player1', 'char1');
+
+    expect(result.character).not.toBeNull();
+    expect(Array.isArray(result.character!.equipment?.armor)).toBe(true);
+    expect(result.character!.equipment?.armor).toEqual([armorObject]);
+  });
 });
 
 describe('campaignKeys.characterEncounter (TASK-762)', () => {

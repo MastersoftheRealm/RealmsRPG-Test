@@ -20,7 +20,10 @@ import {
   prepareCharacterForCreate,
   stripDeprecatedCharacterSaveKeys,
 } from '@/lib/character-save';
-import { leanCharacterArrayFieldsForRelationalSave } from '@/lib/character/relational-lean-save';
+import {
+  leanCharacterArrayFieldsForRelationalSave,
+  stripEquipmentInventoryRowIdsForDuplicate,
+} from '@/lib/character/relational-lean-save';
 import { characterRelationalValidationResponse } from '@/lib/character/character-relational-save-errors';
 import {
   normalizeCharacterForSave,
@@ -232,6 +235,9 @@ export async function POST(request: NextRequest) {
       migrateDeprecatedAncestryTraitFields(newData as Record<string, unknown>, relational);
       stripDeprecatedCharacterSaveKeys(newData as Record<string, unknown>);
       leanCharacterArrayFieldsForRelationalSave(newData as Record<string, unknown>);
+      stripEquipmentInventoryRowIdsForDuplicate(
+        (newData as Record<string, unknown>).equipment as Character['equipment'],
+      );
       const newId = crypto.randomUUID();
 
       await ensureUserProfile(supabase, user.uid);

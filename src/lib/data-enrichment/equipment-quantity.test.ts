@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { UserItem } from '@/hooks/use-user-library';
 import type { Character } from '@/types';
+import type { Item } from '@/types/equipment';
 import { cleanForSave, enrichCharacterData } from '@/lib/data-enrichment';
+import { mapEquipmentRows } from '@/components/character-sheet/library-entity-rows';
+import type { LibraryEntityRowContext } from '@/components/character-sheet/library-entity-rows';
 
 const bedRoll: UserItem = {
   id: 'bed-roll',
@@ -27,6 +30,105 @@ function gearSheet(): Character {
 function enrichGear(character: Character) {
   return enrichCharacterData(character, [], [], [bedRoll]);
 }
+
+const sheetRowCtx: LibraryEntityRowContext = {
+  powerPartsDb: [],
+  techniquePartsDb: [],
+  itemPropertiesDb: [],
+  abilities: {
+    strength: 0,
+    vitality: 0,
+    agility: 0,
+    acuity: 0,
+    intelligence: 0,
+    charisma: 0,
+  },
+  currentEnergy: 0,
+  showLibraryEditControls: false,
+  rollContext: null,
+  hasMissingForEntry: () => false,
+};
+
+function currencyColumnValue(row: ReturnType<typeof mapEquipmentRows>[0]) {
+  return row?.columns?.find((column) => column.key === 'currency')?.value;
+}
+
+describe('inventory unit cost enrich + sheet currency', () => {
+  const axeLibrary: UserItem = {
+    id: 'axe',
+    docId: 'axe',
+    name: 'Battleaxe',
+    type: 'weapon',
+    properties: [{ id: 1, name: 'Sharp', op_1_lvl: 0 }],
+  };
+
+  const bagCodex = {
+    id: '2',
+    name: 'Bag',
+    type: 'equipment' as const,
+    description: '',
+    currency: 6,
+    gold_cost: 6,
+    properties: [] as string[],
+  };
+
+  it('passes saved cost through enrich; fills catalog cost only when cost is missing', () => {
+    const withSaved = enrichCharacterData(
+      {
+        equipment: {
+          items: [{ id: '2', name: 'Bag', cost: 20 }],
+          weapons: [{ id: 'axe', name: 'Battleaxe', cost: 51 }],
+        },
+      } as Character,
+      [],
+      [],
+      [axeLibrary],
+      [bagCodex],
+    );
+    expect(withSaved.equipment[0]?.cost).toBe(20);
+    expect(withSaved.weapons[0]?.cost).toBe(51);
+
+    const nullSnapshot = enrichCharacterData(
+      {
+        equipment: {
+          items: [{ id: '2', name: 'Bag' }],
+        },
+      } as Character,
+      [],
+      [],
+      [],
+      [bagCodex],
+    );
+    expect(nullSnapshot.equipment[0]?.cost).toBe(6);
+
+    const savedRow = mapEquipmentRows(
+      [{ id: '2', name: 'Bag', type: 'equipment', cost: 20 } as Item],
+      sheetRowCtx,
+    )[0]!;
+    expect(currencyColumnValue(savedRow)).toBe(20);
+
+    const filledRow = mapEquipmentRows([nullSnapshot.equipment[0] as Item], sheetRowCtx)[0]!;
+    expect(currencyColumnValue(filledRow)).toBe(6);
+  });
+
+  it('keeps saved and enriched costs through cleanForSave reload', () => {
+    const character = {
+      equipment: {
+        items: [{ id: '2', name: 'Bag', cost: 6 }],
+        weapons: [{ id: 'axe', name: 'Battleaxe', cost: 51 }],
+      },
+    } as Character;
+
+    const enriched = enrichCharacterData(character, [], [], [axeLibrary], [bagCodex]);
+    expect(enriched.equipment[0]?.cost).toBe(6);
+    expect(enriched.weapons[0]?.cost).toBe(51);
+
+    const saved = cleanForSave(character);
+    const reloaded = enrichCharacterData(saved as Character, [], [], [axeLibrary], [bagCodex]);
+    expect(reloaded.equipment[0]?.cost).toBe(6);
+    expect(reloaded.weapons[0]?.cost).toBe(51);
+  });
+});
 
 describe('gear quantity 0', () => {
   it('stays 0 through enrich and save, and a missing quantity still defaults to 1', () => {

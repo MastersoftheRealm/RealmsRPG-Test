@@ -60,6 +60,8 @@ export interface EnrichedItem {
   type: 'weapon' | 'armor' | 'equipment' | 'shield';
   equipped?: boolean | undefined;
   quantity?: number | undefined;
+  /** Snapshot unit cost from save; catalog fill only when this is missing on load. */
+  cost?: number | undefined;
   // Display fields
   damage?: string | SavedDamage[] | undefined;
   range?: string | undefined;

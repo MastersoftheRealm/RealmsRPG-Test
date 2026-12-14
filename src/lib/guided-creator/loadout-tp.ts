@@ -13,7 +13,6 @@ import {
 } from '@/lib/calculators/item-calc';
 import { getTrainingPointLimit } from '@/lib/proficiencies';
 import type { CoreRulesMap } from '@/types/core-rules';
-import { isItemSelectedInDraft } from '@/lib/guided-creator/loadout-pool';
 import { findByNormalizedId } from '@/lib/utils';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 
@@ -111,34 +110,6 @@ export function computeGuidedLoadoutTpSummary(
   return { spent, limit, remaining: limit - spent };
 }
 
-export function wouldExceedLoadoutTp(
-  draft: {
-    armaments: PathItemRecommendation[];
-    equipment: PathItemRecommendation[];
-    abilities: Record<AbilityName, number>;
-    mart_abil: AbilityName | null;
-    pow_abil: AbilityName | null;
-  },
-  ref: PathItemRecommendation,
-  officialItems: LibraryItem[],
-  codexEquipment: CodexEquipmentItem[],
-  itemProperties: ItemPropertyTpRow[],
-  rules?: Partial<CoreRulesMap>,
-): boolean {
-  if (isItemSelectedInDraft(draft, ref.id)) return false;
-  const summary = computeGuidedLoadoutTpSummary(
-    draft,
-    officialItems,
-    codexEquipment,
-    itemProperties,
-    rules,
-  );
-  const addTp =
-    (resolveItemTrainingPoints(ref.id, officialItems, codexEquipment, itemProperties) ?? 0) *
-    Math.max(1, ref.quantity);
-  return summary.spent + addTp > summary.limit;
-}
-
 /** Build admin/codex TP resolver from library rows. */
 export function createItemTpResolver(
   officialItems: LibraryItem[],
@@ -158,18 +129,6 @@ export function trainingPointLimitFromRecommendedAbilities(
   }
   const highest = Math.max(...Object.values(recommended).map((v) => Number(v) || 0), 0);
   return getTrainingPointLimit(1, highest, rules);
-}
-
-/** True when adding `addTp` would exceed the shared Training Points budget. */
-export function wouldExceedSharedTp(
-  spent: number,
-  limit: number,
-  addTp: number,
-  opts?: { alreadySelected?: boolean | undefined },
-): boolean {
-  if (opts?.alreadySelected) return false;
-  const add = Math.max(0, Math.floor(Number(addTp) || 0));
-  return spent + add > limit;
 }
 
 /** Training Points spent above the level-1 pool (warn-only in guided Loadout). */

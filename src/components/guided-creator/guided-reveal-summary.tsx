@@ -24,7 +24,7 @@ import { useGuidedCreatorStore } from '@/stores/guided-creator-store';
 import { resolveGuidedSpeciesContext } from '@/lib/guided-creator/guided-species-resolve';
 import {
   buildEquipmentLookup,
-  resolveDraftArmaments,
+  resolveRevealLoadoutItems,
 } from '@/lib/guided-creator/resolve-loadout-items';
 import { mergeLibraryBySource } from '@/lib/library/source-scope';
 import { indexByNormalizedIds, normalizeId } from '@/lib/utils';
@@ -147,16 +147,17 @@ export function GuidedRevealSummary() {
   );
 
   const loadoutItems = useMemo((): SummaryChipItem[] => {
-    const items: SummaryChipItem[] = resolveDraftArmaments(draft, equipmentLookup).map((item) => {
-      const qty = item.quantity > 1 ? ` ×${item.quantity}` : '';
-      return {
-        key: `${item.category}-${item.id}`,
-        label: `${item.name}${qty}`,
-        description: item.description,
-        variant: 'list' as const,
-      };
-    });
-    // Omit draft.equipment — reveal Loadout is weapons/armor (+ Unarmed Prowess) only.
+    const items: SummaryChipItem[] = resolveRevealLoadoutItems(draft, equipmentLookup).map(
+      (item) => {
+        const qty = item.quantity > 1 ? ` ×${item.quantity}` : '';
+        return {
+          key: `${item.category}-${item.id}`,
+          label: `${item.name}${qty}`,
+          description: item.description,
+          variant: 'list' as const,
+        };
+      },
+    );
     if ((draft.unarmedProwess ?? 0) > 0) {
       items.push({
         key: 'unarmed',

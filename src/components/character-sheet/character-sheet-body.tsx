@@ -21,6 +21,7 @@ import type { AbilityName } from '@/types';
 import { SegmentedControl } from '@/components/patterns';
 import { cn } from '@/lib/utils';
 import { calculateSkillPointsForEntity } from '@/lib/game/formulas';
+import { speciesAnySkillBonusPoints } from '@/lib/game/skill-allocation';
 import { AbilitiesSection } from './abilities-section';
 import { SkillsSection } from './skills-section';
 import { ArchetypeSection } from './archetype-section';
@@ -257,7 +258,8 @@ function SkillsPanel({ className }: { className?: string | undefined }) {
       isTempModifierMode={isTempModifierMode}
       totalSkillPoints={
         pointBudgets?.totalSkillPoints ??
-        calculateSkillPointsForEntity(character.level || 1, 'character')
+        calculateSkillPointsForEntity(character.level || 1, 'character') +
+          speciesAnySkillBonusPoints(characterSpeciesSkills)
       }
       spentSkillPoints={pointBudgets?.spentSkillPoints}
       speciesSkills={characterSpeciesSkills}

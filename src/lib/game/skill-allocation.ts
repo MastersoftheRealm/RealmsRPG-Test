@@ -140,6 +140,11 @@ export function getTotalSkillPoints(
   return calculateSkillPointsForEntity(level, entityType, rules);
 }
 
+/** Species grant id "0" (Any) adds one skill point. Same rule as the guided creator. */
+export function speciesAnySkillBonusPoints(refs: readonly string[]): number {
+  return refs.some((id) => id === '0') ? 1 : 0;
+}
+
 /**
  * Cost to increase skill value by 1.
  * - Base skill: 1 pt per +1 up to soft cap; past cap uses baseSkillPastCapCost.
