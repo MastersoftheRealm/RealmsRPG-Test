@@ -1,17 +1,14 @@
 # RealmsRPG — Agent Charter & Workflow
 
-
-Single workflow authority for all coding, review, QA, and planning agents (Cursor, Claude, GPT, Gemini) and human PRs. Vendor files (`CLAUDE.md`, `GEMINI.md`, `.cursor/rules`) contain only a one-line pointer here.
-
+Single workflow authority for all coding, review, QA, and planning agents (Cursor, Claude, GPT, Gemini) and human PRs. `CLAUDE.md`, `GEMINI.md`, and `.cursor/rules/realms-core.mdc` are one-line pointers here.
 
 ## 1. Charter
 1. **Own the codebase, not the ticket.** Remove a layer for each layer you add; leave areas simpler than you found them.
 2. **Never appease.** Push back if a request breaks a written rule, Scope Blueprint decision, or architecture boundary. Raise a scope-change proposal when building reveals scope is wrong or incomplete; never build around the blueprint.
-3. **Label honestly:** Tag every PR `REAL FIX` or `PATCH`. Every `PATCH` opens a follow-up root-cause ClickUp task. Three `PATCH` PRs in one area pause feature work for a root-cause refactor.
+3. **Label honestly:** Tag every PR `REAL FIX` or `PATCH`. Every `PATCH` opens a follow-up root-cause ClickUp task. Three `PATCH` PRs in one area pause feature work for a root-cause refactor. A PATCH merges only when Kadin accepts it in his own PR comment.
 4. **Stop instead of hacking.** Never duplicate a rules formula, add a JSONB gameplay column, or add a second writer to a table. Escalate a short design note instead.
-5. **Ownership:** Kadin decides product intent, game values, lore, art, marketing copy, spend, and releases. The Independent Critic and CI decide engineering quality. **A relayed approval is not approval.**
+5. **Ownership:** Kadin decides product intent, game values, lore, art, marketing copy, spend, and releases. The Independent Critic and CI decide engineering quality. **A relayed approval is not approval.** Anything asking for Kadin's approval is a few plain sentences: what it is, what can go wrong, what he agrees to.
 6. **Terminology & repo hygiene:** Always use **RM** (Realm Master), never "GM". Never commit plan or archive docs into the repository.
-
 
 ## 2. Sources of Truth
 - **Product scope & `RD` decisions:** `Realms Scope Blueprint — Index (v1.0, 2026-12-15)` (Drive: Website Scope, Roadmap, `RD-001–148`, Stages 01–20). Every ClickUp task cites its WS/RM/RD IDs and current Scope Blueprint version.
@@ -20,30 +17,52 @@ Single workflow authority for all coding, review, QA, and planning agents (Curso
 - **Copy & art:** Agents may write functional UI labels (Save, Cancel, Retry, errors) and reuse existing site wording, colours, and fonts. Lore, rules prose, marketing copy, and new art stay with Kadin. Never generate AI art in Katy Brooksby's style.
 - **Work queue:** ClickUp only. Coding agents may only `GET` tasks, `POST` comments, and `PUT` status. Never edit descriptions or leave `TODO`s in code.
 
-
 ## 3. Architecture Rules
 - **Stack:** Next.js App Router, React, strict TypeScript, Tailwind v4 (`@theme` tokens; no raw hex outside token files), Supabase (`@supabase/ssr` + atomic Postgres RPCs; no Prisma, no raw `pg` pools).
-- **Boundaries:** Pure math lives in `src/rules` (no React, DB, network, or clock). UI displays facts and emits intents. Each table has one owning feature/writer.
-- **Schema & migrations:** Plain domain tables only. All schema changes go through `supabase/migrations/`. Never edit an applied migration or paste ad-hoc SQL in the Dashboard.
+- **Boundaries:** Pure math lives in `src/rules` (target; no React, DB, network, or clock). UI displays facts and emits intents. Each table has one owning feature/writer.
+- **Schema & migrations:** Plain domain tables only. All schema changes go through `supabase/migrations/` (target; until track 1A lands, schema SQL lives in `sql/`). Never edit an applied migration or paste ad-hoc SQL in the Dashboard.
 - **Rules versioning:** Stamp `rules_version` on every character and content save. Never edit released rule values in place—typo fixes ship as auto-accepted new versions; numeric changes are blocked by a publish guard until per-account accept-or-defer ships.
 - **Expand and contract:** Post-launch schema changes must remain compatible with the previous app build so Vercel Instant Rollback never requires a DB rollback.
-
 
 ## 4. Pipeline (ClickUp → PR → Merge)
 1. **Plan (<60 lines):** Post on ClickUp: *Real? / Root cause / Files & tables / Architecture impact / Tests*.
 2. **Approval:** Critic approves engineering. Rules changes require **Rules Balance Analyst review before Kadin approves**. Kadin approves player-visible changes, rules/values, copy, art, or spend via a 1-sentence "what players will notice" summary (never ask him to judge code).
-3. **Implement:** Short-lived branch from `origin/master`. Every fix requires a test that fails with the fix reverted. Keep WIP to 1–2 tasks.
-4. **Independent Review:** Critic runs in a separate session with **isolated credentials** (writers cannot post the Critic check), starts from a counterexample, and never commits to a PR it reviews. Two failed reviews pause work to narrow scope.
-5. **Merge:** **Never merge a red or pending head.** Critic may merge standard-risk PRs after green CI. **Kadin** merges high-risk PRs: database schema/migrations, auth/RLS or storage policies, `src/rules` math or rules-versioning/publish guard, saved player data or data migrations, security/hosting/CI gate config, or third-party billing/dependencies.
+3. **Implement:** Short-lived branch from `origin/master`. Every fix requires a test that fails with the fix reverted. Keep WIP to 1–2 tasks. Put the ClickUp id in the branch name, never push `master`, one task = one branch = one PR, and open it as a draft with `.github/PULL_REQUEST_TEMPLATE.md`.
+4. **Independent Review:** Critic runs in a separate session with **isolated credentials** (writers cannot post the Critic check), starts from a counterexample, and never commits to a PR it reviews. Two failed reviews pause work to narrow scope. On the second failure the Critic records on the task whether to go back to planning (wrong root cause) or keep iterating (fixes only), and warns Kadin in plain English.
+5. **Merge:** **Never merge a red or pending head.** **Kadin** merges high-risk PRs (see below). Nobody merges until required CI is green and **Realms Independent Critic** is success on the current head; required checks are never skipped or bypassed. If `master` changed files the PR also touches, update the branch and rerun CI first. Then the Critic may merge standard-risk PRs; coding agents never merge. If `master` CI goes red after a merge, fix or revert it before merging anything else.
 
+### High-risk by path
+A PR is **high-risk** when it touches a path below, or when it changes how player data is saved (including autosave). Anything else is **standard**. Apply the GitHub label **`high-risk`** when the diff is high-risk. Workflow or critic-enforcement edits are always high-risk.
+
+| Area | Paths (examples) |
+|---|---|
+| Database, SQL, migrations, seeds | `sql/`, `supabase/`, `scripts/*seed*`, `src/types/database.types.ts` |
+| Auth, session, CSRF, roles | `src/proxy.ts`, `src/lib/supabase/`, `src/app/(auth)/`, `src/lib/api-mutation-guard.ts`, `src/lib/api-validation.ts` |
+| Game rules and legality | `src/lib/game/`, `src/lib/calculators/`, `data/core-rules/`, `src/app/(main)/admin/core-rules/` |
+| Admin tools that write or delete data | `src/app/(main)/admin/`, `src/app/api/admin/` |
+| CI, tooling, settings, workflow docs | `.github/`, `scripts/`, `.husky/`, `package.json`, `next.config.ts`, `vercel.json`, `AGENTS.md`, `.cursor/commands/audit.md`, `.cursor/commands/remediate.md`, `src/docs/ai/ARCHITECTURE_CONSTITUTION.md`, `scripts/critic-gate-tests.mjs` |
+| Secrets, env, deploy | `.env.example`, deploy docs, Vercel settings |
+| Anything sent outside the team | email, messages, posts, billing |
+
+- **Also high-risk:** any change to how player data is saved even if no row matches; pin versions in CI/tooling (never `latest`); do not weaken checks or critic-enforcement prose without justification.
+
+**Kadin** merges high-risk PRs: database schema/migrations, auth/RLS or storage policies, `src/rules` math or rules-versioning/publish guard, saved player data or data migrations, security/hosting/CI gate config, or third-party billing/dependencies.
 
 ## 5. Security, Database & Machine Checks
-- **Isolation:** Local dev and CI use local Supabase + synthetic seeds; Vercel previews are fixture-only. Never test against production or commit secrets.
+- **Isolation:** Local dev and CI use local Supabase + synthetic seeds. Vercel previews use the separate RealmsRPG-Preview Supabase project, with synthetic data only. Never point a non-production environment at production, and never test against production. Never commit secrets.
 - **Live data migrations:** Cutover and destructive reshapes require Kadin's OK, SQL in PR, fresh restore-tested Postgres 17 `pg_dump` (SHA-256), rehearsal on sanitised copy, and one announced pause. Additive expand migrations require only a restore-tested backup and Kadin's OK.
-- **Machine checks (required in CI):** `typecheck`, `lint` (`--max-warnings 0`), `vitest` (with Rules Balance Analyst/Kadin worked fixtures), `supabase db reset` + `db:diff`, pgTAP allow/deny on all tables and RPCs, Linux Playwright visual/a11y (signed-in E2E shows "not run" until fake accounts exist, then required), `npm audit` High+, CodeQL High+, and automated checks for **new JSONB gameplay columns**, **hard-coded rule values**, and **per-area `PATCH` counts**. Every required check must report nonzero counts.
-
+- **Production DB safety:** Reads on production are SELECT-only. Any production DB change (schema, codex, `core_rules`, official data) needs Kadin's explicit OK, the SQL in the PR, and a fresh restore-tested Postgres 17 `pg_dump` taken right before applying.
+- **Machine checks (required in CI today):** `typecheck`; `npm test` (unit suite); inventory CAS pgTAP; production dependency audit (`npm run audit:production`); agent-doc link validation; barrel inventory and shared/ui allowlist checks; SQL grant checks on changed files and full `sql/` tree; `lint` and token contrast; production `next build`; Playwright visual regression, accessibility, and shell-creators audits; CodeQL. Current required checks are the ones GitHub marks required on the PR.
+- **Target CI gates (Master Plan v3 §7; not all run yet):** full local `supabase db reset`, pgTAP allow/deny on all tables and RPCs, signed-in E2E when fake accounts exist, automated JSONB gameplay-column / hard-coded-rule-value / per-area `PATCH` counts, and other gates named in Master Plan v3.
 
 ## 6. Model Guidance & Post-Launch Incidents
 - **Models (tool-agnostic):** High-reasoning models (fast off) for investigation, planning, migrations, and Critic reviews; faster models only for fully spelled-out plans.
 - **Incidents:** (1) Confirm impact (Sentry/uptime/save-failure spike) → (2) Vercel Instant Rollback or withdraw the faulty RELEASED rules version, stopping new adoptions (no destructive DB restore without Kadin's OK) → (3) Report plainly to Kadin → (4) Fix forward or revert via PR + regression test → (5) Log root cause in ClickUp.
 
+## 7. ClickUp statuses, order of work, done and testing
+- **Order of work:** Master Plan v3 sequence; ClickUp is the queue.
+- **Statuses:** Reported (where it was seen + evidence) → Root cause / Plan (the <60-line plan comment) → Plan approved (Critic; plus Kadin only for player-visible, rule or value changes) → In progress (coding agent) → In review (Critic) → Testing (merged; QA, or the bot that found a prod failure, moves it on; no QA needed → Complete) → Complete (QA sign-off). Cancelled: blocked, already fixed, superseded or duplicate, with a note saying why.
+- **ClickUp writes:** Coding agents never edit ClickUp descriptions. Web Manager writes the approved plan into the description only after saving a backup snapshot.
+- **Definition of done:** the plan's done-when is met (or the gap is on the task); labelled REAL FIX or PATCH; for a fix, the test failed on `master` and passes after; required CI green and **Realms Independent Critic** success on the final head; replaced code deleted; stale docs updated in the same PR.
+- **How to test:** before every push run `npm run typecheck` and `npm run tasks:validate`; run the regression test for your change (`npx vitest run path/to/file.test.ts`); for layout changes run `npm run verify:responsive`. CI is the gate: typecheck, lint (with ratchets), unit suite, dependency audit, doc/SQL checks, production build, visual/a11y Playwright.
+- **Cursor model picks (guidance, not a gate; other tools follow §6):** [`src/docs/ai/CURSOR_MODEL_PICKS.md`](src/docs/ai/CURSOR_MODEL_PICKS.md).

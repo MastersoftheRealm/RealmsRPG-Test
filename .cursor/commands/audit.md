@@ -10,12 +10,12 @@ New Cursor session or cloud agent. No commits on the PR branch from this session
 
 **Head SHA:** The verdict and the App check target the current PR head. A new commit needs a new check. On a follow-up, recheck only what changed.
 
-Do not treat the writer's PR description, run notes, or plan as evidence. Trace the code yourself. Post plan and PR review verdicts on the linked ClickUp task as comments. Move status only when `AGENTS.md` assigns that move to this Critic session (Plan to Plan approved when the Critic is the sole approver). At plan and PR review, follow `AGENTS.md` [ClickUp (coding agents)](../../AGENTS.md#2-sources-of-truth): diff against Web Manager's latest snapshot at `/workspace/clickup-snapshots/<taskId>/` (Plan section exact match; review the PR against the snapshot plan). Fail closed if the snapshot is missing until Web Manager creates one. Fail review if a coding agent edited the task description and Kadin did not ask for that edit on ClickUp. Do not quote an approval Kadin did not type.
+Do not treat the writer's PR description, run notes, or plan as evidence. Trace the code yourself. Post plan and PR review verdicts on the linked ClickUp task as comments. Move status only when `AGENTS.md` assigns that move to this Critic session (Plan to Plan approved when the Critic is the sole approver). At plan and PR review, follow `AGENTS.md` [ClickUp writes](../../AGENTS.md#7-clickup-statuses-order-of-work-done-and-testing): diff against Web Manager's latest snapshot at `/workspace/clickup-snapshots/<taskId>/` (Plan section exact match; review the PR against the snapshot plan). Fail closed if the snapshot is missing until Web Manager creates one. Fail review if a coding agent edited the task description and Kadin did not ask for that edit on ClickUp. Do not quote an approval Kadin did not type.
 
 ## Before posting the App check
 
 1. **`base.ref` is `master`.** Otherwise post **`failure`** and stop.
-2. **High-risk label matches the diff.** Compare the PR files to `AGENTS.md` [Risk by path](../../AGENTS.md#4-pipeline-clickup--pr--merge), including saving data. Post **`failure`** and stop if high-risk work has no `high-risk` label, or the label is present and the diff is not high-risk.
+2. **High-risk label matches the diff.** Compare the PR files to `AGENTS.md` [High-risk PRs](../../AGENTS.md#4-pipeline-clickup--pr--merge), including saving data. Post **`failure`** and stop if high-risk work has no `high-risk` label, or the label is present and the diff is not high-risk.
 3. Run the repro (it must fail on `master` for a fix). For SQL, verify grants, `SECURITY DEFINER`, and `search_path` on live prod, read-only. Optionally `npm run critic:gate`.
 4. On pass, post **`success`** for **`Realms Independent Critic`** on that head (`REALMS_CRITIC_GITHUB_APP.md`). A writer session never posts it.
 
