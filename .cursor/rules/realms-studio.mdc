@@ -1,0 +1,20 @@
+---
+description: Realms UI Studio long-lived branch guardrails (never merge)
+alwaysApply: true
+---
+
+# Realms UI Studio
+
+Authority: Kadin waiver on ClickUp task `1dfe8wf5pju` comments `1600280000046490` and `1600280000046513`, and `STUDIO.md`.
+
+On this branch only, charter **7** (no AI visual/style choices) is **waived** for studio A/B experiments. The in-Cursor agent may propose layout and style variants using **existing** design tokens, components, and repo assets only — no new fonts, image assets, or dependencies. Variants need a visible label (`STUDIO VARIANT A` / `B`). CreatorSummaryPanel A/B may stay text placeholders; CreatureStatBlock A/B are studio-only alternate layouts (not edits to `CreatureStatBlock`). Anything shipped to players still needs Kadin’s pick, then a normal ClickUp task and a **fresh PR from `master`** (this branch never merges).
+
+Charter **8** (no invented game rules or values) still applies.
+
+On the studio branch only:
+
+- **Never** `git push` (except the dedicated `cursor/studio-ui-pju` remote delivery branch already pushed by the setup agent), **never** open or target a PR, **never** change ClickUp tasks (except the single setup handoff comment already sent), **never** call Supabase/Vercel MCP for studio experiments.
+- **Never** edit paths outside the allowlist in `STUDIO.md` / plan change 8. The only production hook-in is `creature-creator/page.tsx` (`StudioSummarySlot`).
+- **Never** add dependencies, run `--update-baseline`, or edit `scripts/`, `knip.json`, `vercel.json`, `package.json`, `.github/`, or `AGENTS.md`.
+
+No invented lore, flavor copy, branding, or art. Labels and technical studio strings only unless Kadin adds copy on the task.

@@ -35,6 +35,7 @@ import {
   creatorToolbarSaveAsCopyHandler,
 } from '@/lib/creator/creator-save-as-copy';
 import { CreatorSummaryPanel, CreatorPageShell } from '@/components/creator';
+import { StudioSummarySlot } from '@/studio/studio-summary-slot';
 import { isListedSavedCreatureSkill } from '@/components/patterns/list/creature-stat-block-helpers';
 import { getCreatureAbilityBounds } from '@/lib/game/creature-ability-bounds';
 import { formatCreatureAbilityPointsValue } from './creature-ability-points-display';
@@ -205,129 +206,133 @@ function CreatureCreatorContent() {
         emptySubMessage: load.emptySubMessage,
       }}
       sidebar={
-        <CreatorSummaryPanel
-          className="creature-creator-summary-fab-clear"
-          title="Creature Summary"
-          badge={
-            creature.name
-              ? { label: creature.name, className: 'bg-primary-subtle-bg text-primary-fg' }
-              : undefined
-          }
-          resourceBoxes={[
-            {
-              label: 'Ability Pts',
-              value: formatCreatureAbilityPointsValue(stats.abilityPoints, creature.abilities),
-              variant:
-                stats.abilityRemaining < 0
-                  ? 'danger'
-                  : stats.abilityRemaining === 0
-                    ? 'success'
-                    : 'info',
-            },
-            {
-              label: 'Skill Pts',
-              value: `${stats.skillRemaining}/${stats.skillPoints}`,
-              variant:
-                stats.skillRemaining < 0
-                  ? 'danger'
-                  : stats.skillRemaining === 0
-                    ? 'success'
-                    : 'info',
-            },
-            {
-              label: 'Feat Pts',
-              value: `${stats.featRemaining}/${stats.featPoints}`,
-              variant:
-                stats.featRemaining < 0
-                  ? 'danger'
-                  : stats.featRemaining === 0
-                    ? 'success'
-                    : 'warning',
-            },
-            {
-              label: 'Training Pts',
-              value: `${stats.trainingRemaining}/${stats.trainingPoints}`,
-              variant:
-                stats.trainingRemaining < 0
-                  ? 'danger'
-                  : stats.trainingRemaining === 0
-                    ? 'success'
-                    : 'warning',
-            },
-            {
-              label: 'Currency',
-              value: `${formatCreatureGroupedNumber(stats.currencyRemaining)}/${formatCreatureGroupedNumber(stats.currency)}`,
-              variant:
-                stats.currencyRemaining < 0
-                  ? 'danger'
-                  : stats.currencyRemaining === 0
-                    ? 'success'
-                    : 'warning',
-            },
-          ]}
-          quickStats={[
-            {
-              label: 'Health',
-              value: stats.maxHealth,
-              color: 'bg-health-light text-health border border-border-light',
-            },
-            {
-              label: 'Energy',
-              value: stats.maxEnergy,
-              color: 'bg-energy-light text-energy border border-border-light',
-            },
-            {
-              label: 'SPD',
-              value: stats.speed,
-              color: 'bg-surface-alt border border-border-light',
-            },
-            {
-              label: 'EVA',
-              value: stats.evasion,
-              color: 'bg-surface-alt border border-border-light',
-            },
-            {
-              label: 'Damage Reduction',
-              value: stats.damageReduction,
-              color: 'bg-surface-alt border border-border-light',
-            },
-            {
-              label: 'PROF',
-              value: `+${stats.proficiency}`,
-              color: 'bg-surface-alt border border-border-light',
-            },
-          ]}
-          abilitiesChips={ABILITY_ORDER.map((k) => ({
-            abbr: ABILITY_ABBR[k],
-            value: creature.abilities[k],
-          }))}
-          statRows={[
-            { label: 'Archetype', value: formatListCellLabel(creature.archetypeType) },
-            { label: 'Level', value: formatCreatureLevel(creature.level) },
-            { label: 'Type', value: formatListCellLabel(creature.type) },
-            { label: 'Size', value: creatureSizeDisplayLabel(creature.size) },
-          ]}
-          lineItems={[
-            {
-              label: 'Skills',
-              items: creature.skills.filter(isListedSavedCreatureSkill).map((s: CreatureSkill) => {
-                const b = getCreatureSkillBonus(s);
-                return `${s.name} ${b >= 0 ? '+' : ''}${b}`;
-              }),
-            },
-            { label: 'Resistances', items: creature.resistances },
-            { label: 'Immunities', items: creature.immunities },
-            { label: 'Condition Immunities', items: creature.conditionImmunities },
-            { label: 'Weaknesses', items: creature.weaknesses },
-            { label: 'Languages', items: uniqueCreatureLanguages(creature.languages) },
-            {
-              label: 'Inventory Cost',
-              items: [
-                `${formatCreatureGroupedNumber(stats.currencySpent)}c spent / ${formatCreatureGroupedNumber(stats.currency)}c max`,
-              ],
-            },
-          ]}
-        />
+        <StudioSummarySlot>
+          <CreatorSummaryPanel
+            className="creature-creator-summary-fab-clear"
+            title="Creature Summary"
+            badge={
+              creature.name
+                ? { label: creature.name, className: 'bg-primary-subtle-bg text-primary-fg' }
+                : undefined
+            }
+            resourceBoxes={[
+              {
+                label: 'Ability Pts',
+                value: formatCreatureAbilityPointsValue(stats.abilityPoints, creature.abilities),
+                variant:
+                  stats.abilityRemaining < 0
+                    ? 'danger'
+                    : stats.abilityRemaining === 0
+                      ? 'success'
+                      : 'info',
+              },
+              {
+                label: 'Skill Pts',
+                value: `${stats.skillRemaining}/${stats.skillPoints}`,
+                variant:
+                  stats.skillRemaining < 0
+                    ? 'danger'
+                    : stats.skillRemaining === 0
+                      ? 'success'
+                      : 'info',
+              },
+              {
+                label: 'Feat Pts',
+                value: `${stats.featRemaining}/${stats.featPoints}`,
+                variant:
+                  stats.featRemaining < 0
+                    ? 'danger'
+                    : stats.featRemaining === 0
+                      ? 'success'
+                      : 'warning',
+              },
+              {
+                label: 'Training Pts',
+                value: `${stats.trainingRemaining}/${stats.trainingPoints}`,
+                variant:
+                  stats.trainingRemaining < 0
+                    ? 'danger'
+                    : stats.trainingRemaining === 0
+                      ? 'success'
+                      : 'warning',
+              },
+              {
+                label: 'Currency',
+                value: `${formatCreatureGroupedNumber(stats.currencyRemaining)}/${formatCreatureGroupedNumber(stats.currency)}`,
+                variant:
+                  stats.currencyRemaining < 0
+                    ? 'danger'
+                    : stats.currencyRemaining === 0
+                      ? 'success'
+                      : 'warning',
+              },
+            ]}
+            quickStats={[
+              {
+                label: 'Health',
+                value: stats.maxHealth,
+                color: 'bg-health-light text-health border border-border-light',
+              },
+              {
+                label: 'Energy',
+                value: stats.maxEnergy,
+                color: 'bg-energy-light text-energy border border-border-light',
+              },
+              {
+                label: 'SPD',
+                value: stats.speed,
+                color: 'bg-surface-alt border border-border-light',
+              },
+              {
+                label: 'EVA',
+                value: stats.evasion,
+                color: 'bg-surface-alt border border-border-light',
+              },
+              {
+                label: 'Damage Reduction',
+                value: stats.damageReduction,
+                color: 'bg-surface-alt border border-border-light',
+              },
+              {
+                label: 'PROF',
+                value: `+${stats.proficiency}`,
+                color: 'bg-surface-alt border border-border-light',
+              },
+            ]}
+            abilitiesChips={ABILITY_ORDER.map((k) => ({
+              abbr: ABILITY_ABBR[k],
+              value: creature.abilities[k],
+            }))}
+            statRows={[
+              { label: 'Archetype', value: formatListCellLabel(creature.archetypeType) },
+              { label: 'Level', value: formatCreatureLevel(creature.level) },
+              { label: 'Type', value: formatListCellLabel(creature.type) },
+              { label: 'Size', value: creatureSizeDisplayLabel(creature.size) },
+            ]}
+            lineItems={[
+              {
+                label: 'Skills',
+                items: creature.skills
+                  .filter(isListedSavedCreatureSkill)
+                  .map((s: CreatureSkill) => {
+                    const b = getCreatureSkillBonus(s);
+                    return `${s.name} ${b >= 0 ? '+' : ''}${b}`;
+                  }),
+              },
+              { label: 'Resistances', items: creature.resistances },
+              { label: 'Immunities', items: creature.immunities },
+              { label: 'Condition Immunities', items: creature.conditionImmunities },
+              { label: 'Weaknesses', items: creature.weaknesses },
+              { label: 'Languages', items: uniqueCreatureLanguages(creature.languages) },
+              {
+                label: 'Inventory Cost',
+                items: [
+                  `${formatCreatureGroupedNumber(stats.currencySpent)}c spent / ${formatCreatureGroupedNumber(stats.currency)}c max`,
+                ],
+              },
+            ]}
+          />
+        </StudioSummarySlot>
       }
       extraModals={
         <>
