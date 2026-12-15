@@ -60,7 +60,7 @@ Exit: the Critic's approval is on the task, and the status has moved. When Kadin
 
 The coding agent implements exactly the plan, one root cause per PR, and puts its run notes in the PR body. The PR body records the **model used** and the **number of review rounds** (0 on first open). Start comment (coding agent): agent name, date/time (America/New_York), and model.
 
-Branch from current `origin/master`. Put the ClickUp id in the branch name (a platform prefix such as `cursor/` is fine). Never push `master`. One task, one branch, one PR. Fill in `.github/PULL_REQUEST_TEMPLATE.md`, open it as a draft so CI starts, and the coding agent comments the PR link on the task.
+Branch from current `origin/master`. Put the ClickUp id in the branch name (a platform prefix such as `cursor/` is fine). Never push `master`. One task, one branch, one PR. Fill in `.github/PULL_REQUEST_TEMPLATE.md` and open it as a draft so CI starts.
 
 Make the smallest change that removes the root cause. Extend existing code; do not add a parallel helper. Delete what you replace. Update or delete doc text the change makes stale, in the same PR.
 
@@ -88,7 +88,7 @@ Nobody merges until required CI is green and **Realms Independent Critic** is su
 
 Writer bots still run as the repo owner until the account split. That split is Kadin's pending decision (same App doc). Repo Actions cannot satisfy the App check.
 
-Exit: the check on that head is success, and the PR has merged. The coding agent moves the task to Testing.
+Exit: the check on that head is success, and the PR has merged.
 
 ### Testing
 
@@ -110,7 +110,7 @@ Kadin, 2026-12-03 (typed concern, 10:09 AM ET). The snapshot baseline rule is th
 
 - **Coding agents** may GET the linked task, POST comments, and change its status with PUT `/task/{id}` using a body that contains only `status`. They keep Kadin's ClickUp key. They never send `name`, `description`, `markdown_description`, `assignees`, or `custom_fields`, and never use an MCP `update_task` (or equivalent) that sets any of those, unless Kadin specifically asks for that edit on ClickUp (Kadin, 2026-12-03, 11:14 AM ET, comment 1600280000045629). A coding-agent edit to the description that he did not ask for fails Critic review.
 - **Web Manager** writes the plan into the task description; later plan revisions are comments on the task. Whenever it writes the description, it saves the full task GET JSON (with `markdown_description`) under `/workspace/clickup-snapshots/<taskId>/` on Web Manager's box; the latest file there is the baseline. A missing snapshot fails closed: Web Manager takes one before the Critic reviews.
-- **Coding agents** post their own progress and handoff updates as task comments and move their own task status as the pipeline exits say.
+- **Coding agents** post their own progress and handoff updates as task comments and move their own task status as the pipeline exits say. **ClickUp PR sync** (`.github/workflows/clickup-pr-sync.yml`) posts each PR link on the linked task when the PR opens and moves the task to Testing after merge when its rules allow; coding agents do not do those steps.
 - **Critic** posts review verdicts as task comments, changes status only where this file assigns a move to the Critic, and at plan and PR review diffs against that snapshot baseline. A mismatch never goes to Kadin. The Plan section in the live description must match the snapshot Plan section exactly; additions elsewhere in the description are fine. The Critic reviews the PR against the snapshot plan, not the live description. If Plan baseline content is gone, fail review; Web Manager restores only the lost sections, or posts the lost text as a comment — never a whole-description replace.
 - **ClickUp Manager** is not in the coding loop (no relay of coding statuses or comments). Web Manager still launches cloud agents and does PC-side queue work.
 
