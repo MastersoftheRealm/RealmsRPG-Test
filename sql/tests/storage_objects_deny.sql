@@ -54,7 +54,7 @@ SELECT is(
 );
 SELECT is(
   (SELECT b.file_size_limit FROM storage.buckets b WHERE b.id = 'codex-art'),
-  5242880,
+  5242880::bigint,
   'codex-art file_size_limit'
 );
 SELECT is(
@@ -64,7 +64,7 @@ SELECT is(
 );
 SELECT is(
   (SELECT b.file_size_limit FROM storage.buckets b WHERE b.id = 'portraits'),
-  5242880,
+  5242880::bigint,
   'portraits file_size_limit'
 );
 SELECT is(
@@ -74,7 +74,7 @@ SELECT is(
 );
 SELECT is(
   (SELECT b.file_size_limit FROM storage.buckets b WHERE b.id = 'profile-pictures'),
-  5242880,
+  5242880::bigint,
   'profile-pictures file_size_limit'
 );
 SELECT is(
@@ -84,7 +84,7 @@ SELECT is(
 );
 SELECT is(
   (SELECT b.file_size_limit FROM storage.buckets b WHERE b.id = 'vtt-maps'),
-  26214400,
+  26214400::bigint,
   'vtt-maps file_size_limit'
 );
 
