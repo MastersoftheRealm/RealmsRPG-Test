@@ -417,14 +417,25 @@ export function resolveArchetypeProficiencyStart(
   };
 }
 
+type ArmamentProficiencyRulesSource = Pick<Partial<CoreRulesMap>, 'ARMAMENT_PROFICIENCY'>;
+
+function armamentProficiencyRulesWithRepoFallback(): ArmamentProficiencyRulesSource {
+  return { ARMAMENT_PROFICIENCY: { table: [...ARMAMENT_PROFICIENCY_TABLE] } };
+}
+
 /**
  * Calculate armament proficiency based on martial proficiency.
  */
-export function calculateArmamentProficiency(martialProf: number, rules?: Rules): number {
-  const table =
-    rules?.ARMAMENT_PROFICIENCY?.table && rules.ARMAMENT_PROFICIENCY.table.length > 0
-      ? rules.ARMAMENT_PROFICIENCY.table
-      : ARMAMENT_PROFICIENCY_TABLE;
+export function calculateArmamentProficiency(
+  martialProf: number,
+  rules: ArmamentProficiencyRulesSource,
+): number {
+  const table = rules.ARMAMENT_PROFICIENCY?.table;
+  if (!table?.length) {
+    throw new Error(
+      'calculateArmamentProficiency requires rules.ARMAMENT_PROFICIENCY.table; pass useGameRules().rules or armamentProficiencyRulesWithRepoFallback() at the call site.',
+    );
+  }
   const sorted = [...table].sort((a, b) => a.martialProf - b.martialProf);
   for (let i = sorted.length - 1; i >= 0; i--) {
     const row = sorted[i];
@@ -533,7 +544,12 @@ export function calculateArchetypeProgression(
   rules?: Rules,
 ): ArchetypeProgression {
   const archetype = getArchetypeType(martialProf, powerProf);
-  const armamentProficiency = calculateArmamentProficiency(martialProf, rules);
+  const armamentProficiency = calculateArmamentProficiency(
+    martialProf,
+    rules?.ARMAMENT_PROFICIENCY?.table?.length
+      ? rules
+      : armamentProficiencyRulesWithRepoFallback(),
+  );
 
   let innateThreshold = 0;
   let innatePools = 0;

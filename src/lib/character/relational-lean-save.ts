@@ -147,6 +147,51 @@ export function leanEquipmentForRelationalSave(
   return out as Character['equipment'];
 }
 
+function omitInventoryRowIdFromEquipmentEntry(entry: unknown): unknown {
+  if (typeof entry === 'string') return entry;
+  if (!entry || typeof entry !== 'object') return entry;
+  const row = entry as Record<string, unknown>;
+  if (!Object.prototype.hasOwnProperty.call(row, 'inventoryRowId')) return entry;
+  const rest = { ...row };
+  delete rest.inventoryRowId;
+  return rest;
+}
+
+/**
+ * Duplicate create only: relational load includes source `inventoryRowId`s; inserts must let
+ * the database mint new row ids (see `insert_character_inventory_item`).
+ */
+export function stripEquipmentInventoryRowIdsForDuplicate(
+  equipment: Character['equipment'] | undefined,
+): Character['equipment'] | undefined {
+  if (equipment === undefined) return undefined;
+  if (equipment === null || typeof equipment !== 'object') return equipment;
+  const equip = equipment as Record<string, unknown>;
+
+  for (const key of EQUIPMENT_LIST_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(equip, key)) continue;
+    const list = equip[key];
+    if (Array.isArray(list)) {
+      equip[key] = list.map(omitInventoryRowIdFromEquipmentEntry);
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(equip, 'armor')) {
+    const armor = equip.armor;
+    if (Array.isArray(armor)) {
+      equip.armor = armor.map(omitInventoryRowIdFromEquipmentEntry);
+    } else if (armor && typeof armor === 'object') {
+      equip.armor = omitInventoryRowIdFromEquipmentEntry(armor);
+    }
+  }
+  for (const slot of ['mainHand', 'offHand'] as const) {
+    if (equip[slot] !== undefined) {
+      equip[slot] = omitInventoryRowIdFromEquipmentEntry(equip[slot]);
+    }
+  }
+
+  return equipment;
+}
+
 /** Trim array fields on a save patch/document before relational RPCs. */
 export function leanCharacterArrayFieldsForRelationalSave(cleaned: Record<string, unknown>): void {
   if (cleaned.powers !== undefined) {

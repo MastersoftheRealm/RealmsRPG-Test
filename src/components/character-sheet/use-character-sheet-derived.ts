@@ -26,6 +26,7 @@ import { getArchetypeCodexLookupId, mergeArchetypeFromCodex } from '@/lib/game/a
 import {
   calculateCharacterSkillPointsSpent,
   buildSpeciesSkillIdSet,
+  speciesAnySkillBonusPoints,
 } from '@/lib/game/skill-allocation';
 import { applySpeciesTraitChoiceSelections } from '@/lib/choice-trait';
 import type { CoreRulesMap } from '@/types/core-rules';
@@ -239,7 +240,9 @@ export function useCharacterSheetDerived({
       0,
     );
 
-    const totalSkillPoints = calculateSkillPointsForEntity(level, 'character', rules);
+    const totalSkillPoints =
+      calculateSkillPointsForEntity(level, 'character', rules) +
+      speciesAnySkillBonusPoints(characterSpeciesSkills);
 
     const skillsList = (character.skills || []) as Array<{
       skill_val?: number | undefined;
@@ -260,6 +263,7 @@ export function useCharacterSheetDerived({
       speciesSkillIdSet,
       defVals,
       rules,
+      codexSkills,
     );
 
     return {
@@ -270,7 +274,7 @@ export function useCharacterSheetDerived({
       spentSkillPoints,
       availableSkillPoints: totalSkillPoints - spentSkillPoints,
     };
-  }, [character, characterSpeciesSkills, rules]);
+  }, [character, characterSpeciesSkills, codexSkills, rules]);
 
   const archetypeProgression = useMemo(() => {
     if (!character) return null;
@@ -292,9 +296,10 @@ export function useCharacterSheetDerived({
       characterSpeciesSkills,
       featsDb: featsDb || [],
       rules,
+      codexSkills,
     });
     return buildSheetEditNotification(pools);
-  }, [character, characterSpeciesSkills, featsDb, rules]);
+  }, [character, characterSpeciesSkills, codexSkills, featsDb, rules]);
 
   const { archetypeFeatsForDisplay, characterFeatsForDisplay, stateFeatsList } = useMemo(() => {
     const arch = character?.archetypeFeats || [];

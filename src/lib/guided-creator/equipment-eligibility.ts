@@ -2,7 +2,8 @@
  * Guided equipment Layer 2 — eligibility filters and weapon ranking.
  */
 
-import { getArmamentMax } from '@/lib/game/formulas';
+import { calculateArmamentProficiency } from '@/lib/game/formulas';
+import type { CoreRulesMap } from '@/types/core-rules';
 import {
   deriveAbilityRequirementFromProperties,
   hasTwoHandedProperty,
@@ -52,6 +53,14 @@ export interface EquipmentEligibilityContext {
   selectedTpSpent?: number | undefined;
   tpLimit?: number | undefined;
   remainingCurrency?: number | undefined;
+  /** Martial proficiency for armament TP ceiling (matches sheet Inventory). */
+  martialProficiency: number;
+  /** Live `core_rules` — same source as `armament-character-context.ts`. */
+  rules: Partial<CoreRulesMap>;
+}
+
+function equipmentArmamentProficiencyCap(ctx: EquipmentEligibilityContext): number {
+  return calculateArmamentProficiency(ctx.martialProficiency, ctx.rules);
 }
 
 function normalizeRarity(rarity: string | null | undefined): string {
@@ -102,18 +111,11 @@ export function isEligibleForGuidedEquipmentL2(
   const req = row.abilityRequirement ?? deriveAbilityRequirementFromProperties(row.properties);
   if (!meetsAbilityRequirement(req, ctx.abilities)) return false;
 
-  const armamentMax = getArmamentMax(ctx.archetypeType ?? 'power');
+  const armamentMax = equipmentArmamentProficiencyCap(ctx);
   const itemTp = row.trainingPoints ?? 0;
 
   if (ctx.phase === 'weapon' || ctx.phase === 'armor') {
     if (itemTp > armamentMax) return false;
-    /**
-     * selectedTpSpent must be CROSS-PHASE only (e.g. armor TP while browsing weapons).
-     * Current-phase draft spend is reclaimable when L2 replaces the selection.
-     */
-    const spent = ctx.selectedTpSpent ?? 0;
-    const limit = ctx.tpLimit ?? Infinity;
-    if (spent + itemTp > limit) return false;
   }
 
   if (ctx.phase === 'gear') {
@@ -189,7 +191,7 @@ export function ineligibilityReason(
     return `Requires ${req.name} ${req.level}+`;
   }
 
-  const armamentMax = getArmamentMax(ctx.archetypeType ?? 'power');
+  const armamentMax = equipmentArmamentProficiencyCap(ctx);
   const itemTp = row.trainingPoints ?? 0;
   if ((ctx.phase === 'weapon' || ctx.phase === 'armor') && itemTp > armamentMax) {
     return `Exceeds armament proficiency max (${armamentMax} Training Points)`;

@@ -18,6 +18,8 @@ import {
   type PowerSelectionMode,
 } from '@/hooks/use-add-library-item-data';
 import { useGameRules } from '@/hooks/use-game-rules';
+import { useToast } from '@/components/ui';
+import { getErrorMessage } from '@/lib/api-client';
 import { usePathListFilter } from '@/hooks';
 import { listInnateThresholdFilterOptions } from '@/lib/game/innate-eligibility';
 import {
@@ -42,7 +44,10 @@ import {
   AddLibraryItemScopeExtra,
 } from './add-library-item/power-header-extra';
 import { AddCustomEquipmentForm } from './add-library-item/add-custom-equipment-form';
-import { mapSelectedToCharacterItems } from './add-library-item/map-selection';
+import {
+  LibraryArmamentCostMissingError,
+  mapSelectedToCharacterItems,
+} from './add-library-item/map-selection';
 import {
   EMPOWERED_POWER_COLUMNS,
   EMPOWERED_POWER_GRID,
@@ -104,6 +109,7 @@ export function AddLibraryItemModal({
   } = useAddLibraryItemData({ itemType, existingIds });
 
   const { rules } = useGameRules();
+  const { showToast } = useToast();
   const [ptFilters, setPtFilters] = useState<PowerTechniqueFilterState>(
     EMPTY_POWER_TECHNIQUE_FILTERS,
   );
@@ -188,7 +194,12 @@ export function AddLibraryItemModal({
   ]);
 
   const handleConfirm = (selected: SelectableItem[]) => {
-    onAdd(mapSelectedToCharacterItems(itemType, selected, powerSelectionMode, dbs));
+    try {
+      onAdd(mapSelectedToCharacterItems(itemType, selected, powerSelectionMode, dbs));
+    } catch (err) {
+      if (!(err instanceof LibraryArmamentCostMissingError)) throw err;
+      showToast(getErrorMessage(err, 'Failed to add to character'), 'error');
+    }
   };
 
   const scopeExtra =

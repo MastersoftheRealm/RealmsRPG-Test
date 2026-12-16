@@ -12,7 +12,9 @@ import { isPortraitFallbackSrc, withPortraitCacheBust } from '@/lib/portrait';
 import { fileFromCroppedBlob } from '@/lib/crop-image';
 import { useEffectivePortrait } from '@/hooks/use-effective-portrait';
 import { usePortraitFallbackUrl } from '@/hooks/use-portrait-fallback-url';
+import { formatAbilityLabel } from '@/lib/constants/ability-effect-blurbs';
 import { resolveArchetypeDisplayName } from '@/lib/game/archetype-display';
+import type { AbilityName } from '@/types';
 import { calculateXpToLevelUp } from '@/lib/game/formulas';
 import {
   resolveSheetHeaderSpeciesLabel,
@@ -390,12 +392,16 @@ export function SheetHeaderIdentity({
                         .join(' ')
                     : 'No Archetype')}
                 {(showPowerAbility || showMartialAbility) && ': '}
-                {showPowerAbility && (
-                  <span className="text-power-fg capitalize">{character.pow_abil}</span>
+                {showPowerAbility && normalizedPowerAbility && (
+                  <span className="text-power-fg">
+                    {formatAbilityLabel(normalizedPowerAbility as AbilityName)}
+                  </span>
                 )}
                 {showPowerAbility && showMartialAbility && ' / '}
-                {showMartialAbility && (
-                  <span className="text-martial-fg capitalize">{character.mart_abil}</span>
+                {showMartialAbility && normalizedMartialAbility && (
+                  <span className="text-martial-fg">
+                    {formatAbilityLabel(normalizedMartialAbility as AbilityName)}
+                  </span>
                 )}
               </span>
               {ownerEditArchetype && (

@@ -41,6 +41,7 @@ function clearArchetypeDependentDraftFields(): Partial<GuidedDraft> {
     powerIds: [],
     innatePowerIds: [],
     techniqueIds: [],
+    guidedCombatSeedPathId: null,
     hpAllocated: null,
     energyAllocated: null,
   };

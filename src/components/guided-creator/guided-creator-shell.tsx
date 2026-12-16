@@ -22,6 +22,7 @@ import { GuidedCreatorPageShell } from './guided-creator-page-shell';
 import { CharacterPreviewPanel } from './character-preview-panel';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import { guidedChapterProgressTitle } from '@/lib/guided-creator/chapter-progress-label';
+import { useGuidedCombatSeed } from './steps/use-powers-techniques-selection';
 import {
   PathStep,
   SpeciesStep,
@@ -163,6 +164,7 @@ function ChapterRail({ className }: { className?: string | undefined }) {
 
 export function GuidedCreatorShell() {
   const { currentSubStep, resetCreator } = useGuidedCreatorStore();
+  useGuidedCombatSeed();
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
   const [showRestart, setShowRestart] = useState(false);
 

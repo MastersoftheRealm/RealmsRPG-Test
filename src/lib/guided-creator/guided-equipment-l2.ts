@@ -362,15 +362,34 @@ function crossPhaseCurrencySpent(
   );
 }
 
-export function computeL2TpSpent(
+/** Preview draft with the live L2 selection applied (weapons / armor / Equipment phase). */
+export function guidedDraftWithEquipmentL2Selection(
   phase: EquipmentPhase,
   draft: GuidedDraft,
   selected: SelectableItem[],
-  catalog: Map<string, EligibleEquipmentRow>,
-): number {
-  return (
-    crossPhaseTpSpent(phase, draft, catalog) + computeRefsTpSpent(selectedToRefs(selected), catalog)
-  );
+): GuidedDraft {
+  const refs = selectedToRefs(selected);
+  if (phase === 'weapon') {
+    return {
+      ...draft,
+      loadoutWeapons: refs,
+      armaments: mergeLoadoutArmaments({
+        loadoutWeapons: refs,
+        loadoutArmor: draft.loadoutArmor,
+      }),
+    };
+  }
+  if (phase === 'armor') {
+    return {
+      ...draft,
+      loadoutArmor: refs,
+      armaments: mergeLoadoutArmaments({
+        loadoutWeapons: draft.loadoutWeapons,
+        loadoutArmor: refs,
+      }),
+    };
+  }
+  return { ...draft, equipment: refs };
 }
 
 export function computeL2GearSpend(selected: SelectableItem[]): number {
@@ -453,10 +472,6 @@ function applyGuidedEquipmentL2Refs(
     if (!handCheck.valid) {
       return { ok: false, message: handCheck.message };
     }
-    const tpSpent = crossPhaseTpSpent(phase, draft, catalog) + computeRefsTpSpent(refs, catalog);
-    if (tpSpent > tpLimit) {
-      return { ok: false, message: 'Not enough Training Points remaining' };
-    }
     return {
       ok: true,
       partial: {
@@ -470,10 +485,6 @@ function applyGuidedEquipmentL2Refs(
   }
 
   if (phase === 'armor') {
-    const tpSpent = crossPhaseTpSpent(phase, draft, catalog) + computeRefsTpSpent(refs, catalog);
-    if (tpSpent > tpLimit) {
-      return { ok: false, message: 'Not enough Training Points remaining' };
-    }
     return {
       ok: true,
       partial: {

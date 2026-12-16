@@ -114,7 +114,7 @@ export function draftArmamentRefs(draft: {
   return merged.length > 0 ? merged : (draft.armaments ?? []);
 }
 
-export function resolveDraftArmaments(
+function resolveDraftArmaments(
   draft: {
     loadoutWeapons?: PathItemRecommendation[] | undefined;
     loadoutArmor?: PathItemRecommendation[] | undefined;
@@ -124,6 +124,25 @@ export function resolveDraftArmaments(
   unresolvedLabel = 'Unknown item',
 ): ResolvedLoadoutItem[] {
   return draftArmamentRefs(draft).map((ref) => resolveEquipmentRef(ref, lookup, unresolvedLabel));
+}
+
+/** Loadout summary: armaments plus general equipment gear (deduped by id). */
+export function resolveRevealLoadoutItems(
+  draft: {
+    loadoutWeapons?: PathItemRecommendation[] | undefined;
+    loadoutArmor?: PathItemRecommendation[] | undefined;
+    armaments?: PathItemRecommendation[] | undefined;
+    equipment?: PathItemRecommendation[] | undefined;
+  },
+  lookup: Map<string, EquipmentLookupEntry>,
+  unresolvedLabel = 'Unknown item',
+): ResolvedLoadoutItem[] {
+  const armaments = resolveDraftArmaments(draft, lookup, unresolvedLabel);
+  const seen = new Set(armaments.map((item) => normalizeId(item.id)));
+  const gear = (draft.equipment ?? [])
+    .filter((ref) => !seen.has(normalizeId(ref.id)))
+    .map((ref) => resolveEquipmentRef(ref, lookup, unresolvedLabel));
+  return [...armaments, ...gear];
 }
 
 /**

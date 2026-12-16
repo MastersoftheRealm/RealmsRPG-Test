@@ -3,6 +3,7 @@ import { meetsAbilityRequirement } from '@/lib/game/weapon-attack-ability';
 import {
   filterEligibleEquipment,
   isCommonRarity,
+  isEligibleForGuidedEquipmentL2,
   rankWeaponCandidates,
   resolveArmorStepMode,
   shouldSkipArmorPhase,
@@ -11,6 +12,8 @@ import {
   type EquipmentEligibilityContext,
 } from '@/lib/guided-creator/equipment-eligibility';
 import { PROPERTY_IDS } from '@/lib/id-constants';
+import { ARMAMENT_PROFICIENCY_TABLE } from '@/lib/game/constants';
+import type { CoreRulesMap } from '@/types/core-rules';
 
 const baseAbilities = {
   strength: 3,
@@ -20,6 +23,10 @@ const baseAbilities = {
   intelligence: 0,
   charisma: 0,
 };
+
+const repoArmamentRules = {
+  ARMAMENT_PROFICIENCY: { table: [...ARMAMENT_PROFICIENCY_TABLE] },
+} satisfies Partial<CoreRulesMap>;
 
 function ctx(overrides: Partial<EquipmentEligibilityContext> = {}): EquipmentEligibilityContext {
   return {
@@ -31,6 +38,8 @@ function ctx(overrides: Partial<EquipmentEligibilityContext> = {}): EquipmentEli
     pathRecommendedIds: new Set(['a']),
     selectedTpSpent: 0,
     tpLimit: 30,
+    martialProficiency: 2,
+    rules: repoArmamentRules,
     ...overrides,
   };
 }
@@ -136,5 +145,24 @@ describe('equipment-eligibility', () => {
     expect(meetsAbilityRequirement({ name: 'Strength', level: 3 }, baseAbilities)).toBe(true);
     expect(meetsAbilityRequirement({ name: 'Strength', level: 4 }, baseAbilities)).toBe(false);
     expect(isCommonRarity('COMMON')).toBe(true);
+  });
+
+  it('allows an 18 TP weapon at martial prof 3 when live rules set armamentMax 18', () => {
+    const liveRules = {
+      ARMAMENT_PROFICIENCY: {
+        table: [{ martialProf: 3, armamentMax: 18 }],
+      },
+    } as Partial<CoreRulesMap>;
+    const row: EligibleEquipmentRow = {
+      id: 'cap-18',
+      name: 'Cap test blade',
+      type: 'weapon',
+      rarity: 'common',
+      trainingPoints: 18,
+      properties: [],
+    };
+    expect(
+      isEligibleForGuidedEquipmentL2(row, ctx({ martialProficiency: 3, rules: liveRules })),
+    ).toBe(true);
   });
 });

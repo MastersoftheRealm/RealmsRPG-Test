@@ -7,6 +7,7 @@ import {
 } from '@/lib/library/armament-filters';
 import type { ArmamentCharacterContext } from '@/lib/library/armament-character-context';
 import { deriveArmamentCharacterContext } from '@/lib/library/armament-character-context';
+import { ARMAMENT_PROFICIENCY_TABLE } from '@/lib/game/constants';
 
 const ctx: ArmamentCharacterContext = {
   abilities: {
@@ -110,7 +111,9 @@ describe('deriveArmamentCharacterContext', () => {
       currency: 120,
       abilities: { strength: 3, agility: 1, vitality: 0, acuity: 0, intelligence: 0, charisma: 0 },
     } satisfies Character;
-    const derived = deriveArmamentCharacterContext(character);
+    const derived = deriveArmamentCharacterContext(character, {
+      ARMAMENT_PROFICIENCY: { table: [...ARMAMENT_PROFICIENCY_TABLE] },
+    });
     expect(derived.armamentMax).toBe(8);
     expect(derived.currency).toBe(120);
     expect(derived.level).toBe(1);

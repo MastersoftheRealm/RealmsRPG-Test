@@ -7,11 +7,37 @@ CREATE TEMP TABLE pgtap_anon_execute_allowlist (
   why text NOT NULL
 ) ON COMMIT DROP;
 
-INSERT INTO pgtap_anon_execute_allowlist (regprocedure, grant_source, why) VALUES (
-  'public.get_character_relational_document(text)',
-  'sql/characters-relational-read-rpc.sql (GRANT EXECUTE TO anon, authenticated, service_role)',
-  'Pending Kadin product decision: intentional anon read RPC today; INVOKER + characters RLS'
-);
+INSERT INTO pgtap_anon_execute_allowlist (regprocedure, grant_source, why) VALUES
+  (
+    'public.get_character_relational_document(text)',
+    'supabase/migrations/20261216000100_grants.sql',
+    'Pending Kadin product decision: intentional anon read RPC today; INVOKER + characters RLS'
+  ),
+  (
+    'public._official_power_rebuilt_mechanic_part_names(boolean,text,integer,text,text,jsonb,jsonb)',
+    'supabase/migrations/20261216000100_grants.sql',
+    'Catalog parity: anon EXECUTE retained from production'
+  ),
+  (
+    'public.map_feat_tag_phase1(text)',
+    'supabase/migrations/20261216000100_grants.sql',
+    'Catalog parity: anon EXECUTE retained from production'
+  ),
+  (
+    'public.map_feat_tag_phase2(text)',
+    'supabase/migrations/20261216000100_grants.sql',
+    'Catalog parity: anon EXECUTE retained from production'
+  ),
+  (
+    'public.map_feat_tag_phase3(text)',
+    'supabase/migrations/20261216000100_grants.sql',
+    'Catalog parity: anon EXECUTE retained from production'
+  ),
+  (
+    'public.normalize_feat_tags(text)',
+    'supabase/migrations/20261216000100_grants.sql',
+    'Catalog parity: anon EXECUTE retained from production'
+  );
 
 SELECT plan(2 * (SELECT count(*)::int FROM pgtap_anon_execute_allowlist) + 1);
 

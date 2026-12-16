@@ -19,11 +19,11 @@ export type RealmsImageRow = {
   created_at: string;
   updated_at: string;
   created_by: string | null;
-  realms_image_categories?: Array<{ category: string }> | null | undefined;
+  cats?: Array<{ category: string }> | null | undefined;
 };
 
 export function mapRealmsImageRow(row: RealmsImageRow): RealmsImage {
-  const categories = (row.realms_image_categories ?? [])
+  const categories = (row.cats ?? [])
     .map((c) => c.category)
     .filter(isRealmsImageCategory)
     .sort();
@@ -41,7 +41,7 @@ export function mapRealmsImageRow(row: RealmsImageRow): RealmsImage {
 }
 
 export const REALMS_IMAGE_SELECT =
-  'id, name, storage_path, public_url, created_at, updated_at, created_by, realms_image_categories(category)';
+  'id, name, storage_path, public_url, created_at, updated_at, created_by, cats:realms_image_categories(category)';
 
 export async function replaceImageCategories(
   supabase: TypedSupabaseClient,

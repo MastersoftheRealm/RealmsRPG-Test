@@ -194,6 +194,11 @@ export interface GuidedDraft {
    */
   innatePowerIds: string[];
   techniqueIds: string[];
+  /**
+   * Draft-only: path id innate/powers/techniques soft-seed already ran for (local restore guard).
+   * Stripped before character save — see `buildGuidedCharacterPayload`.
+   */
+  guidedCombatSeedPathId?: string | null | undefined;
 
   // Chapter 6 — Your Hero
   name: string;
@@ -253,6 +258,7 @@ function createInitialDraft(): GuidedDraft {
     powerIds: [],
     innatePowerIds: [],
     techniqueIds: [],
+    guidedCombatSeedPathId: null,
     name: '',
     age: '',
     heightCm: null,
@@ -297,7 +303,7 @@ interface GuidedCreatorState {
 }
 
 /** Bump when persisted draft shape changes; old versions migrate forward. */
-const GUIDED_STORE_SCHEMA_VERSION = 15;
+const GUIDED_STORE_SCHEMA_VERSION = 16;
 
 export const useGuidedCreatorStore = create<GuidedCreatorState>()(
   persist(
@@ -632,6 +638,15 @@ export const useGuidedCreatorStore = create<GuidedCreatorState>()(
         }
         if (!isClientRequestId(draft.clientRequestId)) {
           draft.clientRequestId = null;
+        }
+        if (
+          draft.guidedCombatSeedPathId != null &&
+          typeof draft.guidedCombatSeedPathId !== 'string'
+        ) {
+          draft.guidedCombatSeedPathId = null;
+        }
+        if (draft.guidedCombatSeedPathId === undefined) {
+          draft.guidedCombatSeedPathId = null;
         }
         return {
           ...currentState,

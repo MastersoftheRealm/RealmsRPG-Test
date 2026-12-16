@@ -29,6 +29,7 @@ import { useSheetLibraryActions } from './use-sheet-library-actions';
 import { useSheetResourceActions } from './use-sheet-resource-actions';
 import { useSheetFeatActions } from './use-sheet-feat-actions';
 import { useSheetSkillIdentityActions } from './use-sheet-skill-identity-actions';
+import { getGameRulesFallback } from '@/hooks/use-game-rules';
 
 interface UseCharacterSheetActionsArgs {
   character: Character | null;
@@ -106,12 +107,15 @@ export function useCharacterSheetActions(args: UseCharacterSheetActionsArgs) {
     setPortraitRefreshKey,
   });
 
+  const rulesForProficiencies = rules ?? getGameRulesFallback();
+
   const { applyAutoProficiencies } = useSheetAutoProficiencies({
     character,
     setCharacter,
     powerPartsDb,
     techniquePartsDb,
     itemPropertiesDb,
+    rules: rulesForProficiencies,
     showToast,
   });
 

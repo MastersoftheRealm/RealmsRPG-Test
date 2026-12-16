@@ -21,6 +21,7 @@ import { DeleteConfirmModal, ErrorDisplay } from '@/components/patterns';
 import { useCharacters, useDeleteCharacter, useDuplicateCharacter, useAuth } from '@/hooks';
 import { isGuestCharacterId } from '@/lib/guest-character-storage';
 import { UserPlus } from 'lucide-react';
+import { formatCharacterQuotaCount } from '@/lib/role-limits';
 import { useCharacterQuota } from './use-character-quota';
 
 export default function CharactersPage() {
@@ -45,7 +46,11 @@ function CharactersContent() {
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const { atQuota, message: quotaMessage } = useCharacterQuota();
+  const { atQuota, message: quotaMessage, currentCount, maxAllowed } = useCharacterQuota();
+  const quotaDescription =
+    maxAllowed != null && Number.isFinite(maxAllowed)
+      ? formatCharacterQuotaCount(currentCount, maxAllowed)
+      : undefined;
 
   const handleCreateCharacter = () => {
     if (atQuota) return;
@@ -115,7 +120,7 @@ function CharactersContent() {
   if (error && user) {
     return (
       <PageContainer size="xl" className={PAGE_FILLS_VIEWPORT_CLASSNAME}>
-        <PageHeader title="Characters" />
+        <PageHeader title="Characters" description={quotaDescription} />
         <ErrorDisplay
           message="Error loading characters"
           subMessage="Something went wrong while loading your characters."
@@ -131,7 +136,7 @@ function CharactersContent() {
 
   return (
     <PageContainer size="xl" className={PAGE_FILLS_VIEWPORT_CLASSNAME}>
-      <PageHeader title="Characters" />
+      <PageHeader title="Characters" description={quotaDescription} />
 
       {quotaMessage && (
         <div className="mb-4">

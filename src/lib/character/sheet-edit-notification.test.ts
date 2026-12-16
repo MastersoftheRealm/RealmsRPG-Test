@@ -7,6 +7,7 @@ import {
   computeSheetPointPools,
 } from './sheet-edit-notification';
 import { normalizeCharacterOnLoad } from '@/lib/character/schema-normalize';
+import { calculateSkillPointsForEntity } from '@/lib/game/formulas';
 
 const baseCharacter: Character = {
   id: '1',
@@ -239,5 +240,90 @@ describe('computeSheetPointPools', () => {
       rules,
     });
     expect(pools.characterFeatRemaining).toBe(2);
+  });
+
+  it('adds one skill point to the pool when species grant is Any (id "0")', () => {
+    const pools = computeSheetPointPools({
+      character: { ...baseCharacter, level: 1, skills: [] },
+      characterSpeciesSkills: ['0'],
+      featsDb: [],
+      rules: undefined,
+    });
+    expect(pools.skillRemaining).toBe(calculateSkillPointsForEntity(1, 'character') + 1);
+  });
+
+  it('prices proficient sub-skills from codex base_skill_id', () => {
+    const character: Character = {
+      ...baseCharacter,
+      level: 1,
+      skills: [{ id: '21', skill_val: 1, prof: true }],
+    };
+    const codexSkills = [
+      {
+        id: '21',
+        name: 'Specialty',
+        description: 'A sub-skill',
+        ability: 'strength',
+        base_skill_id: 20,
+      },
+    ];
+    const withoutCodex = computeSheetPointPools({
+      character,
+      characterSpeciesSkills: [],
+      featsDb: [],
+      rules: undefined,
+    });
+    const withCodex = computeSheetPointPools({
+      character,
+      characterSpeciesSkills: [],
+      featsDb: [],
+      rules: undefined,
+      codexSkills,
+    });
+    expect(withCodex.skillRemaining - withoutCodex.skillRemaining).toBe(1);
+  });
+});
+
+describe('buildLevelDownOverspendWarning (codex sub-skill)', () => {
+  it('returns null when codex sub-skill spend fits level-1 pool', () => {
+    const character: Character = {
+      ...baseCharacter,
+      level: 2,
+      skills: [{ id: '21', skill_val: 1, prof: true }],
+      defenseVals: {
+        might: 1,
+        fortitude: 0,
+        reflex: 0,
+        discernment: 0,
+        mentalFortitude: 0,
+        resolve: 0,
+      },
+    };
+    const codexSkills = [
+      {
+        id: '21',
+        name: 'Specialty',
+        description: 'A sub-skill',
+        ability: 'strength',
+        base_skill_id: 20,
+      },
+    ];
+    const withCodex = buildLevelDownOverspendWarning({
+      character,
+      targetLevel: 1,
+      characterSpeciesSkills: [],
+      featsDb: [],
+      rules: undefined,
+      codexSkills,
+    });
+    const withoutCodex = buildLevelDownOverspendWarning({
+      character,
+      targetLevel: 1,
+      characterSpeciesSkills: [],
+      featsDb: [],
+      rules: undefined,
+    });
+    expect(withCodex).toBeNull();
+    expect(withoutCodex).not.toBeNull();
   });
 });

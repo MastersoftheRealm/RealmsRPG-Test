@@ -99,7 +99,7 @@ function LegalBlockView({ block }: { block: LegalBlock }) {
 
 export function LegalDocumentBody({ copy }: { copy: LegalPageCopy }) {
   return (
-    <div className="prose prose-gray max-w-none space-y-8">
+    <div className="max-w-none space-y-8">
       <p className="text-text-secondary">
         <strong>Last updated:</strong> {copy.lastUpdated}
       </p>
