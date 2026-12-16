@@ -50,7 +50,10 @@ export function findGrantViolations(changedRelPaths) {
   const violations = [];
   for (const rel of changedRelPaths) {
     const normalized = rel.replace(/\\/g, '/');
-    if (!normalized.startsWith('sql/') || !normalized.endsWith('.sql')) continue;
+    const inSqlTree =
+      (normalized.startsWith('sql/') || normalized.startsWith('supabase/migrations/')) &&
+      normalized.endsWith('.sql');
+    if (!inSqlTree) continue;
     if (isIgnoredSqlGrantCheckPath(normalized)) continue;
 
     const abs = path.join(repoRoot, normalized);

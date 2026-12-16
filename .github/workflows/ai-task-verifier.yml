@@ -57,20 +57,14 @@ jobs:
         with:
           version: 3.2.0
 
-      - name: Fetch default branch for inventory CAS negative test
-        run: git fetch origin master
-
-      - name: Inventory CAS pgTAP (local Supabase; master fail + branch pass)
-        run: npm run test:inventory-cas-pgtap
-
-      - name: Migrations baseline replay (same local Supabase)
+      - name: Supabase db reset, catalog parity, pgTAP, and inventory CAS (one stack)
         run: |
           set -euo pipefail
           start=$(date +%s)
+          supabase start -x imgproxy -x logflare -x vector --ignore-health-check
           supabase db reset
           node scripts/check-catalog-parity.mjs
           DB_URL="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
-          # Add another pgTAP file as one more line in this list.
           pgtap_files=(
             sql/tests/migration_baseline_replay.sql
           )
@@ -83,7 +77,10 @@ jobs:
             fi
           done
           psql "$DB_URL" -v ON_ERROR_STOP=1 -c "GRANT TRUNCATE ON TABLE public.characters TO anon;"
-          if node scripts/check-catalog-parity.mjs > /tmp/parity-truncate.txt 2>&1; then
+          parity_status=0
+          node scripts/check-catalog-parity.mjs > /tmp/parity-truncate.txt 2>&1 || parity_status=$?
+          grep '^in-scope differences:' /tmp/parity-truncate.txt || true
+          if [ "$parity_status" -eq 0 ]; then
             echo "parity exited 0 after GRANT TRUNCATE; expected 1"
             exit 1
           fi
@@ -91,7 +88,11 @@ jobs:
           grep -q 'privilege=TRUNCATE' /tmp/parity-truncate.txt
           psql "$DB_URL" -v ON_ERROR_STOP=1 -c "REVOKE TRUNCATE ON TABLE public.characters FROM anon;"
           node scripts/check-catalog-parity.mjs
-          echo "migrations baseline replay seconds: $(( $(date +%s) - start ))"
+          REALMS_SUPABASE_STACK_READY=1 npm run test:inventory-cas-pgtap
+          echo "combined supabase verify seconds: $(( $(date +%s) - start ))"
+
+      - name: Migration immutability (supabase/migrations)
+        run: node scripts/check-migration-immutable.mjs
 
       - name: Dependency audit — production deps (high+, blocking)
         run: npm run audit:production

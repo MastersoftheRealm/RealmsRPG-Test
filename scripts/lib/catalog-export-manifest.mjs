@@ -23,7 +23,7 @@ export function writeCatalogExportManifest(exportDir, repoRoot) {
     'bash',
     [
       '-c',
-      'find . -maxdepth 1 -type f -name \'*.json\' -printf \'%f\\n\' | LC_ALL=C sort | xargs -d \'\\n\' sha256sum | LC_ALL=C sort -k2',
+      "find . -maxdepth 1 -type f -name '*.json' -printf '%f\\n' | LC_ALL=C sort | xargs -d '\\n' sha256sum | LC_ALL=C sort -k2",
     ],
     { cwd: exportDir, encoding: 'utf8' },
   );

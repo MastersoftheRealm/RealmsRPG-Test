@@ -13,7 +13,7 @@
 --        `sql/characters-relational-write-rpc.sql`
 --   4. `sql/characters-inventory-row-id-rollback.sql`  (drop constraint + column)
 --
--- CI proof after step 3: `sql/tests/inventory_cas_pgtap_post_rollback.sql` via `npm run test:inventory-cas-pgtap`.
+-- CI proof: `npm run test:inventory-cas-pgtap` after `supabase db reset` on a stack that includes the inventory CAS schema.
 
 BEGIN;
 -- This file is documentation only; executable steps are the files named above.

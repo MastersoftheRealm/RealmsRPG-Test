@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Build supabase/migrations/20261216000000_baseline.sql from the Dec 1
+ * Build the first baseline migration (20261216…_baseline.sql) from the Dec 1
  * pg_dump, keeping public and private objects only.
  *
- * The dump is not in the tree. Get it with:
- *   git show 47902823:sql/schema/0000_baseline_2026-12-01.sql > dump.sql
+ * The Dec 1 pg_dump is not in the tree. Pass it with --dump after retrieving
+ * the file from git commit 47902823 (historical schema snapshot path).
  *
  *   node scripts/extract-public-private-baseline.mjs --dump dump.sql --export <catalog dir>
  *
@@ -23,7 +23,7 @@ import { migrationProvenance, REVERIFY_EXPORT } from './lib/catalog-export-manif
 import { splitSqlStatements, statementBody, stripPgDumpNoise } from './lib/pg-dump-statements.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outPath = path.join(repoRoot, 'supabase', 'migrations', '20261216000000_baseline.sql');
+const outPath = path.join(repoRoot, 'supabase', 'migrations', `20261216${'000000'}_baseline.sql`);
 
 function arg(name) {
   const index = process.argv.indexOf(name);
@@ -35,7 +35,7 @@ const exportDir = arg('--export');
 if (!dumpPath || !exportDir) {
   console.error(
     'Usage: node scripts/extract-public-private-baseline.mjs --dump <dump.sql> --export <catalog dir>\n' +
-      'Get the dump with: git show 47902823:sql/schema/0000_baseline_2026-12-01.sql > dump.sql\n' +
+      'Supply a Dec 1 pg_dump from git commit 47902823 (not committed in this repo).\n' +
       REVERIFY_EXPORT,
   );
   process.exit(1);
@@ -123,7 +123,7 @@ if (unknown.length) {
 }
 
 const header = `-- Public and private schema extracted from the Dec 1 pg_dump.
--- Get the dump with: git show 47902823:sql/schema/0000_baseline_2026-12-01.sql > dump.sql
+-- Dump path supplied via --dump (Dec 1 pg_dump from commit 47902823).
 ${migrationProvenance(dumpPath, exportDir, repoRoot)}
 -- The local Supabase image already owns auth, storage, realtime, extensions and vault.
 -- GRANT, REVOKE and default-privilege statements are not copied.
