@@ -44,7 +44,7 @@ describe('diffKnipRatchet', () => {
 });
 
 describe('runKnipRatchetCheck', () => {
-  it('fails when baseline file is missing', () => {
+  it('fails when ratchet snapshot file is missing', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'knip-ratchet-'));
     const baselinePath = path.join(dir, 'missing-baseline.json');
     const result = runKnipRatchetCheck({

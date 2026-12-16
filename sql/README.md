@@ -2,15 +2,17 @@
 
 **Schema reference:** [src/docs/SUPABASE_SCHEMA.md](../src/docs/SUPABASE_SCHEMA.md). **Generated types:** `src/types/database.types.ts` (ADR-0020).
 
-**Source of truth:** The live Supabase database on RealmsRPG-Test, including which migrations have been applied (`supabase_migrations.schema_migrations`). Table/column documentation lives in `src/docs/SUPABASE_SCHEMA.md`. This folder no longer stores one-off migrations or replay scripts after they were applied. Historical SQL was removed **2026-10-29** (owner-approved cleanup) and wave-1 audit files `0001` / `0002` **2026-11-01** after a line-by-line match against live (backup taken); use **git history** if you need the old file text. The committed `schema/0000_baseline_*` snapshot stays until a deliberate `npm run db:baseline:update` refresh (`db:diff` compares live against it).
+**Source of truth:** The live Supabase database on RealmsRPG-Test and the migration history in `supabase_migrations.schema_migrations`. Applied schema is replayed from versioned files in [`supabase/migrations/`](../supabase/migrations/). This `sql/` folder holds owner-run data fixes, ADR-0031 relational rollout scripts, verification SQL, and pgTAP tests—not a second migration library.
+
+Historical one-off SQL was removed **2026-10-29** (owner-approved cleanup) and wave-1 audit files **2026-11-01** after a line-by-line match against live (backup taken); use **git history** if you need the old file text.
 
 **What remains here:**
 
 | Path | Purpose |
 |------|---------|
-| [`_TEMPLATE_new_table.sql`](_TEMPLATE_new_table.sql) | Required pattern for any **new** `public` table: RLS, policies, and explicit `GRANT` in the same file. CI scans changed `sql/**/*.sql` (except this template and `schema/` baselines). |
+| [`_TEMPLATE_new_table.sql`](_TEMPLATE_new_table.sql) | Required pattern for any **new** `public` table in a migration: RLS, policies, and explicit `GRANT` in the same file. CI grant check scans changed `sql/**/*.sql` (except this template) and changed `supabase/migrations/**/*.sql` except the three MPv3 baseline files (`20261216000000_baseline.sql`, `20261216000100_grants.sql`, `20261216000101_storage.sql`). |
 | [`characters-relational-*.sql`](characters-relational-audit.sql) | ADR-0031 relational character expansion, compatibility and contract migrations, RPCs, verification, and rollback-safe smoke tests. The compatibility stage was applied to production on 2026-11-08; the contract/drop stage was applied to RealmsRPG-Test on 2026-11-30 after a pre-contract backup (public-schema connector export at 10:20 PM ET, not a restore-tested PostgreSQL 17 `pg_dump`) and explicit approval (recorded as `20261201032113`). |
-| [`characters-direct-write-deny.sql`](characters-direct-write-deny.sql) | Removes owner INSERT/UPDATE RLS on `public.characters` so saves must use the relational RPCs. Keep SELECT and DELETE. **Rollback:** commented block at the bottom of that file (not a second migration). **Lock:** policy DDL only — no `ACCESS EXCLUSIVE` table lock (unlike the contract stage). After apply, update [`src/docs/SUPABASE_SCHEMA.md`](../src/docs/SUPABASE_SCHEMA.md) character RLS prose and refresh types/baseline when credentials are available. Smoke test: [`characters-direct-write-deny-test.sql`](characters-direct-write-deny-test.sql). |
+| [`characters-direct-write-deny.sql`](characters-direct-write-deny.sql) | Removes owner INSERT/UPDATE RLS on `public.characters` so saves must use the relational RPCs. Keep SELECT and DELETE. **Rollback:** commented block at the bottom of that file (not a second migration). **Lock:** policy DDL only — no `ACCESS EXCLUSIVE` table lock (unlike the contract stage). After apply, update [`src/docs/SUPABASE_SCHEMA.md`](../src/docs/SUPABASE_SCHEMA.md) character RLS prose and refresh types when credentials are available. Smoke test: [`characters-direct-write-deny-test.sql`](characters-direct-write-deny-test.sql). |
 | [`vtt-v1-tabletop.sql`](vtt-v1-tabletop.sql) | Virtual tabletop schema for branch-local development. Verify target state and obtain approval before applying outside the branch's local database. |
 | [`codex-rename-source.sql`](codex-rename-source.sql) | Admin utility: replaces `public.rename_codex_source` only. Safe to re-run on non-prod when Kadin approves; first real rename is a live data change and needs a backup. |
 | [`codex-category-offense-to-offensive.sql`](codex-category-offense-to-offensive.sql) | One-time data fix: `codex_feats` / `codex_parts` category `Offense` → `Offensive`. **Apply before** deploying app code that drops the feat category rewrite. Not applied from CI. |
@@ -19,7 +21,7 @@
 | [`characters-inventory-row-id-rollback.sql`](characters-inventory-row-id-rollback.sql) | Rollback for row-id migration (explicit OK + backup only). |
 | [`characters-inventory-cas-patch-86e3juw0a.sql`](characters-inventory-cas-patch-86e3juw0a.sql) | Inventory CAS helper functions only. |
 | [`characters-inventory-cas-patch-rollback.sql`](characters-inventory-cas-patch-rollback.sql) | Rollback step 2: drop CAS helper functions. |
-| [`characters-inventory-full-rollback.sql`](characters-inventory-full-rollback.sql) | **Full undo order** (deploy revert → CAS rollback → master expand/cutover/read/write @ `8ae31ecd` → row-id rollback). CI: `inventory_cas_pgtap_post_rollback.sql`. |
+| [`characters-inventory-full-rollback.sql`](characters-inventory-full-rollback.sql) | **Full undo order** (deploy revert → CAS rollback → master expand/cutover/read/write @ `8ae31ecd` → row-id rollback). |
 
 **Inventory CAS forward apply** (named backup first; relational compatibility stage already live on production):
 
@@ -31,8 +33,7 @@
 6. `characters-relational-write-rpc.sql`
 7. Merge and deploy the matching app build.
 
-Automated proof: `npm run test:inventory-cas-pgtap`.
-| [`schema/0000_baseline_2026-12-01.sql`](schema/0000_baseline_2026-12-01.sql) | Committed `pg_dump --schema-only --no-owner` snapshot of live RealmsRPG-Test (ACLs included; `npm run db:diff` compares against this). |
+Automated proof: `npm run test:inventory-cas-pgtap` (local Supabase after `supabase db reset`).
 
 **Relational characters (ADR-0031):** Run
 [`characters-relational-audit.sql`](characters-relational-audit.sql) read-only
@@ -86,32 +87,31 @@ column. No application code deployment is required between contract and drop;
 the drop is part of the contract transaction. Recovery after it requires the
 fresh pre-contract backup.
 
-This contract stage was applied successfully to RealmsRPG-Test on 2026-11-30 (America/New_York) after a pre-contract backup (public-schema connector export at 10:20 PM ET, not a restore-tested PostgreSQL 17 `pg_dump`) and explicit approval, recorded as `20261201032113`. `characters.data` and `sync_character_data_compat` are gone. Do not replay it against production; recovery would require the pre-contract backup. Types and the committed schema baseline were refreshed in the follow-up PR.
+This contract stage was applied successfully to RealmsRPG-Test on 2026-11-30 (America/New_York) after a pre-contract backup (public-schema connector export at 10:20 PM ET, not a restore-tested PostgreSQL 17 `pg_dump`) and explicit approval, recorded as `20261201032113`. `characters.data` and `sync_character_data_compat` are gone. Do not replay it against production; recovery would require the pre-contract backup. Types were refreshed in the follow-up PR.
 
-**`supabase_migrations.schema_migrations`:** After a reset around **2026-09-26**, the live table has **11 rows** through `20261029140801_drop_empty_content_schema`. Committed `schema/0000_baseline_*` snapshots are for drift detection only (`npm run db:diff`); use the live migration table—not this folder or older docs—as the applied-history catalog.
+**`supabase_migrations.schema_migrations`:** After the MPv3 1A baseline, local `supabase db reset` applies every file under `supabase/migrations/` and records those versions. The live hosted table is the applied-history catalog for production; do not infer applied versions from this `sql/` folder.
 
 ---
 
-## Drift detection (`schema/`)
+## Catalog parity (`supabase/migrations/`)
 
 | Command | What it does |
 |---------|--------------|
-| `npm run db:diff` | Compares live schema to the committed baseline; exits non-zero on drift. |
-| `npm run db:baseline:update` | Writes a fresh `0000_baseline_<date>.sql` after Kadin-approved work and `DIRECT_URL`. |
+| `npm run db:diff` | After `supabase db reset`, compares the local catalog to `scripts/fixtures/catalog-expected-2026-12-15.json`; exits non-zero on drift. |
 | `npm run db:check-codex-drift` | Scans `codex_change_logs` for suspicious nulling. |
 
-Requires `DIRECT_URL` (or `DATABASE_URL`) and matching `pg_dump` major version. Neither command is a PR gate.
+CI runs parity, migration replay pgTAP, and inventory CAS pgTAP in one local Supabase stack (`ai-task-verifier.yml`).
 
-**After a live change:** Update `SUPABASE_SCHEMA.md` and types (`npm run db:types`), then regenerate the baseline in a separate owner-run pass. Do not re-run deleted migration files against production. Approvals: `AGENTS.md` (Database safety).
+**After a live schema change:** Add a new file under `supabase/migrations/`, update `SUPABASE_SCHEMA.md` and types (`npm run db:types`), and refresh the catalog fixture when the export changes. Do not re-run deleted migration files against production. Approvals: `AGENTS.md` (Database safety).
 
 ---
 
 ## Applying changes to the database
 
-1. Draft idempotent SQL (copy [`_TEMPLATE_new_table.sql`](_TEMPLATE_new_table.sql) for new tables).
+1. Draft idempotent SQL as a new `supabase/migrations/<timestamp>_<name>.sql` (copy [`_TEMPLATE_new_table.sql`](_TEMPLATE_new_table.sql) patterns for new tables).
 2. **Kadin explicit OK** and a fresh backup before any production write ([`AGENTS.md`](../AGENTS.md) Database safety, [`realms-codex-data.mdc`](../.cursor/rules/realms-codex-data.mdc)).
-3. Apply via Supabase MCP `apply_migration` or Dashboard on the approved project.
-4. Update `SUPABASE_SCHEMA.md`, regenerate types, and refresh the baseline when credentials are available.
+3. Apply with Supabase CLI `db push` / `migration repair` on the approved project per the release runbook—not ad-hoc Dashboard SQL.
+4. Update `SUPABASE_SCHEMA.md`, regenerate types, and extend the catalog fixture when intentional drift is shipped.
 
 Codex **data** edits follow the same owner gate. `codex-category-offense-to-offensive.sql` ships with the code that stops normalizing feat categories in the app; run the SQL before that deploy.
 
@@ -121,5 +121,5 @@ Codex **data** edits follow the same owner gate. `codex-category-offense-to-offe
 
 1. **Back up** before any migration (same fresh-backup standard as step 2 above).
 2. **Do not** paste deleted historical SQL into production — many scripts were superseded and re-running them would undo later security fixes.
-3. **New `public` tables:** RLS + policies + `GRANT` in the **same file** as `CREATE TABLE`. CI: `npm run tasks:check-sql-grants`.
+3. **New `public` tables:** RLS + policies + `GRANT` in the **same migration file** as `CREATE TABLE`. CI: `npm run tasks:check-sql-grants` on changed `sql/` and `supabase/migrations/` paths (the three MPv3 baseline migrations above are excluded); the full-tree grant check scans only top-level `sql/*.sql`.
 4. **Drop legacy:** `DROP TABLE IF EXISTS public._prisma_migrations;` — safe if Prisma was removed.
