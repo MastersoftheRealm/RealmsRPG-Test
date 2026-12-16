@@ -107,24 +107,7 @@ export const ADMIN_SOURCES_REMOVE_LOADING = 'Removing…';
 export const ADMIN_SOURCES_UNKNOWN_COLLECTION = 'Unknown collection';
 export const ADMIN_SOURCES_NOT_FOUND = 'Document not found';
 
-export function adminSourcesSectionAddLabel(sectionLabel: string): string {
-  return `Add ${sectionLabel}`;
-}
-
-export function adminSourcesAddItemsLabel(source: string): string {
-  return `Add items to ${source}`;
-}
-
 export function adminSourcesBatchStoppedMessage(succeeded: number, error: string): string {
   const added = succeeded === 1 ? '1 item was added' : `${succeeded} items were added`;
   return `${error} (${added} before the error.)`;
-}
-
-export function adminSourcesRemoveWithError(body: string, error: string): string {
-  return `${body} ${error}`;
-}
-
-/** Secondary list line: field name as stored on the row, then the value. */
-export function adminSourcesRowDetailLine(field: string, value: string): string {
-  return `${field} ${value}`;
 }
