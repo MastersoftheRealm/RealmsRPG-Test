@@ -8,13 +8,14 @@ export default defineConfig({
   timeout: 120_000,
   reporter: [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:3000',
+    // Dev server blocks cross-origin HMR from 127.0.0.1; Playwright must use localhost.
+    baseURL: 'http://localhost:3000',
     ...devices['Desktop Chrome'],
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'npm run dev',
-    url: 'http://127.0.0.1:3000',
+    url: 'http://localhost:3000',
     reuseExistingServer: true,
     timeout: 120_000,
   },

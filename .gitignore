@@ -21,7 +21,6 @@
 /.site-copy-audit/
 /.shell-creators-audit/
 /.responsive-layout/
-/.guided-flaw-audit/
 /.guided-loadout-audit/
 /.ability-tag-audit/
 /tests/visual/.auth/
