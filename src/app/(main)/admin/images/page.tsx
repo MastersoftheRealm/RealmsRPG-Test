@@ -27,20 +27,16 @@ import { AdminImageDeleteModal } from './admin-image-delete-modal';
 
 const QUERY_KEY = ['realms-images', 'admin'] as const;
 
-const CATEGORY_FILTER_OPTIONS = REALMS_IMAGE_CATEGORY_OPTIONS;
-
 const LIST_GRID = '1.5fr 1fr 0.8fr 44px';
 
 function formatUpdatedAt(iso: string): string {
-  try {
-    return new Date(iso).toLocaleDateString(undefined, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  } catch {
-    return iso;
-  }
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
 }
 
 export default function AdminImagesPage() {
@@ -174,7 +170,7 @@ export default function AdminImagesPage() {
           <ChipSelect
             label="Filter by category"
             placeholder="Any category..."
-            options={CATEGORY_FILTER_OPTIONS}
+            options={REALMS_IMAGE_CATEGORY_OPTIONS}
             selectedValues={categoryFilters}
             onSelect={addCategoryFilter}
             onRemove={removeCategoryFilter}

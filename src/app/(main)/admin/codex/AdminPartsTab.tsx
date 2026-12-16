@@ -32,7 +32,7 @@ import { AdminCodexRowActions, ADMIN_CODEX_ROW_ACTIONS_WIDTH } from './admin-cod
 
 const ADMIN_PART_COLUMNS = [
   { key: 'name', label: 'NAME' },
-  { key: 'category', label: 'CATEGORY' },
+  { key: 'Type', label: 'TYPE' },
   { key: '_en', label: 'ENERGY' },
   { key: '_tp', label: 'TP' },
 ];
@@ -150,7 +150,7 @@ export function AdminPartsTab() {
     return mapped.sort((a: FilteredPart, b: FilteredPart) => {
       const { col, dir } = sortState;
       if (col === 'name') return dir * a.name.localeCompare(b.name);
-      if (col === 'category') return dir * (a.category || '').localeCompare(b.category || '');
+      if (col === 'Type') return dir * (a.type || 'power').localeCompare(b.type || 'power');
       if (col === '_en') return dir * ((a.base_en ?? 0) - (b.base_en ?? 0));
       if (col === '_tp') return dir * ((a.base_tp ?? 0) - (b.base_tp ?? 0));
       return 0;

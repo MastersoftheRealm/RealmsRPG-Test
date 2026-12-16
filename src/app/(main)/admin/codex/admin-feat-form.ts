@@ -72,12 +72,11 @@ function toOptNum(v: unknown): number | undefined {
 }
 
 export function featToFormState(feat: Feat): FeatFormState {
-  const ext = feat as unknown as Record<string, unknown>;
   const abilityArr = normalizeFeatAbilities(feat.ability);
   return {
     name: feat.name,
     description: feat.description || '',
-    req_desc: String(ext.req_desc || ''),
+    req_desc: feat.req_desc || '',
     category: feat.category || '',
     sources: codexSourcesOrCore(feat.sources),
     ability: abilityArr,
@@ -86,19 +85,19 @@ export function featToFormState(feat: Feat): FeatFormState {
     tags: feat.tags || [],
     skill_req: feat.skill_req || [],
     skill_req_val: feat.skill_req_val || [],
-    feat_cat_req: String(ext.feat_cat_req || ''),
-    pow_abil_req: toOptNum(ext.pow_abil_req),
-    mart_abil_req: toOptNum(ext.mart_abil_req),
-    pow_prof_req: toOptNum(ext.pow_prof_req),
-    mart_prof_req: toOptNum(ext.mart_prof_req),
-    speed_req: toOptNum(ext.speed_req),
-    feat_lvl: toOptNum(ext.feat_lvl),
+    feat_cat_req: feat.feat_cat_req || '',
+    pow_abil_req: toOptNum(feat.pow_abil_req),
+    mart_abil_req: toOptNum(feat.mart_abil_req),
+    pow_prof_req: toOptNum(feat.pow_prof_req),
+    mart_prof_req: toOptNum(feat.mart_prof_req),
+    speed_req: toOptNum(feat.speed_req),
+    feat_lvl: toOptNum(feat.feat_lvl),
     lvl_req: toOptNum(feat.lvl_req),
     uses_per_rec: toOptNum(feat.uses_per_rec),
     rec_period: feat.rec_period || '',
     char_feat: feat.char_feat ?? false,
     state_feat: feat.state_feat ?? false,
-    base_feat_id: String((feat as { base_feat_id?: string | undefined }).base_feat_id ?? ''),
+    base_feat_id: String(feat.base_feat_id ?? ''),
   };
 }
 

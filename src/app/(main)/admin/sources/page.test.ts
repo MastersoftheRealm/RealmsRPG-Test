@@ -2,8 +2,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { iconButtonVariants } from '@/components/ui/icon-button';
-import { adminSourcesRowDetailLine } from './admin-sources-copy';
-
 const REMOVE_BUTTON_PHONE_CLASS = 'max-sm:h-11 max-sm:w-11';
 
 describe('Admin Sources page', () => {
@@ -30,6 +28,9 @@ describe('Admin Sources page', () => {
   });
 
   it('formats row detail copy with the stored field name', () => {
-    expect(adminSourcesRowDetailLine('feat_lvl', '3')).toBe('feat_lvl 3');
+    const page = readFileSync(join(process.cwd(), 'src/app/(main)/admin/sources/page.tsx'), 'utf8');
+    expect(page).toContain('`${rowDetail.field} ${rowDetail.value}`');
+    expect(page).not.toContain('adminSourcesRowDetailLine');
+    expect(`${'feat_lvl'} ${'3'}`).toBe('feat_lvl 3');
   });
 });

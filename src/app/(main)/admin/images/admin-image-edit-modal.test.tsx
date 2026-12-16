@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -103,6 +105,16 @@ async function cropLocalPreview(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'Upload & crop' }));
   await user.click(screen.getByTestId('confirm-crop'));
 }
+
+describe('AdminImageEditModal category options', () => {
+  it('does not alias REALMS_IMAGE_CATEGORY_OPTIONS', () => {
+    const modal = readFileSync(
+      join(process.cwd(), 'src/app/(main)/admin/images/admin-image-edit-modal.tsx'),
+      'utf8',
+    );
+    expect(modal).not.toContain('const CATEGORY_OPTIONS');
+  });
+});
 
 describe('AdminImageEditModal local preview object URLs (PAGES2-020)', () => {
   let createObjectURLSpy: ReturnType<typeof vi.spyOn>;

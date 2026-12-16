@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -160,16 +160,6 @@ export default function AdminChangelogsPage() {
       : 'Failed to load changelogs'
     : null;
 
-  const tabs = useMemo(
-    () =>
-      TABS.map((tab) => ({
-        id: tab.id,
-        label: tab.label,
-        labelMobile: tab.labelMobile,
-      })),
-    [],
-  );
-
   return (
     <PageContainer size="xl">
       <PageHeader
@@ -184,7 +174,7 @@ export default function AdminChangelogsPage() {
       </div>
 
       <TabNavigation
-        tabs={tabs}
+        tabs={TABS}
         activeTab={activeTab}
         onTabChange={(tabId) => {
           setActiveTab(tabId as TabId);

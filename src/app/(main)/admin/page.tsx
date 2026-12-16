@@ -76,7 +76,7 @@ export default function AdminPage() {
           <h2 className="mb-2 text-lg font-semibold text-text-primary">Core Rules</h2>
           <p className="mb-4 text-text-secondary">
             Edit game rules: progression, combat, archetypes, conditions, sizes, rarities,
-            abilities, skills, recovery, experience, and damage types.
+            abilities, skills, recovery, experience, damage types, Armament Prof., and Crafting.
           </p>
           <Button asChild>
             <Link href="/admin/core-rules">Open Core Rules Editor</Link>
