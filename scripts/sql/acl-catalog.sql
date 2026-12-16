@@ -1,7 +1,7 @@
 -- Read-only catalog snapshot for scripts/check-catalog-parity.mjs.
--- Same shape as the Dec 15 export (scripts/fixtures/prod-catalog-2026-12-15/README.md),
--- plus md5(pg_get_functiondef(oid)) on each public and private function.
--- Sequence limits are text, matching the export. This statement does not write.
+-- Same shape as the Dec 15 export, plus md5(pg_get_functiondef(oid)) on each
+-- public and private function. The parity script keeps the in-scope projection
+-- and hashes policy expressions before comparing them. This statement does not write.
 
 SET default_transaction_read_only = on;
 SET row_security = off;

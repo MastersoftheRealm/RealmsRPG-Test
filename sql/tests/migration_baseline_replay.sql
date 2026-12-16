@@ -1,9 +1,10 @@
--- Counts from the Dec 15 catalog export. Run after supabase db reset.
--- On master, reset creates none of these public objects, so the counts fail.
+-- In-scope counts from the Dec 15 catalog. Run after supabase db reset.
+-- Platform objects (storage iceberg tables, supabase_functions default ACLs,
+-- event triggers other than ensure_rls) are not asserted here.
 BEGIN;
 CREATE SCHEMA IF NOT EXISTS extensions;
 CREATE EXTENSION IF NOT EXISTS pgtap SCHEMA extensions;
-SELECT plan(21);
+SELECT plan(17);
 
 SELECT is(
   (SELECT count(*)::int FROM pg_class c
@@ -32,26 +33,9 @@ SELECT is(
 SELECT is(
   (SELECT count(*)::int FROM pg_class c
     JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = 'storage' AND c.relkind IN ('r', 'p')),
-  10,
-  '10 storage tables'
-);
-
-SELECT is(
-  (SELECT count(*)::int FROM pg_class c
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname IN ('public', 'private', 'storage')
-      AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f')),
-  68,
-  '68 relations'
-);
-
-SELECT is(
-  (SELECT count(*)::int FROM pg_class c
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname IN ('public', 'private', 'storage') AND c.relkind IN ('v', 'm')),
+    WHERE n.nspname IN ('public', 'private') AND c.relkind IN ('v', 'm')),
   0,
-  '0 views'
+  '0 views in public or private'
 );
 
 SELECT is(
@@ -99,12 +83,6 @@ SELECT is(
 );
 
 SELECT is(
-  (SELECT count(*)::int FROM pg_policies WHERE schemaname IN ('public', 'storage')),
-  132,
-  '132 policies'
-);
-
-SELECT is(
   (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public'),
   124,
   '124 public policies'
@@ -120,12 +98,10 @@ SELECT is(
   (SELECT count(*)::int FROM pg_trigger t
     JOIN pg_class c ON c.oid = t.tgrelid
     JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname IN ('public', 'storage') AND NOT t.tgisinternal),
-  53,
-  '53 non-internal triggers'
+    WHERE n.nspname = 'public' AND NOT t.tgisinternal),
+  42,
+  '42 public non-internal triggers'
 );
-
-SELECT is((SELECT count(*)::int FROM pg_event_trigger), 7, '7 event triggers');
 
 SELECT ok(
   EXISTS (
@@ -137,7 +113,16 @@ SELECT ok(
   'ensure_rls calls public.rls_auto_enable()'
 );
 
-SELECT is((SELECT count(*)::int FROM pg_default_acl), 24, '24 default ACL rows');
+SELECT is(
+  (SELECT count(*)::int
+    FROM pg_default_acl d
+    JOIN pg_namespace n ON n.oid = d.defaclnamespace,
+      aclexplode(d.defaclacl) a
+    WHERE pg_get_userbyid(d.defaclrole) = 'postgres'
+      AND n.nspname IN ('public', 'private')),
+  48,
+  '48 postgres default ACL grants in public and private'
+);
 
 SELECT is((SELECT count(*)::int FROM storage.buckets), 4, '4 buckets');
 

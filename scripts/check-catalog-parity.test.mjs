@@ -7,48 +7,42 @@ import { describe, expect, it } from 'vitest';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const script = path.join(repoRoot, 'scripts', 'check-catalog-parity.mjs');
-const fixture = path.join(repoRoot, 'scripts', 'fixtures', 'prod-catalog-2026-12-15');
-
-function copyDir(src, dest) {
-  fs.cpSync(src, dest, { recursive: true });
-}
+const fixture = path.join(repoRoot, 'scripts', 'fixtures', 'catalog-expected-2026-12-15.json');
 
 function run(args) {
   return spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
 }
 
-describe('catalog parity fixture', () => {
-  it('accepts the Dec 15 export compared with itself', () => {
-    const res = run([
-      '--fixture',
-      fixture,
-      '--actual',
-      fixture,
-      '--exceptions',
-      path.join(os.tmpdir(), 'no-such-exceptions.json'),
-    ]);
+function copyFixture() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalog-expected-'));
+  const file = path.join(dir, 'expected.json');
+  fs.copyFileSync(fixture, file);
+  return file;
+}
+
+describe('catalog parity', () => {
+  it('accepts the expected state compared with itself', () => {
+    const res = run(['--expected', fixture, '--actual', fixture]);
     expect(res.status, res.stderr).toBe(0);
     expect(res.stdout).toContain('public tables 57');
-    expect(res.stdout).toContain('relation acl 1632');
+    expect(res.stdout).toContain('relation acl 1444');
+    expect(res.stdout).toContain('in-scope differences: 0');
+    expect(fs.statSync(fixture).size).toBeLessThan(1_000_000);
   });
 
   it('fails when one extra grant is added, and names that grant', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalog-grant-'));
-    copyDir(fixture, dir);
-    const file = path.join(dir, '04_relation_acl_exploded.json');
+    const file = copyFixture();
     const json = JSON.parse(fs.readFileSync(file, 'utf8'));
-    json.relation_acl_exploded.push({
+    json.relation_acl.push({
       schema: 'public',
       name: 'characters',
       kind: 'r',
-      acl_is_default: false,
-      grantor: 'postgres',
       grantee: 'anon',
-      privilege_type: 'TRUNCATE',
-      is_grantable: false,
+      privilege: 'TRUNCATE',
+      grantable: false,
     });
     fs.writeFileSync(file, JSON.stringify(json));
-    const res = run(['--fixture', fixture, '--actual', dir]);
+    const res = run(['--expected', fixture, '--actual', file]);
     expect(res.status).toBe(1);
     expect(res.stderr).toContain('public.characters');
     expect(res.stderr).toContain('grantee=anon');
@@ -56,60 +50,113 @@ describe('catalog parity fixture', () => {
   });
 
   it('fails when one function body hash changes, and names that function', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalog-hash-'));
-    copyDir(fixture, dir);
-    const file = path.join(dir, '07_routines.json');
+    const file = copyFixture();
     const json = JSON.parse(fs.readFileSync(file, 'utf8'));
     const row = json.routines.find((item) => item.name === 'rls_auto_enable');
     expect(row).toBeTruthy();
     row.body_hash = '00000000000000000000000000000000';
     fs.writeFileSync(file, JSON.stringify(json));
-    const res = run(['--fixture', fixture, '--actual', dir]);
+    const res = run(['--expected', fixture, '--actual', file]);
     expect(res.status).toBe(1);
     expect(res.stderr).toContain('rls_auto_enable()');
     expect(res.stderr).toContain('body_hash');
     expect(res.stderr).toContain('00000000000000000000000000000000');
   });
 
-  it('accepts only a named platform row, and still fails on any other difference', () => {
-    const expected = fs.mkdtempSync(path.join(os.tmpdir(), 'catalog-ex-prod-'));
-    const actual = fs.mkdtempSync(path.join(os.tmpdir(), 'catalog-ex-local-'));
-    copyDir(fixture, expected);
-    copyDir(fixture, actual);
-    const file = path.join(actual, '15_extensions.json');
+  it('fails when a public table has no RLS', () => {
+    const file = copyFixture();
     const json = JSON.parse(fs.readFileSync(file, 'utf8'));
-    const vault = json.extensions.find((item) => item.extname === 'supabase_vault');
-    const prod = { ...vault };
-    vault.extversion = '9.9.9';
-    fs.writeFileSync(file, JSON.stringify(json));
-    const exceptions = path.join(actual, 'exceptions.json');
-    const entry = {
-      section: 'extensions',
-      schema: 'vault',
-      object: 'supabase_vault',
-      prod,
-      local: vault,
-      reason: 'named platform row for this test',
-    };
-    fs.writeFileSync(exceptions, JSON.stringify([entry]));
-    const ok = run(['--fixture', expected, '--actual', actual, '--exceptions', exceptions]);
-    expect(ok.status, ok.stderr).toBe(0);
-
-    const other = path.join(actual, '04_relation_acl_exploded.json');
-    const grants = JSON.parse(fs.readFileSync(other, 'utf8'));
-    grants.relation_acl_exploded.push({
+    json.relations.push({
       schema: 'public',
-      name: 'characters',
+      name: 'qa_no_rls',
       kind: 'r',
-      acl_is_default: false,
-      grantor: 'postgres',
-      grantee: 'anon',
-      privilege_type: 'TRUNCATE',
-      is_grantable: false,
+      owner: 'postgres',
+      rls_enabled: false,
+      rls_forced: false,
+      reloptions: null,
+      view_hash: null,
     });
-    fs.writeFileSync(other, JSON.stringify(grants));
-    const failed = run(['--fixture', expected, '--actual', actual, '--exceptions', exceptions]);
-    expect(failed.status).toBe(1);
-    expect(failed.stderr).toContain('privilege=TRUNCATE');
+    fs.writeFileSync(file, JSON.stringify(json));
+    const res = run(['--expected', fixture, '--actual', file]);
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('public.qa_no_rls');
+    expect(res.stderr).toContain('rls_enabled=false');
+  });
+
+  it('fails when a storage.objects policy body changes', () => {
+    const file = copyFixture();
+    const json = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const policy = json.policies.find(
+      (item) => item.schema === 'storage' && item.name === 'Users can read own portraits',
+    );
+    expect(policy).toBeTruthy();
+    policy.qual_hash = '00000000000000000000000000000000';
+    fs.writeFileSync(file, JSON.stringify(json));
+    const res = run(['--expected', fixture, '--actual', file]);
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('storage.objects');
+    expect(res.stderr).toContain('Users can read own portraits');
+    expect(res.stderr).toContain('qual_hash');
+    expect(res.stderr).toContain('00000000000000000000000000000000');
+  });
+
+  it('prints platform rows as info and does not fail on them', () => {
+    const raw = {
+      relations: [
+        {
+          schema: 'storage',
+          name: 'iceberg_tables',
+          kind: 'r',
+          owner: 'supabase_storage_admin',
+          rls_enabled: true,
+          rls_forced: false,
+          reloptions: null,
+        },
+      ],
+      extensions: [{ extname: 'supabase_vault', extversion: '0.3.2', schema: 'vault' }],
+      default_acl: [
+        { role: 'supabase_admin', schema: 'supabase_functions', objtype: 'r', acl: '' },
+      ],
+      publication_defs: [{ pubname: 'supabase_realtime' }],
+      event_triggers: [{ evtname: 'issue_pg_graphql_access', evtevent: 'ddl_command_end' }],
+      internal_trigger_count_excluded: 314,
+    };
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'catalog-live-')), 'live.json');
+    fs.writeFileSync(file, JSON.stringify(raw));
+    const empty = path.join(path.dirname(file), 'empty.json');
+    fs.writeFileSync(
+      empty,
+      JSON.stringify({
+        buckets: [],
+        columns: [],
+        column_acl: [],
+        constraints: [],
+        default_acl: [],
+        ensure_rls: [],
+        enum_labels: [],
+        indexes: [],
+        policies: [],
+        realtime_tables: [],
+        relation_acl: [],
+        relations: [],
+        routine_acl: [],
+        routines: [],
+        schema_acl: [],
+        schemas: [],
+        sequence_owners: [],
+        sequences: [],
+        triggers: [],
+        types: [],
+      }),
+    );
+    const res = run(['--expected', empty, '--live', file]);
+    expect(res.status, res.stderr).toBe(0);
+    expect(res.stdout).toContain('in-scope differences: 0');
+    expect(res.stdout).toContain('info extension supabase_vault 0.3.2');
+    expect(res.stdout).toContain('storage.iceberg_tables');
+    expect(res.stdout).toContain('info supabase_functions default ACL rows: 1');
+    expect(res.stdout).toContain('supabase_realtime_messages_publication: absent');
+    expect(res.stdout).toContain('issue_pg_graphql_access');
+    expect(res.stdout).toContain('info internal triggers: 314');
   });
 });
