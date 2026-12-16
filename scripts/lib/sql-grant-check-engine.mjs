@@ -52,11 +52,18 @@ export const ALLOWED_PRIVATE_AUTH_HELPERS = new Set([
 
 const IGNORED_REL = new Set(['sql/_TEMPLATE_new_table.sql', 'sql/_template_new_table.sql']);
 
+/** Generated MPv3 1A baseline files (grant checker cannot require per-CREATE RLS in dump/grants). */
+export const IGNORED_SUPABASE_MIGRATION_BASELINES = new Set([
+  'supabase/migrations/20261216000000_baseline.sql',
+  'supabase/migrations/20261216000100_grants.sql',
+  'supabase/migrations/20261216000101_storage.sql',
+]);
+
 /** @param {string} relPath posix-style path under repo root */
 export function isIgnoredSqlGrantCheckPath(relPath) {
   const normalized = relPath.replace(/\\/g, '/');
   if (IGNORED_REL.has(normalized)) return true;
-  if (normalized.startsWith('supabase/migrations/')) return true;
+  if (IGNORED_SUPABASE_MIGRATION_BASELINES.has(normalized)) return true;
   return false;
 }
 

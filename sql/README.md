@@ -10,7 +10,7 @@ Historical one-off SQL was removed **2026-10-29** (owner-approved cleanup) and w
 
 | Path | Purpose |
 |------|---------|
-| [`_TEMPLATE_new_table.sql`](_TEMPLATE_new_table.sql) | Required pattern for any **new** `public` table in a migration: RLS, policies, and explicit `GRANT` in the same file. CI scans changed `sql/**/*.sql` (except this template and generated `supabase/migrations/`). |
+| [`_TEMPLATE_new_table.sql`](_TEMPLATE_new_table.sql) | Required pattern for any **new** `public` table in a migration: RLS, policies, and explicit `GRANT` in the same file. CI grant check scans changed `sql/**/*.sql` (except this template) and changed `supabase/migrations/**/*.sql` except the three MPv3 baseline files (`20261216000000_baseline.sql`, `20261216000100_grants.sql`, `20261216000101_storage.sql`). |
 | [`characters-relational-*.sql`](characters-relational-audit.sql) | ADR-0031 relational character expansion, compatibility and contract migrations, RPCs, verification, and rollback-safe smoke tests. The compatibility stage was applied to production on 2026-11-08; the contract/drop stage was applied to RealmsRPG-Test on 2026-11-30 after a pre-contract backup (public-schema connector export at 10:20 PM ET, not a restore-tested PostgreSQL 17 `pg_dump`) and explicit approval (recorded as `20261201032113`). |
 | [`characters-direct-write-deny.sql`](characters-direct-write-deny.sql) | Removes owner INSERT/UPDATE RLS on `public.characters` so saves must use the relational RPCs. Keep SELECT and DELETE. **Rollback:** commented block at the bottom of that file (not a second migration). **Lock:** policy DDL only — no `ACCESS EXCLUSIVE` table lock (unlike the contract stage). After apply, update [`src/docs/SUPABASE_SCHEMA.md`](../src/docs/SUPABASE_SCHEMA.md) character RLS prose and refresh types when credentials are available. Smoke test: [`characters-direct-write-deny-test.sql`](characters-direct-write-deny-test.sql). |
 | [`vtt-v1-tabletop.sql`](vtt-v1-tabletop.sql) | Virtual tabletop schema for branch-local development. Verify target state and obtain approval before applying outside the branch's local database. |
@@ -121,5 +121,5 @@ Codex **data** edits follow the same owner gate. `codex-category-offense-to-offe
 
 1. **Back up** before any migration (same fresh-backup standard as step 2 above).
 2. **Do not** paste deleted historical SQL into production — many scripts were superseded and re-running them would undo later security fixes.
-3. **New `public` tables:** RLS + policies + `GRANT` in the **same migration file** as `CREATE TABLE`. CI: `npm run tasks:check-sql-grants` on changed `sql/` and `supabase/migrations/` paths (generated migration files are excluded from the full-tree scan).
+3. **New `public` tables:** RLS + policies + `GRANT` in the **same migration file** as `CREATE TABLE`. CI: `npm run tasks:check-sql-grants` on changed `sql/` and `supabase/migrations/` paths (the three MPv3 baseline migrations above are excluded); the full-tree grant check scans only top-level `sql/*.sql`.
 4. **Drop legacy:** `DROP TABLE IF EXISTS public._prisma_migrations;` — safe if Prisma was removed.

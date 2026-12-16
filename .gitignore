@@ -86,5 +86,6 @@ LOCAL_REFERENCE.md
 # Generated audit output. Scripts write under reports/; do not commit.
 /reports/
 
-# Supabase temp stuff
-/supabase/*
+# Supabase local CLI output (migrations/, config.toml, and seed.sql stay committable)
+/supabase/.branches/
+/supabase/.temp/

@@ -1470,9 +1470,14 @@ TO authenticated, service_role;`;
 });
 
 describe('isIgnoredSqlGrantCheckPath', () => {
-  it('ignores template and committed supabase migrations', () => {
+  it('ignores template and the three MPv3 baseline migration files only', () => {
     expect(isIgnoredSqlGrantCheckPath('sql/_TEMPLATE_new_table.sql')).toBe(true);
+    expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20261216000000_baseline.sql')).toBe(true);
     expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20261216000100_grants.sql')).toBe(true);
+    expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20261216000101_storage.sql')).toBe(true);
+    expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20990101000000_new_feature.sql')).toBe(
+      false,
+    );
     expect(isIgnoredSqlGrantCheckPath('sql/new-feature.sql')).toBe(false);
   });
 });
@@ -1486,6 +1491,28 @@ describe('findGrantViolations', () => {
       ]),
     ).toEqual([]);
     expect(findGrantViolations(['AGENTS.md', 'src/app/page.tsx'])).toEqual([]);
+  });
+
+  it('flags incomplete setup in a new supabase migration path', () => {
+    const fixtureRel = 'supabase/migrations/.vitest-create-table-without-grant.sql';
+    const fixtureAbs = path.join(process.cwd(), fixtureRel);
+    fs.mkdirSync(path.dirname(fixtureAbs), { recursive: true });
+    const inlineSql = 'CREATE TABLE public.vitest_migration_grant_fixture (id int);\n';
+    fs.writeFileSync(fixtureAbs, inlineSql);
+    try {
+      expect(findGrantViolations([fixtureRel])).toEqual(
+        expect.arrayContaining([
+          {
+            file: fixtureRel,
+            reason:
+              'public.vitest_migration_grant_fixture: missing ENABLE ROW LEVEL SECURITY in the same file',
+            statement: '',
+          },
+        ]),
+      );
+    } finally {
+      fs.unlinkSync(fixtureAbs);
+    }
   });
 
   it('flags incomplete setup only when that path is in the changed list', () => {
