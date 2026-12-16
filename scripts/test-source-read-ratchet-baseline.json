@@ -1,10 +1,10 @@
 {
   "files": {
     "src/app/(auth)/signup-alias.test.ts": 1,
-    "src/app/(main)/admin/codex/admin-codex-crud.test.ts": 21,
+    "src/app/(main)/admin/codex/admin-codex-crud.test.ts": 23,
     "src/app/(main)/admin/codex/admin-codex-row-actions.test.ts": 4,
     "src/app/(main)/admin/codex/admin-codex-unsaved-leave.test.ts": 6,
-    "src/app/(main)/admin/codex/admin-feat-modal-select.test.ts": 2,
+    "src/app/(main)/admin/codex/admin-feat-modal-select.test.ts": 6,
     "src/app/(main)/admin/codex/codex-spreadsheet-virtualization.test.ts": 1,
     "src/app/(main)/admin/core-rules/core-rules-back-link.test.ts": 1,
     "src/app/(main)/admin/core-rules/core-rules-conditions.test.ts": 2,

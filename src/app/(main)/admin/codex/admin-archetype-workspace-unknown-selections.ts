@@ -9,10 +9,6 @@ type OptionsByField = Partial<
   Record<PathSelectionKey | 'armaments' | 'equipment', SelectionOption[]>
 >;
 
-function getSelectedLabels(values: string[], options: SelectionOption[]) {
-  return values.map((value) => options.find((option) => option.value === value)?.label ?? value);
-}
-
 export function getUnknownSelectionsForLevel(
   levelForm: PathLevelForm,
   labelPrefix: string,
@@ -27,8 +23,7 @@ export function getUnknownSelectionsForLevel(
     const ids = levelForm[key].filter(Boolean);
     const invalidIds = ids.filter((id) => !knownIds.has(id));
     if (invalidIds.length) {
-      const prettyLabels = getSelectedLabels(invalidIds, options);
-      unknowns.push(`${labelPrefix}${label}: ${prettyLabels.join(', ')}`);
+      unknowns.push(`${labelPrefix}${label}: ${invalidIds.join(', ')}`);
     }
   };
 
@@ -39,8 +34,7 @@ export function getUnknownSelectionsForLevel(
     const knownIds = new Set(options.map((opt) => opt.value));
     const invalid = entries.filter((e) => !knownIds.has(e.id));
     if (invalid.length) {
-      const pretty = invalid.map((e) => getSelectedLabels([e.id], options).join(', ') || e.id);
-      unknowns.push(`${labelPrefix}${label}: ${pretty.join(', ')}`);
+      unknowns.push(`${labelPrefix}${label}: ${invalid.map((e) => e.id).join(', ')}`);
     }
   };
 

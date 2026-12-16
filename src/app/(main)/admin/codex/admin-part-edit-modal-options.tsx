@@ -117,7 +117,9 @@ export function AdminPartEditModalOptions({
                       }
                       onChange={(e) => {
                         const v =
-                          e.target.value === '' ? undefined : parseFloat(e.target.value) || 0;
+                          e.target.value === '' || Number.isNaN(parseFloat(e.target.value))
+                            ? undefined
+                            : parseFloat(e.target.value);
                         if (n === 1) setForm((f) => ({ ...f, op_1_en: v }));
                         else if (n === 2) setForm((f) => ({ ...f, op_2_en: v }));
                         else setForm((f) => ({ ...f, op_3_en: v }));
@@ -142,7 +144,10 @@ export function AdminPartEditModalOptions({
                           : (form.op_3_tp ?? '')
                     }
                     onChange={(e) => {
-                      const v = e.target.value === '' ? undefined : parseFloat(e.target.value) || 0;
+                      const v =
+                        e.target.value === '' || Number.isNaN(parseFloat(e.target.value))
+                          ? undefined
+                          : parseFloat(e.target.value);
                       if (n === 1) setForm((f) => ({ ...f, op_1_tp: v }));
                       else if (n === 2) setForm((f) => ({ ...f, op_2_tp: v }));
                       else setForm((f) => ({ ...f, op_3_tp: v }));

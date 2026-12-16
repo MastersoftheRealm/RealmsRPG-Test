@@ -16,7 +16,7 @@ export type EquipmentFormState = {
   name: string;
   description: string;
   category: string;
-  currency: number;
+  currency: number | undefined;
   rarity: string;
   sources: string[];
   imageId: string | null;
@@ -154,9 +154,15 @@ export function AdminEquipmentEditModal({
               type="number"
               min={0}
               step="any"
-              value={form.currency}
+              value={form.currency ?? ''}
               onChange={(e) =>
-                setForm((f) => ({ ...f, currency: parseFloat(e.target.value) || 0 }))
+                setForm((f) => {
+                  const n = parseFloat(e.target.value);
+                  return {
+                    ...f,
+                    currency: e.target.value === '' || Number.isNaN(n) ? undefined : n,
+                  };
+                })
               }
             />
           </div>

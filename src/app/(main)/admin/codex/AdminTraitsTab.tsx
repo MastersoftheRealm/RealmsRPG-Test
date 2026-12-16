@@ -15,7 +15,6 @@ import { traitsByIdMap, choiceTraitOptionIdsToChipData } from '@/lib/choice-trai
 import { useToast } from '@/components/ui';
 import { ADMIN_CODEX_QUERY_OPTIONS, useTraits, type Trait } from '@/hooks';
 import { useSort } from '@/hooks/use-sort';
-import { useModalListState } from '@/hooks/use-modal-list-state';
 import { createCodexDoc } from './actions';
 import { useAdminCodexEntity } from './use-admin-codex-entity';
 import { AdminCodexRowActions, ADMIN_CODEX_ROW_ACTIONS_WIDTH } from './admin-codex-row-actions';
@@ -69,17 +68,21 @@ export function AdminTraitsTab() {
     () => (traits || []).filter((t: Trait) => t.id !== (editing?.id ?? '')),
     [traits, editing?.id],
   );
+  const [choiceSearch, setChoiceSearch] = useState('');
   const {
-    search: choiceSearch,
-    setSearch: setChoiceSearch,
-    sortedItems: sortedChoiceTraits,
     sortState: choiceSortState,
     handleSort: handleChoiceSort,
-  } = useModalListState({
-    items: choiceTraitCandidates,
-    searchFields: ['name', 'description'],
-    initialSortKey: 'name',
-  });
+    sortItems: sortChoiceItems,
+  } = useSort('name');
+  const sortedChoiceTraits = useMemo(() => {
+    const q = choiceSearch.trim().toLowerCase();
+    const filtered = !q
+      ? choiceTraitCandidates
+      : choiceTraitCandidates.filter((item) =>
+          `${item.name ?? ''} ${item.description ?? ''}`.toLowerCase().includes(q),
+        );
+    return sortChoiceItems(filtered);
+  }, [choiceTraitCandidates, choiceSearch, sortChoiceItems]);
 
   const filtered = sortItems<Trait>(
     (traits || []).filter((t: Trait) => {
