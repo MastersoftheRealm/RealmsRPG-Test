@@ -1,7 +1,7 @@
 -- Public and private schema extracted from the Dec 1 pg_dump.
 -- Get the dump with: git show 47902823:sql/schema/0000_baseline_2026-12-01.sql > dump.sql
 -- dump sha256: 30b57618d69da420245baba2fa0e312db276e034e5de55ef483867283809b3a7
--- export README sha256: 5940c74cb4aa0f21d6df38adcb180d2caf6406e9cd71319b44572144ff867f43
+-- sha256 of scripts/fixtures/catalog-export-2026-12-15.sha256: 1f73d73a1f576abcd6912fda292b8b563e97176f2824c4468d99de883712594a
 -- The local Supabase image already owns auth, storage, realtime, extensions and vault.
 -- GRANT, REVOKE and default-privilege statements are not copied.
 -- Privileges and ensure_rls: 20261216000100_grants.sql.

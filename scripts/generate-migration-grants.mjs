@@ -3,13 +3,17 @@
  * Write the grants and storage migrations from a Dec 15 catalog export directory.
  * Pass --export and --dump. Both are required. The raw export is not committed.
  * Pass --dump pointing at the Dec 1 pg_dump from git commit 47902823.
+ *
+ * Re-verify the export: cd into the export folder, then
+ *   sha256sum -c <repo>/scripts/fixtures/catalog-export-2026-12-15.sha256
+ *
  * Nobody types the GRANT list. Storage policies are the dump statements for
  * storage.objects (plan G4), checked against the 8 policy rows in the export.
  */
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { migrationProvenance, REVERIFY_EXPORT } from './lib/catalog-export-manifest.mjs';
 import { splitSqlStatements, statementBody, stripPgDumpNoise } from './lib/pg-dump-statements.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -269,18 +273,14 @@ $publication$;
 if (!fixtureDir || !dumpPath) {
   console.error(
     'Usage: node scripts/generate-migration-grants.mjs --export <catalog dir> --dump <dump.sql>\n' +
-      'Supply --dump with the Dec 1 pg_dump from git commit 47902823.',
+      'Supply --dump with the Dec 1 pg_dump from git commit 47902823.\n' +
+      REVERIFY_EXPORT,
   );
   process.exit(1);
 }
 
-function sha256(file) {
-  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-}
-
 function provenance() {
-  return `-- dump sha256: ${sha256(dumpPath)}
--- export README sha256: ${sha256(path.join(fixtureDir, 'README.md'))}`;
+  return migrationProvenance(dumpPath, fixtureDir, repoRoot);
 }
 
 fs.mkdirSync(path.dirname(grantsPath), { recursive: true });

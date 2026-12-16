@@ -8,15 +8,18 @@
  *
  *   node scripts/extract-public-private-baseline.mjs --dump dump.sql --export <catalog dir>
  *
+ * Re-verify the export: cd into the export folder, then
+ *   sha256sum -c <repo>/scripts/fixtures/catalog-export-2026-12-15.sha256
+ *
  * Platform schemas stay with the local Supabase image. GRANT, REVOKE,
  * ALTER DEFAULT PRIVILEGES, event triggers and publications are not copied:
  * grants and ensure_rls are the grants migration; buckets, storage policies
  * and realtime membership are the storage migration.
  */
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { migrationProvenance, REVERIFY_EXPORT } from './lib/catalog-export-manifest.mjs';
 import { splitSqlStatements, statementBody, stripPgDumpNoise } from './lib/pg-dump-statements.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,13 +35,10 @@ const exportDir = arg('--export');
 if (!dumpPath || !exportDir) {
   console.error(
     'Usage: node scripts/extract-public-private-baseline.mjs --dump <dump.sql> --export <catalog dir>\n' +
-      'Supply a Dec 1 pg_dump from git commit 47902823 (not committed in this repo).',
+      'Supply a Dec 1 pg_dump from git commit 47902823 (not committed in this repo).\n' +
+      REVERIFY_EXPORT,
   );
   process.exit(1);
-}
-
-function sha256(file) {
-  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 }
 
 const KEEP_SCHEMAS = new Set(['public', 'private']);
@@ -124,8 +124,7 @@ if (unknown.length) {
 
 const header = `-- Public and private schema extracted from the Dec 1 pg_dump.
 -- Dump path supplied via --dump (Dec 1 pg_dump from commit 47902823).
--- dump sha256: ${sha256(dumpPath)}
--- export README sha256: ${sha256(path.join(exportDir, 'README.md'))}
+${migrationProvenance(dumpPath, exportDir, repoRoot)}
 -- The local Supabase image already owns auth, storage, realtime, extensions and vault.
 -- GRANT, REVOKE and default-privilege statements are not copied.
 -- Privileges and ensure_rls: 20261216000100_grants.sql.
