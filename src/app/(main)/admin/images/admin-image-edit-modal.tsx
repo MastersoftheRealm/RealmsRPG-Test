@@ -15,8 +15,6 @@ import {
   type RealmsImageUsageRef,
 } from '@/lib/realms-images';
 
-const CATEGORY_OPTIONS = REALMS_IMAGE_CATEGORY_OPTIONS;
-
 interface AdminImageEditModalProps {
   isOpen: boolean;
   image: RealmsImage | null;
@@ -272,7 +270,7 @@ export function AdminImageEditModal({
           <ChipSelect
             label="Category tags"
             placeholder="Add category..."
-            options={CATEGORY_OPTIONS}
+            options={REALMS_IMAGE_CATEGORY_OPTIONS}
             selectedValues={categories}
             onSelect={addCategory}
             onRemove={removeCategory}
