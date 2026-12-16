@@ -1042,6 +1042,15 @@ describe('PR 564 R6 blockers', () => {
     expect(findGrantViolations(['sql/tests/inventory_cas_pgtap_role_privileges.sql'])).toEqual([]);
   });
 
+  it('does not flag plpgsql SELECT INTO variables in nested pgTAP DO blocks', () => {
+    expect(findGrantViolations(['sql/tests/storage_objects_deny.sql'])).toEqual([]);
+  });
+
+  it('ignores ALTER POLICY USING-only changes when scanning broad write policies', () => {
+    const sql = `ALTER POLICY "Users can read own portraits" ON storage.objects USING (bucket_id = 'portraits');`;
+    expect(findCreateTableSetupViolations(sql)).toEqual([]);
+  });
+
   it('fail-closed: fake dollar tags in comments/strings do not disable SELECT INTO / VIEW tripwire', () => {
     const selectIntoLeak = expect.arrayContaining([
       expect.stringMatching(/unaudited object creation \(SELECT INTO/i),
@@ -1472,7 +1481,6 @@ TO authenticated, service_role;`;
 describe('isIgnoredSqlGrantCheckPath', () => {
   it('ignores template and the three MPv3 baseline migration files only', () => {
     expect(isIgnoredSqlGrantCheckPath('sql/_TEMPLATE_new_table.sql')).toBe(true);
-    expect(isIgnoredSqlGrantCheckPath('sql/tests/storage_objects_deny.sql')).toBe(true);
     expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20261216000000_baseline.sql')).toBe(
       true,
     );

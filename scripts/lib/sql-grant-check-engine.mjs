@@ -50,12 +50,7 @@ export const ALLOWED_PRIVATE_AUTH_HELPERS = new Set([
   'private.auth_is_vtt_campaign_participant',
 ]);
 
-const IGNORED_REL = new Set([
-  'sql/_TEMPLATE_new_table.sql',
-  'sql/_template_new_table.sql',
-  // pgTAP RLS matrix: seeds storage.objects and ALTER POLICY inside a rolled-back transaction.
-  'sql/tests/storage_objects_deny.sql',
-]);
+const IGNORED_REL = new Set(['sql/_TEMPLATE_new_table.sql', 'sql/_template_new_table.sql']);
 
 /** Generated MPv3 1A baseline files (grant checker cannot require per-CREATE RLS in dump/grants). */
 export const IGNORED_SUPABASE_MIGRATION_BASELINES = new Set([
@@ -1396,11 +1391,18 @@ function policyWriteActionIsOverlyBroad(clause) {
     return false;
   }
 
-  let action = forMatch?.[1] ?? 'all';
-  if (action === 'select') return false;
-
   const usingExpr = extractPolicyPredicateExpression(clause, 'using');
   const checkExpr = extractPolicyPredicateExpression(clause, 'with check');
+
+  if (!forMatch && /\balter\s+policy\b/.test(clause)) {
+    if (!checkExpr) {
+      return false;
+    }
+    return !isAllowlistedWritePolicyPredicate(checkExpr);
+  }
+
+  let action = forMatch?.[1] ?? 'all';
+  if (action === 'select') return false;
 
   if (action === 'insert') {
     if (!checkExpr) return true;
@@ -1857,6 +1859,9 @@ function findUnauditedObjectCreationViolations(code, bodiesToStrip = []) {
       continue;
     }
     const target = intoMatch[1].replace(/\s+/g, ' ').trim();
+    if (!/^«Q[0-9a-f]+»$/i.test(target) && /^[a-z_][a-z0-9_]*$/i.test(target)) {
+      continue;
+    }
     out.push({
       reason: `unaudited object creation (SELECT INTO ${target})`,
       statement: normalizeSqlStatement(trimmed.slice(0, 240)),

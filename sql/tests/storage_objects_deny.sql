@@ -25,21 +25,20 @@ END;
 $delete_bypass$;
 
 SELECT ok(
-  true,
-  (SELECT CASE
-    WHEN EXISTS (
-      SELECT 1
-      FROM pg_trigger t
-      JOIN pg_class c ON c.oid = t.tgrelid
-      JOIN pg_namespace n ON n.oid = c.relnamespace
-      WHERE n.nspname = 'storage'
-        AND c.relname = 'objects'
-        AND t.tgname = 'protect_objects_delete'
-        AND NOT t.tgisinternal
-    )
-    THEN 'R1: protect_objects_delete present; storage.allow_delete_query bypass set in transaction'
-    ELSE 'R1: protect_objects_delete absent on this stack; DELETE cells are RLS-only'
-  END)
+  (
+    SELECT NOT EXISTS (
+        SELECT 1
+        FROM pg_trigger t
+        JOIN pg_class c ON c.oid = t.tgrelid
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'storage'
+          AND c.relname = 'objects'
+          AND t.tgname = 'protect_objects_delete'
+          AND NOT t.tgisinternal
+      )
+      OR current_setting('storage.allow_delete_query', true) = 'true'
+  ),
+  'R1: storage.allow_delete_query=true when protect_objects_delete is present'
 );
 
 SELECT ok(

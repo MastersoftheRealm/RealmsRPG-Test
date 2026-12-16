@@ -77,6 +77,49 @@ jobs:
               exit 1
             fi
           done
+          storage_pgtap='sql/tests/storage_objects_deny.sql'
+          run_storage_pgtap() {
+            local label="$1"
+            set +e
+            local out
+            out="$(psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$storage_pgtap" 2>&1)"
+            local status=$?
+            set -e
+            printf '%s\n' "$out"
+            if printf '%s\n' "$out" | grep -q 'not ok'; then
+              status=1
+            fi
+            echo "storage_objects_deny ${label} exit=${status}"
+            return "$status"
+          }
+          expect_storage_pgtap_fail() {
+            local label="$1"
+            if run_storage_pgtap "$label"; then
+              echo "storage_objects_deny ${label} expected non-zero exit (loosened policy)"
+              exit 1
+            fi
+          }
+          supabase db reset
+          DB_URL="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c \
+            'ALTER POLICY "Users can read own portraits" ON storage.objects USING (bucket_id = '\''portraits'\'')'
+          expect_storage_pgtap_fail 'mutation-a-portraits-read-loosened'
+          supabase db reset
+          DB_URL="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c \
+            'ALTER POLICY "Users can upload own portraits" ON storage.objects WITH CHECK (bucket_id = '\''portraits'\'')'
+          expect_storage_pgtap_fail 'mutation-b-portraits-write-loosened'
+          supabase db reset
+          DB_URL="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c \
+            'CREATE POLICY "vtt_maps_read_mutation_probe" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = '\''vtt-maps'\'')'
+          expect_storage_pgtap_fail 'mutation-c-vtt-maps-read-loosened'
+          supabase db reset
+          DB_URL="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          if ! run_storage_pgtap 'mutation-restored'; then
+            echo "storage_objects_deny mutation-restored expected exit 0 after db reset"
+            exit 1
+          fi
           psql "$DB_URL" -v ON_ERROR_STOP=1 -c "GRANT TRUNCATE ON TABLE public.characters TO anon;"
           parity_status=0
           node scripts/check-catalog-parity.mjs > /tmp/parity-truncate.txt 2>&1 || parity_status=$?
