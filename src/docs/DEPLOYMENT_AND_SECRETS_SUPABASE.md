@@ -200,8 +200,8 @@ On the free tier, watch **Edge Requests**, **Fast Data Transfer** (CDN → users
 | Name | Value | Where to get it |
 |------|-------|-----------------|
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://xxxx.supabase.co` | Supabase → Settings → API → Project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY` | `eyJ...` (anon key) | Supabase → Settings → API → anon public |
-| `SUPABASE_SERVICE_ROLE_KEY` | `eyJ...` (service_role key) | Supabase → Settings → API → service_role |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY` | publishable key (`sb_publishable_…`; legacy anon JWT still works) | Supabase → Project Settings → API Keys |
+| `SUPABASE_SERVICE_ROLE_KEY` | secret key (`sb_secret_…`); production uses the secret key `vercel_production` (legacy service_role JWT still enabled) | Supabase → Project Settings → API Keys → Secret keys |
 
 **Never** use `NEXT_PUBLIC_` for `SUPABASE_SERVICE_ROLE_KEY`.
 
@@ -271,10 +271,10 @@ Schema and RLS are not applied from this repository’s deleted scripts. After a
 
 All **codex_*** tables live in **public**. If you get 500:
 
-1. **GRANTs + RLS (most common):** The API uses the anon key. You need **table-level GRANT SELECT** for anon/authenticated and **RLS policies**. Without GRANTs you get `42501: permission denied for table codex_feats`.  
+1. **GRANTs + RLS (most common):** The API uses the publishable key. You need **table-level GRANT SELECT** for anon/authenticated and **RLS policies**. Without GRANTs you get `42501: permission denied for table codex_feats`.  
    **Fix:** In the live database, confirm RLS and SELECT policies on each `codex_*` table and `core_rules` allow anon/authenticated reads (Table Editor → Policies). Historical policies were documented in `sql/supabase-codex-rls-public.sql` (deleted 2026-10-29; see git history). Owner-approved DDL only (see [ai/guide/07-database-operations.md](ai/guide/07-database-operations.md)).
 2. **Tables in public:** In Table Editor, confirm `public.codex_feats`, `codex_skills`, `codex_species`, `codex_traits`, `codex_parts`, `codex_properties`, `codex_equipment`, `codex_archetypes`, `codex_creature_feats`, and `core_rules` exist.
-3. **Connection / env:** Check `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY` (anon key) in Vercel.
+3. **Connection / env:** Check `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY` (publishable key) in Vercel.
 
 The API returns a `hint` in the 500 body when it detects permission/RLS errors; use that to confirm and run the RLS script.
 

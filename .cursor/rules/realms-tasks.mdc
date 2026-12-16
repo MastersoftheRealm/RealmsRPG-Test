@@ -5,4 +5,4 @@ alwaysApply: true
 
 # Task order
 
-ClickUp is the only queue. Bob = `95261690` (James Owenby). The statuses, owners, exits, and required comments are root `AGENTS.md` ([AI Dev Pipeline](../../AGENTS.md#ai-dev-pipeline)). Implementation sequencing when choosing work: [AGENTS.md § Standing rules — Implementation priority order](../../AGENTS.md#implementation-priority-order). Coding agents and the Critic keep tasks current per [ClickUp (coding agents)](../../AGENTS.md#clickup-coding-agents); ClickUp Manager is out of the coding loop.
+ClickUp is the only queue. Bob = `95261690` (James Owenby). The statuses, owners, exits, and required comments are root `AGENTS.md` ([ClickUp statuses, order of work, done and testing](../../AGENTS.md#7-clickup-statuses-order-of-work-done-and-testing)). Implementation sequencing when choosing work: [order of work](../../AGENTS.md#7-clickup-statuses-order-of-work-done-and-testing). Coding agents and the Critic keep tasks current per [ClickUp writes](../../AGENTS.md#7-clickup-statuses-order-of-work-done-and-testing); ClickUp Manager is out of the coding loop.
