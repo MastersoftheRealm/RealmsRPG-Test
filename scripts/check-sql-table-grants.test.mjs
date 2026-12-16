@@ -1061,9 +1061,9 @@ describe('PR 564 R6 blockers', () => {
       findCreateTableSetupViolations(`SELECT '$x$';\nSELECT * INTO public.leak FROM auth.users;`),
     ).toEqual(selectIntoLeak);
 
-    expect(
-      findCreateTableSetupViolations(`-- $q$\nCREATE VIEW public.leak AS SELECT 1;`),
-    ).toEqual(viewLeak);
+    expect(findCreateTableSetupViolations(`-- $q$\nCREATE VIEW public.leak AS SELECT 1;`)).toEqual(
+      viewLeak,
+    );
 
     expect(
       findCreateTableSetupViolations(
@@ -1470,9 +1470,9 @@ TO authenticated, service_role;`;
 });
 
 describe('isIgnoredSqlGrantCheckPath', () => {
-  it('ignores template and schema baselines', () => {
+  it('ignores template and committed supabase migrations', () => {
     expect(isIgnoredSqlGrantCheckPath('sql/_TEMPLATE_new_table.sql')).toBe(true);
-    expect(isIgnoredSqlGrantCheckPath('sql/schema/0000_baseline_2026-11-20.sql')).toBe(true);
+    expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20261216000100_grants.sql')).toBe(true);
     expect(isIgnoredSqlGrantCheckPath('sql/new-feature.sql')).toBe(false);
   });
 });
@@ -1480,7 +1480,10 @@ describe('isIgnoredSqlGrantCheckPath', () => {
 describe('findGrantViolations', () => {
   it('skips ignored paths and does not scan files absent from the diff', () => {
     expect(
-      findGrantViolations(['sql/_TEMPLATE_new_table.sql', 'sql/schema/0000_baseline.sql']),
+      findGrantViolations([
+        'sql/_TEMPLATE_new_table.sql',
+        'supabase/migrations/20261216000100_grants.sql',
+      ]),
     ).toEqual([]);
     expect(findGrantViolations(['AGENTS.md', 'src/app/page.tsx'])).toEqual([]);
   });

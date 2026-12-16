@@ -37,7 +37,7 @@ describe('inventory-cas-pgtap negative harness validators', () => {
   it('accepts master LWW behavioral not ok', () => {
     const combined = [
       'not ok 1 - two-tab item edit: bed roll qty 3 must survive concurrent energy edit (CAS on branch)',
-      '#         have: NULL',
+      '#         have: (1)',
       '#         want: (3)',
       '# Looks like you failed 1 test of 1',
     ].join('\n');
