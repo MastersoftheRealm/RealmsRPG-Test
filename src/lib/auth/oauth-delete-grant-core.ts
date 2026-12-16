@@ -39,18 +39,47 @@ function signingMaterial(): string | null {
   return key;
 }
 
+function deriveSigningKeyFromMaterial(material: string, deriveInfo: string): Buffer {
+  return Buffer.from(hkdfSync('sha256', material, '', deriveInfo, 32));
+}
+
 function derivedSigningKey(info: string): Buffer | null {
   const material = signingMaterial();
   if (!material) return null;
-  return Buffer.from(hkdfSync('sha256', material, '', info, 32));
+  return deriveSigningKeyFromMaterial(material, info);
 }
 
-function signPayload(payload: object, deriveInfo: string): string | null {
-  const key = derivedSigningKey(deriveInfo);
-  if (!key) return null;
+function signPayloadWithMaterial(
+  payload: object,
+  deriveInfo: string,
+  material: string,
+): string {
+  const key = deriveSigningKeyFromMaterial(material, deriveInfo);
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
   const sig = createHmac('sha256', key).update(body).digest('base64url');
   return `${body}.${sig}`;
+}
+
+function signPayload(payload: object, deriveInfo: string): string | null {
+  const material = signingMaterial();
+  if (!material) return null;
+  return signPayloadWithMaterial(payload, deriveInfo, material);
+}
+
+/** Same HKDF + HMAC path as {@link mintOAuthDeleteGrant}; used to test signing-material separation. */
+export function mintOAuthDeleteGrantWithSigningMaterial(
+  signingMaterial: string,
+  uid: string,
+  sessionId: string,
+  nowSec = Math.floor(Date.now() / 1000),
+): string {
+  const payload: SignedGrantPayload = {
+    v: 1,
+    uid,
+    sid: sessionId,
+    exp: nowSec + OAUTH_DELETE_GRANT_MAX_AGE_S,
+  };
+  return signPayloadWithMaterial(payload, GRANT_DERIVE_INFO, signingMaterial);
 }
 
 function decodeVerifiedSignedPayload<T extends { v: number; exp: number }>(

@@ -1,4 +1,3 @@
-import { createHmac, hkdfSync } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   OAUTH_DELETE_GRANT_MAX_AGE_S,
@@ -7,6 +6,7 @@ import {
   hashPkceCodeVerifier,
   isMyAccountDeleteReauthDestination,
   mintOAuthDeleteGrant,
+  mintOAuthDeleteGrantWithSigningMaterial,
   mintOAuthDeleteIntent,
   sessionIdFromAccessToken,
   verifyOAuthDeleteGrant,
@@ -15,25 +15,6 @@ import {
 
 const TEST_SIGNING_SECRET = 'dedicated-oauth-delete-grant-signing-secret-key';
 const TEST_SERVICE_ROLE_KEY = 'test-service-role-key-for-oauth-delete-grant';
-
-function buildGrantTokenWithMaterial(
-  material: string,
-  uid: string,
-  sessionId: string,
-  nowSec: number,
-): string {
-  const key = Buffer.from(hkdfSync('sha256', material, '', 'realms-oauth-delete-grant-v1', 32));
-  const body = Buffer.from(
-    JSON.stringify({
-      v: 1,
-      uid,
-      sid: sessionId,
-      exp: nowSec + OAUTH_DELETE_GRANT_MAX_AGE_S,
-    }),
-  ).toString('base64url');
-  const sig = createHmac('sha256', key).update(body).digest('base64url');
-  return `${body}.${sig}`;
-}
 
 function accessToken(
   sessionId: string,
@@ -95,7 +76,12 @@ describe('verifyOAuthDeleteGrant', () => {
   });
 
   it('rejects a grant signed with the service-role key material', () => {
-    const forged = buildGrantTokenWithMaterial(TEST_SERVICE_ROLE_KEY, 'user-1', 'sess-a', now);
+    const forged = mintOAuthDeleteGrantWithSigningMaterial(
+      TEST_SERVICE_ROLE_KEY,
+      'user-1',
+      'sess-a',
+      now,
+    );
     expect(verifyOAuthDeleteGrant(forged, 'user-1', 'sess-a', now)).toBe(false);
   });
 
