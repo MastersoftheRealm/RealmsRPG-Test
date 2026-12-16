@@ -1038,6 +1038,8 @@ SELECT lives_ok(
   'mutation standing: non-owner portraits select deny'
 );
 
+RESET ROLE;
+
 ALTER POLICY "Users can read own portraits" ON storage.objects
   USING (bucket_id = 'portraits');
 
