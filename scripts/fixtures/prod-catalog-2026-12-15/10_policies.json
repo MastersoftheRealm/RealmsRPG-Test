@@ -1,0 +1,1324 @@
+{
+  "policies": [
+    {
+      "schemaname": "public",
+      "tablename": "admin_role_audit",
+      "policyname": "Admins can read role audit",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles up\n  WHERE ((up.id = (( SELECT auth.uid() AS uid))::text) AND (up.role = 'admin'::\"UserRole\"))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "campaign_members",
+      "policyname": "campaign_members_delete_owner_or_self",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((user_id = (( SELECT auth.uid() AS uid))::text) OR private.auth_is_campaign_owner(campaign_id))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "campaign_members",
+      "policyname": "campaign_members_insert_owner_self",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(private.auth_is_campaign_owner(campaign_id) AND (user_id = (( SELECT auth.uid() AS uid))::text))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "campaign_members",
+      "policyname": "campaign_members_select_participants",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((user_id = (( SELECT auth.uid() AS uid))::text) OR private.auth_is_campaign_owner(campaign_id))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "campaign_rolls",
+      "policyname": "Campaign participants can read rolls",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "private.auth_is_campaign_participant(campaign_id)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "campaign_rolls",
+      "policyname": "Owner or author deletes rolls",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "DELETE",
+      "qual": "(private.auth_is_campaign_owner(campaign_id) OR ((user_id = (( SELECT auth.uid() AS uid))::text) AND private.auth_is_campaign_participant(campaign_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "campaign_rolls",
+      "policyname": "Participants insert own rolls",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((user_id = (( SELECT auth.uid() AS uid))::text) AND private.auth_is_campaign_participant(campaign_id))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "campaigns",
+      "policyname": "campaigns_owner_delete",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(owner_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "campaigns",
+      "policyname": "campaigns_owner_insert",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(owner_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "campaigns",
+      "policyname": "campaigns_owner_update",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(owner_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": "(owner_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "campaigns",
+      "policyname": "campaigns_select_participants",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((owner_id = (( SELECT auth.uid() AS uid))::text) OR private.auth_is_campaign_participant(id))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_ability_components",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_ability_components.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_affiliations",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_affiliations.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_archetype_choices",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_archetype_choices.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_conditions",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_conditions.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_feats",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_feats.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_inventory",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_inventory.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_library_section_preferences",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_library_section_preferences.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_named_notes",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_named_notes.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_note_section_preferences",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_note_section_preferences.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_powers",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_powers.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_proficiencies",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_proficiencies.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_skills",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_skills.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_species",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_species.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_techniques",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_techniques.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_temp_modifiers",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_temp_modifiers.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "character_traits",
+      "policyname": "character_child_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM characters c\n  WHERE (c.id = character_traits.character_id)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "characters",
+      "policyname": "Users can delete own characters",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "characters",
+      "policyname": "characters_select_authenticated",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((user_id = (( SELECT auth.uid() AS uid))::text) OR (visibility = 'public'::text) OR ((visibility = 'campaign'::text) AND (EXISTS ( SELECT 1\n   FROM (campaigns c\n     CROSS JOIN LATERAL jsonb_array_elements(\n        CASE\n            WHEN (c.characters IS NULL) THEN '[]'::jsonb\n            WHEN (jsonb_typeof(c.characters) = 'array'::text) THEN c.characters\n            ELSE '[]'::jsonb\n        END) elem(value))\n  WHERE ((((elem.value ? 'characterId'::text) AND ((elem.value ->> 'characterId'::text) = characters.id) AND ((elem.value ->> 'userId'::text) = characters.user_id)) OR ((elem.value ? 'character_id'::text) AND ((elem.value ->> 'character_id'::text) = characters.id) AND ((elem.value ->> 'user_id'::text) = characters.user_id))) AND private.auth_is_campaign_participant(c.id) AND private.campaign_roster_user_joined(c.id,\n        CASE\n            WHEN (elem.value ? 'userId'::text) THEN (elem.value ->> 'userId'::text)\n            ELSE (elem.value ->> 'user_id'::text)\n        END))))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "characters",
+      "policyname": "characters_select_public_anon",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon}",
+      "cmd": "SELECT",
+      "qual": "(visibility = 'public'::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "codex_archetype_levels",
+      "policyname": "Anyone can read codex archetype levels",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "codex_archetypes",
+      "policyname": "Anyone can read codex archetypes",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "codex_change_logs",
+      "policyname": "codex_change_logs_admin_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles up\n  WHERE ((up.id = (( SELECT auth.uid() AS uid))::text) AND (up.role = 'admin'::\"UserRole\"))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "codex_creature_feats",
+      "policyname": "Anyone can read codex creature feats",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "codex_equipment",
+      "policyname": "Anyone can read codex equipment",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "codex_feats",
+      "policyname": "Anyone can read codex feats",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "codex_parts",
+      "policyname": "Anyone can read codex parts",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "codex_properties",
+      "policyname": "Anyone can read codex properties",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "codex_skills",
+      "policyname": "Anyone can read codex skills",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "codex_species",
+      "policyname": "Anyone can read codex species",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "codex_traits",
+      "policyname": "Anyone can read codex traits",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "core_rules",
+      "policyname": "Anyone can read core rules",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "crafting_sessions",
+      "policyname": "crafting_sessions_delete",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "DELETE",
+      "qual": "((( SELECT auth.uid() AS uid))::text = user_id)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "crafting_sessions",
+      "policyname": "crafting_sessions_insert",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((( SELECT auth.uid() AS uid))::text = user_id)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "crafting_sessions",
+      "policyname": "crafting_sessions_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "((( SELECT auth.uid() AS uid))::text = user_id)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "crafting_sessions",
+      "policyname": "crafting_sessions_update",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "UPDATE",
+      "qual": "((( SELECT auth.uid() AS uid))::text = user_id)",
+      "with_check": "((( SELECT auth.uid() AS uid))::text = user_id)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "encounters",
+      "policyname": "Users can delete own encounters",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "encounters",
+      "policyname": "Users can insert own encounters",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(user_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "encounters",
+      "policyname": "Users can read own encounters",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "encounters",
+      "policyname": "Users can update own encounters",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": "(user_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_creatures",
+      "policyname": "Admin can delete official creatures",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_creatures",
+      "policyname": "Admin can insert official creatures",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_creatures",
+      "policyname": "Admin can update official creatures",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_creatures",
+      "policyname": "Anyone can read official creatures",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_empowered_techniques",
+      "policyname": "Admin can delete official empowered techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_empowered_techniques",
+      "policyname": "Admin can insert official empowered techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_empowered_techniques",
+      "policyname": "Admin can update official empowered techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_empowered_techniques",
+      "policyname": "Anyone can read official empowered techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_enhanced_items",
+      "policyname": "Admin can delete official enhanced items",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_enhanced_items",
+      "policyname": "Admin can insert official enhanced items",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_enhanced_items",
+      "policyname": "Admin can update official enhanced items",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_enhanced_items",
+      "policyname": "Anyone can read official enhanced items",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_items",
+      "policyname": "Admin can delete official items",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_items",
+      "policyname": "Admin can insert official items",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_items",
+      "policyname": "Admin can update official items",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_items",
+      "policyname": "Anyone can read official items",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_powers",
+      "policyname": "Admin can delete official powers",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_powers",
+      "policyname": "Admin can insert official powers",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_powers",
+      "policyname": "Admin can update official powers",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_powers",
+      "policyname": "Anyone can read official powers",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_techniques",
+      "policyname": "Admin can delete official techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_techniques",
+      "policyname": "Admin can insert official techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_techniques",
+      "policyname": "Admin can update official techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles\n  WHERE ((user_profiles.id = (( SELECT auth.uid() AS uid))::text) AND (user_profiles.role = 'admin'::\"UserRole\"))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "official_techniques",
+      "policyname": "Anyone can read official techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "realms_image_categories",
+      "policyname": "Anyone can read realms image categories",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "realms_images",
+      "policyname": "Anyone can read realms images",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "role_policies",
+      "policyname": "role_policies_admin_delete",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles up\n  WHERE ((up.id = (( SELECT auth.uid() AS uid))::text) AND (up.role = 'admin'::\"UserRole\"))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "role_policies",
+      "policyname": "role_policies_admin_insert",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(EXISTS ( SELECT 1\n   FROM user_profiles up\n  WHERE ((up.id = (( SELECT auth.uid() AS uid))::text) AND (up.role = 'admin'::\"UserRole\"))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "role_policies",
+      "policyname": "role_policies_admin_update",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_profiles up\n  WHERE ((up.id = (( SELECT auth.uid() AS uid))::text) AND (up.role = 'admin'::\"UserRole\"))))",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM user_profiles up\n  WHERE ((up.id = (( SELECT auth.uid() AS uid))::text) AND (up.role = 'admin'::\"UserRole\"))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "role_policies",
+      "policyname": "role_policies_select_scoped",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((role = ( SELECT up.role\n   FROM user_profiles up\n  WHERE (up.id = (( SELECT auth.uid() AS uid))::text))) OR (EXISTS ( SELECT 1\n   FROM user_profiles up\n  WHERE ((up.id = (( SELECT auth.uid() AS uid))::text) AND (up.role = 'admin'::\"UserRole\")))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_creatures",
+      "policyname": "Users can delete own creatures",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_creatures",
+      "policyname": "Users can insert own creatures",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(user_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_creatures",
+      "policyname": "Users can read own creatures",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_creatures",
+      "policyname": "Users can update own creatures",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": "(user_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_empowered_techniques",
+      "policyname": "Users can delete own empowered techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_empowered_techniques",
+      "policyname": "Users can insert own empowered techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(user_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_empowered_techniques",
+      "policyname": "Users can read own empowered techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_empowered_techniques",
+      "policyname": "Users can update own empowered techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": "(user_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_enhanced_items",
+      "policyname": "user_enhanced_items_delete",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "DELETE",
+      "qual": "((( SELECT auth.uid() AS uid))::text = user_id)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_enhanced_items",
+      "policyname": "user_enhanced_items_insert",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((( SELECT auth.uid() AS uid))::text = user_id)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_enhanced_items",
+      "policyname": "user_enhanced_items_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "((( SELECT auth.uid() AS uid))::text = user_id)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_enhanced_items",
+      "policyname": "user_enhanced_items_update",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "UPDATE",
+      "qual": "((( SELECT auth.uid() AS uid))::text = user_id)",
+      "with_check": "((( SELECT auth.uid() AS uid))::text = user_id)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_items",
+      "policyname": "Users can delete own items",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_items",
+      "policyname": "Users can insert own items",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(user_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_items",
+      "policyname": "Users can read own items",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_items",
+      "policyname": "Users can update own items",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": "(user_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_powers",
+      "policyname": "Users can delete own powers",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_powers",
+      "policyname": "Users can insert own powers",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(user_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_powers",
+      "policyname": "Users can read own powers",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_powers",
+      "policyname": "Users can update own powers",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": "(user_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_profiles",
+      "policyname": "Users can insert own profile",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_profiles",
+      "policyname": "Users can read own profile",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_profiles",
+      "policyname": "Users can update own profile",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": "(id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_species",
+      "policyname": "Users can delete own species",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_species",
+      "policyname": "Users can insert own species",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(user_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_species",
+      "policyname": "Users can read own species",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_species",
+      "policyname": "Users can update own species",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": "(user_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_techniques",
+      "policyname": "Users can delete own techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_techniques",
+      "policyname": "Users can insert own techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(user_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_techniques",
+      "policyname": "Users can read own techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "user_techniques",
+      "policyname": "Users can update own techniques",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": "(user_id = (( SELECT auth.uid() AS uid))::text)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "usernames",
+      "policyname": "Users can read own username",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(user_id = (( SELECT auth.uid() AS uid))::text)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "vtt_actions",
+      "policyname": "vtt_actions_delete_owner",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM vtt_scenes s\n  WHERE ((s.id = vtt_actions.scene_id) AND private.auth_is_vtt_campaign_owner(s.campaign_id))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "vtt_actions",
+      "policyname": "vtt_actions_insert_participants",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((user_id = (( SELECT auth.uid() AS uid))::text) AND (EXISTS ( SELECT 1\n   FROM vtt_scenes s\n  WHERE ((s.id = vtt_actions.scene_id) AND private.auth_is_vtt_campaign_participant(s.campaign_id)))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "vtt_actions",
+      "policyname": "vtt_actions_select_participants",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM vtt_scenes s\n  WHERE ((s.id = vtt_actions.scene_id) AND private.auth_is_vtt_campaign_participant(s.campaign_id))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "vtt_actions",
+      "policyname": "vtt_actions_update_owner",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM vtt_scenes s\n  WHERE ((s.id = vtt_actions.scene_id) AND private.auth_is_vtt_campaign_owner(s.campaign_id))))",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM vtt_scenes s\n  WHERE ((s.id = vtt_actions.scene_id) AND private.auth_is_vtt_campaign_owner(s.campaign_id))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "vtt_scenes",
+      "policyname": "vtt_scenes_delete_owner",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "private.auth_is_vtt_campaign_owner(campaign_id)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "vtt_scenes",
+      "policyname": "vtt_scenes_insert_owner",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "private.auth_is_vtt_campaign_owner(campaign_id)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "vtt_scenes",
+      "policyname": "vtt_scenes_select_participants",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "private.auth_is_vtt_campaign_participant(campaign_id)",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "vtt_scenes",
+      "policyname": "vtt_scenes_update_owner",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "private.auth_is_vtt_campaign_owner(campaign_id)",
+      "with_check": "private.auth_is_vtt_campaign_owner(campaign_id)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "vtt_tokens",
+      "policyname": "vtt_tokens_delete_owner",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM vtt_scenes s\n  WHERE ((s.id = vtt_tokens.scene_id) AND private.auth_is_vtt_campaign_owner(s.campaign_id))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "vtt_tokens",
+      "policyname": "vtt_tokens_insert_owner",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(EXISTS ( SELECT 1\n   FROM vtt_scenes s\n  WHERE ((s.id = vtt_tokens.scene_id) AND private.auth_is_vtt_campaign_owner(s.campaign_id))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "vtt_tokens",
+      "policyname": "vtt_tokens_select_participants",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM vtt_scenes s\n  WHERE ((s.id = vtt_tokens.scene_id) AND private.auth_is_vtt_campaign_participant(s.campaign_id))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "vtt_tokens",
+      "policyname": "vtt_tokens_update_owner",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM vtt_scenes s\n  WHERE ((s.id = vtt_tokens.scene_id) AND private.auth_is_vtt_campaign_owner(s.campaign_id))))",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM vtt_scenes s\n  WHERE ((s.id = vtt_tokens.scene_id) AND private.auth_is_vtt_campaign_owner(s.campaign_id))))"
+    },
+    {
+      "schemaname": "storage",
+      "tablename": "objects",
+      "policyname": "Users can delete own portraits",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((bucket_id = 'portraits'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))",
+      "with_check": null
+    },
+    {
+      "schemaname": "storage",
+      "tablename": "objects",
+      "policyname": "Users can delete own profile picture",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((bucket_id = 'profile-pictures'::text) AND (name ~~ ((( SELECT auth.uid() AS uid))::text || '.%'::text)) AND auth_can_upload_profile_picture())",
+      "with_check": null
+    },
+    {
+      "schemaname": "storage",
+      "tablename": "objects",
+      "policyname": "Users can read own portraits",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((bucket_id = 'portraits'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))",
+      "with_check": null
+    },
+    {
+      "schemaname": "storage",
+      "tablename": "objects",
+      "policyname": "Users can read own profile picture",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((bucket_id = 'profile-pictures'::text) AND (name ~~ ((( SELECT auth.uid() AS uid))::text || '.%'::text)))",
+      "with_check": null
+    },
+    {
+      "schemaname": "storage",
+      "tablename": "objects",
+      "policyname": "Users can update own portraits",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((bucket_id = 'portraits'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))",
+      "with_check": "((bucket_id = 'portraits'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
+    },
+    {
+      "schemaname": "storage",
+      "tablename": "objects",
+      "policyname": "Users can update own profile picture",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((bucket_id = 'profile-pictures'::text) AND (name ~~ ((( SELECT auth.uid() AS uid))::text || '.%'::text)) AND auth_can_upload_profile_picture())",
+      "with_check": "((bucket_id = 'profile-pictures'::text) AND (name ~~ ((( SELECT auth.uid() AS uid))::text || '.%'::text)) AND auth_can_upload_profile_picture())"
+    },
+    {
+      "schemaname": "storage",
+      "tablename": "objects",
+      "policyname": "Users can upload own portraits",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((bucket_id = 'portraits'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
+    },
+    {
+      "schemaname": "storage",
+      "tablename": "objects",
+      "policyname": "Users can upload own profile picture",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((bucket_id = 'profile-pictures'::text) AND (name ~~ ((( SELECT auth.uid() AS uid))::text || '.%'::text)) AND auth_can_upload_profile_picture())"
+    }
+  ]
+}

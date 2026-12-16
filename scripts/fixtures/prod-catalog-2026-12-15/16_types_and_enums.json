@@ -1,0 +1,121 @@
+{
+  "types": [
+    {
+      "schema": "public",
+      "name": "UserRole",
+      "type_kind": "e",
+      "owner": "postgres",
+      "category": "E",
+      "relkind": null
+    },
+    {
+      "schema": "public",
+      "name": "realms_image_category",
+      "type_kind": "e",
+      "owner": "postgres",
+      "category": "E",
+      "relkind": null
+    },
+    {
+      "schema": "storage",
+      "name": "buckettype",
+      "type_kind": "e",
+      "owner": "supabase_storage_admin",
+      "category": "E",
+      "relkind": null
+    }
+  ],
+  "enum_labels": [
+    {
+      "schema": "public",
+      "enum_name": "UserRole",
+      "label": "new_player",
+      "sort_order": 1
+    },
+    {
+      "schema": "public",
+      "enum_name": "UserRole",
+      "label": "playtester",
+      "sort_order": 2
+    },
+    {
+      "schema": "public",
+      "enum_name": "UserRole",
+      "label": "developer",
+      "sort_order": 3
+    },
+    {
+      "schema": "public",
+      "enum_name": "UserRole",
+      "label": "admin",
+      "sort_order": 4
+    },
+    {
+      "schema": "public",
+      "enum_name": "realms_image_category",
+      "label": "species",
+      "sort_order": 1
+    },
+    {
+      "schema": "public",
+      "enum_name": "realms_image_category",
+      "label": "creature",
+      "sort_order": 2
+    },
+    {
+      "schema": "public",
+      "enum_name": "realms_image_category",
+      "label": "weapon",
+      "sort_order": 3
+    },
+    {
+      "schema": "public",
+      "enum_name": "realms_image_category",
+      "label": "armor",
+      "sort_order": 4
+    },
+    {
+      "schema": "public",
+      "enum_name": "realms_image_category",
+      "label": "shield",
+      "sort_order": 5
+    },
+    {
+      "schema": "public",
+      "enum_name": "realms_image_category",
+      "label": "equipment",
+      "sort_order": 6
+    },
+    {
+      "schema": "public",
+      "enum_name": "realms_image_category",
+      "label": "power",
+      "sort_order": 7
+    },
+    {
+      "schema": "public",
+      "enum_name": "realms_image_category",
+      "label": "technique",
+      "sort_order": 8
+    },
+    {
+      "schema": "storage",
+      "enum_name": "buckettype",
+      "label": "STANDARD",
+      "sort_order": 1
+    },
+    {
+      "schema": "storage",
+      "enum_name": "buckettype",
+      "label": "ANALYTICS",
+      "sort_order": 2
+    },
+    {
+      "schema": "storage",
+      "enum_name": "buckettype",
+      "label": "VECTOR",
+      "sort_order": 3
+    }
+  ],
+  "domains": []
+}

@@ -1,0 +1,65 @@
+{
+  "note": "version and name only; statements and created_by omitted (created_by holds an email address).",
+  "migrations": [
+    {
+      "version": "20260926193006",
+      "name": "remote_schema"
+    },
+    {
+      "version": "20260928192846",
+      "name": "remote_schema"
+    },
+    {
+      "version": "20261009194059",
+      "name": "campaign_members_insert_owner_self"
+    },
+    {
+      "version": "20261009202856",
+      "name": "campaign_roster_members_only"
+    },
+    {
+      "version": "20261011014013",
+      "name": "profile_column_writes_86e3jt562"
+    },
+    {
+      "version": "20261017185750",
+      "name": "codex_entry_sources"
+    },
+    {
+      "version": "20261017195837",
+      "name": "codex_entry_sources_open"
+    },
+    {
+      "version": "20261029140751",
+      "name": "hr2_profile_picture_delete_policy_gate"
+    },
+    {
+      "version": "20261029140757",
+      "name": "hu7_hu8_revoke_anon_grants"
+    },
+    {
+      "version": "20261029140759",
+      "name": "hu6_campaign_rolls_created_at_backfill"
+    },
+    {
+      "version": "20261029140801",
+      "name": "drop_empty_content_schema"
+    },
+    {
+      "version": "20261109144734",
+      "name": "role_quota_atomic"
+    },
+    {
+      "version": "20261110030432",
+      "name": "characters_direct_write_deny"
+    },
+    {
+      "version": "20261110170237",
+      "name": "codex_category_offense_to_offensive"
+    },
+    {
+      "version": "20261201032113",
+      "name": "adr_0031_characters_relational_contract"
+    }
+  ]
+}

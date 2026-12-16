@@ -1,0 +1,47 @@
+{
+  "buckets": [
+    {
+      "id": "codex-art",
+      "name": "codex-art",
+      "public": true,
+      "file_size_limit": 5242880,
+      "allowed_mime_types": ["image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"],
+      "created_at": "2026-07-02T03:18:31.652679+00:00",
+      "updated_at": "2026-07-02T03:18:31.652679+00:00"
+    },
+    {
+      "id": "portraits",
+      "name": "portraits",
+      "public": true,
+      "file_size_limit": 5242880,
+      "allowed_mime_types": ["image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"],
+      "created_at": "2026-02-07T18:49:58.278911+00:00",
+      "updated_at": "2026-02-07T18:49:58.278911+00:00"
+    },
+    {
+      "id": "profile-pictures",
+      "name": "profile-pictures",
+      "public": true,
+      "file_size_limit": 5242880,
+      "allowed_mime_types": ["image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"],
+      "created_at": "2026-02-07T18:50:12.749179+00:00",
+      "updated_at": "2026-02-07T18:50:12.749179+00:00"
+    },
+    {
+      "id": "vtt-maps",
+      "name": "vtt-maps",
+      "public": false,
+      "file_size_limit": 26214400,
+      "allowed_mime_types": [
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+        "image/bmp",
+        "image/svg+xml"
+      ],
+      "created_at": "2026-07-09T12:46:31.718329+00:00",
+      "updated_at": "2026-07-09T12:46:31.718329+00:00"
+    }
+  ]
+}

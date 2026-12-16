@@ -1,0 +1,66 @@
+{
+  "publication_defs": [
+    {
+      "pubname": "supabase_realtime",
+      "owner": "postgres",
+      "puballtables": false,
+      "pubinsert": true,
+      "pubupdate": true,
+      "pubdelete": true,
+      "pubtruncate": true
+    },
+    {
+      "pubname": "supabase_realtime_messages_publication",
+      "owner": "supabase_admin",
+      "puballtables": false,
+      "pubinsert": true,
+      "pubupdate": false,
+      "pubdelete": false,
+      "pubtruncate": false
+    }
+  ],
+  "publication_tables": [
+    {
+      "pubname": "supabase_realtime",
+      "schemaname": "public",
+      "tablename": "campaign_rolls",
+      "attnames": "{id,campaign_id,data,created_at,character_id,user_id,type,title}",
+      "rowfilter": null
+    },
+    {
+      "pubname": "supabase_realtime",
+      "schemaname": "public",
+      "tablename": "characters",
+      "attnames": "{id,user_id,created_at,updated_at,name,level,archetype_name,ancestry_name,status,visibility,client_request_id,experience,portrait,gender,description,notes,backstory,appearance,archetype_desc,age,height,weight,currency,health_points,energy_points,innate_energy,training_points_spent,current_health,current_energy,action_points,state_uses_current,unarmed_prowess,speed_base,evasion_base,pow_prof,mart_prof,pow_abil,mart_abil,archetype_category,archetype_source_id,archetype_id,archetype_path_id_snapshot,archetype_path_id,ancestry_mixed,ancestry_id_snapshot,ancestry_name_snapshot,ancestry_size,ancestry_speed,ancestry_selected_size,ancestry_flaw_species_source_id,ancestry_mixed_height,ancestry_mixed_weight,ancestry_mixed_adulthood,ancestry_mixed_max_age,speed_display_unit,library_powers_visible,library_techniques_visible,library_inventory_visible,library_feats_visible,library_proficiencies_visible,library_notes_visible,last_played_at,ability_strength,ability_vitality,ability_agility,ability_acuity,ability_intelligence,ability_charisma,defense_might,defense_fortitude,defense_reflex,defense_discernment,defense_mental_fortitude,defense_resolve}",
+      "rowfilter": null
+    },
+    {
+      "pubname": "supabase_realtime",
+      "schemaname": "public",
+      "tablename": "vtt_actions",
+      "attnames": "{id,scene_id,user_id,type,status,token_id,from_x,from_y,to_x,to_y,message,created_at,updated_at}",
+      "rowfilter": null
+    },
+    {
+      "pubname": "supabase_realtime",
+      "schemaname": "public",
+      "tablename": "vtt_scenes",
+      "attnames": "{id,campaign_id,encounter_id,name,is_active,map,grid,fog,settings,created_at,updated_at}",
+      "rowfilter": null
+    },
+    {
+      "pubname": "supabase_realtime",
+      "schemaname": "public",
+      "tablename": "vtt_tokens",
+      "attnames": "{id,scene_id,combatant_id,name,label,x,y,size,color,image_url,visible,locked,combatant_type,source_type,source_id,source_user_id,metadata,created_at,updated_at}",
+      "rowfilter": null
+    },
+    {
+      "pubname": "supabase_realtime_messages_publication",
+      "schemaname": "realtime",
+      "tablename": "messages",
+      "attnames": "{topic,extension,payload,event,private,updated_at,inserted_at,id,binary_payload,skip_broadcast,expires_at}",
+      "rowfilter": "(NOT skip_broadcast)"
+    }
+  ]
+}
