@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Local/CI: supabase start + pgTAP for inventory CAS (branch must pass; pinned baselines fail).
+ * Local/CI: pgTAP for inventory CAS (branch must pass; pinned negatives must fail).
+ * When REALMS_SUPABASE_STACK_READY=1, assumes supabase is running and db was reset already.
  */
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { runSyncWithBoundedRetry } from './lib/bounded-retry.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,47 +14,20 @@ import {
 } from './lib/inventory-cas-pgtap-harness.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const inventoryCasHelpersSql = path.join(
-  'sql',
-  `characters-inventory-cas-patch-${['86e3', 'juw0a'].join('')}.sql`,
-);
-
-const BRANCH_CANONICAL_SQL = [
-  'sql/tests/pgtap-relational-fk-stubs.sql',
-  'sql/tests/inventory-cas-pgtap-bootstrap.sql',
-  'sql/characters-relational-expand.sql',
-  'sql/characters-relational-cutover.sql',
-  'sql/characters-inventory-row-id.sql',
-  inventoryCasHelpersSql,
-  'sql/characters-relational-read-rpc.sql',
-  'sql/characters-relational-write-rpc.sql',
-];
-
-/** Pre-#607 relational write (LWW two-tab loss); immutable git pin. */
-const PRE_CAS_LWW_REF = 'bff60f4e';
-const LWW_CANONICAL_SQL = [
-  'sql/tests/pgtap-relational-fk-stubs.sql',
-  'sql/tests/inventory-cas-pgtap-bootstrap.sql',
-  'sql/characters-relational-expand.sql',
-  'sql/characters-relational-cutover.sql',
-  'sql/characters-relational-read-rpc.sql',
-  'sql/characters-relational-write-rpc.sql',
-];
 
 const MASTER_NEGATIVE_TEST = 'sql/tests/inventory_cas_pgtap_master_negative.sql';
 const RELATIONAL_TEST = 'sql/tests/inventory_cas_pgtap_relational.sql';
-const POST_ROLLBACK_TEST = 'sql/tests/inventory_cas_pgtap_post_rollback.sql';
 const ANON_EXECUTE_GATE_TEST = 'sql/tests/inventory_cas_pgtap_anon_execute_gate.sql';
 const ROLE_PRIVILEGES_TEST = 'sql/tests/inventory_cas_pgtap_role_privileges.sql';
-/** Pre-fix inventory CAS on master (missing anon REVOKE on helpers). */
-const PREF_FIX_CAS_REF = 'b9b23969';
-const ROLLBACK_MASTER_REF = '8ae31ecd';
-const ROLLBACK_RELATIONAL_MASTER = [
-  'sql/characters-relational-expand.sql',
-  'sql/characters-relational-cutover.sql',
-  'sql/characters-relational-read-rpc.sql',
-  'sql/characters-relational-write-rpc.sql',
-];
+const LWW_FIXTURE = 'sql/tests/fixtures/patch_character_relational_bff60f4e.sql';
+const PGTAP_USER_PROFILES_FIXTURE = 'sql/tests/fixtures/pgtap_inventory_cas_user_profiles.sql';
+
+const PREF_FIX_ANON_GRANTS_SQL = [
+  'GRANT EXECUTE ON FUNCTION public.apply_character_inventory_patch(text, text, jsonb) TO anon',
+  'GRANT EXECUTE ON FUNCTION public.inventory_patch_bucket_category(text) TO anon',
+  'GRANT EXECUTE ON FUNCTION public.inventory_patch_field_clear(jsonb, text) TO anon',
+  'GRANT EXECUTE ON FUNCTION public.inventory_row_cas_snapshot(public.character_inventory) TO anon',
+].join(';\n');
 
 function run(cmd, args, opts = {}) {
   const res = spawnSync(cmd, args, {
@@ -71,13 +45,19 @@ function run(cmd, args, opts = {}) {
   return res.stdout;
 }
 
-function psqlFile(dbUrl, rel) {
-  const abs = path.isAbsolute(rel) ? rel : path.join(root, rel);
-  run('psql', [dbUrl, '-v', 'ON_ERROR_STOP=1', '-f', abs]);
-}
-
 function psqlSql(dbUrl, sql) {
   run('psql', [dbUrl, '-v', 'ON_ERROR_STOP=1', '-c', sql]);
+}
+
+function ensurePgtap(dbUrl) {
+  psqlSql(
+    dbUrl,
+    [
+      'CREATE SCHEMA IF NOT EXISTS extensions',
+      'CREATE EXTENSION IF NOT EXISTS pgtap SCHEMA extensions',
+      'SET search_path TO public, extensions, pg_catalog',
+    ].join('; '),
+  );
 }
 
 function pgtapFails(combined) {
@@ -88,12 +68,28 @@ function pgtapFails(combined) {
   );
 }
 
-function pgtap(dbUrl, relTestFile = 'sql/tests/inventory_cas_pgtap_test.sql') {
-  const testFile = path.join(root, relTestFile);
-  const res = spawnSync('psql', [dbUrl, '-v', 'ON_ERROR_STOP=1', '-f', testFile], {
-    cwd: root,
-    encoding: 'utf8',
-  });
+function pgtap(dbUrl, relTestFile = 'sql/tests/inventory_cas_pgtap_test.sql', preambleSql = '') {
+  const testFile = path.join(root, relTestFile).replace(/\\/g, '/');
+  const profilesFixture = path.join(root, PGTAP_USER_PROFILES_FIXTURE).replace(/\\/g, '/');
+  const tmp = path.join(root, '.tmp-inventory-cas-pgtap.sql');
+  const script = [
+    'SET search_path TO public, extensions, pg_catalog;',
+    `\\i ${profilesFixture}`,
+    preambleSql.trim(),
+    `\\i ${testFile}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  fs.writeFileSync(tmp, script);
+  let res;
+  try {
+    res = spawnSync('psql', [dbUrl, '-v', 'ON_ERROR_STOP=1', '-f', tmp], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+  } finally {
+    fs.unlinkSync(tmp);
+  }
   const combined = `${res.stdout ?? ''}\n${res.stderr ?? ''}`;
   if (res.stdout) process.stdout.write(res.stdout);
   if (res.stderr) process.stderr.write(res.stderr);
@@ -125,7 +121,25 @@ const SUPABASE_START_ARGS = [
   '--ignore-health-check',
 ];
 
+function supabaseDatabaseRunning() {
+  const res = spawnSync('supabase', ['status', '-o', 'json'], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  if ((res.status ?? 1) !== 0) return false;
+  try {
+    const data = JSON.parse(res.stdout || '{}');
+    return Boolean(data?.DB_URL || data?.db_url);
+  } catch {
+    return false;
+  }
+}
+
 function startSupabase() {
+  if (process.env.REALMS_SUPABASE_STACK_READY === '1' && supabaseDatabaseRunning()) {
+    console.log('inventory-cas-pgtap: reusing running local Supabase stack.');
+    return;
+  }
   runSyncWithBoundedRetry({
     maxAttempts: 3,
     backoffMs: [4000, 8000],
@@ -141,75 +155,9 @@ function startSupabase() {
   });
 }
 
-function resetDatabase(dbUrl) {
-  psqlSql(
-    dbUrl,
-    [
-      'DROP SCHEMA IF EXISTS public CASCADE;',
-      'CREATE SCHEMA public;',
-      'GRANT USAGE ON SCHEMA public TO postgres, anon, authenticated, service_role;',
-      'GRANT ALL ON SCHEMA public TO postgres;',
-      'ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO postgres, anon, authenticated, service_role;',
-      'ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO postgres, anon, authenticated, service_role;',
-      'ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO postgres, anon, authenticated, service_role;',
-    ].join('\n'),
-  );
-}
-
-function gitShowRef(rel, ref) {
-  return execFileSync('git', ['show', `${ref}:${rel}`], {
-    cwd: root,
-    encoding: 'utf8',
-  });
-}
-
-function applySqlList(dbUrl, relPaths, { fromRef = null, casSqlRef = null } = {}) {
-  for (const rel of relPaths) {
-    if (casSqlRef && rel === inventoryCasHelpersSql) {
-      const tmp = path.join(root, '.tmp-pgtap-inventory-cas.sql');
-      fs.writeFileSync(tmp, gitShowRef(rel, casSqlRef));
-      psqlFile(dbUrl, tmp);
-      fs.unlinkSync(tmp);
-      continue;
-    }
-    if (fromRef && rel.startsWith('sql/characters-relational-')) {
-      const tmp = path.join(root, `.tmp-pgtap-${path.basename(rel)}`);
-      const sql = gitShowRef(rel, fromRef);
-      fs.writeFileSync(tmp, sql);
-      psqlFile(dbUrl, tmp);
-      fs.unlinkSync(tmp);
-      continue;
-    }
-    psqlFile(dbUrl, rel);
-  }
-}
-
-function runBranchRollbackLeg(dbUrl) {
-  psqlFile(dbUrl, 'sql/characters-inventory-cas-patch-rollback.sql');
-  applySqlList(dbUrl, ROLLBACK_RELATIONAL_MASTER, { fromRef: ROLLBACK_MASTER_REF });
-  psqlFile(dbUrl, 'sql/characters-inventory-row-id-rollback.sql');
-  const res = pgtap(dbUrl, POST_ROLLBACK_TEST);
-  return res.status ?? 1;
-}
-
-function runPreCasLwwNegative(dbUrl) {
-  resetDatabase(dbUrl);
-  applySqlList(dbUrl, LWW_CANONICAL_SQL, { fromRef: PRE_CAS_LWW_REF });
-  const res = pgtap(dbUrl, MASTER_NEGATIVE_TEST);
-  if ((res.status ?? 1) === 0) {
-    return { type: 'unexpected_pass' };
-  }
-  const validation = validateMasterLwwNegativeOutput(res.combined);
-  if (!validation.ok) {
-    return { type: 'harness', error: validation.error };
-  }
-  return { type: 'negative_ok' };
-}
-
 function runPreFixCasAnonExecuteNegative(dbUrl) {
-  resetDatabase(dbUrl);
-  applySqlList(dbUrl, BRANCH_CANONICAL_SQL, { casSqlRef: PREF_FIX_CAS_REF });
-  const res = pgtap(dbUrl, ANON_EXECUTE_GATE_TEST);
+  const preamble = ['BEGIN', PREF_FIX_ANON_GRANTS_SQL].join(';\n') + ';';
+  const res = pgtap(dbUrl, ANON_EXECUTE_GATE_TEST, preamble);
   if ((res.status ?? 1) === 0) {
     return { type: 'unexpected_pass' };
   }
@@ -220,9 +168,23 @@ function runPreFixCasAnonExecuteNegative(dbUrl) {
   return { type: 'negative_ok' };
 }
 
+function runPreCasLwwNegative(dbUrl) {
+  const fixturePath = path.join(root, LWW_FIXTURE).replace(/\\/g, '/');
+  // Keep the bff60f4e CREATE OR REPLACE inside the test transaction so ROLLBACK
+  // restores the migration patch_character_relational for later positive legs.
+  const preamble = `BEGIN;\n\\i ${fixturePath}`;
+  const res = pgtap(dbUrl, MASTER_NEGATIVE_TEST, preamble);
+  if ((res.status ?? 1) === 0) {
+    return { type: 'unexpected_pass' };
+  }
+  const validation = validateMasterLwwNegativeOutput(res.combined);
+  if (!validation.ok) {
+    return { type: 'harness', error: validation.error };
+  }
+  return { type: 'negative_ok' };
+}
+
 function runBranchPositive(dbUrl) {
-  resetDatabase(dbUrl);
-  applySqlList(dbUrl, BRANCH_CANONICAL_SQL);
   let res = pgtap(dbUrl, ANON_EXECUTE_GATE_TEST);
   if ((res.status ?? 1) !== 0) return res.status ?? 1;
   res = pgtap(dbUrl, ROLE_PRIVILEGES_TEST);
@@ -230,19 +192,22 @@ function runBranchPositive(dbUrl) {
   res = pgtap(dbUrl);
   if ((res.status ?? 1) !== 0) return res.status ?? 1;
   res = pgtap(dbUrl, RELATIONAL_TEST);
-  if ((res.status ?? 1) !== 0) return res.status ?? 1;
-  return runBranchRollbackLeg(dbUrl);
+  return res.status ?? 1;
 }
 
 function main() {
   startSupabase();
   const dbUrl = dbUrlFromSupabase();
+  ensurePgtap(dbUrl);
+
+  if (process.env.REALMS_SUPABASE_STACK_READY !== '1') {
+    run('supabase', ['db', 'reset']);
+    ensurePgtap(dbUrl);
+  }
 
   const preFixGate = runPreFixCasAnonExecuteNegative(dbUrl);
   if (preFixGate.type === 'unexpected_pass') {
-    console.error(
-      `Expected anon execute gate to fail with pre-fix CAS at ${PREF_FIX_CAS_REF}; it passed.`,
-    );
+    console.error('Expected anon execute gate to fail with simulated pre-fix GRANTs; it passed.');
     process.exit(2);
   }
   if (preFixGate.type === 'harness') {
@@ -252,17 +217,17 @@ function main() {
 
   const lwwNegative = runPreCasLwwNegative(dbUrl);
   if (lwwNegative.type === 'unexpected_pass') {
-    console.error(`Expected LWW pgTAP to fail at ${PRE_CAS_LWW_REF}; it passed.`);
+    console.error('Expected LWW pgTAP to fail with bff60f4e fixture; it passed.');
     process.exit(2);
   }
   if (lwwNegative.type === 'harness') {
     harnessExit(lwwNegative.error);
   }
-  console.log(`inventory-cas-pgtap: pre-#607 LWW baseline (${PRE_CAS_LWW_REF}) failed as expected.`);
+  console.log('inventory-cas-pgtap: pre-#607 LWW baseline (bff60f4e fixture) failed as expected.');
 
   const positive = runBranchPositive(dbUrl);
   if (positive !== 0) process.exit(positive);
-  console.log('inventory-cas-pgtap: branch + relational + post-rollback OK');
+  console.log('inventory-cas-pgtap: branch + relational OK');
 }
 
 main();

@@ -20,6 +20,8 @@ import {
   calculateCharacterSkillPointsSpent,
 } from '@/lib/game/skill-allocation';
 import type { CoreRulesMap } from '@/types/core-rules';
+import type { CodexSkill } from '@/types/codex';
+import { speciesAnySkillBonusPoints } from '@/lib/game/skill-allocation';
 import {
   normalizeArchetypeCategoryValue,
   resolveDefenseVals,
@@ -66,6 +68,7 @@ interface ComputeSheetPointPoolsArgs {
   characterSpeciesSkills: string[];
   featsDb: CodexFeatLike[];
   rules: Partial<CoreRulesMap> | undefined;
+  codexSkills?: CodexSkill[] | undefined;
 }
 
 export function computeSheetPointPools({
@@ -73,6 +76,7 @@ export function computeSheetPointPools({
   characterSpeciesSkills,
   featsDb,
   rules,
+  codexSkills,
 }: ComputeSheetPointPoolsArgs): SheetPointPools {
   const level = character.level || 1;
   const xp = character.experience ?? 0;
@@ -90,7 +94,9 @@ export function computeSheetPointPools({
   const spentHEPoints = (character.healthPoints || 0) + (character.energyPoints || 0);
   const heRemaining = totalHEPoints - spentHEPoints;
 
-  const totalSkillPoints = calculateSkillPointsForEntity(level, 'character', rules);
+  const totalSkillPoints =
+    calculateSkillPointsForEntity(level, 'character', rules) +
+    speciesAnySkillBonusPoints(characterSpeciesSkills);
   const skillsList = (character.skills || []) as Array<{
     skill_val?: number | undefined;
     prof?: boolean | undefined;
@@ -111,6 +117,7 @@ export function computeSheetPointPools({
     speciesSkillIdSet,
     defVals,
     rules,
+    codexSkills,
   );
   const skillRemaining = totalSkillPoints - spentSkillPoints;
 
@@ -161,6 +168,7 @@ export function buildLevelDownOverspendWarning({
   characterSpeciesSkills,
   featsDb,
   rules,
+  codexSkills,
 }: ComputeSheetPointPoolsArgs & { targetLevel: number }): SheetEditNotification | null {
   const currentLevel = character.level || 1;
   if (targetLevel >= currentLevel) return null;
@@ -170,6 +178,7 @@ export function buildLevelDownOverspendWarning({
     characterSpeciesSkills,
     featsDb,
     rules,
+    codexSkills,
   });
   const notification = buildSheetEditNotification(pools);
   if (notification.severity === 'overspent' || notification.severity === 'mixed') {

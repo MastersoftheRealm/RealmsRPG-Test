@@ -20,6 +20,7 @@ import { prepareInventoryPatchForAutosave } from '@/lib/character/inventory-patc
 import { cleanForSave } from '@/lib/data-enrichment';
 import type { Character, Item } from '@/types';
 import { useCodexItemProperties, useCodexPowerParts, useCodexTechniqueParts } from './use-codex';
+import { useGameRules } from './use-game-rules';
 import { useCharacter, useSaveCharacter } from './use-characters';
 import {
   appendLibraryItemToCharacter,
@@ -32,6 +33,7 @@ import {
   type LibraryToCharacterRaw,
 } from './add-library-item/map-library-to-character';
 import type { CodexDbRefs } from './add-library-item/types';
+import type { CoreRulesMap } from '@/types/core-rules';
 
 type PendingAdd = {
   name: string;
@@ -44,12 +46,14 @@ function applyLibraryAddToCharacter(
   raw: LibraryToCharacterRaw,
   dbs: CodexDbRefs,
   buildRequiredForCharacter: (c: Character) => ReturnType<typeof buildRequiredProficiencies>,
+  rules: Partial<CoreRulesMap>,
 ) {
   const withItem = appendLibraryItemToCharacter(character, kind, raw, dbs);
   return computeAutoProficiencies(
     withItem,
     `Adding ${entityBucketLabel(kind)}`,
     buildRequiredForCharacter,
+    rules,
   );
 }
 
@@ -64,6 +68,7 @@ export function useAddToCharacterFromLibrary(kind: LibraryToCharacterKind, chara
   const { data: powerPartsDb = [] } = useCodexPowerParts();
   const { data: techniquePartsDb = [] } = useCodexTechniqueParts();
   const { data: itemPropertiesDb = [] } = useCodexItemProperties();
+  const { rules } = useGameRules();
   const [pending, setPending] = useState<PendingAdd | null>(null);
 
   const active = Boolean(characterId && character);
@@ -103,13 +108,20 @@ export function useAddToCharacterFromLibrary(kind: LibraryToCharacterKind, chara
   const handleConfirm = useCallback(() => {
     if (!pending || !character) return;
     const dbs: CodexDbRefs = { powerPartsDb, techniquePartsDb, itemPropertiesDb };
-    const first = applyLibraryAddToCharacter(
-      character,
-      kind,
-      pending.raw,
-      dbs,
-      buildRequiredForCharacter,
-    );
+    let first: ReturnType<typeof applyLibraryAddToCharacter>;
+    try {
+      first = applyLibraryAddToCharacter(
+        character,
+        kind,
+        pending.raw,
+        dbs,
+        buildRequiredForCharacter,
+        rules,
+      );
+    } catch (e) {
+      showToast(getErrorMessage(e, 'Failed to add to character'), 'error');
+      return;
+    }
     const inventorySaveBaseline = cleanForSave(character) as Record<string, unknown>;
     const dirty = libraryAddDirtyFields(kind, first.character) as Record<string, unknown>;
     prepareInventoryPatchForAutosave(inventorySaveBaseline, dirty);
@@ -121,7 +133,7 @@ export function useAddToCharacterFromLibrary(kind: LibraryToCharacterKind, chara
         inventorySaveBaseline,
         mergeOnConflict: (remote) => {
           const next = mergeLibraryAddOnConflict(remote, kind, pending.raw, (c) =>
-            applyLibraryAddToCharacter(c, kind, pending.raw, dbs, buildRequiredForCharacter),
+            applyLibraryAddToCharacter(c, kind, pending.raw, dbs, buildRequiredForCharacter, rules),
           );
           return {
             ...next,
@@ -158,6 +170,7 @@ export function useAddToCharacterFromLibrary(kind: LibraryToCharacterKind, chara
     saveCharacter,
     showToast,
     advanceSheetAutosaveBaseline,
+    rules,
   ]);
 
   const confirmModal = useMemo((): ReactNode => {

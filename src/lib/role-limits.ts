@@ -68,3 +68,7 @@ export function formatRolePolicyLimit(value: number): string {
   if (value >= ROLE_POLICY_LIMIT_UNLIMITED_SENTINEL) return 'Unlimited';
   return String(value);
 }
+
+export function formatCharacterQuotaCount(currentCount: number, maxAllowed: number): string {
+  return `${currentCount} / ${formatRolePolicyLimit(maxAllowed)}`;
+}

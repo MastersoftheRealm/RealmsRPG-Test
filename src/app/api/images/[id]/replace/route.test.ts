@@ -21,23 +21,20 @@ vi.mock('@/lib/rate-limit', async (importOriginal) => {
   };
 });
 
-vi.mock('@/lib/validate-image', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/validate-image')>();
+vi.mock('@/lib/realms-images-server', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/realms-images-server')>();
   return {
     ...actual,
-    validateImageMagicBytes: vi.fn(async () => true),
-    detectImageMime: vi.fn(async () => 'image/jpeg'),
+    fetchRealmsImageById: vi.fn(),
   };
 });
-
-vi.mock('@/lib/realms-images-server', () => ({
-  fetchRealmsImageById: vi.fn(),
-}));
 
 vi.mock('@/lib/realms-image-consumers', () => ({
   syncRealmsImageCacheUrls: vi.fn(async () => ({ errors: [] as string[] })),
 }));
 
+import { makeStreamedMultipartRequest } from '@/test-helpers/streamed-multipart-request';
+import { MAX_IMAGE_UPLOAD_BYTES } from '@/lib/validate-image';
 import { POST } from './route';
 import { realmsImageStoragePath } from '@/lib/realms-images';
 import { fetchRealmsImageById } from '@/lib/realms-images-server';
@@ -58,7 +55,7 @@ const NEXT_PATH = realmsImageStoragePath(IMAGE_ID, 'jpg');
 const EXISTING_IMAGE = {
   id: IMAGE_ID,
   name: 'Token',
-  categories: ['portrait'],
+  categories: ['creature'],
   storagePath: PREVIOUS_PATH,
   publicUrl: 'https://cdn.test/old.png',
   createdAt: '2026-08-01T00:00:00.000Z',
@@ -67,22 +64,45 @@ const EXISTING_IMAGE = {
 };
 
 function makeReplaceRequestWithFile(id: string) {
-  const request = makePostRequest(id);
   const form = new FormData();
   form.set(
     'file',
     new File([new Uint8Array([255, 216, 255])], 'token.jpg', { type: 'image/jpeg' }),
   );
-  vi.spyOn(request, 'formData').mockResolvedValue(form);
-  return request;
+  return new NextRequest(`http://localhost/api/images/${id}/replace`, {
+    method: 'POST',
+    headers: { origin: 'http://localhost' },
+    body: form,
+  });
 }
 
-function createReplaceSupabase(options: { updateError?: { message: string } | null }) {
+function createReplaceSupabase(options: {
+  updateError?: { message: string } | null;
+  updateRow?: Record<string, unknown> | null;
+}) {
   const storageUpload = vi.fn().mockResolvedValue({ error: null });
   const storageRemove = vi.fn().mockResolvedValue({ error: null });
   const rowUpdate = vi.fn().mockReturnValue({
-    eq: vi.fn().mockResolvedValue({
-      error: options.updateError ?? null,
+    eq: vi.fn().mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        maybeSingle: vi.fn().mockResolvedValue({
+          data:
+            options.updateRow ??
+            (options.updateError
+              ? null
+              : {
+                  id: IMAGE_ID,
+                  name: 'Token',
+                  storage_path: NEXT_PATH,
+                  public_url: `https://cdn.test/${NEXT_PATH}`,
+                  created_at: '2026-08-01T00:00:00.000Z',
+                  updated_at: '2026-08-02T00:00:00.000Z',
+                  created_by: 'admin-user',
+                  cats: [{ category: 'creature' }],
+                }),
+          error: options.updateError ?? null,
+        }),
+      }),
     }),
   });
 
@@ -181,18 +201,44 @@ describe('POST /api/images/[id]/replace', () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
     const supabase = createReplaceSupabase({ updateError: null });
     mockCreateServiceRoleClient.mockReturnValue(supabase.client as never);
-    mockFetchRealmsImageById.mockResolvedValueOnce(EXISTING_IMAGE as never).mockResolvedValueOnce({
-      ...EXISTING_IMAGE,
-      storagePath: NEXT_PATH,
-      publicUrl: `https://cdn.test/${NEXT_PATH}`,
-    } as never);
+    mockFetchRealmsImageById.mockResolvedValueOnce(EXISTING_IMAGE as never);
 
     const response = await POST(makeReplaceRequestWithFile(IMAGE_ID), replaceParams);
 
     expect(response.status).toBe(200);
+    await expect(readJson(response)).resolves.toEqual({
+      id: IMAGE_ID,
+      name: 'Token',
+      categories: ['creature'],
+      storagePath: NEXT_PATH,
+      publicUrl: `https://cdn.test/${NEXT_PATH}`,
+      createdAt: '2026-08-01T00:00:00.000Z',
+      updatedAt: '2026-08-02T00:00:00.000Z',
+      createdBy: 'admin-user',
+    });
     expect(supabase.storageRemove).toHaveBeenCalledTimes(1);
     expect(supabase.storageRemove).toHaveBeenCalledWith([PREVIOUS_PATH]);
     expect(supabase.storageRemove).not.toHaveBeenCalledWith([NEXT_PATH]);
     expect(mockSyncRealmsImageCacheUrls).toHaveBeenCalled();
+    expect(mockFetchRealmsImageById).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects an oversized replace upload before buffering the full body', async () => {
+    mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
+
+    const totalBytes = MAX_IMAGE_UPLOAD_BYTES + 2 * 1024 * 1024;
+    const { request, getBytesConsumed } = makeStreamedMultipartRequest(
+      `http://localhost/api/images/${IMAGE_ID}/replace`,
+      totalBytes,
+    );
+    const formDataSpy = vi.spyOn(request, 'formData');
+
+    const response = await POST(request, replaceParams);
+
+    expect(response.status).toBe(400);
+    await expect(readJson(response)).resolves.toEqual({ error: 'Image must be less than 5MB' });
+    expect(formDataSpy).not.toHaveBeenCalled();
+    expect(getBytesConsumed()).toBeLessThan(totalBytes);
+    expect(mockCreateServiceRoleClient).not.toHaveBeenCalled();
   });
 });

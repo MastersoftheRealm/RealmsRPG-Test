@@ -16,6 +16,8 @@ import type {
   EquipmentPhase,
 } from '@/lib/guided-creator/equipment-eligibility';
 import { mergeLibraryBySource, type LibrarySourceScope } from '@/lib/library/source-scope';
+import { resolveArchetypeProficiencyStart } from '@/lib/game/formulas';
+import type { CoreRulesMap } from '@/types/core-rules';
 
 export function useGuidedEquipmentCatalog(
   draft: GuidedDraft,
@@ -69,8 +71,14 @@ export function buildGuidedEquipmentEligibilityContext(
   draft: GuidedDraft,
   tpSummary: { spent: number; limit: number },
   pathRecommendedIds: Set<string>,
+  rules: Partial<CoreRulesMap>,
   remainingCurrency?: number,
+  pathArchetype?: {
+    power_prof_start?: number | null | undefined;
+    martial_prof_start?: number | null | undefined;
+  } | null,
 ): EquipmentEligibilityContext {
+  const { mart_prof } = resolveArchetypeProficiencyStart(draft.archetypeType, pathArchetype);
   return {
     phase,
     abilities: draft.abilities,
@@ -81,5 +89,7 @@ export function buildGuidedEquipmentEligibilityContext(
     selectedTpSpent: tpSummary.spent,
     tpLimit: tpSummary.limit,
     remainingCurrency,
+    martialProficiency: mart_prof,
+    rules,
   };
 }

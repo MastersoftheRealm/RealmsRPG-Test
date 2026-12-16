@@ -13,17 +13,6 @@ import { MAX_PORTRAIT_DATA_URL_LENGTH } from '@/lib/portrait';
 const GUEST_LIST_KEY = 'realms_guest_characters';
 const GUEST_PREFIX = 'local-';
 
-export const GUEST_CHARACTER_CAP = 3;
-
-export class GuestCharacterCapError extends Error {
-  constructor() {
-    super(
-      `You can keep up to ${GUEST_CHARACTER_CAP} characters in this browser. Sign in to save more, or delete one first.`,
-    );
-    this.name = 'GuestCharacterCapError';
-  }
-}
-
 export function isGuestCharacterId(id: string | null | undefined): boolean {
   return typeof id === 'string' && id.startsWith(GUEST_PREFIX);
 }
@@ -80,9 +69,6 @@ export function getGuestCharacter(id: string): Character | null {
 
 export function createGuestCharacter(data: Partial<Character>): string {
   const list = getGuestCharactersList();
-  if (list.length >= GUEST_CHARACTER_CAP) {
-    throw new GuestCharacterCapError();
-  }
 
   const id = `${GUEST_PREFIX}${crypto.randomUUID()}`;
   const now = new Date().toISOString();
@@ -102,9 +88,19 @@ export function createGuestCharacter(data: Partial<Character>): string {
   else delete character.portrait;
 
   if (typeof window !== 'undefined') {
-    localStorage.setItem(characterStorageKey(id), JSON.stringify(character));
-    list.unshift(summaryFromCharacter(character));
-    localStorage.setItem(GUEST_LIST_KEY, JSON.stringify(list));
+    const charKey = characterStorageKey(id);
+    try {
+      localStorage.setItem(charKey, JSON.stringify(character));
+      list.unshift(summaryFromCharacter(character));
+      localStorage.setItem(GUEST_LIST_KEY, JSON.stringify(list));
+    } catch (err) {
+      try {
+        localStorage.removeItem(charKey);
+      } catch {
+        // best effort — leave list key unchanged
+      }
+      throw err;
+    }
   }
   return id;
 }

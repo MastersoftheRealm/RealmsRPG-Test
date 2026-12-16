@@ -72,10 +72,13 @@ describe('runTaskIdRatchetCheck on fixture tree', () => {
     expect(measureTaskIdRatchet(dir)).toEqual({ 'src/ok.ts': { taskNumeric: 1 } });
   });
 
-  it('measureTaskIdRatchet ignores pg_dump baselines under sql/schema/', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'task-id-schema-'));
-    fs.mkdirSync(path.join(dir, 'sql', 'schema'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'sql', 'schema', '0000_baseline.sql'), '-- TASK-999');
+  it('measureTaskIdRatchet ignores generated supabase migration files', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'task-id-migrations-'));
+    fs.mkdirSync(path.join(dir, 'supabase', 'migrations'), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'supabase', 'migrations', '20260101000000_test.sql'),
+      '-- TASK-999',
+    );
     fs.mkdirSync(path.join(dir, 'sql'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'sql', 'utility.sql'), '-- TASK-1');
     expect(measureTaskIdRatchet(dir)).toEqual({ 'sql/utility.sql': { taskNumeric: 1 } });

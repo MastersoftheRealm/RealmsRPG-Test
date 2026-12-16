@@ -6,8 +6,23 @@
  */
 
 export const MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024;
+/** Raw multipart cap: file limit plus typical boundaries and small text fields. */
+export const MAX_IMAGE_MULTIPART_BODY_BYTES = MAX_IMAGE_UPLOAD_BYTES + 384 * 1024;
 export const MAX_IMAGE_UPLOAD_LABEL = `${MAX_IMAGE_UPLOAD_BYTES / (1024 * 1024)}MB`;
 export const IMAGE_TOO_LARGE_MESSAGE = `Image must be less than ${MAX_IMAGE_UPLOAD_LABEL}`;
+
+export async function readAcceptedImageFile(
+  file: File | null,
+  options?: { maxBytes?: number; tooLargeMessage?: string },
+): Promise<{ ok: true; mime: string; ext: string } | { ok: false; error: string; status: number }> {
+  if (!file) return { ok: false, error: 'file required', status: 400 };
+  const maxBytes = options?.maxBytes ?? MAX_IMAGE_UPLOAD_BYTES;
+  const tooLargeMessage = options?.tooLargeMessage ?? IMAGE_TOO_LARGE_MESSAGE;
+  if (file.size > maxBytes) return { ok: false, error: tooLargeMessage, status: 400 };
+  const mime = await detectImageMime(file);
+  if (!mime) return { ok: false, error: 'Invalid image file', status: 400 };
+  return { ok: true, mime, ext: extensionForImageMime(mime) };
+}
 
 /** Supported image signatures (magic bytes) */
 const IMAGE_SIGNATURES: { mime: string; bytes: number[] }[] = [
@@ -44,7 +59,7 @@ const MIME_TO_EXT: Record<string, string> = {
  * @param file - The uploaded File object
  * @returns the detected MIME string, or `null` if it isn't a known image format
  */
-export async function detectImageMime(file: File): Promise<string | null> {
+async function detectImageMime(file: File): Promise<string | null> {
   const headerSlice = file.slice(0, MAX_HEADER_SIZE);
   const buffer = await headerSlice.arrayBuffer();
   const header = new Uint8Array(buffer);
@@ -75,15 +90,4 @@ export async function detectImageMime(file: File): Promise<string | null> {
 /** Safe file extension for a detected image MIME (defaults to `jpg`). */
 export function extensionForImageMime(mime: string | null): string {
   return (mime && MIME_TO_EXT[mime]) || 'jpg';
-}
-
-/**
- * Validate that a file's content matches a known image format by inspecting
- * its magic bytes. This prevents spoofed MIME types from bypassing validation.
- *
- * @param file - The uploaded File object
- * @returns `true` if the file signature matches a known image format
- */
-export async function validateImageMagicBytes(file: File): Promise<boolean> {
-  return (await detectImageMime(file)) !== null;
 }

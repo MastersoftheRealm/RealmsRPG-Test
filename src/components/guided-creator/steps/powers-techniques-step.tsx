@@ -394,8 +394,6 @@ export function PowersTechniquesStep() {
     isSelectedId,
     toggleRegularId,
     toggleInnateId,
-    isRegularUnavailable,
-    isInnateUnavailable,
     handleL2Confirm: confirmL2Selection,
   } = usePowersTechniquesSelection({
     draft,
@@ -438,11 +436,6 @@ export function PowersTechniquesStep() {
 
   const innateSoftWarn = isInnatePhase && innateEnergyMax > 0 && innateRemaining !== 0;
 
-  const regularUnavailableReason = useCallback(
-    (id: string): string | undefined => (isRegularUnavailable(id) ? ptCopy.tpBlocked : undefined),
-    [isRegularUnavailable],
-  );
-
   const energyInput = useMemo(
     () => ({
       archetypeAbility: isTechniques
@@ -474,7 +467,6 @@ export function PowersTechniquesStep() {
     const filtered = built.filter((item) => {
       const idStr = String(item.id);
       if (isSelectedId(idStr, selectedIds)) return true;
-      if (regularUnavailableReason(idStr)) return false;
       return filterPowersTechniquesL2ByPtFilters([item], ptFilters, kind).length > 0;
     });
     return applyLivePathFilter(filtered, {
@@ -493,7 +485,6 @@ export function PowersTechniquesStep() {
     energyInput,
     isSelectedId,
     selectedIds,
-    regularUnavailableReason,
     ptFilters,
     inlinePathMatchIds,
     inlinePathIndex,
@@ -514,7 +505,6 @@ export function PowersTechniquesStep() {
     const filtered = built.filter((item) => {
       const idStr = String(item.id);
       if (isSelectedId(idStr, selectedInnateIds)) return true;
-      if (isInnateUnavailable(idStr)) return false;
       return filterPowersTechniquesL2ByPtFilters([item], ptFilters, 'powers').length > 0;
     });
     return applyLivePathFilter(filtered, {
@@ -533,7 +523,6 @@ export function PowersTechniquesStep() {
     innateThreshold,
     isSelectedId,
     selectedInnateIds,
-    isInnateUnavailable,
     ptFilters,
     inlinePathMatchIds,
     inlinePathIndex,
@@ -587,17 +576,6 @@ export function PowersTechniquesStep() {
   );
 
   const resolveL2TotalTpSpent = useCallback(
-    (selected: SelectableItem[]) =>
-      computeGuidedTrainingPointsBudgetSpent(
-        resolveL2DraftFromL2Selection(selected),
-        guidedProfCtx,
-        loadoutTp.spent,
-        resolveTpCost,
-      ),
-    [guidedProfCtx, loadoutTp.spent, resolveL2DraftFromL2Selection, resolveTpCost],
-  );
-
-  const resolveL2ConfirmTpSpent = useCallback(
     (selected: SelectableItem[]) =>
       computeGuidedRequiredTrainingSpent(resolveL2DraftFromL2Selection(selected), guidedProfCtx),
     [guidedProfCtx, resolveL2DraftFromL2Selection],
@@ -769,7 +747,6 @@ export function PowersTechniquesStep() {
           <GuidedPowersTechniquesL1Content
             phase={powersPhase}
             kind={kind}
-            budgetMessage={budgetMessage}
             innateThreshold={innateThreshold}
             innateDisplayIds={innateDisplayIds}
             selectedInnateIds={selectedInnateIds}
@@ -784,8 +761,6 @@ export function PowersTechniquesStep() {
             showPathDescriptor={showPathDescriptor}
             libraryItemsCount={libraryItems.length}
             isSelectedId={isSelectedId}
-            isRegularUnavailable={isRegularUnavailable}
-            isInnateUnavailable={isInnateUnavailable}
             toggleRegularId={toggleRegularId}
             toggleInnateId={toggleInnateId}
             resolveDisplay={resolveDisplay}
@@ -806,7 +781,6 @@ export function PowersTechniquesStep() {
           initialSelectedIds={l2Modal === 'innate' ? selectedInnateIds : selectedIds}
           loadoutTpSpent={l2BaseTpSpent}
           resolveTotalTpSpent={resolveL2TotalTpSpent}
-          resolveConfirmTpSpent={resolveL2ConfirmTpSpent}
           tpLimit={loadoutTp.limit}
           archetypeAbility={archetypeAbility}
           abilities={draft.abilities}

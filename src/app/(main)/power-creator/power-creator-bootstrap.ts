@@ -13,11 +13,11 @@ import {
 import { derivePowerAttackMode, normalizeAttackMode, type AttackMode } from '@/lib/attack-mode';
 import { readNewCreatorDraftCache } from '@/lib/game/creator-cache';
 import { normalizeTargetedDefenses } from '@/lib/game/targeted-defenses';
+import { CREATOR_CACHE_KEYS } from '@/lib/game/creator-constants';
 import {
-  ADVANCED_CATEGORIES,
-  EXCLUDED_PARTS,
-  POWER_CREATOR_CACHE_KEY,
-} from './power-creator-constants';
+  POWER_ADVANCED_MECHANIC_CATEGORIES,
+  POWER_AUTO_MECHANIC_PART_NAMES,
+} from '@/lib/calculators/power-mechanic-constants';
 import type { AdvancedPart, DamageConfig, RangeConfig, SelectedPart } from './power-creator-types';
 
 export type PowerLibraryRecord = {
@@ -177,7 +177,7 @@ function restoreAdvancedFromCache(
 }
 
 function restorePowerCreatorFromCache(powerParts: PowerPart[]): PowerCreatorFormState | null {
-  const parsed = readNewCreatorDraftCache<PowerCreatorCache>(POWER_CREATOR_CACHE_KEY);
+  const parsed = readNewCreatorDraftCache<PowerCreatorCache>(CREATOR_CACHE_KEYS.POWER);
   if (!parsed) return null;
 
   const base = emptyPowerCreatorFormState();
@@ -243,7 +243,7 @@ export function powerLibraryRecordToFormState(
     );
 
     if (matchedPart) {
-      if (EXCLUDED_PARTS.has(matchedPart.name)) continue;
+      if (POWER_AUTO_MECHANIC_PART_NAMES.has(matchedPart.name)) continue;
 
       const partData = {
         part: matchedPart,
@@ -256,8 +256,8 @@ export function powerLibraryRecordToFormState(
       if (
         savedPart.isAdvanced ||
         (matchedPart.mechanic &&
-          ADVANCED_CATEGORIES.includes(
-            matchedPart.category as (typeof ADVANCED_CATEGORIES)[number],
+          POWER_ADVANCED_MECHANIC_CATEGORIES.includes(
+            matchedPart.category as (typeof POWER_ADVANCED_MECHANIC_CATEGORIES)[number],
           ))
       ) {
         loadedAdvancedParts.push({

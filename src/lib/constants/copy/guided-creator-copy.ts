@@ -405,14 +405,12 @@ export const GUIDED_CREATOR_COPY = {
           emptyTitle: 'No weapons on your path',
           emptyDescription: 'Use See more options to browse more weapons and shields.',
           handBlocked: 'A two-handed weapon cannot be used with a shield.',
-          tpBlocked: 'Not enough Training Points for that item.',
           currencyBlocked: 'Not enough Currency remaining for that weapon.',
         },
         armorPhase: {
           emptyTitle: 'No armor on your path',
           emptyDescription:
             'Use See more options to browse armor, or continue without armor if your path allows.',
-          tpBlocked: 'Not enough Training Points for that item.',
           currencyBlocked: 'Not enough Currency remaining for that armor.',
         },
         gearPhase: {
@@ -474,7 +472,6 @@ export const GUIDED_CREATOR_COPY = {
       seeMore: 'See more options',
       energyTag: (energy: number) => `${energy} Energy`,
       trainingPointsLabel: 'Training Points',
-      tpBlocked: 'Not enough Training Points remaining for that choice.',
       /** Subtle title-adjacent chip when L1 mixes path + catalog picks (TASK-458). */
       pathRecommendedChip: 'Path',
       otherPicksHeading: (kind: string) =>

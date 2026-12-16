@@ -12,7 +12,6 @@ import { cn } from '@/lib/utils';
 export interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   label?: string | undefined;
   error?: string | undefined;
-  showStrength?: boolean | undefined;
 }
 
 const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(

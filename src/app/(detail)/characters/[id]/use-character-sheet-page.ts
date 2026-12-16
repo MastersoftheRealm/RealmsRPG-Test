@@ -6,7 +6,7 @@
 
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useCharacterSheetActions, resolveLibraryActiveTab } from '@/components/character-sheet';
 import type { SheetLibraryModel } from '@/components/character-sheet/library-section-props';
 import { buildLevelUpGuideContent } from '@/lib/level-up-guide';
@@ -16,6 +16,17 @@ import { useCharacterSheetPageUi } from './use-character-sheet-page-ui';
 
 export function useCharacterSheetPage(id: string) {
   const data = useCharacterSheetPageData(id);
+  const pendingLevelSaveRef = useRef<number | null>(null);
+  const characterLevel = data.character?.level;
+  const { saveNow } = data;
+
+  useEffect(() => {
+    const pendingLevel = pendingLevelSaveRef.current;
+    if (pendingLevel == null || characterLevel !== pendingLevel) return;
+    pendingLevelSaveRef.current = null;
+    void saveNow();
+  }, [characterLevel, saveNow]);
+
   const ui = useCharacterSheetPageUi({
     id: data.id,
     character: data.character,
@@ -102,6 +113,7 @@ export function useCharacterSheetPage(id: string) {
     (newLevel: number) => {
       if (!data.character) return;
       const previousLevel = data.character.level || 1;
+      pendingLevelSaveRef.current = newLevel;
       applyLevelUp(newLevel);
       const guide = buildLevelUpGuideContent(data.character, previousLevel, newLevel, data.rules);
       if (guide) {

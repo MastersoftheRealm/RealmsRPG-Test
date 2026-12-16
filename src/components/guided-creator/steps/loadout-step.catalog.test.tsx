@@ -25,6 +25,18 @@ vi.mock('@/lib/guided-creator/use-guided-deep-entry-on-arrival', () => ({
   useGuidedDeepEntryOnArrival: () => {},
 }));
 
+vi.mock('@/hooks/use-official-library', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/hooks/use-official-library')>();
+  const itemRows = [{ id: 'path-w', name: 'Battleaxe', type: 'weapon', properties: [] }];
+  return {
+    ...actual,
+    useOfficialLibrary: (kind: string) => ({
+      data: kind === 'items' ? itemRows : [],
+      isLoading: false,
+    }),
+  };
+});
+
 vi.mock('@/hooks/use-user-library', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/hooks/use-user-library')>();
   return {
@@ -33,17 +45,8 @@ vi.mock('@/hooks/use-user-library', async (importOriginal) => {
       data: [{ id: 'user-w', name: 'user-w', type: 'weapon', properties: [] }],
       isLoading: false,
     }),
-  };
-});
-
-vi.mock('@/hooks/use-official-library', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/hooks/use-official-library')>();
-  return {
-    ...actual,
-    useOfficialLibrary: () => ({
-      data: [{ id: 'path-w', name: 'Battleaxe', type: 'weapon', properties: [] }],
-      isLoading: false,
-    }),
+    useUserPowers: () => ({ data: [], isLoading: false }),
+    useUserTechniques: () => ({ data: [], isLoading: false }),
   };
 });
 
@@ -52,7 +55,7 @@ vi.mock('@/hooks/use-game-rules', async (importOriginal) => {
   return {
     ...actual,
     useGameRules: () => ({
-      rules: {},
+      rules: actual.getGameRulesFallback(),
       isLoading: false,
       isFetching: false,
       error: null,
@@ -68,6 +71,8 @@ vi.mock('@/hooks/use-codex', async (importOriginal) => {
     useCodexEquipment: () => ({ data: [], isLoading: false }),
     useCodexItemProperties: () => ({ data: [], isLoading: false }),
     useCodexArchetypes: () => ({ data: [], isLoading: false }),
+    useCodexPowerParts: () => ({ data: [], isLoading: false }),
+    useCodexTechniqueParts: () => ({ data: [], isLoading: false }),
   };
 });
 

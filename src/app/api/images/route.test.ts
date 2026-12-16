@@ -1,5 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
+import { makeStreamedMultipartRequest } from '@/test-helpers/streamed-multipart-request';
+
+vi.mock('crypto', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('crypto')>();
+  return {
+    ...actual,
+    randomUUID: () => 'img-1',
+  };
+});
 
 vi.mock('@/lib/admin', () => ({
   requireLiveAdminSession: vi.fn(),
@@ -22,15 +31,6 @@ vi.mock('@/lib/rate-limit', async (importOriginal) => {
   };
 });
 
-vi.mock('@/lib/validate-image', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/validate-image')>();
-  return {
-    ...actual,
-    validateImageMagicBytes: vi.fn(async () => true),
-    detectImageMime: vi.fn(async () => 'image/png'),
-  };
-});
-
 vi.mock('@/lib/realms-images-server', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/realms-images-server')>();
   return {
@@ -41,7 +41,7 @@ vi.mock('@/lib/realms-images-server', async (importOriginal) => {
 });
 
 import { MAX_IMAGE_UPLOAD_BYTES } from '@/lib/validate-image';
-import { REALMS_IMAGES_LIST_LIMIT, type RealmsImage } from '@/lib/realms-images';
+import { REALMS_IMAGES_LIST_LIMIT } from '@/lib/realms-images';
 import { encodeRealmsImagesListCursor } from '@/lib/realms-images-list-cursor';
 import { GET, POST } from './route';
 import { requireLiveAdminSession } from '@/lib/admin';
@@ -114,47 +114,11 @@ function makePostRequest() {
   });
 }
 
-function makeStreamedMultipartPost(totalBytes: number) {
-  const chunkSize = 64 * 1024;
-  const chunk = new Uint8Array(chunkSize).fill(0x41);
-  let sent = 0;
-  let bytesConsumed = 0;
+const PNG_SIGNATURE = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-  const stream = new ReadableStream<Uint8Array>({
-    pull(controller) {
-      if (sent >= totalBytes) {
-        controller.close();
-        return;
-      }
-      const remaining = totalBytes - sent;
-      const size = Math.min(chunk.byteLength, remaining);
-      bytesConsumed += size;
-      controller.enqueue(chunk.subarray(0, size));
-      sent += size;
-    },
-  });
-
-  type NextRequestInit = NonNullable<ConstructorParameters<typeof NextRequest>[1]>;
-  const init: NextRequestInit & { duplex: 'half' } = {
-    method: 'POST',
-    headers: {
-      origin: 'http://localhost',
-      'content-type': 'multipart/form-data; boundary=----vitest',
-    },
-    body: stream,
-    duplex: 'half',
-  };
-
-  const request = new NextRequest('http://localhost/api/images', init);
-  return { request, getBytesConsumed: () => bytesConsumed };
-}
-
-function makePostRequestWithImageForm() {
+function makePostRequestWithImageForm(fileType = 'image/png') {
   const form = new FormData();
-  form.set(
-    'file',
-    new File([new Uint8Array([137, 80, 78, 71])], 'asset.png', { type: 'image/png' }),
-  );
+  form.set('file', new File([PNG_SIGNATURE], 'asset.png', { type: fileType }));
   form.set('name', 'Regression asset');
   form.set('categories', JSON.stringify(['weapon']));
   return new NextRequest('http://localhost/api/images', {
@@ -166,14 +130,78 @@ function makePostRequestWithImageForm() {
 
 function createAdminUploadSupabase() {
   const storageUpload = vi.fn().mockResolvedValue({ error: null });
-  const rowInsert = vi.fn().mockResolvedValue({ error: null });
+  const storageRemove = vi.fn().mockResolvedValue({ error: null });
+  const insertedRow = {
+    id: 'img-1',
+    name: 'Regression asset',
+    storage_path: 'library/img-1.png',
+    public_url: 'https://cdn.test/library/img-1.png',
+    created_at: '2026-11-08T00:00:00.000Z',
+    updated_at: '2026-11-08T00:00:00.000Z',
+    created_by: 'user-123',
+    cats: [] as { category: string }[],
+  };
+  let realmsImageSelects = 0;
+  let selectedColumns = '';
+  const rowInsert = vi.fn(() => ({
+    select: (columns: string) => {
+      realmsImageSelects += 1;
+      selectedColumns = columns;
+      const selected =
+        realmsImageSelects === 1
+          ? { data: insertedRow, error: null }
+          : { data: null, error: new Error('reread') };
+      return { maybeSingle: async () => selected };
+    },
+    then: (onFulfilled: (value: { error: null }) => unknown) =>
+      Promise.resolve({ error: null }).then(onFulfilled),
+  }));
   return {
     storageUpload,
+    storageRemove,
     rowInsert,
+    getRealmsImageSelects: () => realmsImageSelects,
+    getSelectedColumns: () => selectedColumns,
     client: {
       storage: {
         from: vi.fn(() => ({
           upload: storageUpload,
+          remove: storageRemove,
+          getPublicUrl: vi.fn((path: string) => ({
+            data: { publicUrl: `https://cdn.test/${path}` },
+          })),
+        })),
+      },
+      from: vi.fn((table: string) => {
+        if (table !== 'realms_images') throw new Error(`Unexpected table: ${table}`);
+        return { insert: rowInsert };
+      }),
+    },
+  };
+}
+
+function createInsertFailureSupabase(maybeSingleResult: {
+  data: null;
+  error: { message: string } | null;
+}) {
+  const storageUpload = vi.fn().mockResolvedValue({ error: null });
+  const storageRemove = vi.fn().mockResolvedValue({ error: null });
+  const rowInsert = vi.fn(() => ({
+    select: () => ({
+      maybeSingle: async () => maybeSingleResult,
+    }),
+    then: (onFulfilled: (value: { error: { message: string } }) => unknown) =>
+      Promise.resolve({ error: maybeSingleResult.error ?? { message: 'duplicate key' } }).then(
+        onFulfilled,
+      ),
+  }));
+  return {
+    storageRemove,
+    client: {
+      storage: {
+        from: vi.fn(() => ({
+          upload: storageUpload,
+          remove: storageRemove,
           getPublicUrl: vi.fn((path: string) => ({
             data: { publicUrl: `https://cdn.test/${path}` },
           })),
@@ -301,6 +329,51 @@ describe('GET /api/images', () => {
     expect(response.status).toBe(400);
     expect(mockCreateClient).not.toHaveBeenCalled();
   });
+
+  it('filters by category and returns all category tags on each image', async () => {
+    const daggerRow = {
+      id: 'img-dagger',
+      name: 'Dagger',
+      storage_path: 'library/dagger.png',
+      public_url: 'https://cdn.test/dagger.png',
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
+      created_by: 'admin',
+      cats: [{ category: 'armor' }, { category: 'weapon' }],
+    };
+    const range = vi.fn().mockResolvedValue({ data: [daggerRow], error: null });
+    const inFilter = vi.fn().mockReturnValue({ range });
+    const orderById = vi.fn().mockReturnValue({ in: inFilter, range });
+    const orderByName = vi.fn().mockReturnValue({ order: orderById, in: inFilter, range });
+    const select = vi.fn().mockReturnValue({ order: orderByName });
+    mockCreateClient.mockResolvedValue({
+      from: vi.fn(() => ({ select })),
+    } as never);
+
+    const response = await GET(makeGetRequest('?category=weapon'));
+    const body = await readJson<{
+      images: Array<{ name: string; categories: string[] }>;
+      hasMore: boolean;
+      nextCursor: null;
+    }>(response);
+
+    expect(response.status).toBe(200);
+    expect(inFilter).toHaveBeenCalledWith('filter_cats.category', ['weapon']);
+    expect(body.images).toEqual([
+      {
+        id: 'img-dagger',
+        name: 'Dagger',
+        categories: ['armor', 'weapon'],
+        storagePath: 'library/dagger.png',
+        publicUrl: 'https://cdn.test/dagger.png',
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        createdBy: 'admin',
+      },
+    ]);
+    expect(body.hasMore).toBe(false);
+    expect(body.nextCursor).toBeNull();
+  });
 });
 
 describe('POST /api/images', () => {
@@ -340,7 +413,10 @@ describe('POST /api/images', () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
 
     const totalBytes = MAX_IMAGE_BYTES + 2 * 1024 * 1024;
-    const { request, getBytesConsumed } = makeStreamedMultipartPost(totalBytes);
+    const { request, getBytesConsumed } = makeStreamedMultipartRequest(
+      'http://localhost/api/images',
+      totalBytes,
+    );
     const formDataSpy = vi.spyOn(request, 'formData');
 
     const response = await POST(request);
@@ -355,20 +431,26 @@ describe('POST /api/images', () => {
   it('reaches the storage upload path when the user is admin (COMP3-021)', async () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
 
-    const { client, storageUpload, rowInsert } = createAdminUploadSupabase();
+    const {
+      client,
+      storageUpload,
+      storageRemove,
+      rowInsert,
+      getRealmsImageSelects,
+      getSelectedColumns,
+    } = createAdminUploadSupabase();
     mockCreateServiceRoleClient.mockReturnValue(client as never);
 
-    const createdImage: RealmsImage = {
-      id: 'img-regression-1',
-      name: 'Regression asset',
-      categories: ['weapon'],
-      storagePath: 'realms/img-regression-1.png',
-      publicUrl: 'https://cdn.test/realms/img-regression-1.png',
-      createdAt: '2026-11-08T00:00:00.000Z',
-      updatedAt: '2026-11-08T00:00:00.000Z',
-      createdBy: USER.uid,
-    };
-    mockFetchRealmsImageById.mockResolvedValue(createdImage);
+    mockFetchRealmsImageById.mockResolvedValue({
+      id: 'reread',
+      name: 'Other',
+      categories: ['armor'],
+      storagePath: 'library/other.png',
+      publicUrl: 'https://cdn.test/other.png',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      createdBy: 'other',
+    });
     mockReplaceImageCategories.mockResolvedValue({ ok: true });
 
     const response = await POST(makePostRequestWithImageForm());
@@ -379,9 +461,72 @@ describe('POST /api/images', () => {
     expect(storageUpload).toHaveBeenCalled();
     expect(rowInsert).toHaveBeenCalled();
     expect(mockReplaceImageCategories).toHaveBeenCalled();
-    await expect(readJson(response)).resolves.toMatchObject({
-      id: createdImage.id,
-      name: createdImage.name,
+    expect(storageRemove).not.toHaveBeenCalled();
+    expect(getRealmsImageSelects()).toBe(1);
+    expect(getSelectedColumns()).toBe(
+      'id, name, storage_path, public_url, created_at, updated_at, created_by, cats:realms_image_categories(category)',
+    );
+    expect(mockFetchRealmsImageById).not.toHaveBeenCalled();
+    await expect(readJson(response)).resolves.toEqual({
+      id: 'img-1',
+      name: 'Regression asset',
+      categories: ['weapon'],
+      storagePath: 'library/img-1.png',
+      publicUrl: 'https://cdn.test/library/img-1.png',
+      createdAt: '2026-11-08T00:00:00.000Z',
+      updatedAt: '2026-11-08T00:00:00.000Z',
+      createdBy: 'user-123',
     });
+  });
+
+  it('accepts PNG bytes when the declared MIME is application/octet-stream', async () => {
+    mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
+    const { client } = createAdminUploadSupabase();
+    mockCreateServiceRoleClient.mockReturnValue(client as never);
+    mockReplaceImageCategories.mockResolvedValue({ ok: true });
+
+    const response = await POST(makePostRequestWithImageForm('application/octet-stream'));
+
+    expect(response.status).toBe(201);
+    await expect(readJson(response)).resolves.toEqual({
+      id: 'img-1',
+      name: 'Regression asset',
+      categories: ['weapon'],
+      storagePath: 'library/img-1.png',
+      publicUrl: 'https://cdn.test/library/img-1.png',
+      createdAt: '2026-11-08T00:00:00.000Z',
+      updatedAt: '2026-11-08T00:00:00.000Z',
+      createdBy: 'user-123',
+    });
+  });
+
+  it('removes the storage object when insert fails', async () => {
+    mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
+    const { client, storageRemove } = createInsertFailureSupabase({
+      data: null,
+      error: { message: 'duplicate key' },
+    });
+    mockCreateServiceRoleClient.mockReturnValue(client as never);
+
+    const response = await POST(makePostRequestWithImageForm());
+
+    expect(response.status).toBe(500);
+    await expect(readJson(response)).resolves.toEqual({ error: 'Upload failed' });
+    expect(storageRemove).toHaveBeenCalledWith(['library/img-1.png']);
+  });
+
+  it('removes the storage object when insert select returns no row', async () => {
+    mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
+    const { client, storageRemove } = createInsertFailureSupabase({
+      data: null,
+      error: null,
+    });
+    mockCreateServiceRoleClient.mockReturnValue(client as never);
+
+    const response = await POST(makePostRequestWithImageForm());
+
+    expect(response.status).toBe(500);
+    await expect(readJson(response)).resolves.toEqual({ error: 'Upload failed' });
+    expect(storageRemove).toHaveBeenCalledWith(['library/img-1.png']);
   });
 });

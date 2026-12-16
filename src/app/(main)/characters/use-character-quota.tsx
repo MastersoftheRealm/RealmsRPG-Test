@@ -13,6 +13,8 @@ import { formatRoleQuotaExceededMessage, isAtRoleQuota } from '@/lib/role-quota-
 export function useCharacterQuota(): {
   atQuota: boolean;
   message: string | null;
+  currentCount: number;
+  maxAllowed: number | null | undefined;
 } {
   const { user } = useAuth();
   const { profile } = useAccountProfile(user);
@@ -21,7 +23,7 @@ export function useCharacterQuota(): {
   const currentCount = characters.filter((character) => !isGuestCharacterId(character.id)).length;
   const atQuota = !!user && isAtRoleQuota(currentCount, maxAllowed);
   if (!atQuota || maxAllowed == null) {
-    return { atQuota: false, message: null };
+    return { atQuota: false, message: null, currentCount, maxAllowed };
   }
   return {
     atQuota: true,
@@ -31,6 +33,8 @@ export function useCharacterQuota(): {
       currentCount,
       maxAllowed,
     }),
+    currentCount,
+    maxAllowed,
   };
 }
 

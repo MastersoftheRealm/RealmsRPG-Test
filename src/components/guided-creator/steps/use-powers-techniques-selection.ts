@@ -1,21 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { GuidedDraft } from '@/stores/guided-creator-store';
-import { wouldExceedSharedTp } from '@/lib/guided-creator/loadout-tp';
-import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import { normalizeId } from '@/lib/utils';
 import {
   applyInnateSelection,
-  innateSelectionBlockMessage,
   innateSelectionWarnMessage,
-  pickAffordableIds,
-  pickInnateFillIds,
   resolveLibraryItem,
   type GuidedPathLibraryRow,
 } from '@/lib/guided-creator/powers-techniques-step-helpers';
-
-const ptCopy = GUIDED_CREATOR_COPY.steps.powersTechniques;
 
 type PowersTechniquesSelectionArgs = {
   draft: GuidedDraft;
@@ -49,17 +42,9 @@ export function usePowersTechniquesSelection({
   updateDraft,
   isTechniques,
   showInnateTrack,
-  isLoading,
-  pathData,
   lookup,
-  allOptionIds,
-  innateRecommendedIds,
-  selectedIds,
-  selectedInnateIds,
   loadoutTpSpent,
   loadoutTpLimit,
-  regularTpSpent,
-  innateTpSpent,
   siblingTpSpent = 0,
   innateEnergyMax,
   innateThreshold,
@@ -67,8 +52,6 @@ export function usePowersTechniquesSelection({
   resolveEnergy,
 }: PowersTechniquesSelectionArgs) {
   const [budgetMessage, setBudgetMessage] = useState<string | null>(null);
-  const didSeedSelection = useRef(false);
-  const didSeedInnate = useRef(false);
 
   const isSelectedId = useCallback(
     (id: string, pool: string[]) => {
@@ -104,84 +87,6 @@ export function usePowersTechniquesSelection({
     [lookup],
   );
 
-  /**
-   * Soft-seed once: innate first (energy + TP), then regular with remaining TP,
-   * so innate recommendations are not starved by regular seed spend.
-   */
-  useEffect(() => {
-    if (isLoading || pathData == null) return;
-
-    if (showInnateTrack && !didSeedInnate.current) {
-      if (selectedInnateIds.length > 0) {
-        didSeedInnate.current = true;
-      } else if (innateRecommendedIds.length === 0 || innateEnergyMax <= 0) {
-        didSeedInnate.current = true;
-      } else {
-        const regularKeys = new Set(selectedIds.map((id) => normalizeId(id)));
-        const innatePool = innateRecommendedIds.filter((id) => !regularKeys.has(normalizeId(id)));
-        const seed = pickInnateFillIds(
-          innatePool,
-          resolveEnergy,
-          resolveTpCost,
-          innateThreshold,
-          innateEnergyMax,
-          loadoutTpSpent + regularTpSpent + siblingTpSpent,
-          loadoutTpLimit,
-        );
-        didSeedInnate.current = true;
-        if (seed.length > 0) {
-          updateDraft({ innatePowerIds: seed });
-          return;
-        }
-      }
-    }
-
-    if (didSeedSelection.current) return;
-    if (selectedIds.length > 0) {
-      didSeedSelection.current = true;
-      return;
-    }
-    if (showInnateTrack && !didSeedInnate.current) return;
-    if (allOptionIds.length === 0) {
-      didSeedSelection.current = true;
-      return;
-    }
-    const innateKeys = new Set(innateRecommendedIds.map((id) => normalizeId(id)));
-    const regularPool = allOptionIds.filter((id) => !innateKeys.has(normalizeId(id)));
-    const seed = pickAffordableIds(
-      regularPool,
-      resolveTpCost,
-      loadoutTpSpent + innateTpSpent + siblingTpSpent,
-      loadoutTpLimit,
-    );
-    didSeedSelection.current = true;
-    if (seed.length === 0) return;
-    if (isTechniques) {
-      updateDraft({ techniqueIds: seed });
-    } else {
-      updateDraft({ powerIds: seed });
-    }
-  }, [
-    allOptionIds,
-    innateRecommendedIds,
-    isTechniques,
-    showInnateTrack,
-    selectedIds,
-    selectedInnateIds.length,
-    updateDraft,
-    isLoading,
-    pathData,
-    resolveTpCost,
-    resolveEnergy,
-    loadoutTpSpent,
-    loadoutTpLimit,
-    innateEnergyMax,
-    innateThreshold,
-    regularTpSpent,
-    innateTpSpent,
-    siblingTpSpent,
-  ]);
-
   /** Keep innate vs regular exclusive if both lists somehow share a pick. */
   useEffect(() => {
     if (!showInnateTrack || draft.innatePowerIds.length === 0 || draft.powerIds.length === 0) {
@@ -209,30 +114,12 @@ export function usePowersTechniquesSelection({
           updateDraft({ techniqueIds: removeSelectedAlias(draft.techniqueIds, key) });
           return;
         }
-        const addTp = resolveTpCost(key);
-        const othersSpent = draft.techniqueIds.reduce((sum, x) => sum + resolveTpCost(x), 0);
-        if (
-          wouldExceedSharedTp(loadoutTpSpent + siblingTpSpent + othersSpent, loadoutTpLimit, addTp)
-        ) {
-          setBudgetMessage(ptCopy.tpBlocked);
-          return;
-        }
         updateDraft({ techniqueIds: [...draft.techniqueIds, key] });
         return;
       }
 
       if (isSelectedId(key, draft.powerIds)) {
         updateDraft({ powerIds: removeSelectedAlias(draft.powerIds, key) });
-        return;
-      }
-      const addTp = resolveTpCost(key);
-      const othersSpent =
-        draft.powerIds.reduce((sum, x) => sum + resolveTpCost(x), 0) +
-        draft.innatePowerIds.reduce((sum, x) => sum + resolveTpCost(x), 0);
-      if (
-        wouldExceedSharedTp(loadoutTpSpent + siblingTpSpent + othersSpent, loadoutTpLimit, addTp)
-      ) {
-        setBudgetMessage(ptCopy.tpBlocked);
         return;
       }
       const nextInnate = isSelectedId(key, draft.innatePowerIds)
@@ -246,10 +133,6 @@ export function usePowersTechniquesSelection({
       draft.innatePowerIds,
       isTechniques,
       updateDraft,
-      resolveTpCost,
-      loadoutTpSpent,
-      loadoutTpLimit,
-      siblingTpSpent,
       isSelectedId,
       removeSelectedAlias,
     ],
@@ -274,10 +157,6 @@ export function usePowersTechniquesSelection({
         otherTpSpent: loadoutTpSpent + siblingTpSpent + regularTp,
         tpLimit: loadoutTpLimit,
       });
-      if (!applied.ok) {
-        setBudgetMessage(innateSelectionBlockMessage(applied.reason));
-        return;
-      }
       setBudgetMessage(applied.warn ? innateSelectionWarnMessage(applied.warn) : null);
       const nextRegular = isSelectedId(key, draft.powerIds)
         ? removeSelectedAlias(draft.powerIds, key)
@@ -300,50 +179,6 @@ export function usePowersTechniquesSelection({
       isSelectedId,
       removeSelectedAlias,
       updateDraft,
-    ],
-  );
-
-  const isRegularUnavailable = useCallback(
-    (id: string) => {
-      if (isSelectedId(id, selectedIds)) return false;
-      const othersSpent = regularTpSpent + innateTpSpent;
-      return wouldExceedSharedTp(
-        loadoutTpSpent + siblingTpSpent + othersSpent,
-        loadoutTpLimit,
-        resolveTpCost(id),
-      );
-    },
-    [
-      isSelectedId,
-      selectedIds,
-      resolveTpCost,
-      loadoutTpSpent,
-      loadoutTpLimit,
-      regularTpSpent,
-      innateTpSpent,
-      siblingTpSpent,
-    ],
-  );
-
-  const isInnateUnavailable = useCallback(
-    (id: string) => {
-      if (isSelectedId(id, selectedInnateIds)) return false;
-      const addTp = resolveTpCost(id);
-      const innateSpent = selectedInnateIds.reduce((sum, x) => sum + resolveTpCost(x), 0);
-      return wouldExceedSharedTp(
-        loadoutTpSpent + siblingTpSpent + regularTpSpent + innateSpent,
-        loadoutTpLimit,
-        addTp,
-      );
-    },
-    [
-      isSelectedId,
-      selectedInnateIds,
-      resolveTpCost,
-      loadoutTpSpent,
-      loadoutTpLimit,
-      siblingTpSpent,
-      regularTpSpent,
     ],
   );
 
@@ -373,8 +208,8 @@ export function usePowersTechniquesSelection({
     isSelectedId,
     toggleRegularId,
     toggleInnateId,
-    isRegularUnavailable,
-    isInnateUnavailable,
     handleL2Confirm,
   };
 }
+
+export { useGuidedCombatSeed } from '../use-guided-combat-seed';

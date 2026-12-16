@@ -41,6 +41,7 @@ const fatWeapon = {
   type: 'weapon',
   properties: [{ id: 'prop-1', name: 'Sharp' }],
   damage: [],
+  costs: { totalCurrency: 6, totalIP: 0, totalTP: 0 },
 } as unknown as LibraryItem;
 
 function expectAllowlisted(

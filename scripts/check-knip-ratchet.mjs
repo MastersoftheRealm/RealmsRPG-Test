@@ -321,7 +321,7 @@ export function runKnipRatchetCheck({
   );
   if (belowBaseline) {
     console.log(
-      'Knip counts are below the committed baseline; run npm run tasks:knip-ratchet:update to lock in the improvement.',
+      'Knip counts are below the pinned ratchet; run npm run tasks:knip-ratchet:update to lock in the improvement.',
     );
   }
   return { ok: true, measured, baseline, belowBaseline };
