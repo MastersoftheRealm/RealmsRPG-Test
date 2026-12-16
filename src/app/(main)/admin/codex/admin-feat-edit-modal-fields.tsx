@@ -21,11 +21,8 @@ type AdminFeatEditModalFieldsProps = {
   feats: Feat[] | undefined;
   skills: Skill[];
   filterOptions: {
-    levels: number[];
-    abilities: string[];
     categories: string[];
     tags: string[];
-    abilReqAbilities: string[];
   };
   abilityOptions: { value: string; label: string }[];
 };
@@ -99,7 +96,9 @@ export function AdminFeatEditModalFields({
             onChange={(e) =>
               setFormField(
                 'lvl_req',
-                e.target.value === '' ? undefined : (parseInt(e.target.value, 10) ?? undefined),
+                e.target.value === '' || Number.isNaN(parseInt(e.target.value, 10))
+                  ? undefined
+                  : parseInt(e.target.value, 10),
               )
             }
             placeholder="No value"
@@ -116,7 +115,9 @@ export function AdminFeatEditModalFields({
             onChange={(e) =>
               setFormField(
                 'feat_lvl',
-                e.target.value === '' ? undefined : (parseInt(e.target.value, 10) ?? undefined),
+                e.target.value === '' || Number.isNaN(parseInt(e.target.value, 10))
+                  ? undefined
+                  : parseInt(e.target.value, 10),
               )
             }
             placeholder="No value"
@@ -304,7 +305,9 @@ export function AdminFeatEditModalFields({
             onChange={(e) =>
               setFormField(
                 'uses_per_rec',
-                e.target.value === '' ? undefined : (parseInt(e.target.value, 10) ?? undefined),
+                e.target.value === '' || Number.isNaN(parseInt(e.target.value, 10))
+                  ? undefined
+                  : parseInt(e.target.value, 10),
               )
             }
             placeholder="No value"
@@ -338,7 +341,9 @@ export function AdminFeatEditModalFields({
             onChange={(e) =>
               setFormField(
                 'pow_abil_req',
-                e.target.value === '' ? undefined : (parseInt(e.target.value, 10) ?? undefined),
+                e.target.value === '' || Number.isNaN(parseInt(e.target.value, 10))
+                  ? undefined
+                  : parseInt(e.target.value, 10),
               )
             }
             placeholder="No value"
@@ -355,7 +360,9 @@ export function AdminFeatEditModalFields({
             onChange={(e) =>
               setFormField(
                 'mart_abil_req',
-                e.target.value === '' ? undefined : (parseInt(e.target.value, 10) ?? undefined),
+                e.target.value === '' || Number.isNaN(parseInt(e.target.value, 10))
+                  ? undefined
+                  : parseInt(e.target.value, 10),
               )
             }
             placeholder="No value"
@@ -372,7 +379,9 @@ export function AdminFeatEditModalFields({
             onChange={(e) =>
               setFormField(
                 'pow_prof_req',
-                e.target.value === '' ? undefined : (parseInt(e.target.value, 10) ?? undefined),
+                e.target.value === '' || Number.isNaN(parseInt(e.target.value, 10))
+                  ? undefined
+                  : parseInt(e.target.value, 10),
               )
             }
             placeholder="No value"
@@ -389,7 +398,9 @@ export function AdminFeatEditModalFields({
             onChange={(e) =>
               setFormField(
                 'mart_prof_req',
-                e.target.value === '' ? undefined : (parseInt(e.target.value, 10) ?? undefined),
+                e.target.value === '' || Number.isNaN(parseInt(e.target.value, 10))
+                  ? undefined
+                  : parseInt(e.target.value, 10),
               )
             }
             placeholder="No value"
@@ -404,7 +415,9 @@ export function AdminFeatEditModalFields({
             onChange={(e) =>
               setFormField(
                 'speed_req',
-                e.target.value === '' ? undefined : (parseInt(e.target.value, 10) ?? undefined),
+                e.target.value === '' || Number.isNaN(parseInt(e.target.value, 10))
+                  ? undefined
+                  : parseInt(e.target.value, 10),
               )
             }
             placeholder="No value"

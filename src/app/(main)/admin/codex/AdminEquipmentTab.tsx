@@ -140,7 +140,7 @@ export function AdminEquipmentTab() {
         name: form.name.trim(),
         description: form.description.trim(),
         category: form.category.trim() || undefined,
-        currency: form.currency,
+        currency: form.currency ?? 0,
         rarity: form.rarity.trim() || undefined,
         sources: codexSourcesOrCore(form.sources),
         imageId: form.imageId,
