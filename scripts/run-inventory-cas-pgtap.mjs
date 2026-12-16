@@ -170,7 +170,9 @@ function runPreFixCasAnonExecuteNegative(dbUrl) {
 
 function runPreCasLwwNegative(dbUrl) {
   const fixturePath = path.join(root, LWW_FIXTURE).replace(/\\/g, '/');
-  const preamble = `\\i ${fixturePath}`;
+  // Keep the bff60f4e CREATE OR REPLACE inside the test transaction so ROLLBACK
+  // restores the migration patch_character_relational for later positive legs.
+  const preamble = `BEGIN;\n\\i ${fixturePath}`;
   const res = pgtap(dbUrl, MASTER_NEGATIVE_TEST, preamble);
   if ((res.status ?? 1) === 0) {
     return { type: 'unexpected_pass' };
