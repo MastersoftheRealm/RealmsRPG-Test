@@ -70,6 +70,7 @@ export function isIgnoredSqlGrantCheckPath(relPath) {
 /** pgTAP suites under sql/tests/: policy mutations and nested DO probes are not migrations. */
 export function isPgTapSqlTestPath(relPath) {
   const normalized = (relPath ?? '').replace(/\\/g, '/');
+  if (normalized.split('/').includes('..')) return false;
   return normalized.startsWith('sql/tests/') && normalized.endsWith('.sql');
 }
 
@@ -160,6 +161,7 @@ function readUnicodeQuotedIdentifier(sql, start) {
  *   functionBodies: string[],
  *   allPlpgsqlDoBodies: string[],
  *   allPlpgsqlFunctionBodies: string[],
+ *   plpgsqlBodySpans: { start: number, end: number }[],
  *   unterminatedDollarQuote: boolean,
  * }}
  */
@@ -177,7 +179,9 @@ function sanitizeSql(sql) {
   const allPlpgsqlDoBodies = [];
   /** @type {string[]} */
   const allPlpgsqlFunctionBodies = [];
-  /** @type {{ kind: 'fn' | 'do', buf: string }[]} */
+  /** @type {{ start: number, end: number }[]} */
+  const plpgsqlBodySpans = [];
+  /** @type {{ kind: 'fn' | 'do', buf: string, spanStart: number }[]} */
   const plpgsqlCaptureStack = [];
   /** @type {string | null} */
   let captureTopLevelDo = null;
@@ -333,8 +337,11 @@ function sanitizeSql(sql) {
             plpgsqlCaptureStack[plpgsqlCaptureStack.length - 1].kind === closing.kind
           ) {
             const cap = plpgsqlCaptureStack.pop();
-            if (cap?.kind === 'do') allPlpgsqlDoBodies.push(cap.buf);
-            if (cap?.kind === 'fn') allPlpgsqlFunctionBodies.push(cap.buf);
+            if (cap) {
+              plpgsqlBodySpans.push({ start: cap.spanStart, end: out.length });
+              if (cap.kind === 'do') allPlpgsqlDoBodies.push(cap.buf);
+              if (cap.kind === 'fn') allPlpgsqlFunctionBodies.push(cap.buf);
+            }
           }
           if (captureTopLevelDo !== null && closing?.kind === 'do' && dollarStack.length === 0) {
             topLevelDoBodies.push(captureTopLevelDo);
@@ -344,24 +351,26 @@ function sanitizeSql(sql) {
             functionBodies.push(captureFunctionBody);
             captureFunctionBody = null;
           }
-        } else {
-          const before = out.replace(/\s+/g, ' ').trim().toLowerCase();
-          let kind = 'block';
-          if (/\bdo(\s+language\s+plpgsql)?\s*$/.test(before.slice(-28))) kind = 'do';
-          else if (/\bas\s*$/.test(before.slice(-12))) kind = 'fn';
-          dollarStack.push({ tag, kind });
-          if (kind === 'do' || kind === 'fn') {
-            plpgsqlCaptureStack.push({ kind, buf: '' });
-          }
-          if (kind === 'do' && dollarStack.length === 1 && captureTopLevelDo === null) {
-            captureTopLevelDo = '';
-          }
-          if (kind === 'fn' && dollarStack.length === 1 && captureFunctionBody === null) {
-            captureFunctionBody = '';
-          }
+          emit(' '.repeat(tag.length));
+          i += tag.length;
+          continue;
+        }
+        const before = out.replace(/\s+/g, ' ').trim().toLowerCase();
+        let kind = 'block';
+        if (/\bdo(\s+language\s+plpgsql)?\s*$/.test(before.slice(-28))) kind = 'do';
+        else if (/\bas\s*$/.test(before.slice(-12))) kind = 'fn';
+        dollarStack.push({ tag, kind });
+        if (kind === 'do' && dollarStack.length === 1 && captureTopLevelDo === null) {
+          captureTopLevelDo = '';
+        }
+        if (kind === 'fn' && dollarStack.length === 1 && captureFunctionBody === null) {
+          captureFunctionBody = '';
         }
         emit(' '.repeat(tag.length));
         i += tag.length;
+        if (kind === 'do' || kind === 'fn') {
+          plpgsqlCaptureStack.push({ kind, buf: '', spanStart: out.length });
+        }
         continue;
       }
     }
@@ -376,6 +385,7 @@ function sanitizeSql(sql) {
     functionBodies,
     allPlpgsqlDoBodies,
     allPlpgsqlFunctionBodies,
+    plpgsqlBodySpans,
     unterminatedDollarQuote: dollarStack.length > 0,
   };
 }
@@ -1831,32 +1841,20 @@ function uniqueNonEmptyStrings(parts) {
 
 /**
  * @param {string} code
- * @param {string[]} bodiesToStrip
+ * @param {{ start: number, end: number }[]} bodySpans
  * @returns {{ spans: { start: number, end: number }[], scan: string }}
  */
-function blankPlpgsqlBodiesForScan(code, bodiesToStrip = []) {
-  /** @type {{ start: number, end: number }[]} */
-  const spans = [];
-  for (const body of bodiesToStrip) {
-    if (!body) continue;
-    let from = 0;
-    while (from < code.length) {
-      const idx = code.indexOf(body, from);
-      if (idx === -1) break;
-      spans.push({ start: idx, end: idx + body.length });
-      from = idx + body.length;
-    }
-  }
+function blankPlpgsqlBodiesForScan(code, bodySpans = []) {
+  const spans = bodySpans.filter((s) => s.end > s.start);
   let scan = code;
-  for (const body of bodiesToStrip) {
-    if (!body) continue;
-    let from = 0;
-    while (from < scan.length) {
-      const idx = scan.indexOf(body, from);
-      if (idx === -1) break;
-      scan = `${scan.slice(0, idx)}${' '.repeat(body.length)}${scan.slice(idx + body.length)}`;
-      from = idx + body.length;
-    }
+  const sorted = [...spans].sort((a, b) => b.start - a.start);
+  for (const { start, end } of sorted) {
+    const clampedStart = Math.max(0, Math.min(start, scan.length));
+    const clampedEnd = Math.max(clampedStart, Math.min(end, scan.length));
+    scan =
+      scan.slice(0, clampedStart) +
+      ' '.repeat(clampedEnd - clampedStart) +
+      scan.slice(clampedEnd);
   }
   return { spans, scan };
 }
@@ -1866,8 +1864,8 @@ function positionInPlpgsqlBody(pos, spans) {
   return spans.some((s) => pos >= s.start && pos < s.end);
 }
 
-function findUnauditedObjectCreationViolations(code, bodiesToStrip = []) {
-  const { spans: bodySpans, scan } = blankPlpgsqlBodiesForScan(code, bodiesToStrip);
+function findUnauditedObjectCreationViolations(code, plpgsqlBodySpans = []) {
+  const { spans: bodySpans, scan } = blankPlpgsqlBodiesForScan(code, plpgsqlBodySpans);
   /** @type {SqlGrantCheckViolation[]} */
   const out = [];
   const viewRe =
@@ -2085,15 +2083,9 @@ export function findSqlFileViolations(sql, options = {}) {
       statement: '(SQL parser)',
     });
   }
-  const selectIntoScan = sqlCodeWithoutCommentsAndLiterals(sql);
-  const plpgsqlBodiesToStrip = uniqueNonEmptyStrings([
-    ...functionBodies,
-    ...topLevelDoBodies,
-    ...allPlpgsqlDoBodies,
-    ...allPlpgsqlFunctionBodies,
-  ]);
+  const { code: selectIntoScan, plpgsqlBodySpans } = sanitizeSql(sql);
   if (!pgTapTestFile) {
-    violations.push(...findUnauditedObjectCreationViolations(selectIntoScan, plpgsqlBodiesToStrip));
+    violations.push(...findUnauditedObjectCreationViolations(selectIntoScan, plpgsqlBodySpans));
   }
   violations.push(...findRoleToRoleGrantViolations(code));
   violations.push(...findClientRoleAdminViolations(code));
