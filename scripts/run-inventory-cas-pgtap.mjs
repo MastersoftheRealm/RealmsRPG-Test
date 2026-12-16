@@ -20,6 +20,7 @@ const RELATIONAL_TEST = 'sql/tests/inventory_cas_pgtap_relational.sql';
 const ANON_EXECUTE_GATE_TEST = 'sql/tests/inventory_cas_pgtap_anon_execute_gate.sql';
 const ROLE_PRIVILEGES_TEST = 'sql/tests/inventory_cas_pgtap_role_privileges.sql';
 const LWW_FIXTURE = 'sql/tests/fixtures/patch_character_relational_bff60f4e.sql';
+const PGTAP_USER_PROFILES_FIXTURE = 'sql/tests/fixtures/pgtap_inventory_cas_user_profiles.sql';
 
 const PREF_FIX_ANON_GRANTS_SQL = [
   'GRANT EXECUTE ON FUNCTION public.apply_character_inventory_patch(text, text, jsonb) TO anon',
@@ -69,9 +70,11 @@ function pgtapFails(combined) {
 
 function pgtap(dbUrl, relTestFile = 'sql/tests/inventory_cas_pgtap_test.sql', preambleSql = '') {
   const testFile = path.join(root, relTestFile).replace(/\\/g, '/');
+  const profilesFixture = path.join(root, PGTAP_USER_PROFILES_FIXTURE).replace(/\\/g, '/');
   const tmp = path.join(root, '.tmp-inventory-cas-pgtap.sql');
   const script = [
     'SET search_path TO public, extensions, pg_catalog;',
+    `\\i ${profilesFixture}`,
     preambleSql.trim(),
     `\\i ${testFile}`,
   ]
