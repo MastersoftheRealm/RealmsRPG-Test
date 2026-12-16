@@ -29,7 +29,7 @@ function accessToken(sessionId: string): string {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
+  process.env.OAUTH_DELETE_GRANT_SIGNING_SECRET = 'dedicated-oauth-delete-grant-signing-secret-key';
 });
 
 describe('assertOAuthDeleteSessionGrant', () => {

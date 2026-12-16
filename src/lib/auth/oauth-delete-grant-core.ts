@@ -1,4 +1,5 @@
 import { createHash, createHmac, hkdfSync, randomBytes, timingSafeEqual } from 'node:crypto';
+import { OAUTH_DELETE_GRANT_SIGNING_SECRET_ENV } from '@/lib/auth/assert-oauth-delete-grant-signing-secret-at-build';
 
 export const OAUTH_DELETE_GRANT_COOKIE = 'realms_oauth_delete_grant';
 export const OAUTH_DELETE_INTENT_COOKIE = 'realms_oauth_delete_intent';
@@ -27,13 +28,19 @@ type SignedOAuthDeleteIntentPayload = {
 
 type AmrClaim = { method?: string; timestamp?: number };
 
-function serviceRoleMaterial(): string | null {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  return key || null;
+function signingMaterial(): string | null {
+  const key = process.env[OAUTH_DELETE_GRANT_SIGNING_SECRET_ENV]?.trim();
+  if (!key) {
+    console.error(
+      `OAuth delete-grant signing is not configured (${OAUTH_DELETE_GRANT_SIGNING_SECRET_ENV})`,
+    );
+    return null;
+  }
+  return key;
 }
 
 function derivedSigningKey(info: string): Buffer | null {
-  const material = serviceRoleMaterial();
+  const material = signingMaterial();
   if (!material) return null;
   return Buffer.from(hkdfSync('sha256', material, '', info, 32));
 }

@@ -110,6 +110,8 @@ describe('GET /auth/callback', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.setSystemTime(now * 1000);
+    process.env.OAUTH_DELETE_GRANT_SIGNING_SECRET =
+      'dedicated-oauth-delete-grant-signing-secret-key';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
     process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY = 'test-publishable-key';
