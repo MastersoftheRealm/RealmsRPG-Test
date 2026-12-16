@@ -2,7 +2,7 @@
 /**
  * C4 ratchet — task / audit tag counts in src/, scripts/, sql/ (non-test, non-markdown).
  *
- * Fails when any per-file per-pattern count rises above the committed baseline, or when
+ * Fails when any per-file per-pattern count rises above the pinned ratchet, or when
  * a new scoped file contains any tags. Does not rewrite existing comments.
  *
  *   node scripts/check-task-id-ratchet.mjs

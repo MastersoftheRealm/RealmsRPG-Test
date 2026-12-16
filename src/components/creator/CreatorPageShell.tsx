@@ -25,7 +25,7 @@ import { CreatorLayout } from './CreatorLayout';
 import { CreatorSaveToolbar } from './CreatorSaveToolbar';
 import { LoadFromLibraryModal, type LoadFromLibraryModalProps } from './LoadFromLibraryModal';
 
-export type CreatorPageAuthConfig = {
+type CreatorPageAuthConfig = {
   /** Path returned to after login (e.g. "/power-creator") */
   returnPath: string;
   /** LoginPromptModal content type label */
@@ -37,7 +37,7 @@ export type CreatorPageAuthConfig = {
   requireAuthToLoad?: boolean | undefined;
 };
 
-export type CreatorPageLoadingConfig = {
+type CreatorPageLoadingConfig = {
   isLoading: boolean;
   loadingMessage?: string | undefined;
   error?: Error | null | undefined;
@@ -46,7 +46,7 @@ export type CreatorPageLoadingConfig = {
   errorMessage?: string | undefined;
 };
 
-export type CreatorPagePublishConfig = {
+type CreatorPagePublishConfig = {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void | Promise<void>;
@@ -57,7 +57,7 @@ export type CreatorPagePublishConfig = {
   onSecondaryConfirm?: () => void | Promise<void> | undefined;
 };
 
-export type CreatorPageResetConfirmConfig = {
+type CreatorPageResetConfirmConfig = {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -66,7 +66,7 @@ export type CreatorPageResetConfirmConfig = {
   confirmLabel?: string | undefined;
 };
 
-export type CreatorPageShellProps = {
+type CreatorPageShellProps = {
   icon: ReactNode;
   title: string;
   description: string;

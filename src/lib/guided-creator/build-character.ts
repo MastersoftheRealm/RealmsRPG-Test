@@ -12,6 +12,11 @@ import type {
 } from '@/types/codex';
 import type { LibraryItem, LibraryPower, LibraryTechnique } from '@/types/library';
 import {
+  buildEquipmentCatalogRows,
+  catalogRowForRef,
+} from '@/lib/guided-creator/equipment-catalog-rows';
+import { resolveCatalogRowUnitCost } from '@/lib/guided-creator/equipment-currency';
+import {
   buildEquipmentLookup,
   draftArmamentRefs,
   inventoryTypeForResolvedItem,
@@ -48,7 +53,7 @@ import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-red
 import { findByNormalizedId, normalizeId } from '@/lib/utils';
 import { dedupeEntityRefs } from '@/lib/game/dedupe-saved-parts';
 
-interface BuildGuidedCharacterContext {
+export interface BuildGuidedCharacterContext {
   archetype?: Archetype | undefined;
   pathData?: ArchetypePathData | undefined;
   species?: Species | null | undefined;
@@ -165,13 +170,20 @@ function buildGuidedEquippedInventory(
   name: string;
   quantity: number;
   type: 'weapon' | 'armor' | 'equipment' | 'shield';
+  cost?: number | undefined;
 }> {
   const lookup = buildEquipmentLookup(ctx.officialItems, ctx.codexEquipment);
+  const catalog = buildEquipmentCatalogRows(
+    ctx.officialItems ?? [],
+    ctx.codexEquipment ?? [],
+    ctx.itemPropertiesDb ?? [],
+  );
   const rows: Array<{
     id: string;
     name: string;
     quantity: number;
     type: 'weapon' | 'armor' | 'equipment' | 'shield';
+    cost?: number | undefined;
   }> = [];
 
   const pushRow = (ref: { id: string; quantity: number }) => {
@@ -182,11 +194,16 @@ function buildGuidedEquippedInventory(
     let type: 'weapon' | 'armor' | 'equipment' | 'shield' = inventoryTypeForResolvedItem(resolved);
     if (rawType === 'shield') type = 'shield';
 
+    const catalogRow = catalogRowForRef(ref.id, catalog);
+    const unitCost = resolveCatalogRowUnitCost(catalogRow, ctx.itemPropertiesDb ?? []);
+    const cost = catalogRow != null && Number.isFinite(unitCost) ? unitCost : undefined;
+
     rows.push({
       id: ref.id,
       name: resolved.name,
       quantity: ref.quantity,
       type,
+      ...(cost !== undefined ? { cost } : {}),
     });
   };
 
@@ -263,6 +280,7 @@ export function buildGuidedCharacterPayload(
   draft: GuidedDraft,
   ctx: BuildGuidedCharacterContext,
 ): Partial<Character> {
+  // `draft.guidedCombatSeedPathId` and other creator-only fields are intentionally omitted here.
   const level = 1;
   const abilities = draft.abilities;
   const powAbil = draft.pow_abil ?? undefined;

@@ -37,7 +37,6 @@ import {
 import type { PowersTechniquesKind } from '@/lib/guided-creator/power-technique-display';
 import {
   applyInnateSelection,
-  innateSelectionBlockMessage,
   innateSelectionWarnMessage,
 } from '@/lib/guided-creator/powers-techniques-step-helpers';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
@@ -60,8 +59,6 @@ interface GuidedPowersTechniquesL2ModalProps {
   loadoutTpSpent: number;
   /** When set, TP spent for the footer budget bar (may exceed deduped for warnings). */
   resolveTotalTpSpent?: ((selected: SelectableItem[]) => number) | undefined;
-  /** When set, TP spent for Confirm / handleConfirm (deduped save math). Defaults to resolveTotalTpSpent. */
-  resolveConfirmTpSpent?: ((selected: SelectableItem[]) => number) | undefined;
   tpLimit: number;
   archetypeAbility?: AbilityName | string | null | undefined;
   abilities?: Partial<Abilities> | null | undefined;
@@ -124,7 +121,6 @@ export function GuidedPowersTechniquesL2Modal({
   initialSelectedIds,
   loadoutTpSpent,
   resolveTotalTpSpent,
-  resolveConfirmTpSpent,
   tpLimit,
   archetypeAbility,
   abilities,
@@ -202,25 +198,12 @@ export function GuidedPowersTechniquesL2Modal({
     [loadoutTpSpent, resolveTotalTpSpent],
   );
 
-  const confirmTpSpent = useCallback(
-    (selected: SelectableItem[]) =>
-      resolveConfirmTpSpent?.(selected) ??
-      resolveTotalTpSpent?.(selected) ??
-      computeL2PowersTechniquesTpSpent(selected, loadoutTpSpent),
-    [loadoutTpSpent, resolveConfirmTpSpent, resolveTotalTpSpent],
-  );
-
   const handleConfirm = useCallback(
     (selected: SelectableItem[]) => {
-      const tpSpent = confirmTpSpent(selected);
-      if (tpSpent > tpLimit) {
-        setError(ptCopy.tpBlocked);
-        return;
-      }
       setError(null);
       onConfirm(selectedIdsFromL2Items(selected));
     },
-    [confirmTpSpent, tpLimit, onConfirm],
+    [onConfirm],
   );
 
   const nextInnateSelectedIds = useCallback(
@@ -235,10 +218,6 @@ export function GuidedPowersTechniquesL2Modal({
         otherTpSpent: loadoutTpSpent,
         tpLimit,
       });
-      if (!applied.ok) {
-        setError(innateSelectionBlockMessage(applied.reason));
-        return currentIds;
-      }
       setError(applied.warn ? innateSelectionWarnMessage(applied.warn) : null);
       return applied.nextIds;
     },
@@ -277,11 +256,6 @@ export function GuidedPowersTechniquesL2Modal({
     [mode, innateEnergyMax, displayTpSpent, tpLimit, error],
   );
 
-  const confirmDisabled = useCallback(
-    (selected: SelectableItem[]) => confirmTpSpent(selected) > tpLimit,
-    [confirmTpSpent, tpLimit],
-  );
-
   return (
     <UnifiedSelectionModal
       isOpen={isOpen}
@@ -317,7 +291,6 @@ export function GuidedPowersTechniquesL2Modal({
       optionsDefaultExpanded
       optionsActiveCount={pathFilterActive ? 1 : 0}
       footerExtra={footerExtra}
-      confirmDisabled={confirmDisabled}
       nextSelectedIds={mode === 'innate' ? nextInnateSelectedIds : undefined}
       size="xl"
     />

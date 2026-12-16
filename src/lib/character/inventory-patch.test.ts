@@ -142,7 +142,8 @@ describe('inventory patch', () => {
         equipped: true,
       },
     });
-    const updateItem = patch.ops[0]?.op === 'update' && 'item' in patch.ops[0]! ? patch.ops[0]!.item : {};
+    const updateItem =
+      patch.ops[0]?.op === 'update' && 'item' in patch.ops[0]! ? patch.ops[0]!.item : {};
     expect(updateItem).not.toHaveProperty('cost');
   });
 
@@ -478,6 +479,62 @@ describe('inventory patch', () => {
     expect(cleaned).not.toHaveProperty('equipment');
     const ops = (cleaned.inventoryPatch as { ops: unknown[] }).ops;
     expect(ops).toHaveLength(2);
+  });
+});
+
+const ARMOR_ROW = '30000000-0000-4000-8000-000000000003';
+
+describe('armor bucket stays array after patch writers', () => {
+  const armorRow = {
+    inventoryRowId: ARMOR_ROW,
+    id: 'leather',
+    name: 'Leather Armor',
+    equipped: true,
+    cost: 40,
+  };
+
+  it('mirrorInventoryRowIdsOntoSheetEquipment leaves armor as an array', () => {
+    const sheetEquipment = {
+      armor: { id: 'leather', name: 'Leather Armor', equipped: true },
+    };
+    const cleanedEquipment = { armor: [armorRow] };
+    const mirrored = mirrorInventoryRowIdsOntoSheetEquipment(sheetEquipment, cleanedEquipment) as {
+      armor: unknown;
+    };
+    expect(Array.isArray(mirrored.armor)).toBe(true);
+    expect(mirrored.armor).toEqual([expect.objectContaining({ inventoryRowId: ARMOR_ROW })]);
+  });
+
+  it('applyInventoryPatchToEquipment add leaves armor as an array', () => {
+    const patch = buildInventoryPatch({ armor: [] }, { armor: [armorRow] });
+    const next = applyInventoryPatchToEquipment({ armor: [] }, patch) as { armor: unknown };
+    expect(Array.isArray(next.armor)).toBe(true);
+    expect(next.armor).toEqual([expect.objectContaining({ name: 'Leather Armor' })]);
+  });
+
+  it('mergeInventoryCreatedRows leaves armor as an array', () => {
+    const equipment = {
+      armor: [{ id: 'leather', name: 'Leather Armor', inventoryRowId: ARMOR_ROW }],
+    };
+    const merged = mergeInventoryCreatedRows(equipment, [
+      { inventoryRowId: ARMOR_ROW, bucket: 'armor', position: 1 },
+    ]) as { armor: unknown };
+    expect(Array.isArray(merged.armor)).toBe(true);
+    expect(merged.armor).toEqual([expect.objectContaining({ inventoryRowId: ARMOR_ROW })]);
+  });
+
+  it('worn armor object wrapped to array: buildInventoryPatch emits no add or remove', () => {
+    const row = {
+      inventoryRowId: ARMOR_ROW,
+      id: 'leather',
+      name: 'Leather Armor',
+      equipped: true,
+      cost: 40,
+    };
+    const baseline = { equipment: { armor: row } };
+    const afterWrap = { equipment: { armor: [row] } };
+    const patch = buildInventoryPatch(baseline.equipment, afterWrap.equipment);
+    expect(patch.ops).toEqual([]);
   });
 });
 

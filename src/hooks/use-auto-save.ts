@@ -101,6 +101,7 @@ export function useAutoSave<T>({
   );
   const enabledRef = useRef(enabled);
   const hasUnsavedChangesRef = useRef(hasUnsavedChanges);
+  const unmountedRef = useRef(false);
 
   const onSaveRef = useRef(onSave);
   const onSaveStartRef = useRef(onSaveStart);
@@ -178,6 +179,9 @@ export function useAutoSave<T>({
           setSyncBlockedByNetwork(true);
         }
         onSaveErrorRef.current?.(err instanceof Error ? err : new Error('Save failed'));
+        if (unmountedRef.current) {
+          return;
+        }
         const wait = nextAutosaveRetryDelayMs(retryAttemptRef.current);
         retryAttemptRef.current += 1;
         clearRetry();
@@ -279,15 +283,24 @@ export function useAutoSave<T>({
   }, []);
 
   useEffect(() => {
+    unmountedRef.current = false;
     return () => {
+      unmountedRef.current = true;
+      const shouldFlush =
+        enabledRef.current && !documentsEqual(currentDataRef.current, initialDataRef.current);
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
       }
       if (retryTimeoutRef.current) {
         clearTimeout(retryTimeoutRef.current);
+        retryTimeoutRef.current = null;
+      }
+      if (shouldFlush) {
+        void performSaveRef.current(currentDataRef.current);
       }
     };
-  }, []);
+  }, [documentsEqual]);
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {

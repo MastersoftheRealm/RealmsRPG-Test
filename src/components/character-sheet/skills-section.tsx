@@ -313,8 +313,9 @@ export function SkillsSection({
   );
 
   const totalSpentFromSkills = useMemo(
-    () => calculateCharacterSkillPointsSpent(skills, speciesSkillIdSet, undefined, rules),
-    [skills, speciesSkillIdSet, rules],
+    () =>
+      calculateCharacterSkillPointsSpent(skills, speciesSkillIdSet, undefined, rules, codexSkills),
+    [skills, speciesSkillIdSet, rules, codexSkills],
   );
 
   const totalSpent = spentSkillPointsProp ?? totalSpentFromSkills;

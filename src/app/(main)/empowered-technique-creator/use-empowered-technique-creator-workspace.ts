@@ -20,7 +20,7 @@ import {
 } from '@/lib/library/use-creator-edit-draft';
 import type { AreaConfig, DurationConfig } from '@/lib/calculators';
 import { buildEmpoweredTechniqueSavePayload } from '@/lib/calculators/empowered-saved-record';
-import { EXCLUDED_PARTS } from '@/app/(main)/power-creator/power-creator-constants';
+import { POWER_AUTO_MECHANIC_PART_NAMES } from '@/lib/calculators/power-mechanic-constants';
 import { attackModeColumnLabel, type AttackMode } from '@/lib/attack-mode';
 import {
   empoweredLibraryRecordToFormState,
@@ -117,7 +117,10 @@ export function useEmpoweredTechniqueCreatorWorkspace({
     [techniqueParts],
   );
   const powerMechanicsForList = useMemo(
-    () => powerParts.filter((part: PowerPart) => part.mechanic && !EXCLUDED_PARTS.has(part.name)),
+    () =>
+      powerParts.filter(
+        (part: PowerPart) => part.mechanic && !POWER_AUTO_MECHANIC_PART_NAMES.has(part.name),
+      ),
     [powerParts],
   );
 

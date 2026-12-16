@@ -73,7 +73,10 @@ export function validatePreFixCasAnonExecuteNegativeOutput(combined) {
     return { ok: false, error: 'pre-fix anon gate: empty psql output (harness failure)' };
   }
   if (outputContainsPgError(combined)) {
-    return { ok: false, error: 'pre-fix anon gate: psql ERROR (harness failure, not ACL negative)' };
+    return {
+      ok: false,
+      error: 'pre-fix anon gate: psql ERROR (harness failure, not ACL negative)',
+    };
   }
   if (!new RegExp(`not ok \\d+ - ${escapeRegExp(ANON_GATE_NEGATIVE_LABEL)}`).test(combined)) {
     return {
@@ -108,10 +111,7 @@ export function validateMasterLwwNegativeOutput(combined) {
       error: 'master LWW negative: psql ERROR (harness failure, not behavioral negative)',
     };
   }
-  const notOkRe = new RegExp(
-    `not ok 1 - ${escapeRegExp(MASTER_LWW_NEGATIVE_LABEL)}`,
-    'm',
-  );
+  const notOkRe = new RegExp(`not ok 1 - ${escapeRegExp(MASTER_LWW_NEGATIVE_LABEL)}`, 'm');
   if (!notOkRe.test(combined)) {
     return {
       ok: false,
@@ -124,10 +124,10 @@ export function validateMasterLwwNegativeOutput(combined) {
       error: 'master LWW negative: results_eq must want bed roll quantity (3)',
     };
   }
-  if (!/#\s+have:\s+/m.test(combined)) {
+  if (!/#\s+have:\s*\(1\)/m.test(combined)) {
     return {
       ok: false,
-      error: 'master LWW negative: missing results_eq have: line (expected LWW loss)',
+      error: 'master LWW negative: results_eq must have bed roll quantity (1) — LWW loss',
     };
   }
   if (!/# Looks like you failed 1 test of 1/m.test(combined)) {

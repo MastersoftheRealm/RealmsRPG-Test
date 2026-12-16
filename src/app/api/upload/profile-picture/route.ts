@@ -9,12 +9,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { getSession } from '@/lib/supabase/session';
 import { getRolePolicyForUser } from '@/lib/role-policy';
-import {
-  IMAGE_TOO_LARGE_MESSAGE,
-  MAX_IMAGE_UPLOAD_BYTES,
-  detectImageMime,
-  extensionForImageMime,
-} from '@/lib/validate-image';
+import { readAcceptedImageFile } from '@/lib/validate-image';
 import { buildRateLimitKey, resolveClientIp, uploadLimiter } from '@/lib/rate-limit';
 import { apiErrorResponse, logApiError } from '@/lib/api-error';
 import { verifyMutationRequest } from '@/lib/api-validation';
@@ -153,21 +148,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'File required' }, { status: 400 });
   }
 
-  if (!file.type.startsWith('image/')) {
-    return NextResponse.json({ error: 'Must be an image file' }, { status: 400 });
+  const accepted = await readAcceptedImageFile(file);
+  if (!accepted.ok) {
+    return NextResponse.json({ error: accepted.error }, { status: accepted.status });
   }
-
-  if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
-    return NextResponse.json({ error: IMAGE_TOO_LARGE_MESSAGE }, { status: 400 });
-  }
-
-  // Derive the extension from the detected content type, not the client
-  // filename/MIME (TASK-331). detectImageMime also doubles as the magic-byte check.
-  const detectedMime = await detectImageMime(file);
-  if (!detectedMime) {
-    return NextResponse.json({ error: 'Invalid image file' }, { status: 400 });
-  }
-  const ext = extensionForImageMime(detectedMime);
+  const detectedMime = accepted.mime;
+  const ext = accepted.ext;
   const path = `${user.uid}.${ext}`;
 
   try {

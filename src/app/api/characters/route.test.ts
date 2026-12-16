@@ -479,6 +479,65 @@ describe('POST /api/characters', () => {
     expect(savedData.createdAt).not.toBe('2026-01-01T00:00:00.000Z');
   });
 
+  it('duplicate strips source inventoryRowId from gear (1dfe8wf550e)', async () => {
+    const sourceId = '22222222-2222-4222-8222-222222222222';
+    const weaponRowId = '33333333-3333-4333-8333-333333333333';
+    const armorRowId = '44444444-4444-4444-8444-444444444444';
+    const mainHandRowId = '55555555-5555-4555-8555-555555555555';
+    mockGetSession.mockResolvedValue({ user: TEST_USER, error: null });
+    const supabase = createMockSupabase({
+      insertId: 'copied-char-with-gear',
+      duplicateSource: {
+        id: sourceId,
+        document: {
+          name: 'Bryn',
+          level: 2,
+          equipment: {
+            weapons: [
+              {
+                id: 'codex-sword',
+                name: 'Longsword',
+                type: 'weapon',
+                inventoryRowId: weaponRowId,
+              },
+            ],
+            armor: {
+              id: 'codex-plate',
+              name: 'Plate',
+              type: 'armor',
+              inventoryRowId: armorRowId,
+            },
+            mainHand: {
+              id: 'codex-sword',
+              name: 'Longsword',
+              type: 'weapon',
+              inventoryRowId: mainHandRowId,
+              equipped: true,
+            },
+          },
+        },
+      },
+    });
+    mockCreateClient.mockResolvedValue(supabase as never);
+
+    const response = await POST(makePostRequest({ duplicateOf: sourceId }));
+
+    expect(response.status).toBe(200);
+    await expect(readJson(response)).resolves.toEqual({ id: 'copied-char-with-gear' });
+    const savedData = defined(supabase.insertedRows[0]).document as Record<string, unknown>;
+    const equipment = savedData.equipment as Record<string, unknown>;
+    const weapons = equipment.weapons as Array<Record<string, unknown>>;
+    expect(weapons).toHaveLength(1);
+    expect(weapons[0]?.inventoryRowId).toBeUndefined();
+    expect(weapons[0]?.name).toBe('Longsword');
+    const armor = equipment.armor as Record<string, unknown>;
+    expect(armor.inventoryRowId).toBeUndefined();
+    expect(armor.name).toBe('Plate');
+    const mainHand = equipment.mainHand as Record<string, unknown>;
+    expect(mainHand.inventoryRowId).toBeUndefined();
+    expect(mainHand.equipped).toBe(true);
+  });
+
   it('still requires a name when the body is not a duplicate', async () => {
     mockGetSession.mockResolvedValue({ user: TEST_USER, error: null });
 

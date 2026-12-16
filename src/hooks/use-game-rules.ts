@@ -37,6 +37,7 @@ import {
   ALL_DAMAGE_TYPES,
   LEVELS_BY_RARITY,
 } from '@/lib/game/creator-constants';
+import { mergeCoreRules } from '@/lib/game/merge-core-rules';
 import {
   SKILL_VALUE_CAP,
   BASE_SKILL_PAST_CAP_COST,
@@ -373,25 +374,11 @@ const FALLBACK_RULES: CoreRulesMap = {
 };
 
 // =============================================================================
-// Merge logic (DB rules over fallback)
-// =============================================================================
-
-function mergeCoreRules(dbRules: Record<string, unknown>): CoreRulesMap {
-  const merged: Record<string, unknown> = { ...FALLBACK_RULES };
-  for (const key of Object.keys(FALLBACK_RULES)) {
-    if (dbRules[key]) {
-      merged[key] = dbRules[key];
-    }
-  }
-  return merged as unknown as CoreRulesMap;
-}
-
-// =============================================================================
 // Hook — core_rules only (`['codex', 'coreRules']`), not the full codex payload (TASK-775)
 // =============================================================================
 
 const selectCoreRules = (data: Pick<CodexPayload, 'coreRules'>): CoreRulesMap =>
-  mergeCoreRules(data.coreRules ?? {});
+  mergeCoreRules(data.coreRules ?? {}, FALLBACK_RULES);
 
 type GameRulesQueryOptions = {
   /**

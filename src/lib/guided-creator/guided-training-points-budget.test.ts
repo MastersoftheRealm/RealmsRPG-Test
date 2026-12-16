@@ -7,7 +7,12 @@ import {
   computeGuidedRequiredTrainingSpent,
   computeGuidedTrainingPointsBudgetSpent,
 } from '@/lib/guided-creator/build-character';
-import { guidedLoadoutTrainingPointsOverspendMessage } from '@/lib/guided-creator/loadout-tp';
+import {
+  computeGuidedLoadoutTpSummary,
+  guidedLoadoutTrainingPointsOverspendMessage,
+} from '@/lib/guided-creator/loadout-tp';
+import type { LibraryTechnique } from '@/types/library';
+import type { TechniquePart } from '@/hooks/codex-types';
 
 function minimalDraft(overrides: Partial<GuidedDraft> = {}): GuidedDraft {
   return {
@@ -52,6 +57,48 @@ function minimalDraft(overrides: Partial<GuidedDraft> = {}): GuidedDraft {
     ...overrides,
   } as GuidedDraft;
 }
+
+describe('loadout Weapons budget spent', () => {
+  it('uses the deduped pool counter so pre-seeded techniques lower remaining TP', () => {
+    const techniquePart: TechniquePart = {
+      id: 'martial-strike',
+      name: 'Martial Strike',
+      description: '',
+      category: 'martial',
+      base_tp: 4,
+      op_1_tp: 0,
+      op_2_tp: 0,
+      op_3_tp: 0,
+      base_en: 0,
+      op_1_en: 0,
+      op_2_en: 0,
+      op_3_en: 0,
+      percentage: false,
+    };
+    const draft = minimalDraft({
+      techniqueIds: ['swift-strike'],
+      loadoutWeapons: [],
+      armaments: [],
+    });
+    const officialTechniques: LibraryTechnique[] = [
+      {
+        id: 'swift-strike',
+        docId: 'swift-strike',
+        name: 'Swift Strike',
+        parts: [{ id: Number(techniquePart.id), name: techniquePart.name, op_1_lvl: 0 }],
+      },
+    ];
+    const ctx = {
+      officialTechniques,
+      techniquePartsDb: [techniquePart],
+    };
+    const gearOnly = computeGuidedLoadoutTpSummary(draft, [], [], [], undefined).spent;
+    const poolSpent = computeGuidedTrainingPointsBudgetSpent(draft, ctx, gearOnly, () => 0);
+    expect(gearOnly).toBe(0);
+    expect(poolSpent).toBeGreaterThan(0);
+    expect(poolSpent).toBe(computeGuidedRequiredTrainingSpent(draft, ctx));
+  });
+});
 
 describe('computeGuidedTrainingPointsBudgetSpent', () => {
   it('matches deduped proficiency spend when catalog chip TP sums higher', () => {

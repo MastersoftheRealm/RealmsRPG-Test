@@ -256,7 +256,7 @@ graph LR
 - **Proxy matcher exclusions are intentional:** avoid broadening middleware/proxy matching without considering edge request costs.
 - **Auth state depends on initialization flags:** UI guards should rely on `initialized` and `loading`, not just `user`.
 - **Service-role Supabase client bypasses RLS:** use only in authorized server-only contexts (for example admin or controlled server operations).
-- **Schema docs vs live DB:** use `SUPABASE_SCHEMA.md` for intended table/column layout; verify against the live database (and `sql/schema/0000_baseline_*` drift checks) before assuming a column exists.
+- **Schema docs vs live DB:** use `SUPABASE_SCHEMA.md` for intended table/column layout; verify against the live database (and `npm run db:diff` after local `supabase db reset`) before assuming a column exists.
 
 ---
 

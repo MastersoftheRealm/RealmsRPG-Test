@@ -28,6 +28,15 @@ import { useAddToCharacterFromLibrary } from '@/hooks/use-add-to-character-from-
 const HEALTH_ROW = '10000000-0000-4000-8000-000000000001';
 const KNIFE_ROW = '20000000-0000-4000-8000-000000000002';
 
+const LIB_KNIFE_LIBRARY_ROW = {
+  id: 'lib-knife',
+  docId: 'lib-knife',
+  name: 'Knife',
+  type: 'weapon' as const,
+  properties: [],
+  costs: { totalCurrency: 0, totalIP: 0, totalTP: 0 },
+};
+
 const characterMocks = vi.hoisted(() => ({
   getCharacter: vi.fn(),
   saveCharacterMutate: vi.fn(),
@@ -110,7 +119,7 @@ vi.mock('@/hooks/use-game-rules', async () => {
   return {
     ...actual,
     useGameRules: () => ({
-      rules: undefined,
+      rules: actual.getGameRulesFallback(),
       isLoading: false,
       isFetching: false,
       error: null,
@@ -388,13 +397,7 @@ describe('library inventory + sheet autosave baseline (hook)', () => {
     });
     await waitFor(() => expect(library.current.active).toBe(true));
     await act(async () => {
-      library.current.openAddConfirm('Knife', {
-        id: 'lib-knife',
-        docId: 'lib-knife',
-        name: 'Knife',
-        type: 'weapon',
-        properties: [],
-      });
+      library.current.openAddConfirm('Knife', LIB_KNIFE_LIBRARY_ROW);
     });
     await act(async () => {
       const modal = library.current.confirmModal as React.ReactElement<{ onConfirm: () => void }>;
@@ -516,13 +519,7 @@ describe('library inventory + sheet autosave baseline (hook)', () => {
 
     await waitFor(() => expect(library.current.active).toBe(true));
     await act(async () => {
-      library.current.openAddConfirm('Knife', {
-        id: 'lib-knife',
-        docId: 'lib-knife',
-        name: 'Knife',
-        type: 'weapon',
-        properties: [],
-      });
+      library.current.openAddConfirm('Knife', LIB_KNIFE_LIBRARY_ROW);
     });
 
     await act(async () => {

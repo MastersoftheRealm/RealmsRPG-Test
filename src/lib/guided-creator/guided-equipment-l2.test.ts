@@ -7,7 +7,7 @@ import {
   changeGuidedEquipmentL2Quantity,
   computeL2CurrencySpent,
   computeL2GearSpend,
-  computeL2TpSpent,
+  crossPhaseTpSpent,
   toggleGuidedEquipmentL2Ref,
 } from '@/lib/guided-creator/guided-equipment-l2';
 import type {
@@ -209,6 +209,8 @@ describe('guided-equipment-l2', () => {
     pathRecommendedIds: new Set(),
     selectedTpSpent: 0,
     tpLimit: 30,
+    martialProficiency: 2,
+    rules: { ARMAMENT_PROFICIENCY: { table: [{ martialProf: 2, armamentMax: 12 }] } },
   };
 
   it('rejects two-handed weapon with shield', () => {
@@ -233,19 +235,9 @@ describe('guided-equipment-l2', () => {
       ...baseDraft,
       loadoutArmor: [{ id: 'a1', quantity: 1 }],
     };
-    const spent = computeL2TpSpent(
-      'weapon',
-      draft,
-      [
-        {
-          id: 'w1',
-          name: 'Axe',
-          data: { ref: { id: 'w1', quantity: 1 }, category: 'weapon', row: catalog.get('w1')! },
-        },
-      ],
-      catalog,
-    );
-    expect(spent).toBe(14);
+    const cross = crossPhaseTpSpent('weapon', draft, catalog);
+    const pendingWeaponTp = catalog.get('w1')!.trainingPoints ?? 0;
+    expect(cross + pendingWeaponTp).toBe(14);
   });
 
   it('weapon L2 row columns match header keys (except name)', () => {
@@ -387,6 +379,52 @@ describe('guided-equipment-l2', () => {
       200,
     );
     expect(result.ok).toBe(true);
+  });
+
+  it('applyGuidedEquipmentL2Selection allows weapon over the Training Points pool', () => {
+    const selected: SelectableItem[] = [
+      {
+        id: 'w2',
+        name: 'Greataxe',
+        data: {
+          ref: { id: 'w2', quantity: 1 },
+          category: 'weapon',
+          row: catalog.get('w2')!,
+        },
+      },
+    ];
+    const result = applyGuidedEquipmentL2Selection('weapon', baseDraft, selected, catalog, 4, 200);
+    expect(result.ok).toBe(true);
+    expect(result.partial?.loadoutWeapons).toEqual([{ id: 'w2', quantity: 1 }]);
+  });
+
+  it('applyGuidedEquipmentL2Selection allows armor over the Training Points pool', () => {
+    const selected: SelectableItem[] = [
+      {
+        id: 'a1',
+        name: 'Chain',
+        data: {
+          ref: { id: 'a1', quantity: 1 },
+          category: 'armor',
+          row: catalog.get('a1')!,
+        },
+      },
+    ];
+    const result = applyGuidedEquipmentL2Selection('armor', baseDraft, selected, catalog, 4, 200);
+    expect(result.ok).toBe(true);
+    expect(result.partial?.loadoutArmor).toEqual([{ id: 'a1', quantity: 1 }]);
+  });
+
+  it('buildGuidedEquipmentL2Items includes high-TP weapons when only the pool is tight', () => {
+    const tight = {
+      ...ctx,
+      selectedTpSpent: 0,
+      tpLimit: 4,
+    };
+    const items = buildGuidedEquipmentL2Items('weapon', catalog, tight, [], []);
+    const greataxe = items.find((i) => i.id === 'w2');
+    expect(greataxe).toBeTruthy();
+    expect(greataxe?.disabled).toBe(false);
   });
 
   it('weapon eligibility keeps room after reclaiming current-phase TP', () => {

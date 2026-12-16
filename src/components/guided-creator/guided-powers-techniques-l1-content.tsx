@@ -29,7 +29,6 @@ interface GuidedPowersTechniquesL1ContentProps {
   /** Current inner screen — only that track renders (TASK-756). */
   phase: GuidedPowersPhase;
   kind: PowersTechniquesItemKind;
-  budgetMessage: string | null;
   innateThreshold: number;
   innateDisplayIds: string[];
   selectedInnateIds: string[];
@@ -44,8 +43,6 @@ interface GuidedPowersTechniquesL1ContentProps {
   showPathDescriptor: boolean;
   libraryItemsCount: number;
   isSelectedId: (id: string, pool: string[]) => boolean;
-  isRegularUnavailable: (id: string) => boolean;
-  isInnateUnavailable: (id: string) => boolean;
   toggleRegularId: (id: string) => void;
   toggleInnateId: (id: string) => void;
   resolveDisplay: (id: string) => PowersTechniquesDisplayItem;
@@ -56,7 +53,6 @@ interface GuidedPowersTechniquesL1ContentProps {
 export function GuidedPowersTechniquesL1Content({
   phase,
   kind,
-  budgetMessage,
   innateThreshold,
   innateDisplayIds,
   selectedInnateIds,
@@ -71,8 +67,6 @@ export function GuidedPowersTechniquesL1Content({
   showPathDescriptor,
   libraryItemsCount,
   isSelectedId,
-  isRegularUnavailable,
-  isInnateUnavailable,
   toggleRegularId,
   toggleInnateId,
   resolveDisplay,
@@ -83,7 +77,6 @@ export function GuidedPowersTechniquesL1Content({
     id: string,
     opts: {
       selected: boolean;
-      unavailable: boolean;
       onToggle: () => void;
       pathRecommended?: boolean | undefined;
     },
@@ -110,11 +103,7 @@ export function GuidedPowersTechniquesL1Content({
         }
         selected={opts.selected}
         onSelect={opts.onToggle}
-        selectAriaLabel={
-          opts.unavailable
-            ? `${item.name} unavailable: ${budgetMessage ?? ptCopy.tpBlocked}`
-            : `${opts.selected ? 'Deselect' : 'Select'} ${item.name}`
-        }
+        selectAriaLabel={`${opts.selected ? 'Deselect' : 'Select'} ${item.name}`}
       />
     );
   };
@@ -132,7 +121,6 @@ export function GuidedPowersTechniquesL1Content({
           {ids.map((id) =>
             renderItemCard(String(id), {
               selected: isSelectedId(String(id), selectedIds),
-              unavailable: isRegularUnavailable(String(id)),
               onToggle: () => toggleRegularId(String(id)),
             }),
           )}
@@ -155,7 +143,6 @@ export function GuidedPowersTechniquesL1Content({
             {innateDisplayIds.map((id) =>
               renderItemCard(id, {
                 selected: isSelectedId(id, selectedInnateIds),
-                unavailable: isInnateUnavailable(id),
                 onToggle: () => toggleInnateId(id),
                 pathRecommended:
                   innatePromotedIds.length > 0 &&
@@ -187,7 +174,6 @@ export function GuidedPowersTechniquesL1Content({
                 {promotedIds.map((id) =>
                   renderItemCard(id, {
                     selected: isSelectedId(id, selectedIds),
-                    unavailable: isRegularUnavailable(id),
                     onToggle: () => toggleRegularId(id),
                   }),
                 )}
@@ -202,7 +188,6 @@ export function GuidedPowersTechniquesL1Content({
             {l1DisplayIds.map((id) =>
               renderItemCard(id, {
                 selected: isSelectedId(id, selectedIds),
-                unavailable: isRegularUnavailable(id),
                 onToggle: () => toggleRegularId(id),
                 pathRecommended:
                   showPathDescriptor &&

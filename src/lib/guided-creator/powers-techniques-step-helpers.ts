@@ -1,7 +1,8 @@
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
-import { wouldExceedSharedTp } from '@/lib/guided-creator/loadout-tp';
-import { indexByNormalizedIds, normalizeId } from '@/lib/utils/normalize-id';
+import { findByIdOrName, indexByNormalizedIds, normalizeId } from '@/lib/utils/normalize-id';
 import type { LibraryPower, LibraryTechnique } from '@/types/library';
+import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
+import type { ArchetypePathData } from '@/types/archetype';
 
 const ptCopy = GUIDED_CREATOR_COPY.steps.powersTechniques;
 
@@ -25,7 +26,79 @@ export function resolveLibraryItem(
   return lookup.get(normalizeId(id));
 }
 
-export function pickAffordableIds(
+type PartPayload = {
+  id?: string | number | undefined;
+  name?: string | undefined;
+  part?: { id?: string | number | undefined; name?: string | undefined } | undefined;
+};
+
+function itemPartPayloads(item: GuidedPathLibraryRow): PartPayload[] {
+  if (!Array.isArray(item.parts)) return [];
+  return item.parts as PartPayload[];
+}
+
+export function libraryItemHasResolvableParts(
+  kind: PowersTechniquesItemKind,
+  item: GuidedPathLibraryRow | undefined,
+  powerPartsDb: PowerPart[],
+  techniquePartsDb: TechniquePart[],
+): boolean {
+  if (!item) return false;
+  const partsDb = kind === 'techniques' ? techniquePartsDb : powerPartsDb;
+  for (const pl of itemPartPayloads(item)) {
+    const def = findByIdOrName(partsDb, {
+      id: pl.id ?? pl.part?.id,
+      name: pl.name ?? pl.part?.name,
+    });
+    if (!def) return false;
+  }
+  return true;
+}
+
+/**
+ * Soft-seed combat picks only when every candidate row and part definition is priced.
+ * Returns null when data is still loading or any candidate is unpriced.
+ */
+export function seedGuidedCombatIds(
+  ids: string[],
+  kind: PowersTechniquesItemKind,
+  lookup: Map<string, GuidedPathLibraryRow>,
+  powerPartsDb: PowerPart[],
+  techniquePartsDb: TechniquePart[],
+  costOf: (id: string) => number,
+  alreadySpent: number,
+  limit: number,
+): string[] | null {
+  for (const id of ids) {
+    const row = resolveLibraryItem(id, lookup);
+    if (!row) return null;
+    if (!libraryItemHasResolvableParts(kind, row, powerPartsDb, techniquePartsDb)) return null;
+  }
+  return pickAffordableIds(ids, costOf, alreadySpent, limit);
+}
+
+export function collectPathCombatOptionIds(
+  pathData: ArchetypePathData | undefined,
+  kind: PowersTechniquesItemKind,
+): string[] {
+  const isTechniques = kind === 'techniques';
+  const recommended = isTechniques
+    ? (pathData?.level1?.techniques ?? [])
+    : (pathData?.level1?.powers ?? []);
+  const groups =
+    pathData?.level1?.guidance_groups?.filter((g) =>
+      isTechniques ? g.techniques?.length : g.powers?.length,
+    ) ?? [];
+  const ids = new Set<string>();
+  for (const id of recommended) ids.add(String(id));
+  for (const group of groups) {
+    const list = isTechniques ? group.techniques : group.powers;
+    list?.forEach((id) => ids.add(String(id)));
+  }
+  return Array.from(ids);
+}
+
+function pickAffordableIds(
   ids: string[],
   costOf: (id: string) => number,
   alreadySpent: number,
@@ -79,22 +152,11 @@ export function pickInnateFillIds(
 
 type InnateSelectionWarnReason = 'threshold' | 'energy';
 
-type InnateSelectionBlockReason = 'tp';
-
-type ApplyInnateSelectionResult =
-  | { ok: true; nextIds: string[]; warn?: InnateSelectionWarnReason }
-  | { ok: false; reason: InnateSelectionBlockReason };
+type ApplyInnateSelectionResult = { ok: true; nextIds: string[]; warn?: InnateSelectionWarnReason };
 
 export function innateSelectionWarnMessage(reason: InnateSelectionWarnReason): string {
   if (reason === 'threshold') return ptCopy.innateThresholdBlocked;
   return ptCopy.innateEnergyBlocked;
-}
-
-export function innateSelectionBlockMessage(reason: InnateSelectionBlockReason): string {
-  switch (reason) {
-    case 'tp':
-      return ptCopy.tpBlocked;
-  }
 }
 
 function sumResolvedEnergy(ids: string[], energyOf: (id: string) => number | undefined): number {
@@ -104,13 +166,9 @@ function sumResolvedEnergy(ids: string[], energyOf: (id: string) => number | und
   }, 0);
 }
 
-function sumTp(ids: string[], tpOf: (id: string) => number): number {
-  return ids.reduce((sum, id) => sum + tpOf(id), 0);
-}
-
 /**
  * Append an innate pick. Over-threshold or over-Innate-Energy totals warn (86e3pbwf7);
- * Training Points still block when the shared budget would be exceeded.
+ * Training Points no longer block.
  */
 export function applyInnateSelection(opts: {
   selectedIds: string[];
@@ -125,16 +183,6 @@ export function applyInnateSelection(opts: {
   const key = String(opts.id);
   const energy = opts.energyOf(key);
   const nextIds = [...opts.selectedIds, key];
-
-  if (
-    wouldExceedSharedTp(
-      opts.otherTpSpent + sumTp(opts.selectedIds, opts.tpOf),
-      opts.tpLimit,
-      opts.tpOf(key),
-    )
-  ) {
-    return { ok: false, reason: 'tp' };
-  }
 
   let warn: InnateSelectionWarnReason | undefined;
   if (energy == null || energy < 0 || energy > opts.threshold) {

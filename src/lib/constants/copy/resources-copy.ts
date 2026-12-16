@@ -9,7 +9,7 @@ export const RESOURCES_COPY = {
     title: 'Printable Character Sheet',
     body: 'Download the official Realms Character Sheet Alpha for easy character creation and tracking during gameplay.',
     downloadLabel: 'Click here to download',
-    href: '/Realms Character Sheet Alpha.pdf',
+    href: '/realms-character-sheet-alpha.pdf',
   },
   comingSoon: {
     heading: 'Coming Soon',

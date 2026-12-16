@@ -4,8 +4,35 @@ import { defined } from '@/lib/utils';
 import { PART_IDS } from '@/lib/id-constants';
 import { buildRequiredProficiencies } from '@/lib/proficiencies';
 import type { CharacterPower } from '@/types';
-import { mapSelectedToCharacterItems } from './map-selection';
+import type { LibraryItem } from '@/types/library';
+import { LibraryArmamentCostMissingError, mapSelectedToCharacterItems } from './map-selection';
 import type { SelectableItem } from '@/components/patterns/select/unified-selection-modal';
+
+const mace: LibraryItem = {
+  id: 'w1',
+  docId: 'w1',
+  name: 'Mace',
+  type: 'weapon',
+  properties: [],
+  costs: { totalCurrency: 12, totalIP: 3, totalTP: 1 },
+};
+
+const mail: LibraryItem = {
+  id: 'a1',
+  docId: 'a1',
+  name: 'Mail',
+  type: 'armor',
+  properties: [],
+  costs: { totalCurrency: 8, totalIP: 1, totalTP: 0 },
+};
+
+const buckler: LibraryItem = {
+  id: 's1',
+  docId: 's1',
+  name: 'Buckler',
+  type: 'shield',
+  properties: [],
+};
 
 describe('mapSelectedToCharacterItems (composed power)', () => {
   it('adds every Choice variant damage type to the required proficiencies (TASK-934)', () => {
@@ -134,5 +161,48 @@ describe('mapSelectedToCharacterItems (equipment)', () => {
 
     expect(defined(items[0]).quantity).toBe(2);
     expect(defined(items[1]).quantity).toBe(1);
+  });
+});
+
+describe('mapSelectedToCharacterItems (library armaments)', () => {
+  it('saves a Library weapon cost from costs.totalCurrency', () => {
+    const items = mapSelectedToCharacterItems(
+      'weapon',
+      [{ id: 'w1', name: 'Mace', columns: [], data: mace }],
+      'powers',
+    ) as Array<{ cost?: number }>;
+    expect(items[0]?.cost).toBe(12);
+  });
+
+  it('saves a Library armor cost from costs.totalCurrency', () => {
+    const items = mapSelectedToCharacterItems(
+      'armor',
+      [{ id: 'a1', name: 'Mail', columns: [], data: mail }],
+      'powers',
+    ) as Array<{ cost?: number }>;
+    expect(items[0]?.cost).toBe(8);
+  });
+
+  it('throws when a Library shield has no costs.totalCurrency', () => {
+    expect(() =>
+      mapSelectedToCharacterItems(
+        'shield',
+        [{ id: 's1', name: 'Buckler', columns: [], data: buckler }],
+        'powers',
+      ),
+    ).toThrow(LibraryArmamentCostMissingError);
+  });
+
+  it('stores a calculated zero armament cost without throwing', () => {
+    const freeShield: LibraryItem = {
+      ...buckler,
+      costs: { totalCurrency: 0, totalIP: 0, totalTP: 0 },
+    };
+    const items = mapSelectedToCharacterItems(
+      'shield',
+      [{ id: 's1', name: 'Buckler', columns: [], data: freeShield }],
+      'powers',
+    ) as Array<{ cost?: number }>;
+    expect(items[0]?.cost).toBe(0);
   });
 });
