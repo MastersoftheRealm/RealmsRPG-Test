@@ -93,23 +93,22 @@ All app tables live in the **public** schema. **Schema reference:** [SUPABASE_SC
 
 ## Supabase Storage Buckets
 
-The app uses two buckets for image uploads. **Create these in Supabase Dashboard → Storage:**
+Four buckets are defined in `supabase/migrations/20261216000101_storage.sql`. Local proof of `storage.objects` RLS posture: `sql/tests/storage_objects_deny.sql` (after `supabase db reset`, with CLI 3.2.0).
 
-| Bucket | Purpose | Path pattern |
-|--------|---------|--------------|
-| `portraits` | Character portraits | `{userId}/{characterId}.{ext}` |
-| `profile-pictures` | User avatars | `{userId}.{ext}` |
+| Bucket | Public in `storage.buckets` | `file_size_limit` | Session writes (`authenticated`) | Typical write path |
+|--------|----------------------------|-------------------|-------------------------------------|-------------------|
+| `portraits` | yes | 5 242 880 | SELECT/INSERT/UPDATE/DELETE on own folder only (`(storage.foldername(name))[1] = auth.uid()::text`) | `{userId}/{characterId}.{ext}` via session client (`/api/upload/portrait`) |
+| `profile-pictures` | yes | 5 242 880 | Same four verbs on `{uid}.%` names; INSERT/UPDATE/DELETE also require `public.auth_can_upload_profile_picture()` (SELECT does not) | `{userId}.{ext}` via session client; account remove uses service role |
+| `codex-art` | yes | 5 242 880 | **No** `storage.objects` policies — deny all four verbs for `anon` and `authenticated` | `library/{id}.{ext}` (legacy entity paths still valid); **service role** after admin gate (`/api/images/`) |
+| `vtt-maps` | no | 26 214 400 | **No** policies — deny all four verbs for `anon` and `authenticated` | `{campaignId}/{sceneId}/{uuid}.{ext}`; **service role** (RM upload); participants get signed URLs server-side |
 
-### RLS Policies
+### RLS and public reads
 
-Enable RLS on each bucket. The app needs **SELECT, INSERT, UPDATE, and DELETE** for portrait uploads (list existing, remove old file, then upload/upsert). Confirm Storage RLS on buckets `portraits` and `profile-pictures` in the Supabase Dashboard (Storage → bucket → Policies). Historical canonical policies were in `sql/supabase-storage-policies.sql` (deleted 2026-10-29; see git history). New applies need owner approval (see [ai/guide/07-database-operations.md](ai/guide/07-database-operations.md)).
+- **`storage.objects`:** RLS enabled. Eight policies on `portraits` and `profile-pictures` only, all `TO authenticated` (see migration above). `codex-art` and `vtt-maps` have zero policies.
+- **Public HTTP GET:** `codex-art`, `portraits`, and `profile-pictures` are **public buckets**; direct object URLs / CDN GET work **without** a Storage SELECT policy. That is the documented read path for those buckets. There is **no** bucket-wide Storage SELECT/list policy (prevents Storage API listing). **`vtt-maps`** is private; reads are signed URLs minted by the app, not public bucket URLs.
+- **Direct SQL on `storage.objects`:** Supabase CLI 3.2.0 stacks may ship `protect_objects_delete`; pgTAP sets `storage.allow_delete_query=true` inside the test transaction so DELETE matrix cells measure RLS, not the trigger.
 
-- **Read (SELECT):** Authenticated users may list/read only their own path (not bucket-wide). Public **read-by-key** (images in the UI) uses **Public bucket** CDN URLs from `getPublicUrl`, not bucket-wide Storage SELECT.
-- **Insert/Update/Delete:** Only the user’s own path (`portraits`: first folder = `auth.uid()`; `profile-pictures`: filename prefix = `auth.uid()`)
-
-**Create buckets:** In Supabase Dashboard → Storage → New bucket, create `portraits` and `profile-pictures`. Enable public access if you want public URLs (the app uses `getPublicUrl`). Then confirm Storage policies on those buckets in the live database (definitions were in `sql/supabase-storage-policies.sql`, deleted 2026-10-29; see git history) with owner approval if changes are needed (see [ai/guide/07-database-operations.md](ai/guide/07-database-operations.md)).
-
-**Security hardening (TASK-326):** After base storage policies, confirm scoped Storage SELECT (no bucket-wide listing) on the live buckets; hardening steps were in `sql/supabase-storage-select-hardening-2026-06.sql` (deleted 2026-10-29; see git history). That change removes bucket-wide public SELECT (prevents Storage API listing). Keep both buckets marked **Public bucket** so direct object URLs still load in the app.
+Confirm bucket rows and policies on hosted projects via Dashboard or parity tooling; new policy applies need owner approval (see [ai/guide/07-database-operations.md](ai/guide/07-database-operations.md)).
 
 **Portrait upload fails with "new row violates row-level security policy"?**  
 If Storage uploads fail, compare live Storage policies on buckets `portraits` and `profile-pictures` to SUPABASE_SCHEMA.md (§ storage / session writes). If INSERT works but UPDATE or DELETE fails, add or fix those operations in the Dashboard for the user’s own path (definitions were in `sql/supabase-storage-policies.sql`, deleted 2026-10-29; see git history).
