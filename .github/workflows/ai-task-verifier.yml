@@ -27,6 +27,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -61,6 +62,36 @@ jobs:
 
       - name: Inventory CAS pgTAP (local Supabase; master fail + branch pass)
         run: npm run test:inventory-cas-pgtap
+
+      - name: Migrations baseline replay (same local Supabase)
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          supabase db reset
+          node scripts/check-catalog-parity.mjs
+          DB_URL="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          # Add another pgTAP file as one more line in this list.
+          pgtap_files=(
+            sql/tests/migration_baseline_replay.sql
+          )
+          for f in "${pgtap_files[@]}"; do
+            out="$(psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$f")"
+            printf '%s\n' "$out"
+            if printf '%s\n' "$out" | grep -q 'not ok'; then
+              echo "pgTAP failed: $f"
+              exit 1
+            fi
+          done
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "GRANT TRUNCATE ON TABLE public.characters TO anon;"
+          if node scripts/check-catalog-parity.mjs > /tmp/parity-truncate.txt 2>&1; then
+            echo "parity exited 0 after GRANT TRUNCATE; expected 1"
+            exit 1
+          fi
+          grep -q 'public.characters' /tmp/parity-truncate.txt
+          grep -q 'privilege=TRUNCATE' /tmp/parity-truncate.txt
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "REVOKE TRUNCATE ON TABLE public.characters FROM anon;"
+          node scripts/check-catalog-parity.mjs
+          echo "migrations baseline replay seconds: $(( $(date +%s) - start ))"
 
       - name: Dependency audit — production deps (high+, blocking)
         run: npm run audit:production

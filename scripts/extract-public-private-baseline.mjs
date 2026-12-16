@@ -1,24 +1,45 @@
 #!/usr/bin/env node
 /**
- * Build supabase/migrations/20261216000000_baseline.sql from the committed
- * Dec 1 pg_dump, keeping public and private objects only.
+ * Build supabase/migrations/20261216000000_baseline.sql from the Dec 1
+ * pg_dump, keeping public and private objects only.
  *
- * Kadin's `supabase db diff --remote` (plan G4) is not available to this agent.
- * The dump is the schema SQL already in the repo. Platform schemas stay with
- * the local Supabase image. GRANT, REVOKE, ALTER DEFAULT PRIVILEGES, event
- * triggers and publications are not copied: grants and ensure_rls are the
- * grants migration; buckets, storage policies and realtime membership are the
- * storage migration.
+ * The dump is not in the tree. Get it with:
+ *   git show 47902823:sql/schema/0000_baseline_2026-12-01.sql > dump.sql
+ *
+ *   node scripts/extract-public-private-baseline.mjs --dump dump.sql --export <catalog dir>
+ *
+ * Platform schemas stay with the local Supabase image. GRANT, REVOKE,
+ * ALTER DEFAULT PRIVILEGES, event triggers and publications are not copied:
+ * grants and ensure_rls are the grants migration; buckets, storage policies
+ * and realtime membership are the storage migration.
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { splitSqlStatements, statementBody, stripPgDumpNoise } from './lib/pg-dump-statements.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const dumpPath =
-  process.argv[2] ?? path.join(repoRoot, 'sql', 'schema', '0000_baseline_2026-12-01.sql');
 const outPath = path.join(repoRoot, 'supabase', 'migrations', '20261216000000_baseline.sql');
+
+function arg(name) {
+  const index = process.argv.indexOf(name);
+  return index === -1 ? '' : process.argv[index + 1] || '';
+}
+
+const dumpPath = arg('--dump');
+const exportDir = arg('--export');
+if (!dumpPath || !exportDir) {
+  console.error(
+    'Usage: node scripts/extract-public-private-baseline.mjs --dump <dump.sql> --export <catalog dir>\n' +
+      'Get the dump with: git show 47902823:sql/schema/0000_baseline_2026-12-01.sql > dump.sql',
+  );
+  process.exit(1);
+}
+
+function sha256(file) {
+  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
 
 const KEEP_SCHEMAS = new Set(['public', 'private']);
 
@@ -101,7 +122,10 @@ if (unknown.length) {
   process.exit(1);
 }
 
-const header = `-- Public and private schema extracted from sql/schema/0000_baseline_2026-12-01.sql.
+const header = `-- Public and private schema extracted from the Dec 1 pg_dump.
+-- Get the dump with: git show 47902823:sql/schema/0000_baseline_2026-12-01.sql > dump.sql
+-- dump sha256: ${sha256(dumpPath)}
+-- export README sha256: ${sha256(path.join(exportDir, 'README.md'))}
 -- The local Supabase image already owns auth, storage, realtime, extensions and vault.
 -- GRANT, REVOKE and default-privilege statements are not copied.
 -- Privileges and ensure_rls: 20261216000100_grants.sql.

@@ -1,4 +1,7 @@
 -- Buckets, storage.objects policies and supabase_realtime membership.
+-- Get the dump with: git show 47902823:sql/schema/0000_baseline_2026-12-01.sql > dump.sql
+-- dump sha256: 30b57618d69da420245baba2fa0e312db276e034e5de55ef483867283809b3a7
+-- export README sha256: 5940c74cb4aa0f21d6df38adcb180d2caf6406e9cd71319b44572144ff867f43
 -- Bucket rows are the Dec 15 catalog export. Policies are the dump statements
 -- for storage.objects, checked against the 8 export policy names.
 -- No GRANT or REVOKE on storage objects.

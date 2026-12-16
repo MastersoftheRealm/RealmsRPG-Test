@@ -5,6 +5,7 @@
  *
  *   node scripts/generate-catalog-expected.mjs --export /path/to/prod-catalog-2026-12-15
  */
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,6 +39,14 @@ function main() {
   }
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, text);
+  const formatted = spawnSync(
+    process.execPath,
+    [path.join(repoRoot, 'node_modules', 'prettier', 'bin', 'prettier.cjs'), '--write', outPath],
+    { cwd: repoRoot, encoding: 'utf8' },
+  );
+  if (formatted.status !== 0) {
+    throw new Error(formatted.stderr || formatted.stdout || 'prettier failed');
+  }
   const bytes = fs.statSync(outPath).size;
   if (bytes >= 1_000_000) throw new Error(`expected file is ${bytes} bytes`);
   console.log(`wrote ${path.relative(repoRoot, outPath)} (${bytes} bytes)`);
