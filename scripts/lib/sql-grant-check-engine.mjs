@@ -67,6 +67,13 @@ export function isIgnoredSqlGrantCheckPath(relPath) {
   return false;
 }
 
+/** pgTAP suites under sql/tests/: policy mutations and nested DO probes are not migrations. */
+export function isPgTapSqlTestPath(relPath) {
+  const normalized = (relPath ?? '').replace(/\\/g, '/');
+  if (normalized.split('/').includes('..')) return false;
+  return normalized.startsWith('sql/tests/') && normalized.endsWith('.sql');
+}
+
 /**
  * @param {string} decoded
  */
@@ -154,6 +161,7 @@ function readUnicodeQuotedIdentifier(sql, start) {
  *   functionBodies: string[],
  *   allPlpgsqlDoBodies: string[],
  *   allPlpgsqlFunctionBodies: string[],
+ *   plpgsqlBodySpans: { start: number, end: number }[],
  *   unterminatedDollarQuote: boolean,
  * }}
  */
@@ -171,7 +179,9 @@ function sanitizeSql(sql) {
   const allPlpgsqlDoBodies = [];
   /** @type {string[]} */
   const allPlpgsqlFunctionBodies = [];
-  /** @type {{ kind: 'fn' | 'do', buf: string }[]} */
+  /** @type {{ start: number, end: number }[]} */
+  const plpgsqlBodySpans = [];
+  /** @type {{ kind: 'fn' | 'do', buf: string, spanStart: number }[]} */
   const plpgsqlCaptureStack = [];
   /** @type {string | null} */
   let captureTopLevelDo = null;
@@ -327,8 +337,11 @@ function sanitizeSql(sql) {
             plpgsqlCaptureStack[plpgsqlCaptureStack.length - 1].kind === closing.kind
           ) {
             const cap = plpgsqlCaptureStack.pop();
-            if (cap?.kind === 'do') allPlpgsqlDoBodies.push(cap.buf);
-            if (cap?.kind === 'fn') allPlpgsqlFunctionBodies.push(cap.buf);
+            if (cap) {
+              plpgsqlBodySpans.push({ start: cap.spanStart, end: out.length });
+              if (cap.kind === 'do') allPlpgsqlDoBodies.push(cap.buf);
+              if (cap.kind === 'fn') allPlpgsqlFunctionBodies.push(cap.buf);
+            }
           }
           if (captureTopLevelDo !== null && closing?.kind === 'do' && dollarStack.length === 0) {
             topLevelDoBodies.push(captureTopLevelDo);
@@ -338,24 +351,26 @@ function sanitizeSql(sql) {
             functionBodies.push(captureFunctionBody);
             captureFunctionBody = null;
           }
-        } else {
-          const before = out.replace(/\s+/g, ' ').trim().toLowerCase();
-          let kind = 'block';
-          if (/\bdo(\s+language\s+plpgsql)?\s*$/.test(before.slice(-28))) kind = 'do';
-          else if (/\bas\s*$/.test(before.slice(-12))) kind = 'fn';
-          dollarStack.push({ tag, kind });
-          if (kind === 'do' || kind === 'fn') {
-            plpgsqlCaptureStack.push({ kind, buf: '' });
-          }
-          if (kind === 'do' && dollarStack.length === 1 && captureTopLevelDo === null) {
-            captureTopLevelDo = '';
-          }
-          if (kind === 'fn' && dollarStack.length === 1 && captureFunctionBody === null) {
-            captureFunctionBody = '';
-          }
+          emit(' '.repeat(tag.length));
+          i += tag.length;
+          continue;
+        }
+        const before = out.replace(/\s+/g, ' ').trim().toLowerCase();
+        let kind = 'block';
+        if (/\bdo(\s+language\s+plpgsql)?\s*$/.test(before.slice(-28))) kind = 'do';
+        else if (/\bas\s*$/.test(before.slice(-12))) kind = 'fn';
+        dollarStack.push({ tag, kind });
+        if (kind === 'do' && dollarStack.length === 1 && captureTopLevelDo === null) {
+          captureTopLevelDo = '';
+        }
+        if (kind === 'fn' && dollarStack.length === 1 && captureFunctionBody === null) {
+          captureFunctionBody = '';
         }
         emit(' '.repeat(tag.length));
         i += tag.length;
+        if (kind === 'do' || kind === 'fn') {
+          plpgsqlCaptureStack.push({ kind, buf: '', spanStart: out.length });
+        }
         continue;
       }
     }
@@ -370,6 +385,7 @@ function sanitizeSql(sql) {
     functionBodies,
     allPlpgsqlDoBodies,
     allPlpgsqlFunctionBodies,
+    plpgsqlBodySpans,
     unterminatedDollarQuote: dollarStack.length > 0,
   };
 }
@@ -1391,11 +1407,20 @@ function policyWriteActionIsOverlyBroad(clause) {
     return false;
   }
 
-  let action = forMatch?.[1] ?? 'all';
-  if (action === 'select') return false;
-
   const usingExpr = extractPolicyPredicateExpression(clause, 'using');
   const checkExpr = extractPolicyPredicateExpression(clause, 'with check');
+
+  if (!forMatch && /\balter\s+policy\b/.test(clause)) {
+    const usingOk = usingExpr ? isAllowlistedWritePolicyPredicate(usingExpr) : true;
+    const checkOk = checkExpr ? isAllowlistedWritePolicyPredicate(checkExpr) : true;
+    if (usingExpr && !usingOk) return true;
+    if (checkExpr && !checkOk) return true;
+    if (!usingExpr && !checkExpr) return true;
+    return false;
+  }
+
+  let action = forMatch?.[1] ?? 'all';
+  if (action === 'select') return false;
 
   if (action === 'insert') {
     if (!checkExpr) return true;
@@ -1801,28 +1826,33 @@ function findAlterViewSecurityInvokerViolations(rawSql) {
 /**
  * @param {string[]} parts
  */
-function uniqueNonEmptyStrings(parts) {
-  const seen = new Set();
-  /** @type {string[]} */
-  const out = [];
-  for (const part of parts) {
-    if (!part) continue;
-    if (seen.has(part)) continue;
-    seen.add(part);
-    out.push(part);
+/**
+ * @param {string} code
+ * @param {{ start: number, end: number }[]} bodySpans
+ * @returns {{ spans: { start: number, end: number }[], scan: string }}
+ */
+function blankPlpgsqlBodiesForScan(code, bodySpans = []) {
+  const spans = bodySpans.filter((s) => s.end > s.start);
+  let scan = code;
+  const sorted = [...spans].sort((a, b) => b.start - a.start);
+  for (const { start, end } of sorted) {
+    const clampedStart = Math.max(0, Math.min(start, scan.length));
+    const clampedEnd = Math.max(clampedStart, Math.min(end, scan.length));
+    scan =
+      scan.slice(0, clampedStart) +
+      ' '.repeat(clampedEnd - clampedStart) +
+      scan.slice(clampedEnd);
   }
-  return out;
+  return { spans, scan };
 }
 
-function findUnauditedObjectCreationViolations(code, bodiesToStrip = []) {
-  let scan = code;
-  for (const body of bodiesToStrip) {
-    if (!body) continue;
-    const idx = scan.indexOf(body);
-    if (idx !== -1) {
-      scan = `${scan.slice(0, idx)}${' '.repeat(body.length)}${scan.slice(idx + body.length)}`;
-    }
-  }
+/** @param {number} pos @param {{ start: number, end: number }[]} spans */
+function positionInPlpgsqlBody(pos, spans) {
+  return spans.some((s) => pos >= s.start && pos < s.end);
+}
+
+function findUnauditedObjectCreationViolations(code, plpgsqlBodySpans = []) {
+  const { spans: bodySpans, scan } = blankPlpgsqlBodiesForScan(code, plpgsqlBodySpans);
   /** @type {SqlGrantCheckViolation[]} */
   const out = [];
   const viewRe =
@@ -1836,8 +1866,13 @@ function findUnauditedObjectCreationViolations(code, bodiesToStrip = []) {
   }
   const selectIntoTargetRe =
     /\binto\s+(?:strict\s+)?(?:unlogged\s+)?(?:table\s+)?((?:«Q[0-9a-f]+»|"(?:[^"]|"")*"|[a-z_][a-z0-9_]*)(?:\s*\.\s*(?:«Q[0-9a-f]+»|"(?:[^"]|"")*"|[a-z_][a-z0-9_]*))?)/gi;
+  let cursor = 0;
   for (const stmt of scan.split(';')) {
+    const stmtStart = cursor;
+    const stmtEnd = stmtStart + stmt.length;
+    cursor = stmtEnd + 1;
     const trimmed = stmt.trim();
+    if (!trimmed) continue;
     if (/^\s*merge\b/i.test(trimmed)) continue;
     if (!/\bselect\b/i.test(trimmed) || !/\binto\b/i.test(trimmed)) continue;
     if (/\binsert\s+into\b/i.test(trimmed)) continue;
@@ -1852,6 +1887,13 @@ function findUnauditedObjectCreationViolations(code, bodiesToStrip = []) {
       continue;
     }
     const target = intoMatch[1].replace(/\s+/g, ' ').trim();
+    const intoOffsetInStmt = intoMatch.index ?? trimmed.toLowerCase().indexOf('into');
+    const intoPos = stmtStart + Math.max(0, intoOffsetInStmt);
+    const isBarePlpgsqlVar =
+      !/^«Q[0-9a-f]+»$/i.test(target) && /^[a-z_][a-z0-9_]*$/i.test(target);
+    if (isBarePlpgsqlVar && positionInPlpgsqlBody(intoPos, bodySpans)) {
+      continue;
+    }
     out.push({
       reason: `unaudited object creation (SELECT INTO ${target})`,
       statement: normalizeSqlStatement(trimmed.slice(0, 240)),
@@ -1982,14 +2024,13 @@ export function buildEffectiveSanitizedCode(sql) {
  * @param {{ relPath?: string }} [options]
  */
 export function findSqlFileViolations(sql, options = {}) {
-  void options;
+  const relPath = options.relPath?.replace(/\\/g, '/');
+  const pgTapTestFile = isPgTapSqlTestPath(relPath);
   const {
     code,
     violations: pre,
     functionBodies = [],
     topLevelDoBodies = [],
-    allPlpgsqlDoBodies = [],
-    allPlpgsqlFunctionBodies = [],
     unterminatedDollarQuote = false,
     rawRemovedSpansByFunction = [],
     rawFunctionBodies = [],
@@ -2027,14 +2068,10 @@ export function findSqlFileViolations(sql, options = {}) {
       statement: '(SQL parser)',
     });
   }
-  const selectIntoScan = sqlCodeWithoutCommentsAndLiterals(sql);
-  const plpgsqlBodiesToStrip = uniqueNonEmptyStrings([
-    ...functionBodies,
-    ...topLevelDoBodies,
-    ...allPlpgsqlDoBodies,
-    ...allPlpgsqlFunctionBodies,
-  ]);
-  violations.push(...findUnauditedObjectCreationViolations(selectIntoScan, plpgsqlBodiesToStrip));
+  const { code: selectIntoScan, plpgsqlBodySpans } = sanitizeSql(sql);
+  if (!pgTapTestFile) {
+    violations.push(...findUnauditedObjectCreationViolations(selectIntoScan, plpgsqlBodySpans));
+  }
   violations.push(...findRoleToRoleGrantViolations(code));
   violations.push(...findClientRoleAdminViolations(code));
   violations.push(...findTrivialPrivateAuthHelperRedefinitions(sql));
@@ -2078,7 +2115,9 @@ export function findSqlFileViolations(sql, options = {}) {
     const key = `${schema}.${name}`;
     if (seen.has(key)) continue;
     violations.push(...findRlsStateViolations(code, schema, name));
-    violations.push(...findBroadWritePolicyViolations(code, schema, name));
+    if (!pgTapTestFile) {
+      violations.push(...findBroadWritePolicyViolations(code, schema, name));
+    }
   }
 
   return finalizeSqlGrantViolations(violations);

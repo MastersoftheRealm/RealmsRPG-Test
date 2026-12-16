@@ -22,6 +22,7 @@ import {
 import {
   findSqlFileViolations,
   isAllowlistedWritePolicyPredicate,
+  isPgTapSqlTestPath,
 } from './lib/sql-grant-check-engine.mjs';
 
 const scriptPath = fileURLToPath(new URL('./check-sql-table-grants.mjs', import.meta.url));
@@ -1042,6 +1043,93 @@ describe('PR 564 R6 blockers', () => {
     expect(findGrantViolations(['sql/tests/inventory_cas_pgtap_role_privileges.sql'])).toEqual([]);
   });
 
+  it('does not flag plpgsql SELECT INTO variables in nested pgTAP DO blocks', () => {
+    expect(findGrantViolations(['sql/tests/storage_objects_deny.sql'])).toEqual([]);
+  });
+
+  it('flags top-level SELECT INTO leaks and not plpgsql variables inside DO bodies', () => {
+    const topLevel = `SELECT * INTO foo FROM auth.users;`;
+    expect(findCreateTableSetupViolations(topLevel)).toEqual(
+      expect.arrayContaining([expect.stringMatching(/SELECT INTO foo/i)]),
+    );
+    const intoTable = `SELECT * INTO TABLE foo2 FROM auth.users;`;
+    expect(findCreateTableSetupViolations(intoTable)).toEqual(
+      expect.arrayContaining([expect.stringMatching(/SELECT INTO foo2/i)]),
+    );
+    const afterDo = `DO $b$
+BEGIN
+  DECLARE c int;
+  BEGIN
+    SELECT count(*) INTO c FROM auth.users;
+  END;
+END;
+$b$;
+SELECT * INTO leak FROM auth.users;`;
+    expect(findCreateTableSetupViolations(afterDo)).toEqual(
+      expect.arrayContaining([expect.stringMatching(/SELECT INTO leak/i)]),
+    );
+    expect(findCreateTableSetupViolations(afterDo)).not.toEqual(
+      expect.arrayContaining([expect.stringMatching(/SELECT INTO c/i)]),
+    );
+  });
+
+  it('flags top-level SELECT INTO when plpgsql body text would falsely blank via substring match', () => {
+    const dollarTagCollision = `DO $$ into $$;
+SELECT * INTO leak FROM auth.users;`;
+    expect(findCreateTableSetupViolations(dollarTagCollision)).toEqual(
+      expect.arrayContaining([expect.stringMatching(/SELECT INTO leak/i)]),
+    );
+    const qTagCollision = `DO $q$ into $q$;
+SELECT * INTO leak FROM auth.users;`;
+    expect(findCreateTableSetupViolations(qTagCollision)).toEqual(
+      expect.arrayContaining([expect.stringMatching(/SELECT INTO leak/i)]),
+    );
+    const fnThenTop = `CREATE OR REPLACE FUNCTION probe_fn() RETURNS int LANGUAGE plpgsql AS $fn$
+BEGIN
+  SELECT 1 INTO x;
+  RETURN 1;
+END;
+$fn$;
+SELECT * INTO leak2 FROM auth.users;`;
+    expect(findCreateTableSetupViolations(fnThenTop)).toEqual(
+      expect.arrayContaining([expect.stringMatching(/SELECT INTO leak2/i)]),
+    );
+    const schemaQualified = `DO $$ into $$;
+SELECT * INTO public.leak3 FROM auth.users;`;
+    expect(findCreateTableSetupViolations(schemaQualified)).toEqual(
+      expect.arrayContaining([expect.stringMatching(/SELECT INTO.*leak3/i)]),
+    );
+  });
+
+  it('isPgTapSqlTestPath rejects path segments with ..', () => {
+    expect(isPgTapSqlTestPath('sql/tests/storage_objects_deny.sql')).toBe(true);
+    expect(isPgTapSqlTestPath('sql/tests/../migrations/evil.sql')).toBe(false);
+  });
+
+  it('flags ALTER POLICY without FOR when USING or WITH CHECK is overly broad', () => {
+    expect(
+      findCreateTableSetupViolations(
+        `ALTER POLICY "Users can update own portraits" ON storage.objects USING (true);`,
+      ),
+    ).toEqual(
+      expect.arrayContaining([expect.stringMatching(/overly broad write policy/i)]),
+    );
+    expect(
+      findCreateTableSetupViolations(
+        `ALTER POLICY wide ON public.items USING (owner_id = auth.uid()) WITH CHECK (true);`,
+      ),
+    ).toEqual(
+      expect.arrayContaining([expect.stringMatching(/overly broad write policy/i)]),
+    );
+    expect(
+      findCreateTableSetupViolations(
+        `ALTER POLICY broad_write ON public.items USING (true) WITH CHECK (owner_id = auth.uid());`,
+      ),
+    ).toEqual(
+      expect.arrayContaining([expect.stringMatching(/overly broad write policy/i)]),
+    );
+  });
+
   it('fail-closed: fake dollar tags in comments/strings do not disable SELECT INTO / VIEW tripwire', () => {
     const selectIntoLeak = expect.arrayContaining([
       expect.stringMatching(/unaudited object creation \(SELECT INTO/i),
@@ -1472,7 +1560,9 @@ TO authenticated, service_role;`;
 describe('isIgnoredSqlGrantCheckPath', () => {
   it('ignores template and the three MPv3 baseline migration files only', () => {
     expect(isIgnoredSqlGrantCheckPath('sql/_TEMPLATE_new_table.sql')).toBe(true);
-    expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20261216000000_baseline.sql')).toBe(true);
+    expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20261216000000_baseline.sql')).toBe(
+      true,
+    );
     expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20261216000100_grants.sql')).toBe(true);
     expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20261216000101_storage.sql')).toBe(true);
     expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20990101000000_new_feature.sql')).toBe(
