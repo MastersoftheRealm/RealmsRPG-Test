@@ -72,6 +72,7 @@ export function AdminSpeciesTab() {
 
   const skillsArr = skills as Skill[];
   const traitsArr = traits as Trait[];
+  const traitIdToTrait = new Map<string, Trait>(traitsArr.map((t) => [String(t.id), t]));
 
   const filterOptions = useMemo(() => {
     if (!species) return { types: [] as string[], sizes: [] as string[] };
@@ -193,8 +194,6 @@ export function AdminSpeciesTab() {
         emptyAction={{ label: 'Add Species', onClick: openAdd }}
       >
         {filtered.map((s: Species) => {
-          const traitIdToTrait = new Map<string, Trait>(traitsArr.map((t) => [String(t.id), t]));
-
           const makeTraitChips = (ids: (string | number)[] | undefined) =>
             (ids || []).map((id) => {
               const key = String(id);

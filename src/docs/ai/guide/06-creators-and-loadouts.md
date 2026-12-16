@@ -36,7 +36,7 @@ When loading a saved item/power/technique into a creator, follow this **three-st
 | Creator | Helper / rule | Location |
 |---------|----------------|----------|
 | Item/armament | `filterSavedItemPropertiesForList(savedProperties, propertiesDb)` | `@/lib/calculators` — returns only non-mechanic properties for the list. Load damage, DR, range, etc. from item.damage, item.damageReduction, etc. |
-| Power | Exclude `EXCLUDED_PARTS`; add to main list only when `!matchedPart.mechanic` | `handleLoadPower` in `use-power-creator-workspace`; mechanic parts go to advanced or are skipped. |
+| Power | Exclude `POWER_AUTO_MECHANIC_PART_NAMES`; add to main list only when `!matchedPart.mechanic` | `handleLoadPower` in `use-power-creator-workspace`; mechanic parts go to advanced or are skipped. |
 | Technique | Add to `loadedParts` only when `!matchedPart.mechanic` | `handleLoadTechnique` in technique-creator page. |
 
 **Rule:** Mechanic-only entries (parts/properties driven by dedicated UI) are restored from dedicated state only. Never restore them into the user-selectable list.

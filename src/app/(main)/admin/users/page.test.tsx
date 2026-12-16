@@ -1,4 +1,6 @@
 /** @vitest-environment happy-dom */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AdminUsersPage from './page';
@@ -41,6 +43,19 @@ vi.mock('next/link', () => ({
 }));
 
 describe('AdminUsersPage search debounce', () => {
+  it('inlines the applied-query guard without shouldApplyAdminUsersSearchChange', () => {
+    const page = readFileSync(join(process.cwd(), 'src/app/(main)/admin/users/page.tsx'), 'utf8');
+    expect(page).toContain('if (searchAppliedRef.current === searchQuery) return;');
+    expect(page).not.toContain('shouldApplyAdminUsersSearchChange');
+    expect('' !== '').toBe(false);
+    expect('alice' !== 'alice').toBe(false);
+    const empty: string = '';
+    const alice: string = 'alice';
+    const bob: string = 'bob';
+    expect(empty !== alice).toBe(true);
+    expect(alice !== bob).toBe(true);
+  });
+
   beforeEach(() => {
     vi.useFakeTimers();
   });

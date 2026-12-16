@@ -36,7 +36,6 @@ public
 tests/**/__screenshots__
 **/*-snapshots/**
 tests/visual/*-baseline.json
-scripts/contrast-baseline.json
 
 # generated
 FEATURE_INDEX_BARRELS.generated.md

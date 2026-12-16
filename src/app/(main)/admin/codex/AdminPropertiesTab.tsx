@@ -193,7 +193,7 @@ export function AdminPropertiesTab() {
                       : lower === 'weapon'
                         ? 'Weapon'
                         : t;
-                return { value: label, label };
+                return { value: t, label };
               })}
               onChange={(v) => setFilters((f) => ({ ...f, typeFilter: v }))}
               placeholder="All Types"

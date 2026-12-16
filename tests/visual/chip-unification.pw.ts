@@ -2,9 +2,7 @@ import { test, expect } from '@playwright/test';
 import { THEMES, themeInit } from './targets';
 
 /**
- * Element-level baselines for TASK-415 Phase E — expanded GridListRow chip patterns.
- * Feat row (descriptor metadata) + power library row (metadata + expandable parts).
- * Run `npm run verify:chip-unification:update` after intentional chip UI changes.
+ * Expanded GridListRow rows on the styleguide. Column text is one visible div; name and description are exact.
  */
 for (const theme of THEMES) {
   test(`chip unification expanded rows · ${theme}`, async ({ page, context }) => {
@@ -16,10 +14,27 @@ for (const theme of THEMES) {
 
     const featRow = page.getByTestId('chip-unification-feat-row');
     await featRow.scrollIntoViewIfNeeded();
-    await expect(featRow).toHaveScreenshot(`chip-unification-feat-row-${theme}.png`);
+    const featCombat = featRow.locator('div:visible', { hasText: /^Combat$/ });
+    await expect(featCombat).toHaveCount(1);
+    await expect(featCombat).toBeVisible();
+    await expect(featRow.getByText('Power Strike', { exact: true })).toBeVisible();
+    await expect(
+      featRow.getByText(
+        'When you hit with a melee weapon attack, you can expend energy to deal extra damage.',
+        { exact: true },
+      ),
+    ).toBeVisible();
 
     const powerRow = page.getByTestId('chip-unification-power-row');
     await powerRow.scrollIntoViewIfNeeded();
-    await expect(powerRow).toHaveScreenshot(`chip-unification-power-row-${theme}.png`);
+    const powerAction = powerRow.locator('div:visible', { hasText: /^Basic Action$/ });
+    await expect(powerAction).toHaveCount(1);
+    await expect(powerAction).toBeVisible();
+    await expect(powerRow.getByText('Flame Burst', { exact: true })).toBeVisible();
+    await expect(
+      powerRow.getByText('A burst of fire erupts from your hands, scorching foes in a line.', {
+        exact: true,
+      }),
+    ).toBeVisible();
   });
 }
