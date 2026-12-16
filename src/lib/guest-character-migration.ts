@@ -62,15 +62,8 @@ async function migrateGuestCharactersOnce(): Promise<number> {
       const clientRequestId = clientRequestIdForGuest(guest.id);
       const newId = await createCharacter(payload, clientRequestId ? { clientRequestId } : {});
       if (portraitDataUrl) {
-        try {
-          const { url } = await uploadCharacterPortraitFromDataUrl(newId, portraitDataUrl);
-          await saveCharacter(newId, { portrait: url });
-        } catch (err) {
-          logClientError(
-            `guest-character-migration: portrait upload failed for "${summary.id}"`,
-            err,
-          );
-        }
+        const { url } = await uploadCharacterPortraitFromDataUrl(newId, portraitDataUrl);
+        await saveCharacter(newId, { portrait: url });
       }
       deleteGuestCharacter(summary.id);
       migrated += 1;
@@ -79,7 +72,7 @@ async function migrateGuestCharactersOnce(): Promise<number> {
     }
   }
 
-  if (migrated > 0 || getGuestCharactersList().length === 0) {
+  if (getGuestCharactersList().length === 0) {
     sessionStorage.setItem(MIGRATION_FLAG, '1');
   }
   return migrated;
