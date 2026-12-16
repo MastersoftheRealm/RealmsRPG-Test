@@ -11,29 +11,22 @@
  * us measured, deterministic contrast feedback in CI without manual eyeballing — the
  * primary mitigation for "no human visual QA" on the dark theme in particular.
  *
- * Ratchet behaviour: the CURRENT (pre-migration) set of failures is recorded in
- * `scripts/contrast-baseline.json`. The build fails only when a NEW failure appears
- * (a regression), so we can hard-gate immediately without a red baseline on legacy
- * tokens. As the token re-architecture (Phase 0) lands, run with `--update-baseline`
- * to shrink the accepted-failure list toward zero.
+ * Any failing pair fails the check. There is no accepted-failure file.
+ * `--update-baseline` is rejected and writes nothing.
  *
  * Usage:
- *   node scripts/check-contrast.mjs                 # check (CI)
- *   node scripts/check-contrast.mjs --update-baseline
- *   node scripts/check-contrast.mjs --report        # print full table, never fail
+ *   node scripts/check-contrast.mjs            # check (CI)
+ *   node scripts/check-contrast.mjs --report   # print full table, never fail
  */
 
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const CSS_PATH = join(ROOT, 'src', 'app', 'globals.css');
-const BASELINE_PATH = join(__dirname, 'contrast-baseline.json');
-
 const args = new Set(process.argv.slice(2));
-const UPDATE_BASELINE = args.has('--update-baseline');
 const REPORT_ONLY = args.has('--report');
 
 /* --------------------------------------------------------------------------
@@ -272,9 +265,12 @@ const css = readFileSync(CSS_PATH, 'utf8');
 const { light, dark } = buildThemes(css);
 const results = [...evaluate('light', light), ...evaluate('dark', dark)];
 
-const keyOf = (r) => `${r.theme}:${r.fgName} on ${r.bgName}`;
 const failures = results.filter((r) => r.status === 'FAIL');
-const failKeys = failures.map(keyOf).sort();
+
+if (args.has('--update-baseline')) {
+  console.error('Contrast has no baseline file. Fix the failing pair.');
+  process.exit(1);
+}
 
 if (REPORT_ONLY) {
   const fmt = (r) =>
@@ -287,42 +283,15 @@ if (REPORT_ONLY) {
   process.exit(0);
 }
 
-if (UPDATE_BASELINE) {
-  writeFileSync(BASELINE_PATH, JSON.stringify({ allowedFailures: failKeys }, null, 2) + '\n');
-  console.log(`Updated contrast baseline: ${failKeys.length} accepted failure(s) recorded.`);
-  process.exit(0);
-}
-
-const baseline = existsSync(BASELINE_PATH)
-  ? JSON.parse(readFileSync(BASELINE_PATH, 'utf8')).allowedFailures || []
-  : [];
-const baselineSet = new Set(baseline);
-const newFailures = failures.filter((r) => !baselineSet.has(keyOf(r)));
-const fixed = baseline.filter((k) => !failKeys.includes(k));
-
-if (fixed.length) {
-  console.log(
-    `\nNice — ${fixed.length} baseline contrast failure(s) now PASS. Run --update-baseline to lock them in:`,
-  );
-  for (const k of fixed) console.log(`  + ${k}`);
-}
-
-if (newFailures.length) {
-  console.error(
-    `\nContrast regression: ${newFailures.length} NEW failing pair(s) (not in baseline):`,
-  );
-  for (const r of newFailures) {
+if (failures.length) {
+  console.error(`Contrast failed. ${failures.length} pair(s) under the minimum:`);
+  for (const r of failures) {
     console.error(
       `  [FAIL] ${r.theme} ${r.ratio} (min ${r.minRatio})  ${r.label}  (${r.fgName} on ${r.bgName})`,
     );
   }
-  console.error(
-    '\nFix the contrast or, if intentional, run: node scripts/check-contrast.mjs --update-baseline\n',
-  );
   process.exit(1);
 }
 
-console.log(
-  `Contrast check passed. ${failures.length} known/accepted failure(s) in baseline, no new regressions.`,
-);
+console.log('Contrast check passed.');
 process.exit(0);
