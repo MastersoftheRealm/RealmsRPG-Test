@@ -168,7 +168,7 @@ export function ItemCreatorEditorAbilityProperties({
           <div className="space-y-4">
             {selectedProperties.map((sp, idx) => (
               <PropertyCard
-                key={idx}
+                key={sp.property.id}
                 selectedProperty={sp}
                 onRemove={() => onRemoveProperty(idx)}
                 onUpdate={(updates) => onUpdateProperty(idx, updates)}
