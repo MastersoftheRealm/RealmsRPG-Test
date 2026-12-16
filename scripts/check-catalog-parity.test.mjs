@@ -5,20 +5,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const script = path.join(repoRoot, 'scripts', 'check-catalog-parity.mjs');
-const fixture = path.join(repoRoot, 'scripts', 'fixtures', 'catalog-expected-2026-12-15.json');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const script = path.join(here, 'check-catalog-parity.mjs');
+const fixture = path.join(here, 'fixtures', 'catalog-expected-2026-12-15.json');
 
-function run(args) {
-  return spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
-}
+const run = (args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
 
-function copyFixture() {
+const copyFixture = () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalog-expected-'));
   const file = path.join(dir, 'expected.json');
   fs.copyFileSync(fixture, file);
   return file;
-}
+};
 
 describe('catalog parity', () => {
   it('accepts the expected state compared with itself', () => {
