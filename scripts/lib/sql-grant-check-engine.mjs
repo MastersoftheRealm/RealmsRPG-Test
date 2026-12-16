@@ -50,7 +50,12 @@ export const ALLOWED_PRIVATE_AUTH_HELPERS = new Set([
   'private.auth_is_vtt_campaign_participant',
 ]);
 
-const IGNORED_REL = new Set(['sql/_TEMPLATE_new_table.sql', 'sql/_template_new_table.sql']);
+const IGNORED_REL = new Set([
+  'sql/_TEMPLATE_new_table.sql',
+  'sql/_template_new_table.sql',
+  // pgTAP RLS matrix: seeds storage.objects and ALTER POLICY inside a rolled-back transaction.
+  'sql/tests/storage_objects_deny.sql',
+]);
 
 /** Generated MPv3 1A baseline files (grant checker cannot require per-CREATE RLS in dump/grants). */
 export const IGNORED_SUPABASE_MIGRATION_BASELINES = new Set([

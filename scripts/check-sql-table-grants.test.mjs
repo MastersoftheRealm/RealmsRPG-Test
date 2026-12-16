@@ -1472,7 +1472,10 @@ TO authenticated, service_role;`;
 describe('isIgnoredSqlGrantCheckPath', () => {
   it('ignores template and the three MPv3 baseline migration files only', () => {
     expect(isIgnoredSqlGrantCheckPath('sql/_TEMPLATE_new_table.sql')).toBe(true);
-    expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20261216000000_baseline.sql')).toBe(true);
+    expect(isIgnoredSqlGrantCheckPath('sql/tests/storage_objects_deny.sql')).toBe(true);
+    expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20261216000000_baseline.sql')).toBe(
+      true,
+    );
     expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20261216000100_grants.sql')).toBe(true);
     expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20261216000101_storage.sql')).toBe(true);
     expect(isIgnoredSqlGrantCheckPath('supabase/migrations/20990101000000_new_feature.sql')).toBe(
