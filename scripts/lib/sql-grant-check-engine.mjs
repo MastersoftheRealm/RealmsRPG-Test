@@ -1826,19 +1826,6 @@ function findAlterViewSecurityInvokerViolations(rawSql) {
 /**
  * @param {string[]} parts
  */
-function uniqueNonEmptyStrings(parts) {
-  const seen = new Set();
-  /** @type {string[]} */
-  const out = [];
-  for (const part of parts) {
-    if (!part) continue;
-    if (seen.has(part)) continue;
-    seen.add(part);
-    out.push(part);
-  }
-  return out;
-}
-
 /**
  * @param {string} code
  * @param {{ start: number, end: number }[]} bodySpans
@@ -2044,8 +2031,6 @@ export function findSqlFileViolations(sql, options = {}) {
     violations: pre,
     functionBodies = [],
     topLevelDoBodies = [],
-    allPlpgsqlDoBodies = [],
-    allPlpgsqlFunctionBodies = [],
     unterminatedDollarQuote = false,
     rawRemovedSpansByFunction = [],
     rawFunctionBodies = [],
