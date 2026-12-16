@@ -67,6 +67,12 @@ export function isIgnoredSqlGrantCheckPath(relPath) {
   return false;
 }
 
+/** pgTAP suites under sql/tests/: policy mutations and nested DO probes are not migrations. */
+export function isPgTapSqlTestPath(relPath) {
+  const normalized = (relPath ?? '').replace(/\\/g, '/');
+  return normalized.startsWith('sql/tests/') && normalized.endsWith('.sql');
+}
+
 /**
  * @param {string} decoded
  */
@@ -1395,10 +1401,12 @@ function policyWriteActionIsOverlyBroad(clause) {
   const checkExpr = extractPolicyPredicateExpression(clause, 'with check');
 
   if (!forMatch && /\balter\s+policy\b/.test(clause)) {
-    if (!checkExpr) {
-      return false;
-    }
-    return !isAllowlistedWritePolicyPredicate(checkExpr);
+    const usingOk = usingExpr ? isAllowlistedWritePolicyPredicate(usingExpr) : true;
+    const checkOk = checkExpr ? isAllowlistedWritePolicyPredicate(checkExpr) : true;
+    if (usingExpr && !usingOk) return true;
+    if (checkExpr && !checkOk) return true;
+    if (!usingExpr && !checkExpr) return true;
+    return false;
   }
 
   let action = forMatch?.[1] ?? 'all';
@@ -1821,15 +1829,45 @@ function uniqueNonEmptyStrings(parts) {
   return out;
 }
 
-function findUnauditedObjectCreationViolations(code, bodiesToStrip = []) {
+/**
+ * @param {string} code
+ * @param {string[]} bodiesToStrip
+ * @returns {{ spans: { start: number, end: number }[], scan: string }}
+ */
+function blankPlpgsqlBodiesForScan(code, bodiesToStrip = []) {
+  /** @type {{ start: number, end: number }[]} */
+  const spans = [];
+  for (const body of bodiesToStrip) {
+    if (!body) continue;
+    let from = 0;
+    while (from < code.length) {
+      const idx = code.indexOf(body, from);
+      if (idx === -1) break;
+      spans.push({ start: idx, end: idx + body.length });
+      from = idx + body.length;
+    }
+  }
   let scan = code;
   for (const body of bodiesToStrip) {
     if (!body) continue;
-    const idx = scan.indexOf(body);
-    if (idx !== -1) {
+    let from = 0;
+    while (from < scan.length) {
+      const idx = scan.indexOf(body, from);
+      if (idx === -1) break;
       scan = `${scan.slice(0, idx)}${' '.repeat(body.length)}${scan.slice(idx + body.length)}`;
+      from = idx + body.length;
     }
   }
+  return { spans, scan };
+}
+
+/** @param {number} pos @param {{ start: number, end: number }[]} spans */
+function positionInPlpgsqlBody(pos, spans) {
+  return spans.some((s) => pos >= s.start && pos < s.end);
+}
+
+function findUnauditedObjectCreationViolations(code, bodiesToStrip = []) {
+  const { spans: bodySpans, scan } = blankPlpgsqlBodiesForScan(code, bodiesToStrip);
   /** @type {SqlGrantCheckViolation[]} */
   const out = [];
   const viewRe =
@@ -1843,8 +1881,13 @@ function findUnauditedObjectCreationViolations(code, bodiesToStrip = []) {
   }
   const selectIntoTargetRe =
     /\binto\s+(?:strict\s+)?(?:unlogged\s+)?(?:table\s+)?((?:«Q[0-9a-f]+»|"(?:[^"]|"")*"|[a-z_][a-z0-9_]*)(?:\s*\.\s*(?:«Q[0-9a-f]+»|"(?:[^"]|"")*"|[a-z_][a-z0-9_]*))?)/gi;
+  let cursor = 0;
   for (const stmt of scan.split(';')) {
+    const stmtStart = cursor;
+    const stmtEnd = stmtStart + stmt.length;
+    cursor = stmtEnd + 1;
     const trimmed = stmt.trim();
+    if (!trimmed) continue;
     if (/^\s*merge\b/i.test(trimmed)) continue;
     if (!/\bselect\b/i.test(trimmed) || !/\binto\b/i.test(trimmed)) continue;
     if (/\binsert\s+into\b/i.test(trimmed)) continue;
@@ -1859,7 +1902,11 @@ function findUnauditedObjectCreationViolations(code, bodiesToStrip = []) {
       continue;
     }
     const target = intoMatch[1].replace(/\s+/g, ' ').trim();
-    if (!/^«Q[0-9a-f]+»$/i.test(target) && /^[a-z_][a-z0-9_]*$/i.test(target)) {
+    const intoOffsetInStmt = intoMatch.index ?? trimmed.toLowerCase().indexOf('into');
+    const intoPos = stmtStart + Math.max(0, intoOffsetInStmt);
+    const isBarePlpgsqlVar =
+      !/^«Q[0-9a-f]+»$/i.test(target) && /^[a-z_][a-z0-9_]*$/i.test(target);
+    if (isBarePlpgsqlVar && positionInPlpgsqlBody(intoPos, bodySpans)) {
       continue;
     }
     out.push({
@@ -1992,7 +2039,8 @@ export function buildEffectiveSanitizedCode(sql) {
  * @param {{ relPath?: string }} [options]
  */
 export function findSqlFileViolations(sql, options = {}) {
-  void options;
+  const relPath = options.relPath?.replace(/\\/g, '/');
+  const pgTapTestFile = isPgTapSqlTestPath(relPath);
   const {
     code,
     violations: pre,
@@ -2044,7 +2092,9 @@ export function findSqlFileViolations(sql, options = {}) {
     ...allPlpgsqlDoBodies,
     ...allPlpgsqlFunctionBodies,
   ]);
-  violations.push(...findUnauditedObjectCreationViolations(selectIntoScan, plpgsqlBodiesToStrip));
+  if (!pgTapTestFile) {
+    violations.push(...findUnauditedObjectCreationViolations(selectIntoScan, plpgsqlBodiesToStrip));
+  }
   violations.push(...findRoleToRoleGrantViolations(code));
   violations.push(...findClientRoleAdminViolations(code));
   violations.push(...findTrivialPrivateAuthHelperRedefinitions(sql));
@@ -2088,7 +2138,9 @@ export function findSqlFileViolations(sql, options = {}) {
     const key = `${schema}.${name}`;
     if (seen.has(key)) continue;
     violations.push(...findRlsStateViolations(code, schema, name));
-    violations.push(...findBroadWritePolicyViolations(code, schema, name));
+    if (!pgTapTestFile) {
+      violations.push(...findBroadWritePolicyViolations(code, schema, name));
+    }
   }
 
   return finalizeSqlGrantViolations(violations);
