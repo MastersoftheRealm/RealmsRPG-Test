@@ -152,6 +152,7 @@ function opLabels(ops: Op[]): string[] {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  process.env.OAUTH_DELETE_GRANT_SIGNING_SECRET = 'dedicated-oauth-delete-grant-signing-secret-key';
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
   mockRequireAuth.mockResolvedValue(USER as never);
   mockRequireLiveUser.mockResolvedValue(USER as never);

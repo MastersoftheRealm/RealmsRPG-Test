@@ -1,10 +1,13 @@
 import type { NextConfig } from 'next';
 import createMDX from '@next/mdx';
+import { assertOAuthDeleteGrantSigningSecretAtBuild } from './src/lib/auth/assert-oauth-delete-grant-signing-secret-at-build';
 import {
   ACCOUNT_PATH_ALIAS_REWRITE,
   NEXT_APP_POWERED_BY_HEADER,
 } from './src/lib/security/next-app-flags';
 import { buildContentSecurityPolicy } from './src/lib/security/content-security-policy';
+
+assertOAuthDeleteGrantSigningSecretAtBuild();
 
 const nextConfig: NextConfig = {
   poweredByHeader: NEXT_APP_POWERED_BY_HEADER,

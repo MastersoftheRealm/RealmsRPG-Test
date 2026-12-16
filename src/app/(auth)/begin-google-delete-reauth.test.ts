@@ -53,6 +53,8 @@ describe('beginGoogleDeleteReauthAction', () => {
     vi.stubEnv('NODE_ENV', 'production');
     process.env.NEXT_PUBLIC_SITE_URL = 'https://realmsrpg.com';
     process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';
+    process.env.OAUTH_DELETE_GRANT_SIGNING_SECRET =
+      'dedicated-oauth-delete-grant-signing-secret-key';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
     mockRequireLiveUser.mockResolvedValue({
       uid: 'user-1',
@@ -125,5 +127,14 @@ describe('beginGoogleDeleteReauthAction', () => {
     mockCookieGetAll.mockReturnValue([]);
     const result = await beginGoogleDeleteReauthAction();
     expect(result).toEqual({ success: false, error: 'Authentication required' });
+  });
+
+  it('returns a generic auth error when the signing secret is not configured', async () => {
+    delete process.env.OAUTH_DELETE_GRANT_SIGNING_SECRET;
+    const result = await beginGoogleDeleteReauthAction();
+    expect(result).toEqual({ success: false, error: 'Authentication required' });
+    if (result.success) throw new Error('expected failure');
+    expect(result.error).not.toContain('OAUTH_DELETE_GRANT');
+    expect(result.error).not.toContain('SUPABASE_SERVICE_ROLE_KEY');
   });
 });

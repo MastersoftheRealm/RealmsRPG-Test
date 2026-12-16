@@ -20,6 +20,8 @@ RealmsRPG uses **Vercel** for hosting and **Supabase** for database, auth, and s
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY=<anon/public_key>
 SUPABASE_SERVICE_ROLE_KEY=<service_role_key>
+# Server-only HMAC for Google-only account-deletion reauth cookies (not derived from SUPABASE_SERVICE_ROLE_KEY).
+OAUTH_DELETE_GRANT_SIGNING_SECRET=<32+ random bytes>
 
 # Optional: only if you run external DB tools (schema applies — see sql/README.md § Applying changes)
 # DATABASE_URL="postgresql://..."
@@ -35,6 +37,7 @@ In Vercel → Project → Settings → Environment Variables, add:
 | `NEXT_PUBLIC_SUPABASE_URL` | All | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY` | All | Anon/public key (safe for client) |
 | `SUPABASE_SERVICE_ROLE_KEY` | All | **Server-only** — never expose to client |
+| `OAUTH_DELETE_GRANT_SIGNING_SECRET` | Production, Preview, Development | **Sensitive**, **server-only** — HMAC key for OAuth delete-reauth cookies (Google-only account deletion). Unset or blank fails closed at runtime (server log names the variable; players see existing generic errors). **Not** derived from `SUPABASE_SERVICE_ROLE_KEY`. Vercel production and preview **builds** fail if missing or shorter than 32 bytes. Rotating this secret only cancels account-deletion confirmations already in flight (at most 10 minutes). |
 
 **Optional — durable rate limiting (TASK-645 / TASK-669):** Live on Vercel as of 2026-08-13 via marketplace Upstash Redis (`upstash-kv-cordovan-notebook`, free). The app reads `KV_REST_API_URL` + `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`). Without them, limiters fall back to per-instance in-memory windows (weaker on Vercel).
 
@@ -202,8 +205,9 @@ On the free tier, watch **Edge Requests**, **Fast Data Transfer** (CDN → users
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://xxxx.supabase.co` | Supabase → Settings → API → Project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY` | publishable key (`sb_publishable_…`; legacy anon JWT still works) | Supabase → Project Settings → API Keys |
 | `SUPABASE_SERVICE_ROLE_KEY` | secret key (`sb_secret_…`); production uses the secret key `vercel_production` (legacy service_role JWT still enabled) | Supabase → Project Settings → API Keys → Secret keys |
+| `OAUTH_DELETE_GRANT_SIGNING_SECRET` | Generate 32+ random bytes per environment (do not reuse the service-role key) | You create this value; set as **Sensitive**, server-only |
 
-**Never** use `NEXT_PUBLIC_` for `SUPABASE_SERVICE_ROLE_KEY`.
+**Never** use `NEXT_PUBLIC_` for `SUPABASE_SERVICE_ROLE_KEY` or `OAUTH_DELETE_GRANT_SIGNING_SECRET`.
 
 ### Step 3: Deploy
 

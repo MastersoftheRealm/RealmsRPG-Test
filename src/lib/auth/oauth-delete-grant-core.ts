@@ -1,4 +1,5 @@
 import { createHash, createHmac, hkdfSync, randomBytes, timingSafeEqual } from 'node:crypto';
+import { OAUTH_DELETE_GRANT_SIGNING_SECRET_ENV } from '@/lib/auth/assert-oauth-delete-grant-signing-secret-at-build';
 
 export const OAUTH_DELETE_GRANT_COOKIE = 'realms_oauth_delete_grant';
 export const OAUTH_DELETE_INTENT_COOKIE = 'realms_oauth_delete_intent';
@@ -27,23 +28,58 @@ type SignedOAuthDeleteIntentPayload = {
 
 type AmrClaim = { method?: string; timestamp?: number };
 
-function serviceRoleMaterial(): string | null {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  return key || null;
+function signingMaterial(): string | null {
+  const key = process.env[OAUTH_DELETE_GRANT_SIGNING_SECRET_ENV]?.trim();
+  if (!key) {
+    console.error(
+      `OAuth delete-grant signing is not configured (${OAUTH_DELETE_GRANT_SIGNING_SECRET_ENV})`,
+    );
+    return null;
+  }
+  return key;
+}
+
+function deriveSigningKeyFromMaterial(material: string, deriveInfo: string): Buffer {
+  return Buffer.from(hkdfSync('sha256', material, '', deriveInfo, 32));
 }
 
 function derivedSigningKey(info: string): Buffer | null {
-  const material = serviceRoleMaterial();
+  const material = signingMaterial();
   if (!material) return null;
-  return Buffer.from(hkdfSync('sha256', material, '', info, 32));
+  return deriveSigningKeyFromMaterial(material, info);
 }
 
-function signPayload(payload: object, deriveInfo: string): string | null {
-  const key = derivedSigningKey(deriveInfo);
-  if (!key) return null;
+function signPayloadWithMaterial(
+  payload: object,
+  deriveInfo: string,
+  material: string,
+): string {
+  const key = deriveSigningKeyFromMaterial(material, deriveInfo);
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
   const sig = createHmac('sha256', key).update(body).digest('base64url');
   return `${body}.${sig}`;
+}
+
+function signPayload(payload: object, deriveInfo: string): string | null {
+  const material = signingMaterial();
+  if (!material) return null;
+  return signPayloadWithMaterial(payload, deriveInfo, material);
+}
+
+/** Signs an OAuth delete grant with explicit signing material (same payload + crypto as {@link mintOAuthDeleteGrant}). */
+function mintOAuthDeleteGrantWithSigningMaterial(
+  signingMaterial: string,
+  uid: string,
+  sessionId: string,
+  nowSec = Math.floor(Date.now() / 1000),
+): string {
+  const payload: SignedGrantPayload = {
+    v: 1,
+    uid,
+    sid: sessionId,
+    exp: nowSec + OAUTH_DELETE_GRANT_MAX_AGE_S,
+  };
+  return signPayloadWithMaterial(payload, GRANT_DERIVE_INFO, signingMaterial);
 }
 
 function decodeVerifiedSignedPayload<T extends { v: number; exp: number }>(
@@ -157,13 +193,9 @@ export function mintOAuthDeleteGrant(
   sessionId: string,
   nowSec = Math.floor(Date.now() / 1000),
 ): string | null {
-  const payload: SignedGrantPayload = {
-    v: 1,
-    uid,
-    sid: sessionId,
-    exp: nowSec + OAUTH_DELETE_GRANT_MAX_AGE_S,
-  };
-  return signPayload(payload, GRANT_DERIVE_INFO);
+  const m = signingMaterial();
+  if (!m) return null;
+  return mintOAuthDeleteGrantWithSigningMaterial(m, uid, sessionId, nowSec);
 }
 
 export function verifyOAuthDeleteGrant(
