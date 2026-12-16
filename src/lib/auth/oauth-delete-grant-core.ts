@@ -66,8 +66,8 @@ function signPayload(payload: object, deriveInfo: string): string | null {
   return signPayloadWithMaterial(payload, deriveInfo, material);
 }
 
-/** Same HKDF + HMAC path as {@link mintOAuthDeleteGrant}; used to test signing-material separation. */
-export function mintOAuthDeleteGrantWithSigningMaterial(
+/** Signs an OAuth delete grant with explicit signing material (same payload + crypto as {@link mintOAuthDeleteGrant}). */
+function mintOAuthDeleteGrantWithSigningMaterial(
   signingMaterial: string,
   uid: string,
   sessionId: string,
@@ -193,13 +193,9 @@ export function mintOAuthDeleteGrant(
   sessionId: string,
   nowSec = Math.floor(Date.now() / 1000),
 ): string | null {
-  const payload: SignedGrantPayload = {
-    v: 1,
-    uid,
-    sid: sessionId,
-    exp: nowSec + OAUTH_DELETE_GRANT_MAX_AGE_S,
-  };
-  return signPayload(payload, GRANT_DERIVE_INFO);
+  const m = signingMaterial();
+  if (!m) return null;
+  return mintOAuthDeleteGrantWithSigningMaterial(m, uid, sessionId, nowSec);
 }
 
 export function verifyOAuthDeleteGrant(

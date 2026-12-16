@@ -675,11 +675,6 @@
       "kind": "export"
     },
     {
-      "file": "src/lib/auth/oauth-delete-grant-core.ts",
-      "name": "mintOAuthDeleteGrantWithSigningMaterial",
-      "kind": "export"
-    },
-    {
       "file": "src/lib/auth/session-persistence.ts",
       "name": "PERSISTENT_AUTH_SESSION_MAX_AGE_S",
       "kind": "export"

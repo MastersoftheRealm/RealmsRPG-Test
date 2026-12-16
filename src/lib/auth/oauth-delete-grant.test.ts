@@ -6,7 +6,6 @@ import {
   hashPkceCodeVerifier,
   isMyAccountDeleteReauthDestination,
   mintOAuthDeleteGrant,
-  mintOAuthDeleteGrantWithSigningMaterial,
   mintOAuthDeleteIntent,
   sessionIdFromAccessToken,
   verifyOAuthDeleteGrant,
@@ -76,12 +75,9 @@ describe('verifyOAuthDeleteGrant', () => {
   });
 
   it('rejects a grant signed with the service-role key material', () => {
-    const forged = mintOAuthDeleteGrantWithSigningMaterial(
-      TEST_SERVICE_ROLE_KEY,
-      'user-1',
-      'sess-a',
-      now,
-    );
+    process.env.OAUTH_DELETE_GRANT_SIGNING_SECRET = TEST_SERVICE_ROLE_KEY;
+    const forged = mintOAuthDeleteGrant('user-1', 'sess-a', now)!;
+    process.env.OAUTH_DELETE_GRANT_SIGNING_SECRET = TEST_SIGNING_SECRET;
     expect(verifyOAuthDeleteGrant(forged, 'user-1', 'sess-a', now)).toBe(false);
   });
 
