@@ -1,3 +1,4 @@
+import { Ratelimit } from '@upstash/ratelimit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockLimit = vi.fn();
@@ -22,6 +23,7 @@ const REDIS_ENV_KEYS = [
   'UPSTASH_REDIS_REST_TOKEN',
   'KV_REST_API_URL',
   'KV_REST_API_TOKEN',
+  'VERCEL_ENV',
 ] as const;
 
 describe('rate-limit', () => {
@@ -30,6 +32,7 @@ describe('rate-limit', () => {
   beforeEach(() => {
     vi.resetModules();
     mockLimit.mockReset();
+    vi.mocked(Ratelimit).mockClear();
     process.env = { ...envSnapshot };
     for (const key of REDIS_ENV_KEYS) {
       delete process.env[key];
@@ -187,5 +190,40 @@ describe('rate-limit', () => {
 
     expect(Number(retryAfterSecondsFromReset(now - 5_000))).toBe(1);
     expect(Number(retryAfterSecondsFromReset(now + 30_000))).toBe(30);
+  });
+
+  it.each([
+    ['production', 'production', undefined, 'realms:rl:production:strict'],
+    ['preview', 'preview', undefined, 'realms:rl:preview:strict'],
+    ['development', 'development', undefined, 'realms:rl:development:strict'],
+    ['unset VERCEL_ENV test', undefined, 'test', 'realms:rl:test:strict'],
+    [
+      'unset VERCEL_ENV NODE_ENV production',
+      undefined,
+      'production',
+      'realms:rl:development:strict',
+    ],
+    ['staging VERCEL_ENV', 'staging', 'production', 'realms:rl:development:strict'],
+  ] as const)('Ratelimit prefix for %s', async (_label, vercelEnv, nodeEnv, expectedPrefix) => {
+    const nextEnv: NodeJS.ProcessEnv = { ...envSnapshot };
+    for (const key of REDIS_ENV_KEYS) {
+      delete nextEnv[key];
+    }
+    if (vercelEnv !== undefined) {
+      nextEnv.VERCEL_ENV = vercelEnv;
+    }
+    if (nodeEnv !== undefined) {
+      Object.assign(nextEnv, { NODE_ENV: nodeEnv });
+    }
+    nextEnv.UPSTASH_REDIS_REST_URL = 'https://example.upstash.io';
+    nextEnv.UPSTASH_REDIS_REST_TOKEN = 'test-token';
+    process.env = nextEnv;
+    mockLimit.mockResolvedValue({ success: true, remaining: 9, reset: Date.now() + 60_000 });
+
+    const { rateLimit } = await import('./rate-limit');
+    const limiter = rateLimit({ interval: 60_000, limit: 10, prefix: 'strict' });
+    await limiter.check('prefix-test-key');
+
+    expect(vi.mocked(Ratelimit).mock.calls[0]?.[0]?.prefix).toBe(expectedPrefix);
   });
 });

@@ -27,12 +27,19 @@ export function isErrorReportingEnabled(): boolean {
  * Keeps preview and production issues apart. The browser only sees `NEXT_PUBLIC_*` vars;
  * Vercel injects `NEXT_PUBLIC_VERCEL_ENV` automatically alongside server-side `VERCEL_ENV`.
  */
+function firstNonEmptyEnv(...candidates: Array<string | undefined>): string {
+  for (const value of candidates) {
+    const trimmed = value?.trim();
+    if (trimmed) return trimmed;
+  }
+  return 'development';
+}
+
 export function getSentryEnvironment(): string {
-  return (
-    process.env.NEXT_PUBLIC_VERCEL_ENV ??
-    process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ??
-    process.env.VERCEL_ENV ??
-    process.env.NODE_ENV ??
-    'development'
+  return firstNonEmptyEnv(
+    process.env.NEXT_PUBLIC_VERCEL_ENV,
+    process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT,
+    process.env.VERCEL_ENV,
+    process.env.NODE_ENV,
   );
 }

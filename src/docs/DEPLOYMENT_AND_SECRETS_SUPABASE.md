@@ -39,16 +39,16 @@ In Vercel → Project → Settings → Environment Variables, add:
 | `SUPABASE_SERVICE_ROLE_KEY` | All | **Server-only** — never expose to client |
 | `OAUTH_DELETE_GRANT_SIGNING_SECRET` | Production, Preview, Development | **Sensitive**, **server-only** — HMAC key for OAuth delete-reauth cookies (Google-only account deletion). Unset or blank fails closed at runtime (server log names the variable; players see existing generic errors). **Not** derived from `SUPABASE_SERVICE_ROLE_KEY`. Vercel production and preview **builds** fail if missing or shorter than 32 bytes. Rotating this secret only cancels account-deletion confirmations already in flight (at most 10 minutes). |
 
-**Optional — durable rate limiting (TASK-645 / TASK-669):** Live on Vercel as of 2026-08-13 via marketplace Upstash Redis (`upstash-kv-cordovan-notebook`, free). The app reads `KV_REST_API_URL` + `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`). Without them, limiters fall back to per-instance in-memory windows (weaker on Vercel).
+**Optional — durable rate limiting (TASK-645 / TASK-669 / 1dfe8wf65u1):** Live on Vercel via Upstash Redis. The app reads `KV_REST_API_URL` + `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`, preferred when set) and namespaces every Redis key as `realms:rl:<env>:<limiter>` (where `<env>` is `production`, `preview`, `development`, or `test` derived from `VERCEL_ENV` / `NODE_ENV`, never bare `NODE_ENV=production`). Use separate Upstash databases for Production vs Preview/Development so non-production traffic cannot exhaust the shared quota of fail-closed limiters (`strict`, `invite`, `auth`, `upload`). Without Redis credentials, limiters fall back to per-instance in-memory windows (weaker on Vercel).
 
 | Variable | Scope | Notes |
 |----------|-------|-------|
-| `KV_REST_API_URL` | Server | Injected by Upstash marketplace (production + preview + development) |
-| `KV_REST_API_TOKEN` | Server | Injected by Upstash marketplace |
-| `UPSTASH_REDIS_REST_URL` | Server | Alternate names; not required if `KV_REST_API_*` is set |
-| `UPSTASH_REDIS_REST_TOKEN` | Server | Alternate names; not required if `KV_REST_API_*` is set |
+| `KV_REST_API_URL` | Server (per environment) | Upstash REST URL; scope Production separately from Preview/Development |
+| `KV_REST_API_TOKEN` | Server (per environment) | **Sensitive** on Production and Preview; **Encrypted** on Development (`vercel env pull`) |
+| `UPSTASH_REDIS_REST_URL` | Server | Alternate names (preferred if set); leave unset when using `KV_REST_API_*` |
+| `UPSTASH_REDIS_REST_TOKEN` | Server | Alternate names (preferred if set); leave unset when using `KV_REST_API_*` |
 
-**Error monitoring (TASK-745):** Live on Vercel as of 2026-08-13 via marketplace Sentry (`sentry-copper-canvas`, Developer $0). `NEXT_PUBLIC_SENTRY_DSN` is injected on production + preview. The app no-ops when unset. `getSentryEnvironment()` already uses `VERCEL_ENV`.
+**Error monitoring (TASK-745):** Live on Vercel via marketplace Sentry (`sentry-copper-canvas`, Developer $0). `NEXT_PUBLIC_SENTRY_DSN` is set on production + preview and left unset on development; the app no-ops when unset. `getSentryEnvironment()` tags events from Vercel environment (`NEXT_PUBLIC_VERCEL_ENV` → `NEXT_PUBLIC_SENTRY_ENVIRONMENT` → `VERCEL_ENV` → `NODE_ENV`), trimming blank values.
 
 **Canonical site URL:** Production `NEXT_PUBLIC_SITE_URL=https://realmsrpg.com` (auth redirects + CSRF origin allowlist). Preview deployments also allow origins whose host matches `VERCEL_URL` or `VERCEL_BRANCH_URL`. Local/non-production allows `localhost` and `127.0.0.1`; CSRF checks do not trust the request URL or `Host` header.
 

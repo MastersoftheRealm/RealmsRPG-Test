@@ -82,6 +82,18 @@ function getSharedRedis(): Redis | null {
   return sharedRedis;
 }
 
+/** Redis key segment for Vercel/runtime isolation (never bare NODE_ENV=production). */
+function rateLimitEnvironmentSegment(): 'production' | 'preview' | 'development' | 'test' {
+  const vercelEnv = process.env.VERCEL_ENV?.trim();
+  if (vercelEnv === 'production' || vercelEnv === 'preview' || vercelEnv === 'development') {
+    return vercelEnv;
+  }
+  if (process.env.NODE_ENV === 'test') {
+    return 'test';
+  }
+  return 'development';
+}
+
 let warnedMissingDurableBackend = false;
 
 function warnMissingDurableBackendOnce(): void {
@@ -168,7 +180,7 @@ export function rateLimit({ interval, limit, prefix, failClosed = false }: RateL
       upstashLimiter = new Ratelimit({
         redis,
         limiter: Ratelimit.slidingWindow(limit, msToDuration(interval)),
-        prefix: `realms:rl:${prefix}`,
+        prefix: `realms:rl:${rateLimitEnvironmentSegment()}:${prefix}`,
         analytics: false,
       });
     }
