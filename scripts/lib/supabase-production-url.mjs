@@ -42,6 +42,31 @@ export function getE2eProvisionSupabaseUrlRejection(supabaseUrl) {
   };
 }
 
+const NON_PRODUCTION_SUPABASE_STARTUP_MESSAGE =
+  'Refusing to start: non-production environment is pointed at the production Supabase project.';
+
+/**
+ * Fail closed when a non-production Vercel (or local) runtime would use the production Supabase project URL.
+ * Uses `vercelEnv` only — never `NODE_ENV` (Vercel preview builds set `NODE_ENV === 'production'`).
+ *
+ * @param {{ vercelEnv?: string; supabaseUrl?: string | null | undefined }} options
+ */
+export function assertNonProductionSupabaseUrl({ vercelEnv, supabaseUrl }) {
+  if (vercelEnv === 'production') return;
+
+  const trimmed =
+    typeof supabaseUrl === 'string'
+      ? supabaseUrl.trim()
+      : supabaseUrl == null
+        ? ''
+        : String(supabaseUrl).trim();
+  if (!trimmed) return;
+
+  if (isProductionSupabaseUrl(supabaseUrl)) {
+    throw new Error(NON_PRODUCTION_SUPABASE_STARTUP_MESSAGE);
+  }
+}
+
 /** @type {readonly Set<string>} */
 const LOCAL_DB_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
 

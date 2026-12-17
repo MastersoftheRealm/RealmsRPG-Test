@@ -10,8 +10,18 @@
 
 import type { captureRequestError } from '@sentry/nextjs';
 import { SENTRY_TRACES_SAMPLE_RATE, getSentryDsn, getSentryEnvironment } from '@/lib/observability';
+import { assertNonProductionSupabaseUrl } from '../scripts/lib/supabase-production-url.mjs';
 
 export async function register(): Promise<void> {
+  if (process.env.NEXT_PHASE !== 'phase-production-build') {
+    assertNonProductionSupabaseUrl({
+      ...(process.env.VERCEL_ENV !== undefined ? { vercelEnv: process.env.VERCEL_ENV } : {}),
+      ...(process.env.NEXT_PUBLIC_SUPABASE_URL !== undefined
+        ? { supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL }
+        : {}),
+    });
+  }
+
   const dsn = getSentryDsn();
   if (!dsn) return;
 
