@@ -100,7 +100,9 @@ This contract stage was applied successfully to RealmsRPG-Test on 2026-11-30 (Am
 | `npm run db:diff` | After `supabase db reset`, compares the local catalog to `scripts/fixtures/catalog-expected-2026-12-15.json`; exits non-zero on drift. |
 | `npm run db:check-codex-drift` | Scans `codex_change_logs` for suspicious nulling. |
 
-CI runs parity, migration replay pgTAP, and inventory CAS pgTAP in one local Supabase stack (`ai-task-verifier.yml`).
+CI runs parity, synthetic-seed pgTAP (`sql/tests/seed_synthetic.sql`), seed-guard failure probes, migration replay pgTAP, and inventory CAS pgTAP in one local Supabase stack (`ai-task-verifier.yml`).
+
+After `supabase db reset`, `supabase/seed.sql` inserts three `@example.test` users, profiles, a minimal campaign/character, and leaves `core_rules` / `role_policies` / codex tables empty. Re-applying `supabase/seed.sql` is idempotent.
 
 **After a live schema change:** Add a new file under `supabase/migrations/`, update `SUPABASE_SCHEMA.md` and types (`npm run db:types`), and refresh the catalog fixture when the export changes. Do not re-run deleted migration files against production. Approvals: `AGENTS.md` (Database safety).
 

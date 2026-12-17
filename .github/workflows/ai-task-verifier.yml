@@ -65,6 +65,34 @@ jobs:
           supabase db reset
           node scripts/check-catalog-parity.mjs
           DB_URL="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          seed_out="$(psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/seed_synthetic.sql)"
+          printf '%s\n' "$seed_out"
+          if printf '%s\n' "$seed_out" | grep -q 'not ok'; then
+            echo "pgTAP failed: sql/tests/seed_synthetic.sql"
+            exit 1
+          fi
+          expect_seed_guard_fail() {
+            local label="$1"
+            local setup_sql="$2"
+            supabase db reset
+            DB_URL="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -c "$setup_sql"
+            set +e
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/seed.sql >/tmp/seed-guard-"${label}".txt 2>&1
+            local status=$?
+            set -e
+            cat /tmp/seed-guard-"${label}".txt
+            if [ "$status" -eq 0 ]; then
+              echo "seed.sql guard probe ${label} expected non-zero exit"
+              exit 1
+            fi
+          }
+          expect_seed_guard_fail 'non-fixture-email' \
+            "INSERT INTO auth.users (id, email) VALUES ('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'::uuid, 'real@example.com');"
+          expect_seed_guard_fail 'null-email' \
+            "INSERT INTO auth.users (id, email) VALUES ('bbbbbbbb-cccc-4ddd-8eee-ffffffffffff'::uuid, NULL);"
+          supabase db reset
+          DB_URL="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
           pgtap_files=(
             sql/tests/migration_baseline_replay.sql
             sql/tests/storage_objects_deny.sql
