@@ -26,4 +26,15 @@ describe('getSentryEnvironment', () => {
     vi.stubEnv('NODE_ENV', 'production');
     expect(getSentryEnvironment()).toBe('production');
   });
+
+  it('treats empty or whitespace-only NEXT_PUBLIC_VERCEL_ENV as unset', () => {
+    vi.stubEnv('NEXT_PUBLIC_VERCEL_ENV', '');
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_ENVIRONMENT', 'preview');
+    expect(getSentryEnvironment()).toBe('preview');
+
+    vi.unstubAllEnvs();
+    vi.stubEnv('NEXT_PUBLIC_VERCEL_ENV', '   ');
+    vi.stubEnv('VERCEL_ENV', 'production');
+    expect(getSentryEnvironment()).toBe('production');
+  });
 });
