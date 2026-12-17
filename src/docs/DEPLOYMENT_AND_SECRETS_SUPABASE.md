@@ -56,6 +56,8 @@ In Vercel → Project → Settings → Environment Variables, add:
 
 **Never** use `NEXT_PUBLIC_` prefix for `SUPABASE_SERVICE_ROLE_KEY`. `DATABASE_URL` / `DIRECT_URL` are optional for the Next.js app; they are **required for local full-database backups** (`npm run db:backup`).
 
+**Runtime startup guard (preview / dev Supabase URL):** `src/instrumentation.ts` calls `assertNonProductionSupabaseUrl` from `scripts/lib/supabase-production-url.mjs` on every server/edge runtime boot **except** during `next build` (`NEXT_PHASE === 'phase-production-build'`), so production builds can compile even if a local env file points at prod. At runtime it reads `NEXT_PUBLIC_SUPABASE_URL` and `VERCEL_ENV` (not `NODE_ENV` — Vercel preview deployments still set `NODE_ENV=production`). When `VERCEL_ENV` is not `production` and the URL targets the production Supabase project ref (`lbqhiwudvifmkjtkccdg`), the process throws and refuses to serve traffic. Missing or whitespace-only `NEXT_PUBLIC_SUPABASE_URL` is allowed (CI builds / incomplete local env). `VERCEL_ENV=production` always passes regardless of URL.
+
 ### Local database backup
 
 From the project root, with `DATABASE_URL` (and preferably `DIRECT_URL`, port 5432) in `.env.local` or `.env`:
