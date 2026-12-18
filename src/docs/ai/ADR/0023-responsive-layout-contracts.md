@@ -58,7 +58,7 @@ Rules state what must be true, not which utility to reach for.
 
 ### 5. The contracts are enforced, not just documented
 
-`tests/visual/responsive-layout.pw.ts` (config `playwright.responsive.config.ts`, `npm run verify:responsive`) probes every audited width and ratchets against `tests/visual/responsive-baseline.json`: known violations are recorded per route/width, and the gate fails when any count **increases**. Wired into `ui-verify.yml`.
+`tests/visual/responsive-layout.pw.ts` (`playwright.config.ts` project `responsive`, `npm run verify:responsive`) probes every audited width and ratchets against `tests/visual/responsive-baseline.json`: known violations are recorded per route/width, and the gate fails when any count **increases**. Wired into `ui-verify.yml`.
 
 ## Consequences
 

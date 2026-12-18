@@ -71,20 +71,20 @@ jobs:
           REALMS_DISABLE_PUBLIC_SUPABASE: '1'
         run: npm run build
       - name: Visual + accessibility (Playwright)
-        # Core gate only: screenshots.pw.ts + a11y.pw.ts (audit suites use dedicated configs).
+        # Core gate only: screenshots.pw.ts + a11y.pw.ts (default `chromium` project; audits use --project).
         run: npm run verify:visual && npm run verify:a11y
       - name: Guided feat-cards height audit (Playwright)
-        run: npx playwright test -c playwright.feat-cards-audit.config.ts
+        run: npx playwright test --project=feat-cards-audit --workers=1
       - name: Shell-creators chrome audit (Playwright)
         # 8 deterministic tests across six CreatorPageShell routes; no auth/data deps.
         # Uses npx playwright (not npm run verify:shell-creators-audit) to avoid a second build.
         # Budget: ~1–2 min on Linux (workers=1; review screenshots under .shell-creators-audit/).
-        run: npx playwright test -c playwright.shell-creators-audit.config.ts
+        run: npx playwright test --project=shell-creators-audit --workers=1
       - name: Responsive layout contracts (ADR-0023)
         # 8 guest routes × 6 widths. Ratchets overflow / clip / fixed-collision counts
         # against tests/visual/responsive-baseline.json. No auth. Reuses the job build.
         # Update locally: npm run verify:responsive:update
-        run: npx playwright test -c playwright.responsive.config.ts
+        run: npx playwright test --project=responsive
       - name: Authenticated visual + a11y (DEV-003 secrets)
         # Missing secrets used to `exit 0`, so an unrun gate reported green. Now the step
         # either runs, or fails with instructions, or is an explicitly acknowledged skip:
@@ -97,7 +97,7 @@ jobs:
           E2E_TEST_CAMPAIGN_ID: ${{ secrets.E2E_TEST_CAMPAIGN_ID }}
         run: |
           if [ -n "$E2E_TEST_EMAIL" ] && [ -n "$E2E_TEST_PASSWORD" ]; then
-            npx playwright test -c playwright.auth.config.ts
+            npx playwright test --project=auth-chromium
             exit 0
           fi
           if [ "$E2E_OPTIONAL" = "1" ]; then

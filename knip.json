@@ -8,7 +8,7 @@
     "entry": ["vitest.setup.ts", "src/**/*.{test,spec}.{ts,tsx}", "scripts/**/*.test.mjs"]
   },
   "playwright": {
-    "config": ["playwright.config.ts", "playwright.*.config.ts"],
+    "config": ["playwright.config.ts"],
     "entry": ["tests/**/*.{ts,tsx}"]
   },
   "entry": ["scripts/**/*.{js,mjs,cjs}"],
@@ -20,12 +20,7 @@
     "!src/test-helpers/**!",
     "!src/**/*.fixture.ts!"
   ],
-  "ignoreBinaries": [
-    "powershell",
-    "playwright.shell-creators-audit.config.ts",
-    "playwright.responsive.config.ts",
-    "playwright.auth.config.ts"
-  ],
+  "ignoreBinaries": ["powershell"],
   "ignoreDependencies": ["postcss", "playwright"],
   "ignoreIssues": {
     "src/types/database.types.ts": ["exports", "types"],
