@@ -16,9 +16,9 @@ dotenv.config({ path: path.resolve(__dirname, '.env.local'), override: true });
  *   a11y). Audits and auth require an explicit project, e.g. `npx playwright test --project=auth-chromium`.
  * - Playwright ALWAYS launches `npm run start` (`reuseExistingServer: false`). Run `npm run build` first.
  */
-const hasExplicitProject = process.argv.some(
-  (arg) => arg === '--project' || arg.startsWith('--project='),
-);
+const hasExplicitProject =
+  process.argv.some((arg) => arg === '--project' || arg.startsWith('--project=')) ||
+  process.env.TEST_WORKER_INDEX !== undefined;
 
 /** When no `--project` is passed, keep Playwright from loading auth/audit specs (still parses testDir). */
 const UNScoped_RUN_IGNORE = [
