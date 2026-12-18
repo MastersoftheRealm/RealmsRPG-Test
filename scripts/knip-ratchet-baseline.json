@@ -1,5 +1,5 @@
 {
-  "unusedExports": 1,
+  "unusedExports": 0,
   "unusedTypes": 0,
   "production": [
     {
@@ -1513,11 +1513,6 @@
     {
       "file": "src/rules/feat-requirements.ts",
       "name": "applyTempModifiersForFeatRequirements",
-      "kind": "export"
-    },
-    {
-      "file": "src/rules/index.ts",
-      "name": "computeActionTypeFromSelection",
       "kind": "export"
     },
     {

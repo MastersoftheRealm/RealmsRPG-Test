@@ -45,7 +45,6 @@ export {
   calculatePowerSectionContribution,
   analyzePowerEnergy,
   finalizePowerEnergy,
-  computeActionTypeFromSelection,
   formatPowerRangeFromSteps,
   deriveRange,
   deriveArea,

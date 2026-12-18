@@ -33,7 +33,7 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 
 function toStrArray(val: unknown): string[] {
   if (!val) return [];
-  if (Array.isArray(val)) return val.map(String).filter(Boolean);
+  if (Array.isArray(val)) return val.map(String);
   if (typeof val === 'string') {
     return val
       .split(',')

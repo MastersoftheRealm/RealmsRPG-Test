@@ -31,6 +31,22 @@ const sharedComponentSharedImportBan = {
   ],
 };
 
+/** B1a: ban production imports of `src/rules/__fixtures__` (repeat in rules purity block — flat config replaces). */
+const rulesFixtureQuarantineImportBan = {
+  paths: [
+    {
+      name: '@/rules/__fixtures__',
+      message: 'Import test fixtures only from tests or src/rules/__fixtures__ (B1a).',
+    },
+  ],
+  patterns: [
+    {
+      group: ['@/rules/__fixtures__', '@/rules/__fixtures__/*', '**/__fixtures__/**'],
+      message: 'Import test fixtures only from tests (B1a fixture quarantine).',
+    },
+  ],
+};
+
 const patternsIntraBarrelImportBan = {
   paths: [
     {
@@ -137,17 +153,11 @@ const eslintConfig = defineConfig([
           ...sharedComponentSharedImportBan,
           paths: [
             ...sharedComponentSharedImportBan.paths,
-            {
-              name: '@/rules/__fixtures__',
-              message: 'Import test fixtures only from tests or src/rules/__fixtures__ (B1a).',
-            },
+            ...rulesFixtureQuarantineImportBan.paths,
           ],
           patterns: [
             ...sharedComponentSharedImportBan.patterns,
-            {
-              group: ['@/rules/__fixtures__', '@/rules/__fixtures__/*', '**/__fixtures__/**'],
-              message: 'Import test fixtures only from tests (B1a fixture quarantine).',
-            },
+            ...rulesFixtureQuarantineImportBan.patterns,
           ],
         },
       ],
@@ -156,6 +166,11 @@ const eslintConfig = defineConfig([
   // B1a: pure rules modules must not depend on React, Next, Supabase, hooks, components, or legacy game shims.
   {
     files: ['src/rules/**/*.{ts,tsx}'],
+    ignores: [
+      'src/rules/**/*.test.{ts,tsx}',
+      'src/rules/**/*.spec.{ts,tsx}',
+      'src/rules/__fixtures__/**',
+    ],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -163,6 +178,7 @@ const eslintConfig = defineConfig([
           ...sharedComponentSharedImportBan,
           paths: [
             ...sharedComponentSharedImportBan.paths,
+            ...rulesFixtureQuarantineImportBan.paths,
             { name: 'react', message: 'src/rules is pure TypeScript (no React).' },
             { name: 'react-dom', message: 'src/rules is pure TypeScript (no React DOM).' },
             { name: 'next', message: 'src/rules is pure TypeScript (no Next.js).' },
@@ -175,6 +191,7 @@ const eslintConfig = defineConfig([
           ],
           patterns: [
             ...sharedComponentSharedImportBan.patterns,
+            ...rulesFixtureQuarantineImportBan.patterns,
             {
               group: ['next/*', '@supabase/*', '@/hooks/*', '@/components/*'],
               message: 'src/rules purity boundary (B1a).',
