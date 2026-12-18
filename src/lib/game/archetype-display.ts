@@ -2,8 +2,6 @@ import { parseArchetypePathData, parseLevel1LoadoutsField } from '@/rules/archet
 import type { TypedSupabaseClient } from '@/lib/supabase/database';
 import type { Archetype, ArchetypeCategory } from '@/types';
 
-export * from '@/rules/archetype-display';
-
 export async function fetchArchetypeNameMap(
   supabase: TypedSupabaseClient,
 ): Promise<Map<string, string>> {

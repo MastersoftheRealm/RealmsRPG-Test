@@ -6,8 +6,8 @@ import type { Skill } from '@/hooks';
 import type { Character, AbilityName } from '@/types';
 import { normalizeId } from '@/lib/utils';
 import { formatAbilityLabel } from '@/lib/constants/ability-effect-blurbs';
-import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/lib/game/codex-base-skill';
-import { rowMatchesPathRecommendedIds } from '@/lib/game/path-recommendation-index';
+import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/rules/codex-base-skill';
+import { rowMatchesPathRecommendedIds } from '@/rules/path-recommendation-index';
 import { rowMatchesCodexRulesSourceFilter } from '@/lib/codex/list-rules-source-filter';
 
 /** Data columns only — admin action chrome uses CodexBrowseListShell `rowChrome`. */

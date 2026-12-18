@@ -13,7 +13,7 @@ import {
   normalizeTargetedDefenses,
   type PartWithTargetedDefenses,
   type CanonicalTargetedDefense,
-} from '@/lib/game/targeted-defenses';
+} from '@/rules/targeted-defenses';
 import type { AttackMode } from '@/lib/attack-mode';
 
 type TargetedDefensesSectionProps = {

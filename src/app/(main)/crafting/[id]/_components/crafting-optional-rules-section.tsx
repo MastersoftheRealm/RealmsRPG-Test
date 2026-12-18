@@ -5,7 +5,7 @@
 'use client';
 
 import { CollapsibleSection } from '@/components/creator';
-import type { CraftingRequirements } from '@/lib/game/crafting-utils';
+import type { CraftingRequirements } from '@/rules/crafting-utils';
 import type { CraftingRules } from '@/types/core-rules';
 import type {
   CraftingItemRef,

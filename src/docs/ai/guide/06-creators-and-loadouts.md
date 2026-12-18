@@ -35,7 +35,7 @@ When loading a saved item/power/technique into a creator, follow this **three-st
 
 | Creator | Helper / rule | Location |
 |---------|----------------|----------|
-| Item/armament | `filterSavedItemPropertiesForList(savedProperties, propertiesDb)` | `@/lib/calculators` — returns only non-mechanic properties for the list. Load damage, DR, range, etc. from item.damage, item.damageReduction, etc. |
+| Item/armament | `filterSavedItemPropertiesForList(savedProperties, propertiesDb)` | `@/rules` — returns only non-mechanic properties for the list. Load damage, DR, range, etc. from item.damage, item.damageReduction, etc. |
 | Power | Exclude `POWER_AUTO_MECHANIC_PART_NAMES`; add to main list only when `!matchedPart.mechanic` | `handleLoadPower` in `use-power-creator-workspace`; mechanic parts go to advanced or are skipped. |
 | Technique | Add to `loadedParts` only when `!matchedPart.mechanic` | `handleLoadTechnique` in technique-creator page. |
 
@@ -64,7 +64,7 @@ Ability, defense, skill, and health/energy allocation should use shared componen
 
 - **Ability / defense editing:** `AbilitiesSection` with `AbilityStatTile` (character sheet), `AbilityScoreEditor` (creature creator default branch, and the guided customize panel with `variant="sheet"`, which renders `AbilityScoreGrid`) — both use `PointStatus`, `DecrementButton`, `IncrementButton` from `@/components/patterns`. Ability order: `ABILITY_ORDER` in `src/types/abilities.ts`.
 - **Skill point allocation:** `SkillsAllocationPage` (character/creature creator) or skills section with `PointStatus` (character sheet).
-- **Health/Energy pool:** `HealthEnergyAllocator` (creators, character sheet) with `ValueStepper` (ADR-0002 neutral button chrome; `colorVariant` colors the value only); pool remaining/total is shared **`PointStatus`** (TASK-729 — Auto-allocate ticks the same chrome as Ability/Skill/TP). Card labels **Health / Energy** on `md+`, **HP / EN** on inline sheet / narrow. `enableHoldRepeat` only for pool allocation, not for ability/defense steppers. Auto-allocate math: `allocateHealthEnergyPool` in `lib/game/formulas.ts`; named highest-cost tip: `getGuidedAutoAllocateHelp` in `tooltip-text.tsx`.
+- **Health/Energy pool:** `HealthEnergyAllocator` (creators, character sheet) with `ValueStepper` (ADR-0002 neutral button chrome; `colorVariant` colors the value only); pool remaining/total is shared **`PointStatus`** (TASK-729 — Auto-allocate ticks the same chrome as Ability/Skill/TP). Card labels **Health / Energy** on `md+`, **HP / EN** on inline sheet / narrow. `enableHoldRepeat` only for pool allocation, not for ability/defense steppers. Auto-allocate math: `allocateHealthEnergyPool` in `rules/formulas.ts`; named highest-cost tip: `getGuidedAutoAllocateHelp` in `tooltip-text.tsx`.
 - **Powered-martial proficiency:** `PoweredMartialSlider` from `@/components/patterns` in creature creator and character sheet (ArchetypeSection) when both power and martial proficiency are present.
 
 Use design tokens for colors; avoid raw `blue-*` / `green-*` outside auth.

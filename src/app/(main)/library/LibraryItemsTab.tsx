@@ -53,7 +53,7 @@ import {
   libraryRowPathIds,
   pathChipLabelsForEntity,
   pathFilterEmptyTitle,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 
 const LABELS_BY_KIND: Record<ArmamentLibraryKind, LibraryEntityTabLabels> = {
   weapon: WEAPON_LIBRARY_LABELS,

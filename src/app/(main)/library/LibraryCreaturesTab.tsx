@@ -20,7 +20,7 @@ import {
 } from '@/hooks';
 import type { DisplayItem } from '@/types';
 import type { LibraryCreature } from '@/types/library';
-import { calculateCreatureMaxHealth, calculateCreatureMaxEnergy } from '@/lib/game/encounter-utils';
+import { calculateCreatureMaxHealth, calculateCreatureMaxEnergy } from '@/rules/encounter-utils';
 import { getCreatureSyncResult, sanitizeCreatureForSync } from '@/lib/library-sync';
 import {
   CREATURE_STAT_BLOCK_GRID,

@@ -5,10 +5,10 @@
 'use client';
 
 import { useMemo } from 'react';
-import { finalizePowerEnergy } from '@/lib/calculators';
+import { finalizePowerEnergy } from '@/rules';
 import { publishedTechniqueTrainingPoints } from '@/lib/library/published-training-points';
 import { useTechniqueParts } from '@/hooks';
-import { calculateArchetypeProgression } from '@/lib/game/formulas';
+import { calculateArchetypeProgression } from '@/rules/formulas';
 import {
   INNATE_ENERGY_TOTAL_WARNING,
   INNATE_THRESHOLD_WARNING,
@@ -24,7 +24,7 @@ import { CollapsibleSection } from '@/components/creator';
 import { buildFeatLevelChips } from '@/lib/leveled-feats';
 import type { CreatureCreatorEditorProps } from './creature-creator-editor';
 import { CreatureCreatorEditorInventorySection } from './creature-creator-editor-inventory-section';
-import { creaturePowerRowKey } from '@/lib/game/creature-power-instances';
+import { creaturePowerRowKey } from '@/rules/creature-power-instances';
 import { creatureFeatRowsShowLevel } from './creature-trait-labels';
 import { storedFeatRowKey } from './creature-feat-utils';
 import { creatureCreatorOptionalSectionRemoveConfirm } from './creature-creator-remove-section-confirm-placeholder';
@@ -373,10 +373,7 @@ export function CreatureCreatorEditorLoadoutSections({
             />
             <div className="flex flex-col gap-1">
               {creature.techniques.map((tech) => {
-                const trainingPoints = publishedTechniqueTrainingPoints(
-                  tech,
-                  techniquePartsDb,
-                ).tp;
+                const trainingPoints = publishedTechniqueTrainingPoints(tech, techniquePartsDb).tp;
                 return (
                   <GridListRow
                     key={tech.id}

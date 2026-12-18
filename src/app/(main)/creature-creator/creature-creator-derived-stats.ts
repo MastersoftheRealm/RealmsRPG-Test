@@ -11,21 +11,21 @@ import {
   calculateAbilityPoints,
   calculateAbilityScoreCost,
   calculateSkillPointsForEntity,
-} from '@/lib/game/formulas';
-import { calculateCreatureSpeed, calculateEvasion } from '@/lib/game/calculations';
+} from '@/rules/formulas';
+import { calculateCreatureSpeed, calculateEvasion } from '@/rules/calculations';
 import {
   allocationValueFromPersistedSkill,
   calculateSimpleSkillPointsSpent,
   resolveSkillAllocationRules,
-} from '@/lib/game/skill-allocation';
-import { calculateCreatureMaxHealth, calculateCreatureMaxEnergy } from '@/lib/game/encounter-utils';
+} from '@/rules/skill-allocation';
+import { calculateCreatureMaxHealth, calculateCreatureMaxEnergy } from '@/rules/encounter-utils';
 import { CREATURE_FEAT_IDS } from '@/lib/id-constants';
-import { CREATURE_MECHANICAL_FEAT_POINTS } from '@/lib/game/creator-constants';
+import { CREATURE_MECHANICAL_FEAT_POINTS } from '@/rules/creator-constants';
 import {
   collectCreatureInventoryItems,
   creatureInventoryQuantityMultiplier,
-} from '@/lib/game/creature-inventory';
-import { creatureArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
+} from '@/rules/creature-inventory';
+import { creatureArmorDamageReduction } from '@/rules/resolve-armor-damage-reduction';
 import type { CoreRulesMap } from '@/types/core-rules';
 import { movementControlFeatIdsFromNames } from './creature-movement';
 import { sensesControlFeatIdsFromNames } from './creature-senses';
@@ -128,15 +128,13 @@ export function calculateCreatureCreatorStats(
   const impliedMovementPoints = movementControlFeatIdsFromNames(
     creature.movementTypes,
     creatureFeatsCatalog,
-  ).reduce(
-    (sum, id) => (featIdsOnCreature.has(id) ? sum : sum + (featPointsMap.get(id) ?? 0)),
-    0,
-  );
-  const impliedSensePoints = sensesControlFeatIdsFromNames(creature.senses, creatureFeatsCatalog).reduce(
-    (sum, id) => (featIdsOnCreature.has(id) ? sum : sum + (featPointsMap.get(id) ?? 0)),
-    0,
-  );
-  const featSpent = manualFeatSpent + mechanicalFeatPoints + impliedMovementPoints + impliedSensePoints;
+  ).reduce((sum, id) => (featIdsOnCreature.has(id) ? sum : sum + (featPointsMap.get(id) ?? 0)), 0);
+  const impliedSensePoints = sensesControlFeatIdsFromNames(
+    creature.senses,
+    creatureFeatsCatalog,
+  ).reduce((sum, id) => (featIdsOnCreature.has(id) ? sum : sum + (featPointsMap.get(id) ?? 0)), 0);
+  const featSpent =
+    manualFeatSpent + mechanicalFeatPoints + impliedMovementPoints + impliedSensePoints;
   const inventory = collectCreatureInventoryItems(creatureLoadoutForBudget(creature));
   const trainingSpent = computeCreatureTrainingSpent(creature, proficiencyCtx);
   const currencySpent = inventory.reduce((sum, armament) => {

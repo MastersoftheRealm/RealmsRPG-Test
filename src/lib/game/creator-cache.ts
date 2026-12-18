@@ -2,7 +2,7 @@
  * Shared localStorage helpers for creator draft caches.
  */
 
-import { CACHE_EXPIRY_MS } from '@/lib/game/creator-constants';
+import { CACHE_EXPIRY_MS } from '@/rules/creator-constants';
 
 export const CREATOR_NEW_DRAFT_SCOPE = '__new__';
 

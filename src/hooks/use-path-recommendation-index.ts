@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useCodexArchetypes } from '@/hooks/use-codex';
-import { listPlayerVisiblePaths } from '@/lib/game/archetype-edit';
+import { listPlayerVisiblePaths } from '@/rules/archetype-edit';
 import {
   buildPathRecommendationIndex,
   EMPTY_PATH_RECOMMENDATION_INDEX,
@@ -11,7 +11,7 @@ import {
   type PathRecommendationEntity,
   type PathRecommendationIndex,
   type PathRecommendationKindInput,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 import type { Archetype } from '@/types';
 import type { ArchetypeCategory, ArchetypePathData } from '@/types/archetype';
 

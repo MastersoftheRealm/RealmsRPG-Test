@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deriveDamageReductionFromProperties } from '@/lib/calculators/item-calc';
+import { deriveDamageReductionFromProperties } from '@/rules/item-calc';
 import { defined } from '@/lib/utils';
 import {
   buildPlayArmorRowColumns,

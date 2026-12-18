@@ -41,6 +41,7 @@ export * from './path-ability-labels';
 export * from './path-recommendation-index';
 export * from './path-validation';
 export {
+  computeActionTypeFromSelection as computePowerActionTypeFromSelection,
   calculatePowerCosts,
   calculatePowerSectionContribution,
   analyzePowerEnergy,
@@ -59,6 +60,7 @@ export {
 export * from './power-composition';
 export * from './power-energy-breakdown';
 export * from './power-mechanic-constants';
+export * from './proficiencies';
 export * from './resolve-armor-damage-reduction';
 export * from './saved-part-id';
 export * from './size-table';

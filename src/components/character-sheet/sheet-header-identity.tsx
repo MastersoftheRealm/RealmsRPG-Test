@@ -13,9 +13,9 @@ import { fileFromCroppedBlob } from '@/lib/crop-image';
 import { useEffectivePortrait } from '@/hooks/use-effective-portrait';
 import { usePortraitFallbackUrl } from '@/hooks/use-portrait-fallback-url';
 import { formatAbilityLabel } from '@/lib/constants/ability-effect-blurbs';
-import { resolveArchetypeDisplayName } from '@/lib/game/archetype-display';
+import { resolveArchetypeDisplayName } from '@/rules/archetype-display';
 import type { AbilityName } from '@/types';
-import { calculateXpToLevelUp } from '@/lib/game/formulas';
+import { calculateXpToLevelUp } from '@/rules/formulas';
 import {
   resolveSheetHeaderSpeciesLabel,
   isMixedSpeciesHeaderLine,

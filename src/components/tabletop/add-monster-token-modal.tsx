@@ -9,7 +9,7 @@ import {
   type SourceFilterValue,
 } from '@/components/patterns';
 import { Checkbox } from '@/components/ui';
-import { calculateCreatureMaxEnergy, calculateCreatureMaxHealth } from '@/lib/game/encounter-utils';
+import { calculateCreatureMaxEnergy, calculateCreatureMaxHealth } from '@/rules/encounter-utils';
 import type { LibraryCreature } from '@/types/library';
 import type { AddVttCreatureTokensRequest, VttCreatureTokenSource } from '@/types/tabletop';
 import { useOfficialLibrary, useUserCreatures } from '@/hooks';

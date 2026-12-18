@@ -7,8 +7,8 @@ import {
   derivePowerDisplay,
   formatPowerDamage,
   plainPowerProficiencyParts,
-} from '@/lib/calculators';
-import { dedupeEntityRefs } from '@/lib/game/dedupe-saved-parts';
+} from '@/rules';
+import { dedupeEntityRefs } from '@/rules/dedupe-saved-parts';
 import { findByIdOrName } from '@/lib/utils';
 import { enrichedRefId } from './enriched-id';
 import type { EnrichedPower } from './types';

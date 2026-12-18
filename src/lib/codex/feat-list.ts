@@ -6,13 +6,13 @@ import type { AbilityRequirement } from '@/components/patterns/filters';
 import type { ChipData, ColumnValue } from '@/components/patterns/list/grid-list-row';
 import type { Feat } from '@/hooks';
 import { buildFeatLevelChips, getFeatFamilyId } from '@/lib/leveled-feats';
-import { checkFeatRequirements } from '@/lib/game/feat-requirements';
-import type { CodexSkillForFeat } from '@/lib/game/formulas';
+import { checkFeatRequirements } from '@/rules/feat-requirements';
+import type { CodexSkillForFeat } from '@/rules/formulas';
 import {
   pathNamesForEntity,
   rowMatchesPathRecommendedIds,
   type PathRecommendationIndex,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 import { normalizeFeatAbilities } from '@/lib/codex/feat-ability';
 import { formatAbilityList, formatListCellLabel } from '@/lib/utils';
 import { descriptorChipData, tagDescriptorChip } from '@/lib/chip/chip-data-helpers';

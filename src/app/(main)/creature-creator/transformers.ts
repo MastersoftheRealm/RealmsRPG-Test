@@ -7,21 +7,21 @@
 
 import type { DisplayItem, ItemStat } from '@/types/items';
 import type { UserPower, UserTechnique, UserItem } from '@/hooks/use-user-library';
-import type { PowerComposition } from '@/lib/calculators/power-composition';
+import type { PowerComposition } from '@/rules/power-composition';
 import type { CreatureFeat as CodexCreatureFeat, ItemProperty } from '@/hooks/codex-types';
 import type { PowerPart, TechniquePart } from '@/hooks';
-import { derivePowerDisplay, formatPowerDamage } from '@/lib/calculators/power-calc';
+import { derivePowerDisplay, formatPowerDamage } from '@/rules/power-calc';
 import { libraryItemToPowerDocument } from '@/lib/library-selectable-builders';
-import { composedPowerDamage } from '@/lib/calculators/power-composition';
+import { composedPowerDamage } from '@/rules/power-composition';
 import { powerVariantsDetailSection, withPowerReverseNote } from '@/lib/power-variant-chips';
-import { deriveTechniqueDisplay } from '@/lib/calculators/technique-calc';
+import { deriveTechniqueDisplay } from '@/rules/technique-calc';
 import {
   deriveItemDisplay,
   deriveShieldDamageFromProperties,
   type ItemDamage,
   type ItemPropertyPayload,
-} from '@/lib/calculators/item-calc';
-import { assignCreaturePowerInstance } from '@/lib/game/creature-power-instances';
+} from '@/rules/item-calc';
+import { assignCreaturePowerInstance } from '@/rules/creature-power-instances';
 
 // =============================================================================
 // Creature Types (for conversion back from DisplayItem)

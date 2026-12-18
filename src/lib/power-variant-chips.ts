@@ -5,7 +5,7 @@
 
 import type { ChipData } from '@/components/patterns/list/grid-list-row';
 import type { MetadataDetailSection } from '@/lib/chip/list-row-metadata';
-import { formatCost } from '@/lib/game/creator-constants';
+import { formatCost } from '@/rules/creator-constants';
 import {
   composedPowerDamage,
   formatPowerDamage,
@@ -16,7 +16,7 @@ import {
   reverseDiscountApplied,
   type PowerCompositionResolution,
   type ResolvedPowerVariant,
-} from '@/lib/calculators';
+} from '@/rules';
 
 type PowerVariantChipSelect = {
   powerName: string;

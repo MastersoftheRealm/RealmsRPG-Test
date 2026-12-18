@@ -4,7 +4,7 @@
  * A card's dropdown still lists its own current property.
  */
 
-import { isGeneralProperty, isMechanicProperty, type ItemPropertyPayload } from '@/lib/calculators';
+import { isGeneralProperty, isMechanicProperty, type ItemPropertyPayload } from '@/rules';
 
 export function propertyOptionsForCard<T extends { id: string | number }>(
   selectable: readonly T[],

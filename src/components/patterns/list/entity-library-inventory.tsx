@@ -4,7 +4,7 @@ import { GridListRow, type ColumnValue } from '@/components/patterns/list/grid-l
 import { ListHeader } from '@/components/patterns/list/list-header';
 import { SectionHeader } from '@/components/patterns/chrome/section-header';
 import { RollButton } from '@/components/patterns/chrome/roll-button';
-import { deriveShieldAmountFromProperties } from '@/lib/calculators/item-calc';
+import { deriveShieldAmountFromProperties } from '@/rules/item-calc';
 import { buildPlayArmorRowColumns } from '@/components/character-sheet/library-list-helpers';
 import { splitDamageDiceAndType } from '@/lib/utils';
 import { useRollsOptional } from '@/components/rolls';

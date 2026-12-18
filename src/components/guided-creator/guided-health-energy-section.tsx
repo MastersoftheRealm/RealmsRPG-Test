@@ -13,8 +13,8 @@ import {
   useUserTechniques,
 } from '@/hooks';
 import { useGuidedCreatorStore } from '@/stores/guided-creator-store';
-import { calculateMaxHealth, calculateMaxEnergyForArchetype } from '@/lib/game/calculations';
-import { allocateHealthEnergyPool, calculateHealthEnergyPool } from '@/lib/game/formulas';
+import { calculateMaxHealth, calculateMaxEnergyForArchetype } from '@/rules/calculations';
+import { allocateHealthEnergyPool, calculateHealthEnergyPool } from '@/rules/formulas';
 import { findHighestEnergyCostPick } from '@/lib/guided-creator/power-technique-display';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import { getGuidedAutoAllocateHelp } from '@/lib/tooltips/tooltip-text';

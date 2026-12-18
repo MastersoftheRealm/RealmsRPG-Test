@@ -4,7 +4,7 @@
  */
 
 import { findSkillByIdOrName, parseSkillAbilities } from '@/lib/codex/skill-list';
-import { isCodexBaseSkill } from '@/lib/game/codex-base-skill';
+import { isCodexBaseSkill } from '@/rules/codex-base-skill';
 import { normalizeId } from '@/lib/utils';
 
 export interface SheetDisplaySkill {

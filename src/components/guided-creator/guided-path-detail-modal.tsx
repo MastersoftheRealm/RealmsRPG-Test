@@ -18,7 +18,7 @@ import { buildEquipmentCatalogRows } from '@/lib/guided-creator/equipment-catalo
 import { buildEquipmentLookup } from '@/lib/guided-creator/resolve-loadout-items';
 import { mergeLibraryBySource } from '@/lib/library/source-scope';
 import { normalizeId } from '@/lib/utils';
-import { parseArchetypePathData, parseIdQuantityStrings } from '@/lib/game/archetype-path';
+import { parseArchetypePathData, parseIdQuantityStrings } from '@/rules/archetype-path';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import {
   buildCombatLookup,

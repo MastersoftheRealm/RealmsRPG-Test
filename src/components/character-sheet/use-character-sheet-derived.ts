@@ -16,18 +16,18 @@ import {
   calculateProficiency,
   calculateSkillPointsForEntity,
   resolveParentSkillNameForSubSkill,
-} from '@/lib/game/formulas';
+} from '@/rules/formulas';
 import {
   buildSheetEditNotification,
   computeSheetPointPools,
   type SheetEditNotification,
 } from '@/lib/character/sheet-edit-notification';
-import { getArchetypeCodexLookupId, mergeArchetypeFromCodex } from '@/lib/game/archetype-display';
+import { getArchetypeCodexLookupId, mergeArchetypeFromCodex } from '@/rules/archetype-display';
 import {
   calculateCharacterSkillPointsSpent,
   buildSpeciesSkillIdSet,
   speciesAnySkillBonusPoints,
-} from '@/lib/game/skill-allocation';
+} from '@/rules/skill-allocation';
 import { applySpeciesTraitChoiceSelections } from '@/lib/choice-trait';
 import type { CoreRulesMap } from '@/types/core-rules';
 import type { LibraryForView } from '@/services/character-service';

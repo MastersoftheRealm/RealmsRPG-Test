@@ -48,7 +48,7 @@ import {
 import { useLibraryEntitySync } from './hooks/use-library-entity-sync';
 import { useLibraryDuplicateConfirm } from './hooks/use-library-duplicate-confirm';
 import { resolveListRowThumbnail } from '@/lib/list-row-image';
-import { libraryRowPathIds, pathChipLabelsForEntity } from '@/lib/game/path-recommendation-index';
+import { libraryRowPathIds, pathChipLabelsForEntity } from '@/rules/path-recommendation-index';
 
 const TECHNIQUE_ROW_CHROME = {
   edit: true,

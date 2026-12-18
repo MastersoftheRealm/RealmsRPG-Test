@@ -5,7 +5,7 @@
 
 import type { DescriptorChipVariant } from '@/lib/chip/descriptor-chip-variants';
 import { ABILITY_ORDER, type Abilities, type AbilityName, type ArchetypeCategory } from '@/types';
-import { ABILITY_ABBR } from '@/lib/game/constants';
+import { ABILITY_ABBR } from '@/rules/constants';
 import { cn } from '@/lib/utils';
 
 type PreviewAbilityHighlight = 'power' | 'martial' | null;

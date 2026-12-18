@@ -33,14 +33,14 @@ import {
   toInnateSnapshot,
   type PowerTechniqueFilterState,
 } from '@/lib/library/power-technique-filters';
-import { isPowerInnateEligible } from '@/lib/game/innate-eligibility';
+import { isPowerInnateEligible } from '@/rules/innate-eligibility';
 import {
   calculateGuidedL1TheoreticalMaxEnergy,
   isGuidedL2EnergyAllowed,
   type GuidedL1MaxEnergyInput,
 } from '@/lib/guided-creator/powers-techniques-energy-filter';
 import { TRAINING_POINTS_COST_LABEL } from '@/lib/detail-option/compact-facts';
-import type { PathRecommendationKind } from '@/lib/game/archetype-path';
+import type { PathRecommendationKind } from '@/rules/archetype-path';
 
 export type PowersTechniquesL2Mode = 'regular' | 'innate';
 

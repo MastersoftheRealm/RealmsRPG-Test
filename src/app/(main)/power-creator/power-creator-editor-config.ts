@@ -3,7 +3,7 @@
  */
 
 import type { PowerPart } from '@/hooks';
-import type { AreaConfig, DurationConfig } from '@/lib/calculators';
+import type { AreaConfig, DurationConfig } from '@/rules';
 import type { AttackMode } from '@/lib/attack-mode';
 import type { SelectedPart, AdvancedPart, DamageConfig, RangeConfig } from './power-creator-types';
 import type { PowerSectionCosts } from './power-creator-cost-derivation';

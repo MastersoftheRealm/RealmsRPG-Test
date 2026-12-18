@@ -10,7 +10,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils/cn';
-import { formatCostDisplay } from '@/lib/game/creator-constants';
+import { formatCostDisplay } from '@/rules/creator-constants';
 import { DescriptorChip, type chipVariants } from '@/components/ui/chip';
 import { ChipOptionsPanel } from '@/components/ui/chip-options-panel';
 import { partChipVariant } from '@/lib/chip/part-chip-variant';

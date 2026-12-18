@@ -9,15 +9,15 @@ import {
   type AreaConfig,
   type DurationConfig,
   type PowerComposition,
-} from '@/lib/calculators';
+} from '@/rules';
 import { derivePowerAttackMode, normalizeAttackMode, type AttackMode } from '@/lib/attack-mode';
 import { readNewCreatorDraftCache } from '@/lib/game/creator-cache';
-import { normalizeTargetedDefenses } from '@/lib/game/targeted-defenses';
-import { CREATOR_CACHE_KEYS } from '@/lib/game/creator-constants';
+import { normalizeTargetedDefenses } from '@/rules/targeted-defenses';
+import { CREATOR_CACHE_KEYS } from '@/rules/creator-constants';
 import {
   POWER_ADVANCED_MECHANIC_CATEGORIES,
   POWER_AUTO_MECHANIC_PART_NAMES,
-} from '@/lib/calculators/power-mechanic-constants';
+} from '@/rules/power-mechanic-constants';
 import type { AdvancedPart, DamageConfig, RangeConfig, SelectedPart } from './power-creator-types';
 
 export type PowerLibraryRecord = {

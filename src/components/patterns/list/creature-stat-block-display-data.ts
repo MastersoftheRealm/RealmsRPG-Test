@@ -1,26 +1,19 @@
 import { resolveListRowThumbnail } from '@/lib/list-row-image';
 import type { EntityPowerRow, EntityTechniqueRow } from './entity-library-sections';
-import {
-  derivePowerDisplay,
-  finalizePowerEnergy,
-  formatPowerDamage,
-} from '@/lib/calculators/power-calc';
-import {
-  composedPowerCategoryDamage,
-  composedPowerSavedParts,
-} from '@/lib/calculators/power-composition';
+import { derivePowerDisplay, finalizePowerEnergy, formatPowerDamage } from '@/rules/power-calc';
+import { composedPowerCategoryDamage, composedPowerSavedParts } from '@/rules/power-composition';
 import { libraryItemToPowerDocument } from '@/lib/library-selectable-builders';
-import { deriveTechniqueDisplay } from '@/lib/calculators/technique-calc';
+import { deriveTechniqueDisplay } from '@/rules/technique-calc';
 import {
   composedPowerDamageLabel,
   powerVariantsDetailSection,
   withPowerReverseNote,
 } from '@/lib/power-variant-chips';
-import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/lib/game/codex-base-skill';
+import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/rules/codex-base-skill';
 import {
   calculateSkillBonusWithProficiency,
   calculateSubSkillBonusWithProficiency,
-} from '@/lib/game/formulas';
+} from '@/rules/formulas';
 import { glrSurfaceDetailSections, partsProficienciesSection } from '@/lib/chip/list-row-metadata';
 import {
   derivePartCategories,
@@ -28,7 +21,7 @@ import {
   powerHasDamageCategory,
   withDamageCategory,
 } from '@/lib/library/power-technique-categories';
-import { ABILITY_ABBR } from '@/lib/game/constants';
+import { ABILITY_ABBR } from '@/rules/constants';
 import type { Abilities, AbilityName } from '@/types';
 import type { LibraryPower, LibraryTechnique } from '@/types/library';
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
@@ -106,7 +99,7 @@ type SavedPartRef =
 
 function objectPartsOnly(
   parts: SavedPartRef[],
-): NonNullable<import('@/lib/calculators/power-calc').PowerDocument['parts']> {
+): NonNullable<import('@/rules/power-calc').PowerDocument['parts']> {
   return parts
     .filter((part): part is Exclude<SavedPartRef, string> => typeof part !== 'string')
     .map((part) => ({
@@ -465,10 +458,10 @@ export function buildSkillRows(
     const baseSkillIdRaw =
       baseSkillIdFromRow ??
       (def
-        ? codexSpecificBaseSkillId(def.base_skill_id) ??
+        ? (codexSpecificBaseSkillId(def.base_skill_id) ??
           (def.base_skill_id != null && Number(def.base_skill_id) !== 0
             ? def.base_skill_id
-            : undefined)
+            : undefined))
         : undefined);
     const isSubSkill =
       ('isSubSkill' in s && s.isSubSkill === true) ||

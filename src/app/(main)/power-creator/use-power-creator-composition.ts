@@ -14,7 +14,7 @@ import {
   normalizePowerComposition,
   type PowerComposition,
   type PowerCompositionStructure,
-} from '@/lib/calculators';
+} from '@/rules';
 import {
   REVERSE_TAB_ID,
   SHARED_TAB_ID,

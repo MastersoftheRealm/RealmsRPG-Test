@@ -18,9 +18,9 @@ import {
   useCreatorEditDraftDecision,
   useCreatorEditMissNotice,
 } from '@/lib/library/use-creator-edit-draft';
-import type { AreaConfig, DurationConfig } from '@/lib/calculators';
-import { buildEmpoweredTechniqueSavePayload } from '@/lib/calculators/empowered-saved-record';
-import { POWER_AUTO_MECHANIC_PART_NAMES } from '@/lib/calculators/power-mechanic-constants';
+import type { AreaConfig, DurationConfig } from '@/rules';
+import { buildEmpoweredTechniqueSavePayload } from '@/rules/empowered-saved-record';
+import { POWER_AUTO_MECHANIC_PART_NAMES } from '@/rules/power-mechanic-constants';
 import { attackModeColumnLabel, type AttackMode } from '@/lib/attack-mode';
 import {
   empoweredLibraryRecordToFormState,

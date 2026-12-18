@@ -11,7 +11,7 @@ import {
 import { CodexSkillRow } from '@/components/codex';
 import { ADMIN_CODEX_QUERY_OPTIONS, useCodexSkills, usePathListFilter, type Skill } from '@/hooks';
 import { useSort } from '@/hooks/use-sort';
-import { ABILITIES_AND_DEFENSES } from '@/lib/game/constants';
+import { ABILITIES_AND_DEFENSES } from '@/rules/constants';
 import {
   SKILL_GRID_COLUMNS,
   SKILL_HEADER_COLUMNS,
@@ -21,16 +21,13 @@ import {
   sortSkillsForBaseFilter,
   type SkillListFilters,
 } from '@/lib/codex/skill-list';
-import {
-  pathChipLabelsForEntity,
-  pathFilterEmptyTitle,
-} from '@/lib/game/path-recommendation-index';
+import { pathChipLabelsForEntity, pathFilterEmptyTitle } from '@/rules/path-recommendation-index';
 import { codexSourcesOrCore } from '@/lib/codex/sources';
 import {
   codexSpecificBaseSkillId,
   isCodexBaseSkill,
   isCodexSubSkill,
-} from '@/lib/game/codex-base-skill';
+} from '@/rules/codex-base-skill';
 import { COPY_NAME_SUFFIX } from './admin-codex-copy-suffix';
 import { useAdminCodexEntity } from './use-admin-codex-entity';
 import { AdminCodexRowActions, ADMIN_CODEX_ROW_ACTIONS_WIDTH } from './admin-codex-row-actions';

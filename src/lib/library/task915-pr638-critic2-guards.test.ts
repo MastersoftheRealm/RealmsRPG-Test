@@ -4,7 +4,7 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import type { TechniquePart } from '@/hooks/codex-types';
 import { PART_IDS } from '@/lib/id-constants';
-import { resolvePowerComposition } from '@/lib/calculators/power-composition';
+import { resolvePowerComposition } from '@/rules/power-composition';
 import { buildPowersTechniquesL2Items } from '@/lib/guided-creator/powers-techniques-l2';
 
 const noAttackPart: TechniquePart = {

@@ -3,7 +3,7 @@
  */
 
 import type { PowerPart, TechniquePart } from '@/hooks';
-import type { AreaConfig, DurationConfig } from '@/lib/calculators';
+import type { AreaConfig, DurationConfig } from '@/rules';
 import type { AttackMode } from '@/lib/attack-mode';
 import type {
   EmpoweredDamageConfig as DamageConfig,

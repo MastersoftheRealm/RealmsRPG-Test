@@ -7,7 +7,7 @@ import {
   pathFilterEmptyTitle,
   type PathRecommendationEntity,
   type PathRecommendationKindInput,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 import { countActiveCodexRulesSourceFilters } from '@/lib/codex/list-rules-source-filter';
 import {
   EMPTY_POWER_TECHNIQUE_FILTERS,

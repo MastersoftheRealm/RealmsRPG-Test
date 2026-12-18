@@ -8,14 +8,14 @@ import {
   deriveEmpoweredTechniqueCostsFromSaved,
   resolveEmpoweredSavedRecord,
   type EmpoweredSavedPartRow,
-} from '@/lib/calculators/empowered-saved-record';
-import { derivePowerDisplay, type PowerDocument } from '@/lib/calculators/power-calc';
-import { deriveTechniqueDisplay, type TechniqueDocument } from '@/lib/calculators/technique-calc';
+} from '@/rules/empowered-saved-record';
+import { derivePowerDisplay, type PowerDocument } from '@/rules/power-calc';
+import { deriveTechniqueDisplay, type TechniqueDocument } from '@/rules/technique-calc';
 import type { ChipData } from '@/components/patterns/list/grid-list-row-types';
 import { partChipsFromDisplay } from '@/lib/chip/part-chips-from-display';
 import { partsProficienciesSection } from '@/lib/chip/list-row-metadata';
 import type { MetadataDetailSection } from '@/lib/chip/list-row-metadata';
-import { dedupeSavedParts } from '@/lib/game/dedupe-saved-parts';
+import { dedupeSavedParts } from '@/rules/dedupe-saved-parts';
 
 type EmpoweredRecord = Record<string, unknown>;
 

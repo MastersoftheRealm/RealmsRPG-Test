@@ -6,12 +6,12 @@
   UserTechnique,
 } from '@/hooks/use-user-library';
 import { findByIdOrName } from '@/lib/utils';
-import { dedupeSavedParts } from '@/lib/game/dedupe-saved-parts';
+import { dedupeSavedParts } from '@/rules/dedupe-saved-parts';
 import {
   collectCreatureInventoryItems,
   resolveCreatureInventoryBuckets,
   type CreatureInventoryBuckets,
-} from '@/lib/game/creature-inventory';
+} from '@/rules/creature-inventory';
 import {
   applyPublishedPowerTrainingPoints,
   applyPublishedTechniqueTrainingPoints,

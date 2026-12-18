@@ -1,7 +1,7 @@
 'use client';
 
 import { ValueStepper, ChipSelect } from '@/components/patterns';
-import type { Level1ArmorStep } from '@/lib/game/archetype-path';
+import type { Level1ArmorStep } from '@/rules/archetype-path';
 import { ABILITY_ORDER } from '@/types';
 import { RECOMMENDED_ABILITY_MAX, labelForAbility } from './admin-archetype-path-form';
 import { PathQuantityRow } from './admin-archetype-path-rows';

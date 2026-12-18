@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { snapshotParts } from '@/lib/calculators/power-composition.fixture';
+import { snapshotParts } from '@/rules/__fixtures__/power-composition.fixture';
 import { PART_IDS } from '@/lib/id-constants';
 import type { CodexTechniquePart } from '@/types/codex';
 import { initialState } from './creature-creator-constants';

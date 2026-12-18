@@ -30,7 +30,7 @@ import {
   parseArchetypePathData,
   parseLevel1LoadoutsField,
   parseRecommendedAbilities,
-} from '@/lib/game/archetype-path';
+} from '@/rules/archetype-path';
 import { fetchCachedOfficialColumnarItems } from '@/lib/official-library-get-payload';
 
 const LISTED_INNATE_POWER = {

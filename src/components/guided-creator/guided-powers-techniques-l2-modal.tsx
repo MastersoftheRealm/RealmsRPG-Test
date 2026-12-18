@@ -23,7 +23,7 @@ import {
   applyLivePathFilter,
   pathFilterEmptyTitle,
   selectableItemPathIds,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 import type { ArchetypeCategory } from '@/types/archetype';
 import {
   buildPowersTechniquesL2Items,

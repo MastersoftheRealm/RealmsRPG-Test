@@ -23,10 +23,10 @@ import {
 import {
   characterToEffectiveFeatRequirementCharacter,
   characterToFeatRequirementCharacter,
-} from '@/lib/game/feat-requirements';
-import { calculateMaxArchetypeFeats, calculateMaxCharacterFeats } from '@/lib/game/formulas';
+} from '@/rules/feat-requirements';
+import { calculateMaxArchetypeFeats, calculateMaxCharacterFeats } from '@/rules/formulas';
 import type { CoreRulesMap } from '@/types/core-rules';
-import { getArchetypeAbilityScore, calculatePowerAttackBonus } from '@/lib/game/calculations';
+import { getArchetypeAbilityScore, calculatePowerAttackBonus } from '@/rules/calculations';
 import { compactLibrarySectionVisibility } from '@/lib/character-library-section-visibility';
 import { withAbilitiesForResourceMaxima } from '@/lib/character/temp-modifiers';
 import type { CharacterNote } from './notes-tab';

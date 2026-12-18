@@ -35,11 +35,11 @@ import {
   createRelationalCharacter,
   getRelationalCharacterDocument,
 } from '@/lib/character-persistence-server';
+import { evaluateCharacterLegalityForSave } from '@/lib/game/character-legality';
 import {
   appendCharacterLegalityToResponse,
-  evaluateCharacterLegalityForSave,
   type CharacterLegalityCandidate,
-} from '@/lib/game/character-legality';
+} from '@/rules/character-legality';
 import { apiErrorResponse } from '@/lib/api-error';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import type { Character, CharacterSummary } from '@/types';

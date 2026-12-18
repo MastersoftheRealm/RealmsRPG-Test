@@ -7,7 +7,7 @@ import {
   computeSheetPointPools,
 } from './sheet-edit-notification';
 import { normalizeCharacterOnLoad } from '@/lib/character/schema-normalize';
-import { calculateSkillPointsForEntity } from '@/lib/game/formulas';
+import { calculateSkillPointsForEntity } from '@/rules/formulas';
 
 const baseCharacter: Character = {
   id: '1',

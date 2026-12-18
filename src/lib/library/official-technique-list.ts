@@ -7,7 +7,7 @@ import type { ColumnValue } from '@/components/patterns/list/grid-list-row';
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
 import type { LibraryTechnique } from '@/types/library';
 import { parseCatalogListing } from '@/lib/library/catalog-listing';
-import { deriveTechniqueDisplay, formatTechniqueDamage } from '@/lib/calculators/technique-calc';
+import { deriveTechniqueDisplay, formatTechniqueDamage } from '@/rules/technique-calc';
 import { deriveEmpoweredTechniqueDisplay } from '@/lib/library/empowered-technique-display';
 import { libraryItemToTechniqueDocument } from '@/lib/library-selectable-builders';
 import { partChipsFromDisplay } from '@/lib/chip/part-chips-from-display';

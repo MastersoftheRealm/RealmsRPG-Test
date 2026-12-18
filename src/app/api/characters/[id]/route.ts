@@ -30,11 +30,11 @@ import {
   getRelationalCharacterDocument,
   patchRelationalCharacter,
 } from '@/lib/character-persistence-server';
+import { evaluateCharacterLegalityForSave } from '@/lib/game/character-legality';
 import {
   appendCharacterLegalityToResponse,
-  evaluateCharacterLegalityForSave,
   patchDirtyKeysNeedFeatCatalog,
-} from '@/lib/game/character-legality';
+} from '@/rules/character-legality';
 import { isCharacterOnCampaignRoster } from '@/lib/campaign-roster';
 import {
   characterPortraitStoragePaths,

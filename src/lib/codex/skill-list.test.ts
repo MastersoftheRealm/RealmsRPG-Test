@@ -10,11 +10,11 @@ import {
   formatSkillAbilityList,
   type SkillListFilters,
 } from './skill-list';
-import { parseArchetypePathData } from '@/lib/game/archetype-path';
+import { parseArchetypePathData } from '@/rules/archetype-path';
 import {
   buildPathRecommendationIndex,
   pathRecommendedEntityIds,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 
 function skill(partial: Pick<Skill, 'id' | 'name'> & Partial<Skill>): Skill {
   return {

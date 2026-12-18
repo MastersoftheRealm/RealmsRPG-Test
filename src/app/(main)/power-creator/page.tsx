@@ -46,7 +46,7 @@ import {
   formatPowerCompositionSummary,
   powerCompositionEnergyLines,
   powerCreatorSaveBlockReason,
-} from '@/lib/calculators';
+} from '@/rules';
 import { PowerCreatorCompositionBand } from './power-creator-composition-band';
 import {
   emptyTabForm,
@@ -85,7 +85,7 @@ import {
   innatePowerCreatorSummaryLabel,
   snapshotPowerCreatorForInnate,
 } from './power-creator-innate-label';
-import type { PowerDocument } from '@/lib/calculators';
+import type { PowerDocument } from '@/rules';
 import {
   creatorEditReplacesDraft,
   findLoadedLibraryItem,

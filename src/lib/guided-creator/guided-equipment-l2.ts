@@ -7,9 +7,9 @@ import type { GuidedDraft } from '@/stores/guided-creator-store';
 import type { PathItemRecommendation } from '@/types/archetype';
 import type { LibraryItem } from '@/types/library';
 import type { CodexEquipmentItem } from '@/types/codex';
-import type { ItemPropertyTpRow } from '@/lib/calculators/item-calc';
-import type { ItemPropertyPayload } from '@/lib/calculators/item-calc';
-import { resolveShieldDamageDisplay, resolveWeaponRangeDisplay } from '@/lib/calculators';
+import type { ItemPropertyTpRow } from '@/rules/item-calc';
+import type { ItemPropertyPayload } from '@/rules/item-calc';
+import { resolveShieldDamageDisplay, resolveWeaponRangeDisplay } from '@/rules';
 import {
   libraryRowForRef,
   rowsForEquipmentPhase,

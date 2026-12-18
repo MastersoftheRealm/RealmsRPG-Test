@@ -10,9 +10,9 @@ import {
   calculateItemCosts,
   type ItemPropertyPayload,
   type ItemPropertyTpRow,
-} from '@/lib/calculators/item-calc';
-import { getTrainingPointLimit } from '@/lib/proficiencies';
-import { getArchetypeAbilityScore } from '@/lib/game/calculations';
+} from '@/rules/item-calc';
+import { getTrainingPointLimit } from '@/rules/proficiencies';
+import { getArchetypeAbilityScore } from '@/rules/calculations';
 import type { CoreRulesMap } from '@/types/core-rules';
 import type { ArchetypeCategory } from '@/types';
 import { findByNormalizedId } from '@/lib/utils';

@@ -6,8 +6,8 @@ import {
   resolveItemUnitCost,
   resolveRefUnitCost,
 } from '@/lib/guided-creator/equipment-currency';
-import { calculateCurrencyCostAndRarity } from '@/lib/calculators/item-calc';
-import { CHARACTER_STARTING_CURRENCY, CREATURE_CONSTANTS } from '@/lib/game/constants';
+import { calculateCurrencyCostAndRarity } from '@/rules/item-calc';
+import { CHARACTER_STARTING_CURRENCY, CREATURE_CONSTANTS } from '@/rules/constants';
 
 describe('equipment-currency', () => {
   it('computeStartingCurrency matches level-1 budget and rounds up at the end', () => {

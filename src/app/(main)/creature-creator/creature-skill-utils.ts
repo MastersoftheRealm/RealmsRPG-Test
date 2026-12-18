@@ -4,16 +4,16 @@
  */
 
 import type { Skill } from '@/hooks';
-import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/lib/game/codex-base-skill';
+import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/rules/codex-base-skill';
 import {
   allocationValueFromPersistedSkill,
   isSkillAllocationProficient,
   skillAllocationShownValue,
-} from '@/lib/game/skill-allocation';
+} from '@/rules/skill-allocation';
 import {
   collectCreatureInventoryItems,
   resolveCreatureInventoryBuckets,
-} from '@/lib/game/creature-inventory';
+} from '@/rules/creature-inventory';
 import { initialState } from './creature-creator-constants';
 import { uniqueCreatureLanguages } from './creature-trait-labels';
 import type { CreatureSkill, CreatureState } from './creature-creator-types';

@@ -21,12 +21,12 @@ import {
 } from '@/hooks';
 import { useGameRules } from '@/hooks/use-game-rules';
 import { useToast } from '@/components/ui';
-import { computeSkillRollResult } from '@/lib/game/encounter-utils';
+import { computeSkillRollResult } from '@/rules/encounter-utils';
 import {
   getEnhancedMarketPrice,
   calculateCraftingOutcome,
   type CraftingRequirements,
-} from '@/lib/game/crafting-utils';
+} from '@/rules/crafting-utils';
 import type { CraftingSelectedItem } from '@/components/crafting/CraftingItemSelectModal';
 import type { CraftingSession as CraftingSessionType } from '@/types/crafting';
 import { bootstrapCraftingSession, craftingSessionNeedsRules } from '../../crafting-bootstrap';

@@ -61,7 +61,7 @@ import {
   useCreatorEditDraftDecision,
   useCreatorEditMissNotice,
 } from '@/lib/library/use-creator-edit-draft';
-import { normalizeCreatureInventoryType } from '@/lib/game/creature-inventory';
+import { normalizeCreatureInventoryType } from '@/rules/creature-inventory';
 import { mergeLibraryBySource } from '@/lib/library/source-scope';
 import { mergeCreatureFeatsOnAdd } from './creature-feat-utils';
 import { isCreatureCreatorHiddenFeat } from './creature-movement';

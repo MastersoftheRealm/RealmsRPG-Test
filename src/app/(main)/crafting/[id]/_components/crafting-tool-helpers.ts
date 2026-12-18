@@ -16,7 +16,7 @@ import {
   applyReduceDifficultyByTime,
   applyReduceDifficultyByCost,
   type CraftingRequirements,
-} from '@/lib/game/crafting-utils';
+} from '@/rules/crafting-utils';
 import type {
   CraftingSession as CraftingSessionType,
   CraftingItemRef,

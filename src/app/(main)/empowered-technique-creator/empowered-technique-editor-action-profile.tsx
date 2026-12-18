@@ -3,7 +3,7 @@
 import { SectionCostBadge } from '@/components/patterns';
 import { CollapsibleSection } from '@/components/creator';
 import { Checkbox } from '@/components/ui';
-import { ACTION_OPTIONS } from '@/lib/game/creator-constants';
+import { ACTION_OPTIONS } from '@/rules/creator-constants';
 import {
   ATTACK_MODE_SELECT_OPTIONS,
   attackModeColumnLabel,

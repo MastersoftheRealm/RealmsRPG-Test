@@ -3,7 +3,7 @@
  */
 
 import type { SelectableItem } from '@/components/patterns/select/unified-selection-modal';
-import { formatCreatureLevel } from '@/lib/game';
+import { formatCreatureLevel } from '@/rules';
 import { formatListCellLabel } from '@/lib/utils';
 
 export function buildSpeciesSelectableItem(

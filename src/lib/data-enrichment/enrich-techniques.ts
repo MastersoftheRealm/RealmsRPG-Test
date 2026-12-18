@@ -1,9 +1,9 @@
 import type { CharacterTechnique } from '@/types';
 import type { UserTechnique } from '@/hooks/use-user-library';
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
-import { deriveTechniqueDisplay } from '@/lib/calculators';
+import { deriveTechniqueDisplay } from '@/rules';
 import { deriveEmpoweredTechniqueDisplay } from '@/lib/library/empowered-technique-display';
-import { dedupeEntityRefs, dedupeSavedParts } from '@/lib/game/dedupe-saved-parts';
+import { dedupeEntityRefs, dedupeSavedParts } from '@/rules/dedupe-saved-parts';
 import { findByIdOrName } from '@/lib/utils';
 import { enrichedRefId } from './enriched-id';
 import type { EnrichedTechnique } from './types';

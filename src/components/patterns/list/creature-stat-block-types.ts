@@ -1,4 +1,4 @@
-import type { PowerComposition } from '@/lib/calculators/power-composition';
+import type { PowerComposition } from '@/rules/power-composition';
 import type { LibraryPower } from '@/types/library';
 import type { ListHeaderRowChrome } from './grid-list-row-chrome';
 

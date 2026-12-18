@@ -15,7 +15,7 @@ import {
   validateQuery,
   validateRouteParams,
 } from '@/lib/api-validation';
-import { computeMaxHealthEnergy } from '@/lib/game/calculations';
+import { computeMaxHealthEnergy } from '@/rules/calculations';
 import { fetchCoreRules } from '@/lib/core-rules-server';
 import { getOwnerLibraryAndEnrichmentForView } from '@/lib/character-view-enrichment-server';
 import { getCampaignRelationalCharacterDocument } from '@/lib/character-persistence-server';

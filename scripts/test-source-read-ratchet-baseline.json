@@ -99,12 +99,12 @@
     "src/docs/game-rules-map-86e3pmgnw.test.ts": 2,
     "src/hooks/use-load-modal-library-species-copy.test.ts": 1,
     "src/lib/api-mutation-routes.test.ts": 3,
-    "src/lib/calculators/power-energy-breakdown.test.ts": 2,
     "src/lib/codex/admin-source-list.test.ts": 4,
     "src/lib/codex/sources.test.ts": 1,
     "src/lib/creator/creator-unsaved-guard.test.ts": 8,
     "src/lib/glr/validate-glr-chrome-spacing.test.ts": 1,
     "src/lib/no-visible-placeholder-prefix.test.ts": 1,
-    "src/lib/rolls/roll-crit-single-source.test.ts": 1
+    "src/lib/rolls/roll-crit-single-source.test.ts": 1,
+    "src/rules/power-energy-breakdown.test.ts": 2
   }
 }

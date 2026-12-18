@@ -32,7 +32,7 @@ import {
   getMissingRequiredProficiencies,
   getTrainingPointLimit,
   isCustomProficiency,
-} from '@/lib/proficiencies';
+} from '@/rules/proficiencies';
 import type { CoreRulesMap } from '@/types/core-rules';
 
 interface ProficienciesTabProps {

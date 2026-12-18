@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ABILITY_ORDER } from '@/types';
-import { ABILITY_ABBR, ABILITY_DISPLAY_NAMES, ABILITIES_AND_DEFENSES } from '@/lib/game/constants';
+import { ABILITY_ABBR, ABILITY_DISPLAY_NAMES, ABILITIES_AND_DEFENSES } from '@/rules/constants';
 import { ABILITY_FILTER_OPTIONS, ABILITY_OPTIONS } from '@/lib/constants/skills';
 
 const DISPLAY_NAMES = [

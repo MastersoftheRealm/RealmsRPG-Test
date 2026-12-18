@@ -3,7 +3,7 @@
  */
 
 import type { Feat, Trait } from '@/types/codex';
-import { calculateProficiency } from '@/lib/game/formulas';
+import { calculateProficiency } from '@/rules/formulas';
 import { formatListCellLabel } from '@/lib/utils';
 
 /** Default state duration when not overridden by another feat (e.g. Long-Lasting State). */

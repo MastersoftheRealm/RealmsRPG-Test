@@ -26,7 +26,7 @@ import {
   pathChipLabelsForEntity,
   pathFilterEmptyTitle,
   rowMatchesPathRecommendedIds,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 import type { ArchetypeCategory } from '@/types/archetype';
 import { formatAbilityLabel } from '@/lib/constants/ability-effect-blurbs';
 import type { AbilityName } from '@/types';

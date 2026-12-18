@@ -685,46 +685,6 @@
       "kind": "export"
     },
     {
-      "file": "src/lib/calculators/action-type.ts",
-      "kind": "file"
-    },
-    {
-      "file": "src/lib/calculators/dice-splits.ts",
-      "kind": "file"
-    },
-    {
-      "file": "src/lib/calculators/empowered-energy-breakdown.ts",
-      "kind": "file"
-    },
-    {
-      "file": "src/lib/calculators/empowered-overlap-parts.ts",
-      "kind": "file"
-    },
-    {
-      "file": "src/lib/calculators/empowered-technique-calc.ts",
-      "kind": "file"
-    },
-    {
-      "file": "src/lib/calculators/item-cost-breakdown.ts",
-      "kind": "file"
-    },
-    {
-      "file": "src/lib/calculators/mechanic-builder.ts",
-      "kind": "file"
-    },
-    {
-      "file": "src/lib/calculators/no-attack-creator-warning.ts",
-      "kind": "file"
-    },
-    {
-      "file": "src/lib/calculators/technique-creator-section-costs.ts",
-      "kind": "file"
-    },
-    {
-      "file": "src/lib/calculators/technique-energy-breakdown.ts",
-      "kind": "file"
-    },
-    {
       "file": "src/lib/campaign-invite-code.ts",
       "name": "INVITE_CODE_ALPHABET",
       "kind": "export"
@@ -1007,10 +967,6 @@
       "file": "src/lib/game/creator-cache.ts",
       "name": "scopedCreatorCacheKey",
       "kind": "export"
-    },
-    {
-      "file": "src/lib/game/loadout-entries.ts",
-      "kind": "file"
     },
     {
       "file": "src/lib/game/mixed-encounter-view-tab.ts",
@@ -1298,11 +1254,6 @@
     {
       "file": "src/lib/power-variant-chips.ts",
       "name": "rollPowerRandomizeDie",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/proficiencies.ts",
-      "name": "hasSufficientProficiency",
       "kind": "export"
     },
     {
@@ -1608,6 +1559,11 @@
     {
       "file": "src/rules/power-energy-breakdown.ts",
       "name": "formatSignedPercent",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/proficiencies.ts",
+      "name": "hasSufficientProficiency",
       "kind": "export"
     },
     {

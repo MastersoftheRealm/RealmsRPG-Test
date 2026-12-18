@@ -5,7 +5,7 @@
  * Fetch lives in `character-view-enrichment-server.ts`.
  */
 
-import { getArchetypeCodexLookupId } from '@/lib/game/archetype-display';
+import { getArchetypeCodexLookupId } from '@/rules/archetype-display';
 import type { Archetype, Character } from '@/types';
 import type {
   CodexEquipmentItem,

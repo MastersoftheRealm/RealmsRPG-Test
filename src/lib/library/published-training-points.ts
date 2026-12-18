@@ -5,8 +5,8 @@
  */
 
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';
-import { derivePowerDisplay, type PowerDocument } from '@/lib/calculators/power-calc';
-import { deriveTechniqueDisplay, type TechniqueDocument } from '@/lib/calculators/technique-calc';
+import { derivePowerDisplay, type PowerDocument } from '@/rules/power-calc';
+import { deriveTechniqueDisplay, type TechniqueDocument } from '@/rules/technique-calc';
 import {
   libraryItemToPowerDocument,
   libraryItemToTechniqueDocument,

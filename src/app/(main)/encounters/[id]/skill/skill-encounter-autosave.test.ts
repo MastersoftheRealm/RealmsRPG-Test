@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushDirtyAutosave } from '@/hooks/use-auto-save';
-import { computeSkillRollResult } from '@/lib/game/encounter-utils';
+import { computeSkillRollResult } from '@/rules/encounter-utils';
 import { encounterAutosaveBody, persistEncounterSave } from '@/services/encounter-service';
 import { createDefaultEncounter, type Encounter, type SkillParticipant } from '@/types/encounter';
 

@@ -12,7 +12,7 @@ import {
   type PowerVariantOverrideField,
   type PowerVariantPolarity,
   type PowerVariantSpec,
-} from '@/lib/calculators';
+} from '@/rules';
 import {
   emptyPowerCreatorFormState,
   powerLibraryRecordToFormState,

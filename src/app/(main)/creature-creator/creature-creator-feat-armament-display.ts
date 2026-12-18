@@ -3,16 +3,16 @@
  */
 
 import { formatDamageDisplay, formatListCellLabel, normalizeRangeDisplay } from '@/lib/utils';
-import { checkFeatRequirements, getMaxQualifiedFeatLevel } from '@/lib/game/feat-requirements';
+import { checkFeatRequirements, getMaxQualifiedFeatLevel } from '@/rules/feat-requirements';
 import { buildFeatLevelsByFamily, getFeatFamilyId, getFeatLevel } from '@/lib/leveled-feats';
 import type { CreatureFeat as CodexCreatureFeat, Feat, Skill } from '@/hooks';
 import {
   deriveCriticalRangeIncreaseFromProperties,
   deriveShieldAmountFromProperties,
   type ItemPropertyPayload,
-} from '@/lib/calculators';
-import { collectCreatureInventoryItems } from '@/lib/game/creature-inventory';
-import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
+} from '@/rules';
+import { collectCreatureInventoryItems } from '@/rules/creature-inventory';
+import { resolveArmorDamageReduction } from '@/rules/resolve-armor-damage-reduction';
 import {
   codexCreatureFeatToCreatureFeat,
   codexFeatToCreatureFeat,

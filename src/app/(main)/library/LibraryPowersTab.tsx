@@ -28,8 +28,8 @@ import {
   OFFICIAL_POWER_GRID,
   OFFICIAL_POWER_HEADER_COLUMNS,
 } from '@/lib/library/official-power-list';
-import { listInnateThresholdFilterOptions } from '@/lib/game/innate-eligibility';
-import { libraryRowPathIds, pathChipLabelsForEntity } from '@/lib/game/path-recommendation-index';
+import { listInnateThresholdFilterOptions } from '@/rules/innate-eligibility';
+import { libraryRowPathIds, pathChipLabelsForEntity } from '@/rules/path-recommendation-index';
 import { useOfficialPowerTechniqueBrowseFilters } from '@/hooks/use-official-power-technique-browse-filters';
 import {
   LibrarySyncRowAction,

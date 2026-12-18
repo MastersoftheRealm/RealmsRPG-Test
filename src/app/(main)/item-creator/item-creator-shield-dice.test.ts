@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deriveShieldAmountFromProperties } from '@/lib/calculators';
+import { deriveShieldAmountFromProperties } from '@/rules';
 import { PROPERTY_IDS } from '@/lib/id-constants';
 import { itemLibraryRecordToFormState } from './item-creator-bootstrap';
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_ABILITIES } from '@/types';
-import { checkFeatRequirements } from '@/lib/game/feat-requirements';
+import { checkFeatRequirements } from '@/rules/feat-requirements';
 import type { GuidedDraft } from '@/stores/guided-creator-store';
 import {
   applyCappedIdSelection,

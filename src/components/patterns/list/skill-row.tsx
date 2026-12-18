@@ -24,7 +24,7 @@
 import { memo } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { ABILITY_ABBR } from '@/lib/game/constants';
+import { ABILITY_ABBR } from '@/rules/constants';
 import { ABILITY_OPTIONS } from '@/lib/constants/skills';
 import type { AbilityName } from '@/types';
 import { formatBonus } from '@/lib/utils';

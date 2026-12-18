@@ -2,7 +2,7 @@
  * Creature Creator - Constants
  */
 
-import { CREATOR_CACHE_KEYS, CREATURE_TYPES } from '@/lib/game/creator-constants';
+import { CREATOR_CACHE_KEYS, CREATURE_TYPES } from '@/rules/creator-constants';
 import type { CreatureState } from './creature-creator-types';
 
 export const CREATURE_CREATOR_CACHE_KEY = CREATOR_CACHE_KEYS.CREATURE;

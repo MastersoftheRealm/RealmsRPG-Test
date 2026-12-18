@@ -23,7 +23,7 @@ import {
   peakFeatInFamily,
   sortedFeatFamily,
 } from '@/lib/leveled-feats';
-import { formatCreatureLevel } from '@/lib/game';
+import { formatCreatureLevel } from '@/rules';
 import { Layers } from 'lucide-react';
 import { COPY_NAME_SUFFIX } from './admin-codex-copy-suffix';
 import { useAdminCodexEntity } from './use-admin-codex-entity';

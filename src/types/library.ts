@@ -7,7 +7,7 @@
 
 import type { AttackMode } from '@/lib/attack-mode';
 import type { CatalogListing } from '@/lib/library/catalog-listing';
-import type { PowerComposition } from '@/lib/calculators/power-composition';
+import type { PowerComposition } from '@/rules/power-composition';
 
 /** Library collection keys (user + official APIs). */
 export type LibraryItemType =

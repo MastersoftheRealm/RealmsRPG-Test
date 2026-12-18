@@ -38,7 +38,7 @@ import {
   EQUIPMENT_LIST_PATH_KINDS,
   pathChipLabelsForEntity,
   pathFilterEmptyTitle,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 
 function EquipmentCard({
   item,

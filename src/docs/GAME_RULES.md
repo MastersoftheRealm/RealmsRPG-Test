@@ -3,7 +3,7 @@
 > **Purpose:** Centralized game rules for AI agents and engineers. Use when implementing validation, caps, display logic, helpful subtext, and calculations. Parsed from the Core Rulebook.
 
 **Authority:** Live values are `public.core_rules`. Which source wins for a ruling or a value is root `AGENTS.md` (Sources of truth). This file is the terms and formulas reference. Re-seed JSON is `data/core-rules/`.
-**Code sources:** `src/lib/game/constants.ts`, `src/lib/game/formulas.ts`, `src/lib/game/calculations.ts`, `src/lib/game/skill-allocation.ts`, `src/lib/game/creator-constants.ts`
+**Code sources:** `src/rules/constants.ts`, `src/rules/formulas.ts`, `src/rules/calculations.ts`, `src/rules/skill-allocation.ts`, `src/rules/creator-constants.ts`
 
 ---
 
@@ -501,7 +501,7 @@ Any Bonus can be converted to a Score by adding 10.
 | Training points | 22 + ability + (2 + ability) × (level − 1) | Same formula as characters |
 | Currency | 200 × 1.45^(level−1) | `calculateCreatureCurrency` |
 
-**Display (UI):** User-facing creature levels use unicode fractions for quarter steps — `¼`, `½`, `¾` (e.g. level 0.25 → `¼`, 1.5 → `1½`). Use `formatCreatureLevel` / `formatCreatureLevelLabel` / `formatCreatureLevelShort` from `@/lib/game`. List sort by level uses `parseCreatureLevelSortValue` (numeric quarter-step order). Store and calculate with numeric levels; format only at display.
+**Display (UI):** User-facing creature levels use unicode fractions for quarter steps — `¼`, `½`, `¾` (e.g. level 0.25 → `¼`, 1.5 → `1½`). Use `formatCreatureLevel` / `formatCreatureLevelLabel` / `formatCreatureLevelShort` from `@/rules`. List sort by level uses `parseCreatureLevelSortValue` (numeric quarter-step order). Store and calculate with numeric levels; format only at display.
 
 ---
 
@@ -911,7 +911,7 @@ Conditions are temporary effects. Leveled conditions have proportional effects. 
 
 ## Crafting
 
-Crafting numbers live in `core_rules.CRAFTING` (admin Core Rules editor). Code: `lib/game/crafting-utils.ts`.
+Crafting numbers live in `core_rules.CRAFTING` (admin Core Rules editor). Code: `rules/crafting-utils.ts`.
 
 **General items.** Look up the market Currency cost on the general table (`currencyMin`–`currencyMax`). That row supplies rarity, Difficulty Score, required Successes, and time (`timeValue` + `timeUnit`). Material cost is market price × `craftingCostMultiplier` (default 0.75). Consumables multiply time by `consumableTimeMultiplier` (default ¼, minimum 1). Each required Success is one roll session (8 hours for Common, or one 5-day block otherwise).
 
@@ -942,7 +942,7 @@ Examples:
 - **Weapon Attack** — pick cheaper of Add Weapon to Power vs Add Weapon to Technique.
 - **No Weapon/Attack** — add the technique **No Attack** reduction mechanic (same as the technique creator). Unarmed Attack adds no attack part.
 
-Code: `pickCheaperEnPart` (`lib/calculators/empowered-overlap-parts.ts`), `deriveEmpoweredAttackMode` (`lib/attack-mode.ts`).
+Code: `pickCheaperEnPart` (`rules/empowered-overlap-parts.ts`), `deriveEmpoweredAttackMode` (`lib/attack-mode.ts`).
 
 ---
 

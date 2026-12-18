@@ -21,14 +21,14 @@ path editor already invalidates `['codex']` on save.
 
 The path recommendation arrays stay the **single source of truth**, read live: stored in `codex_archetypes` `level1_*` columns and `codex_archetype_levels` rows, composed into `path_data` on read (`GET /api/codex`, `fetchCodexArchetypeById`).
 
-1. **`lib/game/archetype-path.ts`** exposes `collectPathRecommendedIds(pathData, kind)` — the union
+1. **`rules/archetype-path.ts`** exposes `collectPathRecommendedIds(pathData, kind)` — the union
    of refs for one entity kind across **all authoring levels** (`level1` bags, every later
    `levels[]` bag, and `level1.guidance_groups` — the parser never attaches groups to later
    levels). `remove*` lists are not recommendations. Quantity refs (`id:qty`) collapse via
    `parseIdQuantityStrings`. This is the **filter** SoT. Guided L1 cards still read
    `level1.feats` / `unionFeatIdsFromGuidanceGroups` (curated cards, not the all-levels
    collector). Creator L2/add-X use this collector via `usePathListFilter`.
-2. **`lib/game/path-recommendation-index.ts`** resolves those refs against the live entity rows —
+2. **`rules/path-recommendation-index.ts`** resolves those refs against the live entity rows —
    id/`docId` first via `indexByNormalizedIds`, then display name — and returns
    `{ options, entityIdsByPathId }`. Match is the **union** over selected paths
    (`pathRecommendedEntityIds`); chips come from `pathNamesForEntity`. Path options are

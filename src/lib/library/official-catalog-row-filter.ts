@@ -6,10 +6,7 @@ import {
   filterRowsByCodexRulesSources,
   readRowRulesSources,
 } from '@/lib/codex/list-rules-source-filter';
-import {
-  libraryRowPathIds,
-  rowMatchesPathRecommendedIds,
-} from '@/lib/game/path-recommendation-index';
+import { libraryRowPathIds, rowMatchesPathRecommendedIds } from '@/rules/path-recommendation-index';
 import { applyArmamentFilters, type ArmamentFilterState } from '@/lib/library/armament-filters';
 import type { ArmamentCharacterContext } from '@/lib/library/armament-character-context';
 import {
@@ -17,7 +14,7 @@ import {
   type PowerTechniqueFilterState,
 } from '@/lib/library/power-technique-filters';
 import type { PowerTechniqueCharacterContext } from '@/lib/library/power-technique-character-context';
-import type { AbilityRequirement, WeaponPropertyRef } from '@/lib/game/weapon-attack-ability';
+import type { AbilityRequirement, WeaponPropertyRef } from '@/rules/weapon-attack-ability';
 
 type CatalogRowWithPath = {
   id?: string | number | undefined;

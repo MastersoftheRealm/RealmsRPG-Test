@@ -15,7 +15,7 @@ import {
   getEnhancedCraftingRequirements,
   getEnhancedMarketPrice,
   getMultipleUseAdjustedEnergy,
-} from '@/lib/game/crafting-utils';
+} from '@/rules/crafting-utils';
 
 /** Market price and rarity are derived from the power's energy after the uses adjustment. */
 function computeEnhancedPricing(
