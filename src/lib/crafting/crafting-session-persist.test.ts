@@ -47,4 +47,8 @@ describe('crafting-session-persist', () => {
     const result = craftingSessionUpdateSchema.safeParse({ injectedField: true });
     expect(result.success).toBe(false);
   });
+
+  it('accepts a round-tripped rulesVersion stamp', () => {
+    expect(craftingSessionUpdateSchema.safeParse({ rulesVersion: 'soc-v1' }).success).toBe(true);
+  });
 });

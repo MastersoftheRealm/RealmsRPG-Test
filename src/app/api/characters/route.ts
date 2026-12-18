@@ -42,6 +42,7 @@ import {
 } from '@/rules/character-legality';
 import { apiErrorResponse } from '@/lib/api-error';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
+import { resolveRulesVersion, stripClientRulesVersion } from '@/rules/rules-version';
 import type { Character, CharacterSummary } from '@/types';
 
 /** The character this user already created with this idempotency key, if any. */
@@ -131,7 +132,7 @@ export async function GET() {
     const { data: rows, error: dbError } = await supabase
       .from('characters')
       .select(
-        'id, name, level, portrait, archetype_name, ancestry_name, status, visibility, updated_at',
+        'id, name, level, portrait, archetype_name, ancestry_name, status, visibility, updated_at, rules_version',
       )
       .eq('user_id', user.uid)
       .order('updated_at', { ascending: false });
@@ -151,6 +152,7 @@ export async function GET() {
       ancestry_name?: string | null | undefined;
       status?: string | null | undefined;
       visibility?: string | null | undefined;
+      rules_version?: string | null | undefined;
     }[];
 
     const characters: CharacterSummary[] = list.map((r) => {
@@ -164,6 +166,7 @@ export async function GET() {
         status: r.status as CharacterSummary['status'],
         visibility: resolveCharacterVisibility({ visibility: r.visibility }),
         updatedAt: r.updated_at ?? undefined,
+        rulesVersion: resolveRulesVersion(r.rules_version),
       };
     });
 
@@ -194,7 +197,7 @@ export async function POST(request: NextRequest) {
     const validation = await validateJson(request, characterCreateSchema);
     if (!validation.success) return validation.error;
     const { duplicateOf, clientRequestId, ...rest } = validation.data;
-    const data = rest as Partial<Character>;
+    const data = stripClientRulesVersion(rest as Record<string, unknown>) as Partial<Character>;
 
     const supabase = await createClient();
 
@@ -238,6 +241,7 @@ export async function POST(request: NextRequest) {
       stripEquipmentInventoryRowIdsForDuplicate(
         (newData as Record<string, unknown>).equipment as Character['equipment'],
       );
+      const duplicateDocument = stripClientRulesVersion(newData as Record<string, unknown>);
       const newId = crypto.randomUUID();
 
       await ensureUserProfile(supabase, user.uid);
@@ -253,7 +257,7 @@ export async function POST(request: NextRequest) {
       try {
         inserted = await createRelationalCharacter(supabase, {
           characterId: newId,
-          document: newData,
+          document: duplicateDocument,
           clientRequestId,
         });
       } catch (createErr) {

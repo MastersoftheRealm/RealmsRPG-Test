@@ -663,7 +663,53 @@ describe('columnarViewSelect', () => {
     expect(columns).toContain('id');
     expect(columns).toContain('payload');
     expect(columns).toContain('name');
+    expect(columns).toContain('rules_version');
     expect(columns).not.toContain('user_id');
+  });
+});
+
+describe('rules_version stamp mapping', () => {
+  it('lets the DB column win over a stale payload stamp on rowToItem', () => {
+    const loaded = rowToItem(
+      'powers',
+      {
+        id: 'p-stamp',
+        name: 'Bolt',
+        rules_version: 'soc-v1',
+        payload: { rulesVersion: 'stale-payload', parts: [], damage: [] },
+      },
+      'user',
+    );
+    expect(loaded.rulesVersion).toBe('soc-v1');
+  });
+
+  it('lets the DB column win over a stale payload stamp on rowToItemSpecies', () => {
+    const loaded = rowToItemSpecies({
+      id: 'sp-stamp',
+      name: 'Human',
+      rules_version: 'soc-v1',
+      payload: { rulesVersion: 'stale-payload', customNote: 'kept' },
+    });
+    expect(loaded.rulesVersion).toBe('soc-v1');
+    expect(loaded.customNote).toBe('kept');
+  });
+
+  it('falls back to soc-v1 when a legacy row has no rules_version', () => {
+    const loaded = rowToItem('powers', { id: 'p-legacy', name: 'Bolt', payload: {} }, 'user');
+    expect(loaded.rulesVersion).toBe('soc-v1');
+  });
+
+  it('keeps client stamp keys out of columnar payload', () => {
+    const { scalars, payload } = bodyToColumnar('powers', {
+      name: 'Bolt',
+      rulesVersion: 'bogus-v99',
+      rules_version: 'bogus-v99',
+      parts: [],
+    });
+    expect(scalars.rulesVersion).toBeUndefined();
+    expect(scalars.rules_version).toBeUndefined();
+    expect(payload.rulesVersion).toBeUndefined();
+    expect(payload.rules_version).toBeUndefined();
   });
 });
 

@@ -62,6 +62,7 @@ export * from './power-energy-breakdown';
 export * from './power-mechanic-constants';
 export * from './proficiencies';
 export * from './resolve-armor-damage-reduction';
+export * from './rules-version';
 export * from './saved-part-id';
 export * from './size-table';
 export * from './skill-allocation';

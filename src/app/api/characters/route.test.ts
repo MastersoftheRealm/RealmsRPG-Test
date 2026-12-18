@@ -355,8 +355,37 @@ describe('GET /api/characters', () => {
         status: 'active',
         visibility: 'private',
         updatedAt: '2026-07-01T12:00:00.000Z',
+        rulesVersion: 'soc-v1',
       },
     ]);
+  });
+
+  it('exposes a stored rules_version and falls back for legacy rows', async () => {
+    mockGetSession.mockResolvedValue({ user: TEST_USER, error: null });
+    mockCreateClient.mockResolvedValue(
+      createMockSupabase({
+        characters: [
+          {
+            id: 'char-stamped',
+            updated_at: '2026-07-01T12:00:00.000Z',
+            name: 'Stamped',
+            level: 1,
+            rules_version: 'soc-v2',
+          },
+          {
+            id: 'char-legacy',
+            updated_at: '2026-07-01T12:00:00.000Z',
+            name: 'Legacy',
+            level: 1,
+          },
+        ],
+      }) as never,
+    );
+
+    const response = await GET();
+    const body = await readJson<Array<{ id: string; rulesVersion: string }>>(response);
+    expect(body.find((row) => row.id === 'char-stamped')?.rulesVersion).toBe('soc-v2');
+    expect(body.find((row) => row.id === 'char-legacy')?.rulesVersion).toBe('soc-v1');
   });
 
   it('returns 500 when the database query fails', async () => {
@@ -1124,5 +1153,48 @@ describe('POST /api/characters', () => {
       expect(body.id).toBe('catalog-skill-fail-id');
       expect(body.legalityUncomputable).toContain('feat_catalog_unavailable');
     });
+  });
+
+  it('strips a spoofed rulesVersion before create_character_relational', async () => {
+    mockGetSession.mockResolvedValue({ user: TEST_USER, error: null });
+    const supabase = createMockSupabase({ insertId: 'char-strip-id' });
+    mockCreateClient.mockResolvedValue(supabase as never);
+
+    const response = await POST(
+      makePostRequest(
+        legalLevel1Payload({ rulesVersion: 'bogus-v99', rules_version: 'bogus-v99' }),
+      ),
+    );
+
+    expect(response.status).toBe(200);
+    const saved = defined(supabase.insertedRows[0]);
+    const document = saved.document as Record<string, unknown>;
+    expect(document.rulesVersion).toBeUndefined();
+    expect(document.rules_version).toBeUndefined();
+  });
+
+  it('strips rulesVersion when duplicating a stamped character', async () => {
+    const sourceId = '11111111-1111-4111-8111-111111111111';
+    mockGetSession.mockResolvedValue({ user: TEST_USER, error: null });
+    const supabase = createMockSupabase({
+      insertId: 'copied-stamped-id',
+      duplicateSource: {
+        id: sourceId,
+        document: {
+          name: 'Aria',
+          level: 4,
+          rulesVersion: 'soc-v1',
+        },
+      },
+    });
+    mockCreateClient.mockResolvedValue(supabase as never);
+
+    const response = await POST(makePostRequest({ duplicateOf: sourceId }));
+
+    expect(response.status).toBe(200);
+    const saved = defined(supabase.insertedRows[0]);
+    const document = saved.document as Record<string, unknown>;
+    expect(document.rulesVersion).toBeUndefined();
+    expect(document.rules_version).toBeUndefined();
   });
 });

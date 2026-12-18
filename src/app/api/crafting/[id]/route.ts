@@ -18,6 +18,7 @@ import {
 import { apiErrorResponse, logApiError } from '@/lib/api-error';
 import { buildRateLimitKey, resolveClientIp, standardLimiter } from '@/lib/rate-limit';
 import { projectCraftingSessionPatch } from '@/lib/crafting/crafting-session-persist';
+import { resolveRulesVersion, stripClientRulesVersion } from '@/rules/rules-version';
 import type { CraftingSession, CraftingSessionData } from '@/types/crafting';
 
 function toSession(row: {
@@ -25,13 +26,15 @@ function toSession(row: {
   data: unknown;
   created_at: string | null;
   updated_at: string | null;
+  rules_version?: string | null | undefined;
 }): CraftingSession {
-  const d = (row.data as Record<string, unknown>) ?? {};
+  const d = stripClientRulesVersion((row.data as Record<string, unknown>) ?? {});
   return {
     id: row.id,
     data: d as unknown as CraftingSessionData,
     createdAt: row.created_at ?? undefined,
     updatedAt: row.updated_at ?? undefined,
+    rulesVersion: resolveRulesVersion(row.rules_version),
   };
 }
 
@@ -48,7 +51,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const supabase = await createClient();
     const { data: row, error: dbError } = await supabase
       .from('crafting_sessions')
-      .select('id, user_id, data, created_at, updated_at')
+      .select('id, user_id, data, created_at, updated_at, rules_version')
       .eq('id', id)
       .eq('user_id', user.uid)
       .maybeSingle();
@@ -123,11 +126,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const updates = projectCraftingSessionPatch(
       validation.data as Record<string, unknown>,
     ) as Partial<CraftingSessionData>;
-    const cleaned = removeUndefined(updates as Record<string, unknown>);
+    const cleaned = stripClientRulesVersion(removeUndefined(updates as Record<string, unknown>));
     cleaned.updatedAt = new Date().toISOString();
 
-    const current = (row.data as Record<string, unknown>) ?? {};
-    const merged = { ...current, ...cleaned };
+    const current = stripClientRulesVersion((row.data as Record<string, unknown>) ?? {});
+    const merged = stripClientRulesVersion({ ...current, ...cleaned });
 
     const updatePayload: Record<string, unknown> = { data: merged };
     if (merged.status !== undefined) updatePayload.status = merged.status;

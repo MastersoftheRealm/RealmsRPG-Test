@@ -384,6 +384,29 @@ describe('GET /api/characters/[id]', () => {
     expect(mockGetOwnerLibraryAndEnrichmentForView).not.toHaveBeenCalled();
   });
 
+  it('exposes rulesVersion from the relational document and falls back for legacy sheets', async () => {
+    const stamped = makeCharacterRow('char-stamped', OWNER.uid, {
+      visibility: 'private',
+      rulesVersion: 'soc-v2',
+    });
+    mockGetSession.mockResolvedValue({ user: OWNER, error: null });
+    mockCreateClient.mockResolvedValue(createMockSupabase(stamped) as never);
+
+    const stampedResponse = await GET(makeGetRequest('char-stamped'), {
+      params: Promise.resolve({ id: 'char-stamped' }),
+    });
+    const stampedBody = await readJson<{ character: { rulesVersion: string } }>(stampedResponse);
+    expect(stampedBody.character.rulesVersion).toBe('soc-v2');
+
+    const legacy = makeCharacterRow('char-legacy', OWNER.uid, { visibility: 'private' });
+    mockCreateClient.mockResolvedValue(createMockSupabase(legacy) as never);
+    const legacyResponse = await GET(makeGetRequest('char-legacy'), {
+      params: Promise.resolve({ id: 'char-legacy' }),
+    });
+    const legacyBody = await readJson<{ character: { rulesVersion: string } }>(legacyResponse);
+    expect(legacyBody.character.rulesVersion).toBe('soc-v1');
+  });
+
   it('returns public characters to non-owner viewers', async () => {
     const row = makeCharacterRow('char-public', OWNER.uid, { visibility: 'public' });
     mockGetSession.mockResolvedValue({ user: OTHER, error: null });
@@ -604,6 +627,27 @@ describe('PATCH /api/characters/[id]', () => {
     expect(body.updatedAt).toBeTruthy();
   });
 
+  it('strips a spoofed rulesVersion before patch_character_relational', async () => {
+    const row = makeCharacterRow('char-owned', OWNER.uid);
+    mockGetSession.mockResolvedValue({ user: OWNER, error: null });
+    const supabase = createMockSupabase(row);
+    mockCreateClient.mockResolvedValue(supabase as never);
+
+    const response = await PATCH(
+      makePatchRequest('char-owned', { name: 'Updated Hero', rulesVersion: 'bogus-v99' }),
+      { params: Promise.resolve({ id: 'char-owned' }) },
+    );
+
+    expect(response.status).toBe(200);
+    const patchCall = supabase.rpcMock.mock.calls.find(
+      (call) => call[0] === 'patch_character_relational',
+    );
+    const patch = patchCall?.[1]?.p_patch as Record<string, unknown> | undefined;
+    expect(patch?.name).toBe('Updated Hero');
+    expect(patch?.rulesVersion).toBeUndefined();
+    expect(patch?.rules_version).toBeUndefined();
+  });
+
   it('returns 400 when the relational patch RPC rejects an unmapped field', async () => {
     const row = makeCharacterRow('char-owned', OWNER.uid);
     mockGetSession.mockResolvedValue({ user: OWNER, error: null });
@@ -652,7 +696,9 @@ describe('PATCH /api/characters/[id]', () => {
     );
     expect(
       (
-        supabase.rpcMock.mock.calls.find(([name]) => name === 'patch_character_relational')?.[1] as {
+        supabase.rpcMock.mock.calls.find(
+          ([name]) => name === 'patch_character_relational',
+        )?.[1] as {
           p_patch?: Record<string, unknown>;
         }
       ).p_patch,

@@ -21,6 +21,7 @@ import {
   formatDuplicateCampaignCharacterMessage,
   getDuplicateCampaignCharactersByScope,
 } from '@/lib/encounter/unique-campaign-characters';
+import { resolveRulesVersion, stripClientRulesVersion } from '@/rules/rules-version';
 import type { Encounter } from '@/types/encounter';
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -36,7 +37,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const supabase = await createClient();
     const { data: row, error: dbError } = await supabase
       .from('encounters')
-      .select('id, user_id, data, created_at, updated_at')
+      .select('id, user_id, data, created_at, updated_at, rules_version')
       .eq('id', id)
       .eq('user_id', user.uid)
       .maybeSingle();
@@ -65,6 +66,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       skillEncounter: d.skillEncounter as Encounter['skillEncounter'],
       createdAt: (d.createdAt as string) ?? row.created_at ?? undefined,
       updatedAt: (d.updatedAt as string) ?? row.updated_at ?? undefined,
+      rulesVersion: resolveRulesVersion((row as { rules_version?: unknown }).rules_version),
     };
 
     return NextResponse.json(encounter);
@@ -117,11 +119,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     const validation = await validateJson(request, encounterUpdateSchema);
     if (!validation.success) return validation.error;
-    const cleaned = removeUndefined({ ...validation.data } as Record<string, unknown>);
+    const cleaned = stripClientRulesVersion(
+      removeUndefined({ ...validation.data } as Record<string, unknown>),
+    );
     cleaned.updatedAt = new Date().toISOString();
 
-    const current = (row.data as Record<string, unknown>) ?? {};
-    const merged = { ...current, ...cleaned };
+    const current = stripClientRulesVersion((row.data as Record<string, unknown>) ?? {});
+    const merged = stripClientRulesVersion({ ...current, ...cleaned });
     const duplicateReport = getDuplicateCampaignCharactersByScope(merged as Partial<Encounter>);
     const duplicateMessage = formatDuplicateCampaignCharacterMessage(duplicateReport);
     if (duplicateMessage) {

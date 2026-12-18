@@ -254,6 +254,37 @@ describe('GET /api/user/library/[type]/[id]', () => {
     expect(body.id).toBe('sp-col');
     expect(body.name).toBe('Column Name');
   });
+
+  it('exposes the DB rules_version and lets it win over a stale payload stamp', async () => {
+    const row = {
+      ...makeLibraryRow('pow-owned', OWNER.uid),
+      rules_version: 'soc-v1',
+      payload: { parts: [], damage: [], rulesVersion: 'stale-payload' },
+    };
+    mockGetSession.mockResolvedValue({ user: OWNER, error: null });
+    mockCreateClient.mockResolvedValue(createMockSupabase(row as LibraryRow) as never);
+
+    const response = await GET(
+      makeGetRequest('powers', 'pow-owned'),
+      params('powers', 'pow-owned'),
+    );
+    expect(response.status).toBe(200);
+    const body = await readJson<{ rulesVersion: string }>(response);
+    expect(body.rulesVersion).toBe('soc-v1');
+  });
+
+  it('falls back to soc-v1 when a legacy library row has no rules_version', async () => {
+    const row = makeLibraryRow('pow-owned', OWNER.uid);
+    mockGetSession.mockResolvedValue({ user: OWNER, error: null });
+    mockCreateClient.mockResolvedValue(createMockSupabase(row) as never);
+
+    const response = await GET(
+      makeGetRequest('powers', 'pow-owned'),
+      params('powers', 'pow-owned'),
+    );
+    const body = await readJson<{ rulesVersion: string }>(response);
+    expect(body.rulesVersion).toBe('soc-v1');
+  });
 });
 
 describe('PATCH /api/user/library/[type]/[id]', () => {
@@ -311,6 +342,29 @@ describe('PATCH /api/user/library/[type]/[id]', () => {
       ['id', 'pow-owned'],
       ['user_id', OWNER.uid],
     ]);
+  });
+
+  it('strips a spoofed rulesVersion on PATCH so the stamp column is not written', async () => {
+    const row = makeLibraryRow('pow-owned', OWNER.uid);
+    mockGetSession.mockResolvedValue({ user: OWNER, error: null });
+    const supabase = createMockSupabase(row);
+    mockCreateClient.mockResolvedValue(supabase as never);
+
+    const response = await PATCH(
+      makePatchRequest('powers', 'pow-owned', {
+        name: 'Updated bolt',
+        rulesVersion: 'bogus-v99',
+        rules_version: 'bogus-v99',
+      }),
+      params('powers', 'pow-owned'),
+    );
+
+    expect(response.status).toBe(200);
+    expect(supabase.lastUpdate()?.rules_version).toBeUndefined();
+    expect(supabase.lastUpdate()?.rulesVersion).toBeUndefined();
+    const payload = supabase.lastUpdate()?.payload as Record<string, unknown> | undefined;
+    expect(payload?.rulesVersion).toBeUndefined();
+    expect(payload?.rules_version).toBeUndefined();
   });
 
   it('keeps stored composition and syncMeta when only the name changes', async () => {

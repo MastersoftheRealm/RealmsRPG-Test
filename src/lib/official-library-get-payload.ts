@@ -36,6 +36,9 @@ async function buildOfficialSpeciesItems(
     const item = rowToItemSpecies(r as Record<string, unknown>);
     (item as Record<string, unknown>)._source = 'official';
     (item as Record<string, unknown>).catalogListing = parseCatalogListing(r.catalog_listing);
+    // Official species live on `codex_species`, which is not a stamped save table.
+    delete (item as Record<string, unknown>).rulesVersion;
+    delete (item as Record<string, unknown>).rules_version;
     return item as Record<string, unknown>;
   });
   sortLibraryItemsByName(items);

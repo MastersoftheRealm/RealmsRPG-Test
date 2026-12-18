@@ -16,6 +16,7 @@ import {
   getEnhancedMarketPrice,
   getMultipleUseAdjustedEnergy,
 } from '@/rules/crafting-utils';
+import { resolveRulesVersion, stripClientRulesVersion } from '@/rules/rules-version';
 
 /** Market price and rarity are derived from the power's energy after the uses adjustment. */
 function computeEnhancedPricing(
@@ -72,7 +73,7 @@ export async function GET() {
     const { data, error } = await supabase
       .from('official_enhanced_items')
       .select(
-        'id, name, description, currency_cost, rarity, base_item_source, base_item_id, base_item_name, base_item_description, power_source, power_id, power_name, uses_type, uses_count, catalog_listing, payload, created_at, updated_at',
+        'id, name, description, currency_cost, rarity, base_item_source, base_item_id, base_item_name, base_item_description, power_source, power_id, power_name, uses_type, uses_count, catalog_listing, payload, created_at, updated_at, rules_version',
       )
       .order('updated_at', { ascending: false });
 
@@ -85,7 +86,14 @@ export async function GET() {
       );
     }
 
-    return NextResponse.json(data ?? []);
+    const items = (data ?? []).map((row) => {
+      const record = row as Record<string, unknown>;
+      return {
+        ...record,
+        rulesVersion: resolveRulesVersion(record.rules_version),
+      };
+    });
+    return NextResponse.json(items);
   } catch (err) {
     return apiErrorResponse(
       'Failed to load official enhanced items',
@@ -132,7 +140,7 @@ export async function POST(req: NextRequest) {
       uses_type: parsed.usesType,
       uses_count: parsed.usesType === 'permanent' ? null : (parsed.usesCount ?? 1),
       catalog_listing: parsed.catalogListing ?? 'listed',
-      payload: parsed.payload ?? {},
+      payload: stripClientRulesVersion((parsed.payload ?? {}) as Record<string, unknown>),
     });
 
     if (error) {
@@ -207,7 +215,9 @@ export async function PATCH(req: NextRequest) {
     } else if (body.usesCount !== undefined) {
       updates.uses_count = body.usesCount;
     }
-    if (body.payload !== undefined) updates.payload = body.payload;
+    if (body.payload !== undefined) {
+      updates.payload = stripClientRulesVersion(body.payload as Record<string, unknown>);
+    }
     if (body.catalogListing !== undefined) updates.catalog_listing = body.catalogListing;
 
     // Cost and rarity are derived, so they have to be recomputed whenever the power or its

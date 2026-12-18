@@ -33,6 +33,7 @@ import {
 import { enrichRowsWithBankImageUrls } from '@/lib/entity-image-enrich-server';
 import { validateUserLibraryWriteBody } from '@/lib/library-mutation-validation';
 import { isAdmin } from '@/lib/admin';
+import { stripClientRulesVersion } from '@/rules/rules-version';
 import { USER_LIBRARY_COLUMNAR_TABLES } from '@/lib/library-columnar-keys';
 import { escapeIlikePattern } from '@/lib/ilike-pattern';
 
@@ -149,7 +150,7 @@ export async function POST(
 
     const validation = await validateJson(request, libraryItemCreateSchema);
     if (!validation.success) return validation.error;
-    const body = validation.data as Record<string, unknown>;
+    const body = stripClientRulesVersion(validation.data as Record<string, unknown>);
     const allowImageUrl = await isAdmin(user.uid);
     const writeValidation = validateUserLibraryWriteBody(type, body, { allowImageUrl });
     if (writeValidation) return writeValidation;

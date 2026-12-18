@@ -18,6 +18,16 @@ describe('library-persisted-contract', () => {
     expect(unknownPersistedLibraryKeys('powers', { injected: true })).toEqual(['injected']);
   });
 
+  it('allows loaded rulesVersion stamps so library round-trips do not 400', () => {
+    expect(
+      unknownPersistedLibraryKeys('powers', {
+        name: 'Mind Lance',
+        rulesVersion: 'soc-v1',
+        rules_version: 'soc-v1',
+      }),
+    ).toEqual([]);
+  });
+
   it('accepts an empowered technique body that omits totals', () => {
     const body = {
       name: 'Arc',

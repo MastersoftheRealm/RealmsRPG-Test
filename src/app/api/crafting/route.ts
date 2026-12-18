@@ -11,6 +11,7 @@ import { removeUndefined } from '@/lib/utils/object';
 import { validateJson, craftingSessionCreateSchema } from '@/lib/api-validation';
 import { apiErrorResponse, logApiError } from '@/lib/api-error';
 import { buildRateLimitKey, resolveClientIp, standardLimiter } from '@/lib/rate-limit';
+import { resolveRulesVersion, stripClientRulesVersion } from '@/rules/rules-version';
 import type { CraftingSessionSummary, CraftingSessionData } from '@/types/crafting';
 
 type Row = {
@@ -21,6 +22,7 @@ type Row = {
   status?: string | null | undefined;
   item_name?: string | null | undefined;
   currency_cost?: number | null | undefined;
+  rules_version?: string | null | undefined;
 };
 
 function toSummary(row: Row): CraftingSessionSummary {
@@ -41,6 +43,7 @@ function toSummary(row: Row): CraftingSessionSummary {
     currencyCost: Number(currencyCost),
     updatedAt: row.updated_at ?? undefined,
     createdAt: row.created_at ?? undefined,
+    rulesVersion: resolveRulesVersion(row.rules_version),
   };
 }
 
@@ -54,7 +57,7 @@ export async function GET() {
     const supabase = await createClient();
     const { data: rows, error: dbError } = await supabase
       .from('crafting_sessions')
-      .select('id, data, status, item_name, currency_cost, created_at, updated_at')
+      .select('id, data, status, item_name, currency_cost, created_at, updated_at, rules_version')
       .eq('user_id', user.uid)
       .order('updated_at', { ascending: false });
 
@@ -94,15 +97,19 @@ export async function POST(request: NextRequest) {
 
     const validation = await validateJson(request, craftingSessionCreateSchema);
     if (!validation.success) return validation.error;
-    const data = validation.data as CraftingSessionData;
+    const data = stripClientRulesVersion(
+      validation.data as unknown as Record<string, unknown>,
+    ) as unknown as CraftingSessionData;
 
     const now = new Date().toISOString();
-    const cleaned = removeUndefined({
-      ...data,
-      status: data.status ?? 'planned',
-      createdAt: now,
-      updatedAt: now,
-    } as Record<string, unknown>);
+    const cleaned = stripClientRulesVersion(
+      removeUndefined({
+        ...data,
+        status: data.status ?? 'planned',
+        createdAt: now,
+        updatedAt: now,
+      } as Record<string, unknown>),
+    );
 
     const item =
       (cleaned.item as { name?: string | undefined; marketPrice?: number | undefined } | null) ??

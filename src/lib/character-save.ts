@@ -7,6 +7,7 @@ import { leanCharacterArrayFieldsForRelationalSave } from '@/lib/character/relat
 import { normalizeTempModifiers } from '@/lib/character/temp-modifiers';
 import { normalizeCharacterForSave } from '@/lib/character/schema-normalize';
 import { getErrorMessage, isApiError } from '@/lib/api-client';
+import { stripClientRulesVersion } from '@/rules/rules-version';
 import { removeUndefined } from '@/lib/utils/object';
 import type { Character, CharacterTempModifiers } from '@/types';
 
@@ -179,7 +180,9 @@ export function prepareCharacterForSave(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { id, createdAt, updatedAt, ...dataToSave } = data;
 
-  const cleaned = { ...dataToSave } as Record<string, unknown>;
+  const cleaned = {
+    ...stripClientRulesVersion({ ...dataToSave } as Record<string, unknown>),
+  } as Record<string, unknown>;
   delete cleaned._displayFeats;
   delete cleaned.allTraits;
   delete cleaned.defenses;

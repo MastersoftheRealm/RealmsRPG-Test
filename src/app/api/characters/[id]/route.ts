@@ -40,6 +40,7 @@ import {
   characterPortraitStoragePaths,
   portraitUrlUsesCharacterStorage,
 } from '@/lib/portrait-storage';
+import { resolveRulesVersion } from '@/rules/rules-version';
 import type { Character } from '@/types';
 
 type CharRow = {
@@ -60,6 +61,7 @@ function rowToCharacter(row: CharRow, document: Record<string, unknown>): Charac
     ...d,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    rulesVersion: resolveRulesVersion(d.rulesVersion ?? d.rules_version),
   } as Character;
 }
 

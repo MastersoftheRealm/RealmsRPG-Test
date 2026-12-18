@@ -144,6 +144,24 @@ describe('create idempotency key (TASK-738)', () => {
     expect(cleaned.clientRequestId).toBeUndefined();
     expect(cleaned.name).toBe('Test');
   });
+
+  it('strips client rulesVersion stamps on save and create', () => {
+    const saved = prepareCharacterForSave({
+      name: 'Test',
+      level: 1,
+      rulesVersion: 'bogus-v99',
+    } as never);
+    expect(saved.rulesVersion).toBeUndefined();
+    expect(saved.rules_version).toBeUndefined();
+
+    const created = prepareCharacterForCreate({
+      name: 'Test',
+      level: 1,
+      rules_version: 'bogus-v99',
+    } as never);
+    expect(created.rulesVersion).toBeUndefined();
+    expect(created.rules_version).toBeUndefined();
+  });
 });
 
 describe('formatCharacterCreateFailureMessage (TASK-754)', () => {

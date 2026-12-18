@@ -28,6 +28,7 @@ import {
 } from '@/lib/library-columnar';
 import { enrichRowsWithBankImageUrls } from '@/lib/entity-image-enrich-server';
 import { validateUserLibraryWriteBody } from '@/lib/library-mutation-validation';
+import { stripClientRulesVersion } from '@/rules/rules-version';
 import { isAdmin } from '@/lib/admin';
 import { USER_LIBRARY_COLUMNAR_TABLES } from '@/lib/library-columnar-keys';
 
@@ -120,7 +121,7 @@ export async function PATCH(
       }
       const validation = await validateJson(request, libraryItemUpdateSchema);
       if (!validation.success) return validation.error;
-      const data = validation.data as Record<string, unknown>;
+      const data = stripClientRulesVersion(validation.data as Record<string, unknown>);
       const allowImageUrl = await isAdmin(user.uid);
       const writeValidation = validateUserLibraryWriteBody(type, data, {
         mode: 'patch',
@@ -156,7 +157,7 @@ export async function PATCH(
     }
     const validation = await validateJson(request, libraryItemUpdateSchema);
     if (!validation.success) return validation.error;
-    const data = validation.data as Record<string, unknown>;
+    const data = stripClientRulesVersion(validation.data as Record<string, unknown>);
     const allowImageUrl = await isAdmin(user.uid);
     const writeValidation = validateUserLibraryWriteBody('species', data, {
       mode: 'patch',

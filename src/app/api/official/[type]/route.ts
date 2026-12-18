@@ -48,6 +48,7 @@ import {
   fetchUncachedOfficialSpeciesItems,
 } from '@/lib/official-library-get-payload';
 import { allocateCodexNumericId, retireCodexId } from '@/lib/codex/id-allocation';
+import { stripClientRulesVersion } from '@/rules/rules-version';
 import {
   parseCatalogListing,
   wantsIncludeUnlisted,
@@ -320,7 +321,7 @@ export async function POST(
 
     const validation = await validateJson(request, publicItemSchema);
     if (!validation.success) return validation.error;
-    const body = validation.data as Record<string, unknown>;
+    const body = stripClientRulesVersion(validation.data as Record<string, unknown>);
     const writeValidation = officialWriteValidation(type, body, true);
     if (writeValidation) return writeValidation;
 

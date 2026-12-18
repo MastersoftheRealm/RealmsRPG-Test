@@ -15,6 +15,7 @@ import {
   formatDuplicateCampaignCharacterMessage,
   getDuplicateCampaignCharactersByScope,
 } from '@/lib/encounter/unique-campaign-characters';
+import { resolveRulesVersion, stripClientRulesVersion } from '@/rules/rules-version';
 import type { EncounterSummary } from '@/types/encounter';
 
 type Row = {
@@ -25,6 +26,7 @@ type Row = {
   name?: string | null | undefined;
   type?: string | null | undefined;
   status?: string | null | undefined;
+  rules_version?: string | null | undefined;
 };
 
 function toSummary(row: Row): EncounterSummary {
@@ -47,6 +49,7 @@ function toSummary(row: Row): EncounterSummary {
     round: (d.round as number) ?? 0,
     updatedAt: row.updated_at ?? undefined,
     createdAt: row.created_at ?? undefined,
+    rulesVersion: resolveRulesVersion(row.rules_version),
   };
 }
 
@@ -60,7 +63,7 @@ export async function GET() {
     const supabase = await createClient();
     const { data: rows, error: dbError } = await supabase
       .from('encounters')
-      .select('id, data, name, type, status, created_at, updated_at')
+      .select('id, data, name, type, status, created_at, updated_at, rules_version')
       .eq('user_id', user.uid)
       .order('updated_at', { ascending: false });
 
@@ -95,7 +98,7 @@ export async function POST(request: NextRequest) {
 
     const validation = await validateJson(request, encounterCreateSchema);
     if (!validation.success) return validation.error;
-    const data = validation.data;
+    const data = stripClientRulesVersion(validation.data as Record<string, unknown>);
     const duplicateReport = getDuplicateCampaignCharactersByScope(data);
     const duplicateMessage = formatDuplicateCampaignCharacterMessage(duplicateReport);
     if (duplicateMessage) {
@@ -103,11 +106,13 @@ export async function POST(request: NextRequest) {
     }
 
     const now = new Date().toISOString();
-    const cleaned = removeUndefined({
-      ...data,
-      createdAt: now,
-      updatedAt: now,
-    } as Record<string, unknown>);
+    const cleaned = stripClientRulesVersion(
+      removeUndefined({
+        ...data,
+        createdAt: now,
+        updatedAt: now,
+      } as Record<string, unknown>),
+    );
 
     const supabase = await createClient();
     const id = crypto.randomUUID();
