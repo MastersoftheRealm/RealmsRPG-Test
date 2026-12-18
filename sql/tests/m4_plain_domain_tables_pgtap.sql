@@ -278,8 +278,8 @@ SELECT throws_ok(
 );
 
 SELECT ok(
-  has_table_privilege('service_role', 'public.rules_releases', 'INSERT'),
-  'service_role has INSERT on rules_releases'
+  NOT has_table_privilege('service_role', 'public.rules_releases', 'INSERT'),
+  'service_role has no INSERT on rules_releases'
 );
 
 SELECT lives_ok(

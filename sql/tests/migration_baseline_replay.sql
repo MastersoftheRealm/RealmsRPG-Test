@@ -50,24 +50,24 @@ SELECT is(
   (SELECT count(*)::int FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname IN ('public', 'private')),
-  59,
-  '59 functions'
+  93,
+  '93 functions'
 );
 
 SELECT is(
   (SELECT count(*)::int FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'),
-  52,
-  '52 public functions'
+  60,
+  '60 public functions'
 );
 
 SELECT is(
   (SELECT count(*)::int FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'private'),
-  7,
-  '7 private functions'
+  33,
+  '33 private functions'
 );
 
 SELECT is(
