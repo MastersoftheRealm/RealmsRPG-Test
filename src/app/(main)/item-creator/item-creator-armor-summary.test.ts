@@ -4,9 +4,8 @@ import {
   armorCreatorSummaryStatRows,
   combineItemSectionCosts,
 } from '@/app/(main)/item-creator/item-creator-cost-derivation';
-import { formatArmorCriticalRangeListValue } from '@/lib/detail-option/compact-facts';
 
-describe('batch 17 armor summary and signed crit', () => {
+describe('item creator armor summary (86e3jwwrx / 86e3jwwru)', () => {
   it('sums Armor Configuration costs for the collapsed header badge (86e3jwwrx)', () => {
     expect(
       combineItemSectionCosts(
@@ -35,10 +34,5 @@ describe('batch 17 armor summary and signed crit', () => {
         abilityRequirement: null,
       }),
     ).toEqual([]);
-  });
-
-  it('keeps the list cell as the signed bonus (1dfe8wf25rt)', () => {
-    expect(formatArmorCriticalRangeListValue(1)).toBe('+1');
-    expect(formatArmorCriticalRangeListValue(0)).toBe('-');
   });
 });

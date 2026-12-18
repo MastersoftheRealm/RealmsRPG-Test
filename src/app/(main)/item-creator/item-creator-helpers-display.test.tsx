@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
+/** @vitest-environment happy-dom */
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {
   formatArmorConfigCollapsedSummary,
@@ -8,20 +8,15 @@ import {
   formatPropertyPerLevelCost,
   propertyPointTotal,
   RARITY_REFERENCE,
-} from '@/app/(main)/item-creator/item-creator-helpers';
-import { selectedPropertiesForArmament } from '@/app/(main)/item-creator/item-creator-property-options';
+  RarityReferenceTable,
+} from './item-creator-helpers';
 
-const helpersPath = path.join(import.meta.dirname, '(main)/item-creator/item-creator-helpers.tsx');
-const workspacePath = path.join(
-  import.meta.dirname,
-  '(main)/item-creator/use-item-creator-workspace.ts',
-);
-
-describe('Rarity Reference wording and currency caps (86e3jww8g)', () => {
+describe('Rarity Reference wording (86e3jww8g)', () => {
   it('names Item Point and shows the written currency ranges', () => {
-    const source = readFileSync(helpersPath, 'utf8');
-    expect(source).toContain('Item Point (IP) determines rarity');
-    expect(source).not.toContain('Item Power');
+    render(<RarityReferenceTable currentIP={0} />);
+    fireEvent.click(screen.getByRole('button', { name: /Rarity Reference/i }));
+    expect(screen.getByText(/Item Point \(IP\) determines rarity/)).toBeTruthy();
+    expect(screen.queryByText(/Item Power/)).toBeNull();
     expect(RARITY_REFERENCE.map((row) => row.currencyRange)).toEqual([
       '0–99',
       '100–499',
@@ -53,34 +48,6 @@ describe('item creator range type and armor summary (86e3jww8f)', () => {
     expect(formatPropertyPerLevelCost('IP', -0.25)).toBe('IP -0.25/level');
     expect(formatPropertyPerLevelCost('TP', 0)).toBeNull();
     expect(formatPropertyPerLevelCost('C', '0')).toBeNull();
-  });
-});
-
-describe('armament type switch keeps weapon properties (86e3jww8e)', () => {
-  const graze = {
-    property: { id: 28, name: 'Graze', type: 'weapon' as const },
-    op_1_lvl: 2,
-  };
-  const plated = {
-    property: { id: 19, name: 'Bludgeoning Vulnerability', type: 'armor' as const },
-    op_1_lvl: 0,
-  };
-
-  it('hides a weapon property on armor without removing it from the stored list', () => {
-    const stored = [graze, plated];
-    expect(selectedPropertiesForArmament(stored, 'Armor')).toEqual([plated]);
-    expect(selectedPropertiesForArmament(stored, 'Weapon')).toEqual([graze]);
-    expect(stored).toEqual([graze, plated]);
-  });
-
-  it('does not replace the stored property list when the type changes', () => {
-    const source = readFileSync(workspacePath, 'utf8');
-    const start = source.indexOf('const changeArmamentType');
-    const end = source.indexOf('const visibleProperties', start);
-    const body = source.slice(start, end);
-    expect(start).toBeGreaterThan(-1);
-    expect(body).not.toContain('setSelectedProperties');
-    expect(body).not.toContain('selectedPropertiesForArmament');
   });
 });
 

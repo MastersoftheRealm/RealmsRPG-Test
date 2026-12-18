@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { compareDurationDisplayLabels } from '@/lib/utils/duration';
 import { sortByColumn } from './use-sort';
 
 describe('sortByColumn', () => {
@@ -31,5 +32,18 @@ describe('sortByColumn', () => {
 
     const sorted = sortByColumn(rows, { col: 'level', dir: 1 });
     expect(sorted.map((r) => r.name)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('sorts duration by game order, not alphabetically (86e3jwurm)', () => {
+    expect(compareDurationDisplayLabels('Instant', '1 Round')).toBeLessThan(0);
+    expect(compareDurationDisplayLabels('1 Round', '1 Minute')).toBeLessThan(0);
+    expect(compareDurationDisplayLabels('1 Minute', 'Permanent')).toBeLessThan(0);
+    const rows = [
+      { name: 'b', columns: [{ key: 'Duration', value: 'Permanent' }] },
+      { name: 'a', columns: [{ key: 'Duration', value: 'Instant' }] },
+      { name: 'c', columns: [{ key: 'Duration', value: '1 Round' }] },
+    ];
+    const sorted = sortByColumn(rows, { col: 'Duration', dir: 1 });
+    expect(sorted.map((r) => r.name)).toEqual(['a', 'c', 'b']);
   });
 });
