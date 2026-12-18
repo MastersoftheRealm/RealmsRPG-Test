@@ -235,3 +235,95 @@ describe('checkMigrationSql — Critic PL/pgSQL and multi-action regressions', (
     );
   });
 });
+
+describe('checkMigrationSql — PL/pgSQL locals and TEMP tables', () => {
+  it('passes SELECT INTO local variables inside dollar-quoted function bodies', () => {
+    passes(`
+      CREATE FUNCTION public.rules_mechanical_projection(p_table text, p_row jsonb)
+      RETURNS jsonb LANGUAGE plpgsql AS $$
+      DECLARE
+        projected jsonb;
+        current_projection jsonb;
+      BEGIN
+        SELECT coalesce(jsonb_agg(to_jsonb(s)), '[]'::jsonb)
+          INTO projected
+        FROM (SELECT 'a'::text AS s) q;
+        SELECT p_row INTO current_projection;
+        RETURN projected;
+      END;
+      $$;
+    `);
+  });
+
+  it('passes SELECT INTO local variables inside DO bodies', () => {
+    passes(`
+      DO $$
+      DECLARE
+        projected jsonb;
+      BEGIN
+        SELECT '{}'::jsonb INTO projected;
+      END $$;
+    `);
+  });
+
+  it('passes CREATE TEMP TABLE with a jsonb column', () => {
+    passes(`
+      CREATE TEMP TABLE IF NOT EXISTS rules_guard_levels_before (
+        archetype_id text NOT NULL,
+        level integer NOT NULL,
+        projection jsonb NOT NULL
+      ) ON COMMIT DROP;
+    `);
+    passes(`CREATE TEMPORARY TABLE scratch (payload jsonb);`);
+    passes(`CREATE GLOBAL TEMP TABLE scratch (payload json);`);
+  });
+
+  it('passes CREATE TEMP TABLE inside a dollar-quoted function body', () => {
+    passes(`
+      CREATE FUNCTION public.track_archetype_level_guard() RETURNS trigger
+      LANGUAGE plpgsql AS $$
+      BEGIN
+        CREATE TEMP TABLE IF NOT EXISTS rules_guard_levels_before (
+          archetype_id text NOT NULL,
+          level integer NOT NULL,
+          projection jsonb NOT NULL
+        ) ON COMMIT DROP;
+        RETURN NEW;
+      END;
+      $$;
+    `);
+  });
+
+  it('still fails permanent CREATE TABLE jsonb after the TEMP skip', () => {
+    fails(`CREATE TABLE public.characters (id uuid, extra jsonb);`);
+    fails(`CREATE UNLOGGED TABLE public.characters (id uuid, extra jsonb);`);
+    fails(`DO $$ BEGIN CREATE TABLE public.bad (payload jsonb); END $$;`);
+  });
+
+  it('still fails top-level SELECT INTO a public table', () => {
+    fails(`SELECT id, name INTO public.staging_chars FROM characters;`);
+    fails(`SELECT id, name INTO staging_chars FROM characters;`);
+  });
+
+  it('still fails EXECUTE of SELECT INTO a public table from a function body', () => {
+    fails(`
+      CREATE FUNCTION public.bad_clone() RETURNS void
+      LANGUAGE plpgsql AS $$
+      BEGIN
+        EXECUTE 'SELECT id, name INTO public.staging_chars FROM characters';
+      END;
+      $$;
+    `);
+  });
+
+  it('still fails ALTER TABLE ADD COLUMN jsonb inside a function body', () => {
+    fails(`
+      CREATE FUNCTION public.bad_alter() RETURNS void
+      LANGUAGE plpgsql AS $$
+      BEGIN
+        ALTER TABLE public.characters ADD COLUMN extra jsonb;
+      END;
+      $$;
+    `);
+  });
+});
