@@ -10,6 +10,10 @@
  * Header stays put on expand (stable expand toggle — content opens below).
  * When expanded, do not reserve an empty summary line (TASK-764) — title size/padding
  * stay the same as collapsed.
+ * Expanded: show `subtitle` only. Collapsed: show `subtitle` when present, and
+ * `collapsedSummary` on its own line below it when present. If only one is given,
+ * show that one. Meta lines wrap (`break-words`) instead of truncating.
+ * Cost/count chrome belongs in `rightSlot` (`PointStatus` / `SectionCostBadge`).
  */
 
 'use client';
@@ -36,7 +40,6 @@ export interface CollapsibleSectionProps {
   /** Initial expand state (default collapsed). */
   defaultExpanded?: boolean | undefined;
   itemCount?: number | undefined;
-  points?: { spent: number; total: number } | undefined;
   icon?: ReactNode | undefined;
   /**
    * Inline content immediately after the title (e.g. compact InfoTippy).
@@ -73,7 +76,6 @@ export function CollapsibleSection({
   onEnabledChange,
   defaultExpanded = false,
   itemCount,
-  points,
   icon,
   titleAddon,
   rightSlot,
@@ -88,11 +90,8 @@ export function CollapsibleSection({
   const HeadingTag = `h${headingLevel}` as ElementType;
   const subtitleText = subtitle?.trim() ?? '';
   const collapsedText = collapsedSummary?.trim() ?? '';
-  const metaText = isExpanded ? subtitleText : collapsedText || subtitleText;
-  const showMetaLine = Boolean(metaText);
-  // Creature feats pass remaining points in `spent` (shown as remaining/total).
-  // Over budget is a negative remainder, or a real spent value above total.
-  const pointsOverBudget = Boolean(points && (points.spent < 0 || points.spent > points.total));
+  const showSubtitleLine = Boolean(subtitleText);
+  const showCollapsedSummaryLine = !isExpanded && Boolean(collapsedText);
 
   if (optional && !enabled) {
     return (
@@ -159,24 +158,15 @@ export function CollapsibleSection({
               {titleAddon ? (
                 <span className="pointer-events-auto inline-flex items-center">{titleAddon}</span>
               ) : null}
-              {points && (
-                <span
-                  className={cn(
-                    'flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
-                    pointsOverBudget
-                      ? 'bg-danger-light text-danger-fg'
-                      : 'bg-warning-light text-warning-fg',
-                  )}
-                >
-                  {points.spent}/{points.total} pts
-                </span>
-              )}
               {itemCount !== undefined && itemCount > 0 && (
                 <span className="text-xs text-text-muted">({itemCount})</span>
               )}
             </div>
-            {showMetaLine ? (
-              <p className="mt-0.5 truncate text-sm text-text-muted">{metaText}</p>
+            {showSubtitleLine ? (
+              <p className="mt-0.5 text-sm break-words text-text-muted">{subtitleText}</p>
+            ) : null}
+            {showCollapsedSummaryLine ? (
+              <p className="mt-0.5 text-sm break-words text-text-muted">{collapsedText}</p>
             ) : null}
           </div>
           {rightSlot ? (

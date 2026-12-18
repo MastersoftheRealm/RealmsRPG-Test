@@ -10,6 +10,17 @@ describe('PointStatus remaining display', () => {
     expect(screen.getByText('-2')).toBeTruthy();
   });
 
+  it('shows compact remaining overspend styling when remaining is negative', () => {
+    const { container } = render(
+      <PointStatus total={5} spent={6} variant="compact" metric="remaining" />,
+    );
+    expect(screen.getByText('-1 / 5')).toBeTruthy();
+    expect(container.textContent).toContain('-1 / 5');
+    const pill = container.firstElementChild;
+    expect(pill?.className).toContain('bg-danger-light');
+    expect(pill?.className).toContain('text-danger-fg');
+  });
+
   it('floors remaining at 0 only when clampRemainingAtZero is set', () => {
     const { container } = render(
       <PointStatus
