@@ -4,6 +4,7 @@ import {
   addPropertyDisabledReason,
   findAddableItemProperty,
   propertyOptionsForCard,
+  selectedPropertiesForArmament,
 } from './item-creator-property-options';
 
 const properties = [
@@ -42,6 +43,24 @@ describe('Add Property stops when every property is used (86e3jww88)', () => {
   it('returns null instead of repeating Critical Range once all properties are used', () => {
     expect(findAddableItemProperty(catalog, 'Weapon', [9001, '9002'])).toBeNull();
     expect(findAddableItemProperty(catalog, 'Weapon', ['9001', 9002])).toBeNull();
+  });
+});
+
+describe('armament type switch keeps weapon properties (86e3jww8e)', () => {
+  const graze = {
+    property: { id: 28, name: 'Graze', type: 'weapon' as const },
+    op_1_lvl: 2,
+  };
+  const plated = {
+    property: { id: 19, name: 'Bludgeoning Vulnerability', type: 'armor' as const },
+    op_1_lvl: 0,
+  };
+
+  it('hides a weapon property on armor without removing it from the stored list', () => {
+    const stored = [graze, plated];
+    expect(selectedPropertiesForArmament(stored, 'Armor')).toEqual([plated]);
+    expect(selectedPropertiesForArmament(stored, 'Weapon')).toEqual([graze]);
+    expect(stored).toEqual([graze, plated]);
   });
 });
 
