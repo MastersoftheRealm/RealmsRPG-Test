@@ -123,6 +123,10 @@ Do not DELETE the bypass row before COMMIT. The deferred `codex_archetype_levels
 
 **Restore** (`postgres` is not superuser, so `pg_restore --disable-triggers` fails). As `postgres`, disable USER triggers on the guarded tables, restore, re-enable, then re-run `sql/tests/m4_publish_guard_pgtap.sql`.
 
+### Rules release workspace (M4 RM-09 PR 1)
+
+Private prep, approval, and release live in `supabase/migrations/20261221000000_m4_rm09_rules_release_workspace.sql`. Workflow RPCs are `SECURITY DEFINER` and `service_role` EXECUTE only. `service_role` cannot write `public.rules_releases` directly. Direct admin editing of live rule tables is unchanged until PR 2. pgTAP: `sql/tests/m4_rm09_rules_release_pgtap.sql`.
+
 ---
 
 ## Applying changes to the database

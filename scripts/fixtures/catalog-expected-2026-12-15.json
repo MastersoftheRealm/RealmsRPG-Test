@@ -474,6 +474,16 @@
       "type": "text"
     },
     {
+      "default_expr": "'preparing'::text",
+      "generated": "",
+      "identity": "",
+      "name": "review_state",
+      "not_null": true,
+      "schema": "public",
+      "table": "rules_releases",
+      "type": "text"
+    },
+    {
       "default_expr": "'private'::text",
       "generated": "",
       "identity": "",
@@ -731,6 +741,16 @@
       "not_null": true,
       "schema": "public",
       "table": "character_inventory",
+      "type": "integer"
+    },
+    {
+      "default_expr": "1",
+      "generated": "",
+      "identity": "",
+      "name": "revision",
+      "not_null": true,
+      "schema": "private",
+      "table": "rules_release_changes",
       "type": "integer"
     },
     {
@@ -1067,6 +1087,16 @@
       "default_expr": "now()",
       "generated": "",
       "identity": "",
+      "name": "at",
+      "not_null": true,
+      "schema": "private",
+      "table": "rules_release_events",
+      "type": "timestamp with time zone"
+    },
+    {
+      "default_expr": "now()",
+      "generated": "",
+      "identity": "",
       "name": "changed_at",
       "not_null": true,
       "schema": "public",
@@ -1191,6 +1221,16 @@
       "not_null": true,
       "schema": "public",
       "table": "vtt_tokens",
+      "type": "timestamp with time zone"
+    },
+    {
+      "default_expr": "now()",
+      "generated": "",
+      "identity": "",
+      "name": "prepared_at",
+      "not_null": true,
+      "schema": "private",
+      "table": "rules_release_changes",
       "type": "timestamp with time zone"
     },
     {
@@ -1697,6 +1737,16 @@
       "default_expr": null,
       "generated": "",
       "identity": "",
+      "name": "actor",
+      "not_null": false,
+      "schema": "private",
+      "table": "rules_release_events",
+      "type": "uuid"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
       "name": "acuity",
       "not_null": false,
       "schema": "public",
@@ -1741,6 +1791,16 @@
       "not_null": false,
       "schema": "public",
       "table": "codex_change_logs",
+      "type": "jsonb"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "after_row",
+      "not_null": false,
+      "schema": "private",
+      "table": "rules_release_changes",
       "type": "jsonb"
     },
     {
@@ -1942,6 +2002,26 @@
       "schema": "public",
       "table": "character_temp_modifiers",
       "type": "boolean"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "approved_at",
+      "not_null": false,
+      "schema": "public",
+      "table": "rules_releases",
+      "type": "timestamp with time zone"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "approved_by",
+      "not_null": false,
+      "schema": "public",
+      "table": "rules_releases",
+      "type": "uuid"
     },
     {
       "default_expr": null,
@@ -2247,6 +2327,16 @@
       "default_expr": null,
       "generated": "",
       "identity": "",
+      "name": "base_row",
+      "not_null": false,
+      "schema": "private",
+      "table": "rules_release_changes",
+      "type": "jsonb"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
       "name": "base_skill_snapshot",
       "not_null": false,
       "schema": "public",
@@ -2301,6 +2391,16 @@
       "not_null": false,
       "schema": "public",
       "table": "codex_change_logs",
+      "type": "jsonb"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "before_row",
+      "not_null": false,
+      "schema": "private",
+      "table": "rules_release_changes",
       "type": "jsonb"
     },
     {
@@ -3537,6 +3637,26 @@
       "default_expr": null,
       "generated": "",
       "identity": "",
+      "name": "detail",
+      "not_null": false,
+      "schema": "private",
+      "table": "rules_release_events",
+      "type": "jsonb"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "discarded_at",
+      "not_null": false,
+      "schema": "public",
+      "table": "rules_releases",
+      "type": "timestamp with time zone"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
       "name": "display_name",
       "not_null": false,
       "schema": "public",
@@ -3792,6 +3912,16 @@
       "schema": "public",
       "table": "character_temp_modifiers",
       "type": "integer"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "event",
+      "not_null": true,
+      "schema": "private",
+      "table": "rules_release_events",
+      "type": "text"
     },
     {
       "default_expr": null,
@@ -5827,6 +5957,16 @@
       "default_expr": null,
       "generated": "",
       "identity": "",
+      "name": "op",
+      "not_null": true,
+      "schema": "private",
+      "table": "rules_release_changes",
+      "type": "text"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
       "name": "operation",
       "not_null": true,
       "schema": "public",
@@ -6167,11 +6307,31 @@
       "default_expr": null,
       "generated": "",
       "identity": "",
+      "name": "prepared_by",
+      "not_null": false,
+      "schema": "private",
+      "table": "rules_release_changes",
+      "type": "uuid"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
       "name": "property_id",
       "not_null": false,
       "schema": "public",
       "table": "character_proficiencies",
       "type": "text"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "proposed_row",
+      "not_null": false,
+      "schema": "private",
+      "table": "rules_release_changes",
+      "type": "jsonb"
     },
     {
       "default_expr": null,
@@ -6337,11 +6497,41 @@
       "default_expr": null,
       "generated": "",
       "identity": "",
+      "name": "release_version",
+      "not_null": true,
+      "schema": "private",
+      "table": "rules_release_changes",
+      "type": "text"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "release_version",
+      "not_null": true,
+      "schema": "private",
+      "table": "rules_release_events",
+      "type": "text"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
       "name": "released_at",
       "not_null": false,
       "schema": "public",
       "table": "rules_releases",
       "type": "timestamp with time zone"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "released_by",
+      "not_null": false,
+      "schema": "public",
+      "table": "rules_releases",
+      "type": "uuid"
     },
     {
       "default_expr": null,
@@ -6412,6 +6602,16 @@
       "schema": "public",
       "table": "role_policies",
       "type": "\"UserRole\""
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "row_key",
+      "not_null": true,
+      "schema": "private",
+      "table": "rules_release_changes",
+      "type": "text"
     },
     {
       "default_expr": null,
@@ -7057,10 +7257,40 @@
       "default_expr": null,
       "generated": "",
       "identity": "",
+      "name": "submitted_at",
+      "not_null": false,
+      "schema": "public",
+      "table": "rules_releases",
+      "type": "timestamp with time zone"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "submitted_by",
+      "not_null": false,
+      "schema": "public",
+      "table": "rules_releases",
+      "type": "uuid"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
       "name": "success_desc",
       "not_null": false,
       "schema": "public",
       "table": "codex_skills",
+      "type": "text"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "table_name",
+      "not_null": true,
+      "schema": "private",
+      "table": "rules_release_changes",
       "type": "text"
     },
     {
@@ -7191,6 +7421,16 @@
       "not_null": true,
       "schema": "private",
       "table": "rules_guard_bypass",
+      "type": "bigint"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "txid",
+      "not_null": true,
+      "schema": "private",
+      "table": "rules_release_apply",
       "type": "bigint"
     },
     {
@@ -7802,6 +8042,36 @@
       "schema": "public",
       "table": "characters",
       "type": "numeric"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "withdrawn_at",
+      "not_null": false,
+      "schema": "public",
+      "table": "rules_releases",
+      "type": "timestamp with time zone"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "withdrawn_by",
+      "not_null": false,
+      "schema": "public",
+      "table": "rules_releases",
+      "type": "uuid"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "a",
+      "name": "id",
+      "not_null": true,
+      "schema": "private",
+      "table": "rules_release_events",
+      "type": "bigint"
     }
   ],
   "column_acl": [
@@ -8064,6 +8334,15 @@
     },
     {
       "deferrable": false,
+      "definition": "CHECK (event = ANY (ARRAY['created'::text, 'prepared'::text, 'change_dropped'::text, 'submitted'::text, 'approved'::text, 'rejected'::text, 'returned'::text, 'released'::text, 'withdrawn'::text, 'discarded'::text]))",
+      "name": "rules_release_events_event_check",
+      "object": "rules_release_events",
+      "schema": "private",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "deferrable": false,
       "definition": "CHECK (feat_kind = ANY (ARRAY['character'::text, 'archetype'::text]))",
       "name": "character_feats_feat_kind_check",
       "object": "character_feats",
@@ -8154,6 +8433,15 @@
     },
     {
       "deferrable": false,
+      "definition": "CHECK (op = ANY (ARRAY['insert'::text, 'update'::text, 'delete'::text]))",
+      "name": "rules_release_changes_op_check",
+      "object": "rules_release_changes",
+      "schema": "private",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "deferrable": false,
       "definition": "CHECK (operation = ANY (ARRAY['create'::text, 'update'::text, 'delete'::text]))",
       "name": "codex_change_logs_operation_check",
       "object": "codex_change_logs",
@@ -8166,6 +8454,15 @@
       "definition": "CHECK (quantity >= 0)",
       "name": "character_inventory_quantity_check",
       "object": "character_inventory",
+      "schema": "public",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "deferrable": false,
+      "definition": "CHECK (review_state = ANY (ARRAY['preparing'::text, 'submitted'::text, 'approved'::text, 'rejected'::text]))",
+      "name": "rules_releases_review_state_check",
+      "object": "rules_releases",
       "schema": "public",
       "type": "c",
       "validated": true
@@ -8271,6 +8568,15 @@
     },
     {
       "deferrable": false,
+      "definition": "CHECK (table_name = ANY (ARRAY['core_rules'::text, 'codex_archetypes'::text, 'codex_archetype_levels'::text, 'codex_creature_feats'::text, 'codex_equipment'::text, 'codex_feats'::text, 'codex_parts'::text, 'codex_properties'::text, 'codex_skills'::text, 'codex_species'::text, 'codex_traits'::text, 'official_powers'::text, 'official_techniques'::text, 'official_empowered_techniques'::text, 'official_items'::text, 'official_enhanced_items'::text, 'official_creatures'::text]))",
+      "name": "rules_release_changes_table_name_check",
+      "object": "rules_release_changes",
+      "schema": "private",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "deferrable": false,
       "definition": "CHECK (type = ANY (ARRAY['ping'::text, 'move-request'::text]))",
       "name": "vtt_actions_type_check",
       "object": "vtt_actions",
@@ -8285,6 +8591,15 @@
       "object": "characters",
       "schema": "public",
       "type": "c",
+      "validated": true
+    },
+    {
+      "deferrable": false,
+      "definition": "FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "name": "rules_releases_approved_by_fkey",
+      "object": "rules_releases",
+      "schema": "public",
+      "type": "f",
       "validated": true
     },
     {
@@ -8748,6 +9063,33 @@
     },
     {
       "deferrable": false,
+      "definition": "FOREIGN KEY (release_version) REFERENCES rules_releases(version)",
+      "name": "rules_release_changes_release_version_fkey",
+      "object": "rules_release_changes",
+      "schema": "private",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "deferrable": false,
+      "definition": "FOREIGN KEY (release_version) REFERENCES rules_releases(version)",
+      "name": "rules_release_events_release_version_fkey",
+      "object": "rules_release_events",
+      "schema": "private",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "deferrable": false,
+      "definition": "FOREIGN KEY (released_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "name": "rules_releases_released_by_fkey",
+      "object": "rules_releases",
+      "schema": "public",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "deferrable": false,
       "definition": "FOREIGN KEY (rules_version) REFERENCES rules_releases(version)",
       "name": "characters_rules_version_fkey",
       "object": "characters",
@@ -8928,6 +9270,15 @@
     },
     {
       "deferrable": false,
+      "definition": "FOREIGN KEY (submitted_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "name": "rules_releases_submitted_by_fkey",
+      "object": "rules_releases",
+      "schema": "public",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "deferrable": false,
       "definition": "FOREIGN KEY (token_id) REFERENCES vtt_tokens(id) ON DELETE SET NULL",
       "name": "vtt_actions_token_id_fkey",
       "object": "vtt_actions",
@@ -9093,6 +9444,15 @@
       "definition": "FOREIGN KEY (user_technique_id) REFERENCES user_techniques(id) ON DELETE SET NULL",
       "name": "character_techniques_user_technique_id_fkey",
       "object": "character_techniques",
+      "schema": "public",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "deferrable": false,
+      "definition": "FOREIGN KEY (withdrawn_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "name": "rules_releases_withdrawn_by_fkey",
+      "object": "rules_releases",
       "schema": "public",
       "type": "f",
       "validated": true
@@ -9496,6 +9856,15 @@
     {
       "deferrable": false,
       "definition": "PRIMARY KEY (id)",
+      "name": "rules_release_events_pkey",
+      "object": "rules_release_events",
+      "schema": "private",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "deferrable": false,
+      "definition": "PRIMARY KEY (id)",
       "name": "user_creatures_pkey",
       "object": "user_creatures",
       "schema": "public",
@@ -9603,6 +9972,15 @@
     },
     {
       "deferrable": false,
+      "definition": "PRIMARY KEY (release_version, table_name, row_key)",
+      "name": "rules_release_changes_pkey",
+      "object": "rules_release_changes",
+      "schema": "private",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "deferrable": false,
       "definition": "PRIMARY KEY (role)",
       "name": "role_policies_pkey",
       "object": "role_policies",
@@ -9615,6 +9993,15 @@
       "definition": "PRIMARY KEY (txid)",
       "name": "rules_guard_bypass_pkey",
       "object": "rules_guard_bypass",
+      "schema": "private",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "deferrable": false,
+      "definition": "PRIMARY KEY (txid)",
+      "name": "rules_release_apply_pkey",
+      "object": "rules_release_apply",
       "schema": "private",
       "type": "p",
       "validated": true
@@ -11074,6 +11461,30 @@
       "name": "rules_guard_bypass_pkey",
       "schema": "private",
       "table": "rules_guard_bypass"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX rules_release_apply_pkey ON private.rules_release_apply USING btree (txid)",
+      "name": "rules_release_apply_pkey",
+      "schema": "private",
+      "table": "rules_release_apply"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX rules_release_changes_pkey ON private.rules_release_changes USING btree (release_version, table_name, row_key)",
+      "name": "rules_release_changes_pkey",
+      "schema": "private",
+      "table": "rules_release_changes"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX rules_release_events_pkey ON private.rules_release_events USING btree (id)",
+      "name": "rules_release_events_pkey",
+      "schema": "private",
+      "table": "rules_release_events"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX rules_releases_one_open_draft ON public.rules_releases USING btree (status) WHERE ((status = 'draft'::text) AND (discarded_at IS NULL))",
+      "name": "rules_releases_one_open_draft",
+      "schema": "public",
+      "table": "rules_releases"
     },
     {
       "definition": "CREATE UNIQUE INDEX rules_releases_pkey ON public.rules_releases USING btree (version)",
@@ -19798,6 +20209,198 @@
       "grantable": false,
       "grantee": "postgres",
       "kind": "r",
+      "name": "rules_release_apply",
+      "privilege": "DELETE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_apply",
+      "privilege": "INSERT",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_apply",
+      "privilege": "MAINTAIN",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_apply",
+      "privilege": "REFERENCES",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_apply",
+      "privilege": "SELECT",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_apply",
+      "privilege": "TRIGGER",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_apply",
+      "privilege": "TRUNCATE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_apply",
+      "privilege": "UPDATE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_changes",
+      "privilege": "DELETE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_changes",
+      "privilege": "INSERT",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_changes",
+      "privilege": "MAINTAIN",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_changes",
+      "privilege": "REFERENCES",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_changes",
+      "privilege": "SELECT",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_changes",
+      "privilege": "TRIGGER",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_changes",
+      "privilege": "TRUNCATE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_changes",
+      "privilege": "UPDATE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_events",
+      "privilege": "DELETE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_events",
+      "privilege": "INSERT",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_events",
+      "privilege": "MAINTAIN",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_events",
+      "privilege": "REFERENCES",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_events",
+      "privilege": "SELECT",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_events",
+      "privilege": "TRIGGER",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_events",
+      "privilege": "TRUNCATE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_release_events",
+      "privilege": "UPDATE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
       "name": "rules_releases",
       "privilege": "DELETE",
       "schema": "public"
@@ -20652,6 +21255,14 @@
     },
     {
       "grantable": false,
+      "grantee": "postgres",
+      "kind": "S",
+      "name": "rules_release_events_id_seq",
+      "privilege": "USAGE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
       "grantee": "service_role",
       "kind": "r",
       "name": "action_receipts",
@@ -23599,22 +24210,6 @@
       "grantee": "service_role",
       "kind": "r",
       "name": "rules_releases",
-      "privilege": "DELETE",
-      "schema": "public"
-    },
-    {
-      "grantable": false,
-      "grantee": "service_role",
-      "kind": "r",
-      "name": "rules_releases",
-      "privilege": "INSERT",
-      "schema": "public"
-    },
-    {
-      "grantable": false,
-      "grantee": "service_role",
-      "kind": "r",
-      "name": "rules_releases",
       "privilege": "MAINTAIN",
       "schema": "public"
     },
@@ -23640,22 +24235,6 @@
       "kind": "r",
       "name": "rules_releases",
       "privilege": "TRIGGER",
-      "schema": "public"
-    },
-    {
-      "grantable": false,
-      "grantee": "service_role",
-      "kind": "r",
-      "name": "rules_releases",
-      "privilege": "TRUNCATE",
-      "schema": "public"
-    },
-    {
-      "grantable": false,
-      "grantee": "service_role",
-      "kind": "r",
-      "name": "rules_releases",
-      "privilege": "UPDATE",
       "schema": "public"
     },
     {
@@ -24924,6 +25503,36 @@
     },
     {
       "kind": "r",
+      "name": "rules_release_apply",
+      "owner": "postgres",
+      "reloptions": null,
+      "rls_enabled": true,
+      "rls_forced": false,
+      "schema": "private",
+      "view_hash": null
+    },
+    {
+      "kind": "r",
+      "name": "rules_release_changes",
+      "owner": "postgres",
+      "reloptions": null,
+      "rls_enabled": true,
+      "rls_forced": false,
+      "schema": "private",
+      "view_hash": null
+    },
+    {
+      "kind": "r",
+      "name": "rules_release_events",
+      "owner": "postgres",
+      "reloptions": null,
+      "rls_enabled": true,
+      "rls_forced": false,
+      "schema": "private",
+      "view_hash": null
+    },
+    {
+      "kind": "r",
       "name": "rules_releases",
       "owner": "postgres",
       "reloptions": null,
@@ -25060,6 +25669,16 @@
       "rls_enabled": false,
       "rls_forced": false,
       "schema": "public",
+      "view_hash": null
+    },
+    {
+      "kind": "S",
+      "name": "rules_release_events_id_seq",
+      "owner": "postgres",
+      "reloptions": null,
+      "rls_enabled": false,
+      "rls_forced": false,
+      "schema": "private",
       "view_hash": null
     }
   ],
@@ -25500,6 +26119,38 @@
       "grantable": false,
       "grantee": "postgres",
       "identity_args": "",
+      "name": "rules_in_release",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "",
+      "name": "rules_release_events_append_only",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "",
+      "name": "rules_release_mark_apply_live",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "",
+      "name": "rules_release_mark",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "",
       "name": "set_updated_at_timestamp",
       "privilege": "EXECUTE",
       "schema": "public"
@@ -25547,6 +26198,78 @@
     {
       "grantable": false,
       "grantee": "postgres",
+      "identity_args": "p_actor uuid, p_notes text",
+      "name": "rules_release_create",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_actor uuid, p_table text",
+      "name": "rules_release_admin_rows",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_actor uuid, p_version text, p_action text, p_note text",
+      "name": "rules_release_transition",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_actor uuid, p_version text, p_table text, p_row_key text, p_expected_revision integer",
+      "name": "rules_release_drop_change",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_actor uuid, p_version text, p_table text, p_row_key text, p_op text, p_proposed jsonb, p_expected_revision integer",
+      "name": "rules_release_save_change",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_actor uuid, p_version text",
+      "name": "rules_release_publish",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_actor uuid, p_version text",
+      "name": "rules_release_withdraw",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_actor uuid, p_version text",
+      "name": "rules_release_workspace",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_actor uuid",
+      "name": "rules_release_require_admin",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
       "identity_args": "p_actor_id text, p_campaign_id text, p_character_id text, p_roster_entry jsonb, p_expected_updated_at text, p_max_campaign_characters integer, p_owner_max_characters integer",
       "name": "add_campaign_character_relational",
       "privilege": "EXECUTE",
@@ -25575,6 +26298,14 @@
       "name": "replace_archetype_levels",
       "privilege": "EXECUTE",
       "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_archetype_id text, p_rows jsonb",
+      "name": "rules_release_rewrite_levels",
+      "privilege": "EXECUTE",
+      "schema": "private"
     },
     {
       "grantable": false,
@@ -25723,6 +26454,14 @@
     {
       "grantable": false,
       "grantee": "postgres",
+      "identity_args": "p_cols text[]",
+      "name": "rules_release_col_list",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
       "identity_args": "p_document jsonb",
       "name": "assert_character_document_mapped",
       "privilege": "EXECUTE",
@@ -25779,10 +26518,114 @@
     {
       "grantable": false,
       "grantee": "postgres",
+      "identity_args": "p_row jsonb",
+      "name": "rules_release_null_missing_image",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_table text, p_proposed jsonb",
+      "name": "rules_release_proposed_key",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
       "identity_args": "p_table text, p_row jsonb",
       "name": "rules_mechanical_projection",
       "privilege": "EXECUTE",
       "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_table text, p_row jsonb",
+      "name": "rules_release_insert_row",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_table text, p_row jsonb",
+      "name": "rules_release_update_row",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_table text, p_row jsonb",
+      "name": "rules_row_content",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_table text, p_row_key text, p_proposed jsonb",
+      "name": "rules_release_validate_proposed",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_table text, p_row_key text",
+      "name": "rules_release_delete_row",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_table text, p_row_key text",
+      "name": "rules_release_live_row",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_table text",
+      "name": "rules_release_column_names",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_table text",
+      "name": "rules_release_content_cols",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_table text",
+      "name": "rules_release_insert_cols",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_table text",
+      "name": "rules_release_retired_table",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_table text",
+      "name": "rules_release_table",
+      "privilege": "EXECUTE",
+      "schema": "private"
     },
     {
       "grantable": false,
@@ -25815,6 +26658,54 @@
       "name": "lock_user_profile_for_writes",
       "privilege": "EXECUTE",
       "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_version text, p_actor uuid",
+      "name": "rules_release_apply_publish",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_version text, p_actor uuid",
+      "name": "rules_release_apply_withdraw",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_version text, p_archetype_id text",
+      "name": "rules_release_capture_cascade_levels",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_version text",
+      "name": "rules_release_lock_draft",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_version text",
+      "name": "rules_release_numeric_diff",
+      "privilege": "EXECUTE",
+      "schema": "private"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "identity_args": "p_version text",
+      "name": "rules_release_reset_if_reviewed",
+      "privilege": "EXECUTE",
+      "schema": "private"
     },
     {
       "grantable": false,
@@ -26061,6 +26952,70 @@
       "grantee": "service_role",
       "identity_args": "from_name text, to_name text, actor uuid",
       "name": "rename_codex_source",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "identity_args": "p_actor uuid, p_notes text",
+      "name": "rules_release_create",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "identity_args": "p_actor uuid, p_table text",
+      "name": "rules_release_admin_rows",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "identity_args": "p_actor uuid, p_version text, p_action text, p_note text",
+      "name": "rules_release_transition",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "identity_args": "p_actor uuid, p_version text, p_table text, p_row_key text, p_expected_revision integer",
+      "name": "rules_release_drop_change",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "identity_args": "p_actor uuid, p_version text, p_table text, p_row_key text, p_op text, p_proposed jsonb, p_expected_revision integer",
+      "name": "rules_release_save_change",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "identity_args": "p_actor uuid, p_version text",
+      "name": "rules_release_publish",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "identity_args": "p_actor uuid, p_version text",
+      "name": "rules_release_withdraw",
+      "privilege": "EXECUTE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "identity_args": "p_actor uuid, p_version text",
+      "name": "rules_release_workspace",
       "privilege": "EXECUTE",
       "schema": "public"
     },
@@ -26233,6 +27188,20 @@
       "volatility": "i"
     },
     {
+      "body_hash": "162df44071f47fba0b86f092fa94699f",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_cols text[]",
+      "kind": "f",
+      "language": "sql",
+      "name": "rules_release_col_list",
+      "owner": "postgres",
+      "returns": "text",
+      "schema": "private",
+      "security_definer": false,
+      "volatility": "i"
+    },
+    {
       "body_hash": "203828ad5b93a3ccb6da1fc357c1c028",
       "config": ["search_path=pg_catalog, public"],
       "extension": null,
@@ -26261,6 +27230,34 @@
       "volatility": "v"
     },
     {
+      "body_hash": "232a6f39dc95cac26832b1ac2d7c9501",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_version text, p_actor uuid",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_apply_publish",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "private",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "body_hash": "263ad84fb475ee56b623c06b0ccad11b",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_mark",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "private",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
       "body_hash": "281880e824473cd804e7799c3655d3bd",
       "config": ["search_path=public"],
       "extension": null,
@@ -26270,6 +27267,20 @@
       "name": "replace_archetype_levels",
       "owner": "postgres",
       "returns": "integer",
+      "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "body_hash": "28cd02f8de4cc5119de6a28a510929bb",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_actor uuid, p_version text, p_action text, p_note text",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_transition",
+      "owner": "postgres",
+      "returns": "text",
       "schema": "public",
       "security_definer": true,
       "volatility": "v"
@@ -26301,6 +27312,34 @@
       "schema": "private",
       "security_definer": true,
       "volatility": "v"
+    },
+    {
+      "body_hash": "2f595269c674c00082dbf72e735ec0af",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_table text, p_row jsonb",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_row_content",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "private",
+      "security_definer": false,
+      "volatility": "i"
+    },
+    {
+      "body_hash": "334fff25006c755dd1d6b6723fb8a833",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_version text",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_numeric_diff",
+      "owner": "postgres",
+      "returns": "integer",
+      "schema": "private",
+      "security_definer": true,
+      "volatility": "s"
     },
     {
       "body_hash": "339fb329baf0895ad92eff6ec3b83b0d",
@@ -26345,6 +27384,20 @@
       "volatility": "v"
     },
     {
+      "body_hash": "49de13858aba959df477a9d45d04128e",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_table text, p_proposed jsonb",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_proposed_key",
+      "owner": "postgres",
+      "returns": "text",
+      "schema": "private",
+      "security_definer": false,
+      "volatility": "i"
+    },
+    {
       "body_hash": "4a2dd357bb40d67edbb259e63f49b1d8",
       "config": ["search_path=public"],
       "extension": null,
@@ -26387,6 +27440,20 @@
       "volatility": "v"
     },
     {
+      "body_hash": "4e6c7c66cb4a6cb69350e1fadcf697d2",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_version text, p_actor uuid",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_apply_withdraw",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "private",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
       "body_hash": "4ee1c31cab66197534eaf75589a735ce",
       "config": ["search_path=public"],
       "extension": null,
@@ -26413,6 +27480,20 @@
       "schema": "private",
       "security_definer": true,
       "volatility": "s"
+    },
+    {
+      "body_hash": "534ea4d2b3448b157cd2daf654683b44",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_table text, p_row_key text, p_proposed jsonb",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_validate_proposed",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "private",
+      "security_definer": true,
+      "volatility": "v"
     },
     {
       "body_hash": "546ccd5aa5910f650eb963fd1063be90",
@@ -26443,6 +27524,20 @@
       "volatility": "v"
     },
     {
+      "body_hash": "5a6b727664cdf60a508a605655785a2e",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_version text, p_archetype_id text",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_capture_cascade_levels",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "private",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
       "body_hash": "5cf0532370198eea3ab62ecd2f839cbf",
       "config": ["search_path=pg_catalog, public"],
       "extension": null,
@@ -26469,6 +27564,34 @@
       "schema": "public",
       "security_definer": false,
       "volatility": "i"
+    },
+    {
+      "body_hash": "60eece2e08b2e4d49e1e37cb506914be",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_actor uuid, p_version text, p_table text, p_row_key text, p_op text, p_proposed jsonb, p_expected_revision integer",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_save_change",
+      "owner": "postgres",
+      "returns": "integer",
+      "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "body_hash": "62ae0a7f2fb23f7391d5bb1a2bf8a70e",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_table text, p_row jsonb",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_insert_row",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "private",
+      "security_definer": true,
+      "volatility": "v"
     },
     {
       "body_hash": "62f0d1ddf1f54c3d87c7bf64e8703d17",
@@ -26527,6 +27650,20 @@
       "volatility": "v"
     },
     {
+      "body_hash": "69c5dbe5889d03fe8a56a0d7dd4623b4",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_version text",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_lock_draft",
+      "owner": "postgres",
+      "returns": "rules_releases",
+      "schema": "private",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
       "body_hash": "6b3de757a47229de5ac4858a0e201a6b",
       "config": ["search_path=pg_catalog, public"],
       "extension": null,
@@ -26553,6 +27690,48 @@
       "schema": "private",
       "security_definer": true,
       "volatility": "s"
+    },
+    {
+      "body_hash": "74294b61d2ef118e45eb3569226b1c0c",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_table text",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_table",
+      "owner": "postgres",
+      "returns": "text",
+      "schema": "private",
+      "security_definer": false,
+      "volatility": "i"
+    },
+    {
+      "body_hash": "74bd0a11d24f4cfeb14bad04397293fb",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_table text",
+      "kind": "f",
+      "language": "sql",
+      "name": "rules_release_column_names",
+      "owner": "postgres",
+      "returns": "text[]",
+      "schema": "private",
+      "security_definer": false,
+      "volatility": "s"
+    },
+    {
+      "body_hash": "771556742c9c69c558048208ace106a0",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_table text, p_row jsonb",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_update_row",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "private",
+      "security_definer": true,
+      "volatility": "v"
     },
     {
       "body_hash": "797368197b0b18e26578ba764d8390ec",
@@ -26639,6 +27818,76 @@
       "volatility": "s"
     },
     {
+      "body_hash": "843ee2c40c558616f0600a9b2938141a",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_table text, p_row_key text",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_delete_row",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "private",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "body_hash": "84d9d81cd6dbb57887c6f92772142eab",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_actor uuid, p_version text, p_table text, p_row_key text, p_expected_revision integer",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_drop_change",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "body_hash": "8570bdc562eb4bb2eefe8942410ef02b",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_actor uuid, p_version text",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_workspace",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "body_hash": "877e761b6f4ddbccf275fb951d171b03",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_row jsonb",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_null_missing_image",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "private",
+      "security_definer": true,
+      "volatility": "s"
+    },
+    {
+      "body_hash": "89767332f2c5d9f563b1e3a33c599b70",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_table text",
+      "kind": "f",
+      "language": "sql",
+      "name": "rules_release_retired_table",
+      "owner": "postgres",
+      "returns": "boolean",
+      "schema": "private",
+      "security_definer": false,
+      "volatility": "i"
+    },
+    {
       "body_hash": "8bd0fa1ac30ef193a53244b002796100",
       "config": ["search_path=pg_catalog, public"],
       "extension": null,
@@ -26664,6 +27913,20 @@
       "returns": "boolean",
       "schema": "public",
       "security_definer": false,
+      "volatility": "s"
+    },
+    {
+      "body_hash": "9b024702c2930ae3ad448ffdc352774e",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_table text, p_row_key text",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_live_row",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "private",
+      "security_definer": true,
       "volatility": "s"
     },
     {
@@ -26693,6 +27956,20 @@
       "schema": "public",
       "security_definer": true,
       "volatility": "v"
+    },
+    {
+      "body_hash": "a298c6609b73fd940af57460244ff4da",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_table text",
+      "kind": "f",
+      "language": "sql",
+      "name": "rules_release_content_cols",
+      "owner": "postgres",
+      "returns": "text[]",
+      "schema": "private",
+      "security_definer": false,
+      "volatility": "s"
     },
     {
       "body_hash": "a4d34504624353e0072e359d52254947",
@@ -26737,6 +28014,20 @@
       "volatility": "v"
     },
     {
+      "body_hash": "a93840dd686562825225c46230b78ca2",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_actor uuid, p_version text",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_withdraw",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
       "body_hash": "aa0ac30c9efa381709257b74114dbdbf",
       "config": ["search_path=public"],
       "extension": null,
@@ -26749,20 +28040,6 @@
       "schema": "public",
       "security_definer": false,
       "volatility": "i"
-    },
-    {
-      "body_hash": "ad1bf5fb0ab4ec2fe724bda633ae1109",
-      "config": ["search_path=\"\""],
-      "extension": null,
-      "identity_args": "",
-      "kind": "f",
-      "language": "plpgsql",
-      "name": "enforce_rules_release_guard",
-      "owner": "postgres",
-      "returns": "trigger",
-      "schema": "public",
-      "security_definer": true,
-      "volatility": "v"
     },
     {
       "body_hash": "ad645aa33b2ba287ccde86834e28f895",
@@ -26807,6 +28084,34 @@
       "volatility": "v"
     },
     {
+      "body_hash": "b613c3c8d53b05fa5a8d9a3c44276591",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_actor uuid, p_notes text",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_create",
+      "owner": "postgres",
+      "returns": "text",
+      "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "body_hash": "b64067592258ab0bec265da45e37d2e9",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_table text",
+      "kind": "f",
+      "language": "sql",
+      "name": "rules_release_insert_cols",
+      "owner": "postgres",
+      "returns": "text[]",
+      "schema": "private",
+      "security_definer": false,
+      "volatility": "s"
+    },
+    {
       "body_hash": "b8f6879df4ead653162a393620324351",
       "config": ["search_path=public"],
       "extension": null,
@@ -26819,6 +28124,20 @@
       "schema": "public",
       "security_definer": false,
       "volatility": "s"
+    },
+    {
+      "body_hash": "bd68423e1fe6716e041631e04952b3c6",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_mark_apply_live",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "private",
+      "security_definer": true,
+      "volatility": "v"
     },
     {
       "body_hash": "bd87e0e413b87a17dab1580f173c7138",
@@ -26845,6 +28164,20 @@
       "owner": "postgres",
       "returns": "trigger",
       "schema": "public",
+      "security_definer": false,
+      "volatility": "v"
+    },
+    {
+      "body_hash": "c4802a91cda84ff39bf7df0cc46228ff",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_events_append_only",
+      "owner": "postgres",
+      "returns": "trigger",
+      "schema": "private",
       "security_definer": false,
       "volatility": "v"
     },
@@ -26877,6 +28210,34 @@
       "volatility": "i"
     },
     {
+      "body_hash": "c9ae46c6ce44d461bcd9ccc4f1bba7c6",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_archetype_id text, p_rows jsonb",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_rewrite_levels",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "private",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "body_hash": "cf1fb0c679337867765ffe1f116583c3",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_actor uuid, p_table text",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_admin_rows",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
       "body_hash": "d4b59b7d98f8c3836a58224e101a10c6",
       "config": ["search_path=pg_catalog, public"],
       "extension": null,
@@ -26905,6 +28266,34 @@
       "volatility": "v"
     },
     {
+      "body_hash": "e564b2418aa390e163fc3e2c7e862444",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "enforce_rules_release_guard",
+      "owner": "postgres",
+      "returns": "trigger",
+      "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "body_hash": "e6be7d8375c8553d764dbf22433e15e6",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "",
+      "kind": "f",
+      "language": "sql",
+      "name": "rules_in_release",
+      "owner": "postgres",
+      "returns": "boolean",
+      "schema": "private",
+      "security_definer": true,
+      "volatility": "s"
+    },
+    {
       "body_hash": "e8d30e006e05c4594707a450bb940fab",
       "config": ["search_path=public"],
       "extension": null,
@@ -26917,6 +28306,20 @@
       "schema": "public",
       "security_definer": false,
       "volatility": "i"
+    },
+    {
+      "body_hash": "eb959d1cb39a0804a5ad93d735e52402",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_actor uuid",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_require_admin",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "private",
+      "security_definer": true,
+      "volatility": "s"
     },
     {
       "body_hash": "f458716079337b0c9612f29bea133cf7",
@@ -26947,6 +28350,20 @@
       "volatility": "s"
     },
     {
+      "body_hash": "f58ab05e8d4f08d8d0f709e6b10498c0",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_actor uuid, p_version text",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_publish",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
       "body_hash": "f68d29a94fd9c36fe3d4c3bea2af6e20",
       "config": ["search_path=public"],
       "extension": null,
@@ -26971,6 +28388,20 @@
       "owner": "postgres",
       "returns": "trigger",
       "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "body_hash": "fb72b7e7f2add3e245fd129a2eb21a50",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_version text",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_reset_if_reviewed",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "private",
       "security_definer": true,
       "volatility": "v"
     },
@@ -27069,6 +28500,14 @@
       "owned_by_table": "codex_archetype_levels",
       "schema": "public",
       "sequence": "codex_archetype_levels_id_seq"
+    },
+    {
+      "deptype": "i",
+      "owned_by_column": "id",
+      "owned_by_schema": "private",
+      "owned_by_table": "rules_release_events",
+      "schema": "private",
+      "sequence": "rules_release_events_id_seq"
     }
   ],
   "sequences": [
@@ -27082,6 +28521,18 @@
       "name": "codex_archetype_levels_id_seq",
       "owner": "postgres",
       "schema": "public",
+      "start_value": "1"
+    },
+    {
+      "cache_size": "1",
+      "cycle": false,
+      "data_type": "bigint",
+      "increment_by": "1",
+      "max_value": "9223372036854775807",
+      "min_value": "1",
+      "name": "rules_release_events_id_seq",
+      "owner": "postgres",
+      "schema": "private",
       "start_value": "1"
     }
   ],
@@ -27493,6 +28944,14 @@
       "name": "track_archetype_level_guard",
       "schema": "public",
       "table": "codex_archetype_levels"
+    },
+    {
+      "definition_hash": "844250c1df4ab418cb284f5693a06d74",
+      "enabled": "O",
+      "function": "private.rules_release_events_append_only()",
+      "name": "rules_release_events_append_only",
+      "schema": "private",
+      "table": "rules_release_events"
     },
     {
       "definition_hash": "84c60b943e90e98d21408118dbea6e51",

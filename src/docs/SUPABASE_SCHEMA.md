@@ -10,7 +10,7 @@
 
 | Item | Value |
 |------|--------|
-| **Schema** | App tables live in **`public`**. There is **no `codex` schema** — all tables (including `codex_feats`, `codex_skills`, etc.) live in `public`. The `private` schema holds owner-only helpers and `private.rules_guard_bypass` (publish-guard bypass keyed by `txid_current()`; no client grants). |
+| **Schema** | App tables live in **`public`**. There is **no `codex` schema** — all tables (including `codex_feats`, `codex_skills`, etc.) live in `public`. The `private` schema holds owner-only helpers, `private.rules_guard_bypass` (publish-guard bypass keyed by `txid_current()`; no client grants), and the RM-09 release prep tables. |
 | **Data access** | Generated `Database` (`src/types/database.types.ts`; ADR-0020) flows through `lib/supabase/database.ts` (`TypedSupabaseClient`, `asDbJson`, `fromPublicTable`). Typed today: `createServiceRoleClient` and `createPublicClient()` in `lib/supabase/server.ts` / `lib/supabase/public-client.ts`. Still untyped: browser `lib/supabase/client.ts`, cookie-server `createClient` in `lib/supabase/server.ts` (also used by auth callback and confirm routes), and `lib/supabase/middleware.ts`. All reads/writes use `.from('table_name')` on `public`. Regenerate types: `npm run db:types`. Schema-type drift shows up as a git diff of `database.types.ts` after regen (catalog drift vs fixture is `npm run db:diff` after local reset). JSONB writes use `asDbJson`; dynamic table names use `fromPublicTable`. |
 | **Migrations** | SQL only (run in Supabase Dashboard or CI). No Prisma. |
 | **Local seed** | `supabase/seed.sql` runs on `supabase db reset` / `npm run db:local:reset`. Synthetic QA fixtures only (`@example.test` auth users, `qa_owner` / `qa_member` / `qa_lead`, campaign `qa-test-campaign-e4`, character `qa-test-character-e4`). Does not seed codex, official library, `core_rules`, or `role_policies`. |
@@ -396,10 +396,10 @@ Records admin role changes from `PATCH /api/admin/users/update-role`. RLS: admin
 
 | Table | Shape | Key columns |
 |-------|--------|-------------|
-| `rules_releases` | Columnar (zero JSONB) | version (PK), status (`draft` \| `released` \| `withdrawn`), parent_version (FK → rules_releases), accept_or_defer_enabled, numeric_diff_count, rules_checksum, notes, created_by (FK auth.users), created_at, released_at (required when `status = released`) |
+| `rules_releases` | Columnar (zero JSONB) | version (PK), status (`draft` \| `released` \| `withdrawn`), parent_version (FK → rules_releases), accept_or_defer_enabled, numeric_diff_count, rules_checksum, notes, created_by (FK auth.users), created_at, released_at (required when `status = released`), review_state (`preparing` \| `submitted` \| `approved` \| `rejected`), submitted_by/at, approved_by/at, released_by, withdrawn_by/at, discarded_at |
 | `action_receipts` | Columnar (zero JSONB) | id (PK), user_id (UUID FK auth.users), action_kind, idempotency_key, target_id, created_at; UNIQUE (user_id, action_kind, idempotency_key) |
 
-`rules_releases`: RLS allows `anon` and `authenticated` to `SELECT` only rows with `status = released`; writes are service-role only. Seeded baseline: `soc-v1` released.
+`rules_releases`: RLS allows `anon` and `authenticated` to `SELECT` only rows with `status = released`. Direct writes are owner-only; `service_role` keeps `SELECT` and uses the release RPCs. At most one open draft (`status = draft` and `discarded_at IS NULL`). Seeded baseline: `soc-v1` released. Private prep tables `private.rules_release_changes`, `private.rules_release_events` (append-only), and `private.rules_release_apply` have RLS enabled, no policies, and no client grants.
 
 `action_receipts`: append-only for `authenticated` (`SELECT` + `INSERT` on own rows only; no `anon` grant). Idempotency for future mutation RPCs.
 
@@ -412,6 +412,10 @@ Records admin role changes from `PATCH /api/admin/users/update-role`. RLS: admin
 **Publish guard (M4):** Until accept-or-defer ships, `public.accept_or_defer_ready()` returns false. BEFORE UPDATE/DELETE/TRUNCATE triggers on `core_rules`, the nine columnar `codex_*` tables, `codex_archetype_levels` (TRUNCATE plus a deferred `(archetype_id, level)` net-diff), and the six `official_*` tables raise SQLSTATE `PGR01` (`RULES_PUBLISH_GUARD:`) when a mechanical projection changes. Typo and wording edits that keep the same number tokens and ID sets are allowed. Exact-match reference columns include `codex_skills.base_skill` and `official_enhanced_items.base_item_id`, `power_id`, `base_item_source`, and `power_source`. Brand-new INSERT rows may carry any numbers; DELETE of an existing row is blocked, so delete-then-reinsert cannot land. `id` PK changes are blocked. `rules_releases` refuses `accept_or_defer_enabled = true`, refuses a released row with `numeric_diff_count > 0`, keeps released rows immutable except `status -> withdrawn`, and refuses DELETE of a released row. Owner bypass is `private.rules_guard_bypass` keyed by `txid_current()`; keep the row through COMMIT so the deferred archetype-level check still sees it.
 
 **Migration:** `supabase/migrations/20261220000000_m4_publish_guard_numeric_rules.sql`.
+
+**Release workspace (M4 RM-09 PR 1):** Admins prepare rule-table changes on a private draft, submit, approve, and publish through `service_role` RPCs (`rules_release_create`, `save_change`, `drop_change`, `transition`, `publish`, `withdraw`, `admin_rows`, `workspace`). Publish is atomic, refuses a stale parent or stale base, computes `numeric_diff_count`, and still hits the M4 numeric guard. Direct-edit columns (`image_id`, `image_url`, `catalog_listing`, `source`, `sources`) are excluded from stale-base checks and survive apply/withdraw. Direct admin editing of live rule tables remains allowed until PR 2 turns on the single-writer lock.
+
+**Migration:** `supabase/migrations/20261221000000_m4_rm09_rules_release_workspace.sql`.
 
 ---
 

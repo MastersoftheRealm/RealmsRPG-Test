@@ -1004,14 +1004,14 @@ isOneToOne: false
                   ]
                 },"rules_releases": {
                   Row: {
-                    "accept_or_defer_enabled": boolean,"created_at": string,"created_by": string | null,"notes": string | null,"numeric_diff_count": number,"parent_version": string | null,"released_at": string | null,"rules_checksum": string | null,"status": string,"version": string
+                    "accept_or_defer_enabled": boolean,"approved_at": string | null,"approved_by": string | null,"created_at": string,"created_by": string | null,"discarded_at": string | null,"notes": string | null,"numeric_diff_count": number,"parent_version": string | null,"released_at": string | null,"released_by": string | null,"review_state": string,"rules_checksum": string | null,"status": string,"submitted_at": string | null,"submitted_by": string | null,"version": string,"withdrawn_at": string | null,"withdrawn_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accept_or_defer_enabled"?: boolean,"created_at"?: string,"created_by"?: string | null,"notes"?: string | null,"numeric_diff_count"?: number,"parent_version"?: string | null,"released_at"?: string | null,"rules_checksum"?: string | null,"status"?: string,"version": string
+                    "accept_or_defer_enabled"?: boolean,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"discarded_at"?: string | null,"notes"?: string | null,"numeric_diff_count"?: number,"parent_version"?: string | null,"released_at"?: string | null,"released_by"?: string | null,"review_state"?: string,"rules_checksum"?: string | null,"status"?: string,"submitted_at"?: string | null,"submitted_by"?: string | null,"version": string,"withdrawn_at"?: string | null,"withdrawn_by"?: string | null
                   }
                   Update: {
-                    "accept_or_defer_enabled"?: boolean,"created_at"?: string,"created_by"?: string | null,"notes"?: string | null,"numeric_diff_count"?: number,"parent_version"?: string | null,"released_at"?: string | null,"rules_checksum"?: string | null,"status"?: string,"version"?: string
+                    "accept_or_defer_enabled"?: boolean,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"discarded_at"?: string | null,"notes"?: string | null,"numeric_diff_count"?: number,"parent_version"?: string | null,"released_at"?: string | null,"released_by"?: string | null,"review_state"?: string,"rules_checksum"?: string | null,"status"?: string,"submitted_at"?: string | null,"submitted_by"?: string | null,"version"?: string,"withdrawn_at"?: string | null,"withdrawn_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1460,6 +1460,30 @@ isOneToOne: false
                            },
 "rules_number_tokens":
 { Args: { "p_text": string }; Returns: (string)[]
+                           },
+"rules_release_admin_rows":
+{ Args: { "p_actor": string,"p_table": string }; Returns: Json
+                           },
+"rules_release_create":
+{ Args: { "p_actor": string,"p_notes"?: string }; Returns: string
+                           },
+"rules_release_drop_change":
+{ Args: { "p_actor": string,"p_expected_revision": number,"p_row_key": string,"p_table": string,"p_version": string }; Returns: undefined
+                           },
+"rules_release_publish":
+{ Args: { "p_actor": string,"p_version": string }; Returns: Json
+                           },
+"rules_release_save_change":
+{ Args: { "p_actor": string,"p_expected_revision": number,"p_op": string,"p_proposed": Json,"p_row_key": string,"p_table": string,"p_version": string }; Returns: number
+                           },
+"rules_release_transition":
+{ Args: { "p_action": string,"p_actor": string,"p_note"?: string,"p_version": string }; Returns: string
+                           },
+"rules_release_withdraw":
+{ Args: { "p_actor": string,"p_version": string }; Returns: Json
+                           },
+"rules_release_workspace":
+{ Args: { "p_actor": string,"p_version"?: string }; Returns: Json
                            },
 "sync_character_child_tables":
 { Args: { "p_character_id": string,"p_document": Json }; Returns: undefined
