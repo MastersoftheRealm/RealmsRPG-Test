@@ -15,9 +15,10 @@
  * - Flexible column/chip configuration per item type
  */
 
-import { useState, useMemo, useCallback, useId } from 'react';
+import { useState, useMemo, useCallback, useId, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { Alert, Modal } from '@/components/ui';
+import { useScrollContainerEdges } from '@/hooks/use-scroll-container-edges';
 import { useSort } from '@/hooks/use-sort';
 import {
   itemsWithSelectionQuantity,
@@ -103,6 +104,9 @@ export function UnifiedSelectionModal({
   const [openInitialQuantities, setOpenInitialQuantities] = useState<Record<string, number>>({});
   const hasThumbnailColumn = useMemo(() => items.some((item) => Boolean(item.thumbnail)), [items]);
   const hasOptions = Boolean(headerExtra) || Boolean(showFilters && filterContent);
+  const listScrollRef = useRef<HTMLDivElement>(null);
+  const { isScrollable, atBottom } = useScrollContainerEdges(listScrollRef);
+  const showFooterDivider = isScrollable && !atBottom;
 
   if (isOpen && !wasOpen) {
     const ids = new Set([...initialSelectedIds].map((id) => String(id)));
@@ -309,6 +313,7 @@ export function UnifiedSelectionModal({
         size={size}
         fullScreenOnMobile
         flexLayout={flexLayout}
+        footerOwnsInset
         contentClassName={cn(
           'flex flex-col flex-1 min-h-0 gap-1 overflow-hidden px-4 pt-2 pb-0 md:gap-3 md:px-6 md:pt-6 md:pb-0 md:max-h-[70vh]',
           className,
@@ -327,6 +332,7 @@ export function UnifiedSelectionModal({
             confirmLabel={confirmLabel}
             primaryActions={primaryActions}
             wrapFooterActions={wrapFooterActions}
+            showDivider={showFooterDivider}
           />
         }
       >
@@ -375,6 +381,7 @@ export function UnifiedSelectionModal({
           onToggleSelection={toggleSelection}
           onQuantityChange={handleQuantityChange}
           tabPanelA11y={tabPanelA11y}
+          scrollContainerRef={listScrollRef}
         />
       </Modal>
 

@@ -19,8 +19,9 @@ describe('creator modal batch 9 (86e3jym93 / 86e3jyh5p)', () => {
     expect(modal).toContain("useFullScreenMobile ? 'top-20 right-0 bottom-0 left-0'");
     expect(modal).toContain("useFullScreenMobile ? 'bg-background'");
     expect(modal).toContain("useFullScreenMobile ? 'mx-4 mt-2 mb-0 px-4 py-1.5'");
-    expect(modal).toContain("showCloseButton && 'pr-12'");
-    expect(modal).toContain("useFullScreenMobile ? 'top-2' : 'top-4'");
+    expect(modal).toContain('flex shrink-0 items-start gap-2');
+    expect(modal).not.toContain("showCloseButton && 'pr-12'");
+    expect(modal).not.toContain("useFullScreenMobile ? 'top-2' : 'top-4'");
     expect(modal).not.toContain('top-[calc(5rem+0.25rem)]');
   });
 

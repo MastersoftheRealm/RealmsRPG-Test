@@ -29,8 +29,11 @@ interface ModalProps {
   /** Custom mode: full control over header content */
   header?: React.ReactNode | undefined;
   /** Custom mode: footer content (e.g., action buttons, selection count).
-   *  Modal applies horizontal/vertical inset — do not add a second `p-4`/`px-6` on the row. */
+   *  Modal applies horizontal/vertical inset — do not add a second `p-4`/`px-6` on the row.
+   *  When `footerOwnsInset` is true, the footer slot owns padding and any divider. */
   footer?: React.ReactNode | undefined;
+  /** Footer slot owns its own inset and hairline (UnifiedSelectionModal). */
+  footerOwnsInset?: boolean | undefined;
   children: React.ReactNode;
   className?: string | undefined;
   /** Content area className (use for custom padding/layout) */
@@ -103,6 +106,7 @@ export function Modal({
   description,
   header,
   footer,
+  footerOwnsInset = false,
   children,
   className,
   contentClassName,
@@ -282,8 +286,20 @@ export function Modal({
   // Determine if we're using simple mode (title/description) or custom mode (header slot)
   const hasSimpleHeader = (title || description) && !header;
   const hasCustomHeader = !!header;
+  const showHeaderClose = showCloseButton && !hasCustomHeader;
 
   const useFullScreenMobile = fullScreenOnMobile && isMobileViewport;
+
+  const closeButton = showHeaderClose ? (
+    <IconButton
+      variant="ghost"
+      onClick={handlePointerClose}
+      label="Close modal"
+      className="shrink-0"
+    >
+      <X className="h-5 w-5" />
+    </IconButton>
+  ) : null;
 
   // Callers may own overflow (e.g. UnifiedSelectionModal: overflow-hidden + inner list scroll).
   // Do not also apply overflow-y-auto — twMerge keeps both and forces an !important fight.
@@ -354,42 +370,40 @@ export function Modal({
         {hasSimpleHeader && (
           <div
             className={cn(
-              'shrink-0 rounded-xl border-b border-border-light bg-primary-subtle-bg',
+              'flex shrink-0 items-start gap-2 rounded-xl border-b border-border-light bg-primary-subtle-bg',
               useFullScreenMobile ? 'mx-4 mt-2 mb-0 px-4 py-1.5' : 'mx-4 mt-4 mb-2 px-4 py-3',
-              showCloseButton && 'pr-12',
             )}
           >
-            {title && (
-              <h2 id={titleId} className="text-xl font-semibold text-text-primary">
-                {title}
-              </h2>
-            )}
-            {description && (
-              <p id={descriptionId} className="mt-1 text-sm text-text-secondary">
-                {description}
-              </p>
-            )}
+            <div className="min-w-0 flex-1">
+              {title && (
+                <h2 id={titleId} className="text-xl font-semibold break-words text-text-primary">
+                  {title}
+                </h2>
+              )}
+              {description && (
+                <p id={descriptionId} className="mt-1 text-sm text-text-secondary">
+                  {description}
+                </p>
+              )}
+            </div>
+            {closeButton}
           </div>
         )}
 
         {/* Custom Header (slot mode) */}
         {hasCustomHeader && <div className="shrink-0">{header}</div>}
 
-        {/* Close button */}
-        {showCloseButton && !hasCustomHeader && (
-          <IconButton
-            variant="ghost"
-            onClick={handlePointerClose}
-            label="Close modal"
+        {/* Close button when the dialog has no title row */}
+        {!hasSimpleHeader && !hasCustomHeader && closeButton ? (
+          <div
             className={cn(
-              'absolute right-4 z-10',
-              // Title row (`mt-2` / `pr-12`). A second header offset lands on Sort by.
-              useFullScreenMobile ? 'top-2' : 'top-4',
+              'flex shrink-0 justify-end',
+              useFullScreenMobile ? 'px-4 pt-2' : 'px-4 pt-4',
             )}
           >
-            <X className="h-5 w-5" />
-          </IconButton>
-        )}
+            {closeButton}
+          </div>
+        ) : null}
 
         {/* Content — flex column under sticky header/footer. Default scrolls as a whole;
             pass overflow-* in contentClassName for nested list scroll (see MOBILE_UX). */}
@@ -411,11 +425,17 @@ export function Modal({
         {footer ? (
           <div
             className={cn(
-              // DESIGN_INTENT: Footer inset matches content `p-6` / header `mx-4` — do not
-              // re-pad Cancel/Confirm rows inside `footer` (double gutter).
-              useFullScreenMobile
-                ? 'shrink-0 px-4 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]'
-                : 'shrink-0 px-4 pt-3 pb-3 md:px-6 md:pt-4 md:pb-4',
+              // DESIGN_INTENT: Default footer inset matches content `p-6` / header `mx-4`.
+              // UnifiedSelectionModal sets footerOwnsInset so its footer owns padding + hairline.
+              footerOwnsInset
+                ? cn(
+                    'shrink-0',
+                    useFullScreenMobile &&
+                      'pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]',
+                  )
+                : useFullScreenMobile
+                  ? 'shrink-0 px-4 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]'
+                  : 'shrink-0 px-4 pt-3 pb-3 md:px-6 md:pt-4 md:pb-4',
             )}
           >
             {footer}

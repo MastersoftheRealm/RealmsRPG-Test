@@ -342,9 +342,10 @@
   --duration-slow: 300ms;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* Z-index — sticky in-page chrome → header/modal overlay → popovers/tooltips →
-     toast/alerts → floating widgets. Tailwind v4 requires `--z-index-*` to emit
-     matching `z-*` utilities (plain `--z-*` only defines vars, no class). */
+  /* Z-index — sticky in-page chrome → header/modal overlay → popovers →
+     toast/alerts → floating widgets → modals → contextual help. Tailwind v4
+     requires `--z-index-*` to emit matching `z-*` utilities (plain `--z-*`
+     only defines vars, no class). */
   --z-index-sticky: 10;
   --z-index-header: 50;
   --z-index-overlay: 50;
@@ -353,6 +354,8 @@
   --z-index-floating: 1000;
   /* Sheet modals cover the roll-log dock (z-floating). Toasts stay on z-toast-stack. */
   --z-index-modal: 1050;
+  /* Help panels portal to body and must stay above sticky headers, docks, and open modals. */
+  --z-index-tooltip: 1060;
   --z-index-tour: 1100;
   --z-index-skip-link: 9999;
   --z-index-toast-stack: 10000;

@@ -8,7 +8,7 @@ Onboarding map for contributors who worked on **PR #14 (`Collin-tooltipExperimen
 
 | Collin PR #14 | Current location | Notes |
 |---------------|------------------|-------|
-| Inline Floating UI in `src/components/ui/tooltip.tsx` | `floating-help.tsx` + thin `tooltip.tsx` wrapper | Placement fallbacks, arrow, transitions, hover delays |
+| Inline Floating UI in the old demo tooltip wrapper | `floating-help.tsx` + `InfoTippy` | Placement fallbacks, arrow, transitions, hover delays |
 | `ContextHelpTooltip` + `useTooltipByKey` | `InfoTippy` + `src/lib/tooltips/tooltip-text.tsx` | Same UX; copy is TypeScript, not DB keys |
 | `HelpTooltip` | `InfoTippy` (`size="icon"` default) | 44px touch target kept |
 | `default-tooltips.ts` / `/api/tooltips` | **Removed** | Legacy DB keys → `tooltip-text` exports (table below) |
@@ -19,7 +19,6 @@ Onboarding map for contributors who worked on **PR #14 (`Collin-tooltipExperimen
 1. `src/lib/tooltips/floating-help.tsx` — shared panel + `getTooltipFallbackPlacements` (your placement order)
 2. `src/components/patterns/help/info-tippy.tsx` — product help trigger (hover, focus, touch-hold, `safePolygon` for interactive lists)
 3. `src/lib/tooltips/tooltip-text.tsx` — all help copy and level-aware helpers
-4. `src/components/ui/tooltip.tsx` — generic demo/styleguide tooltip only (not for product help)
 
 Full agent rules: `src/docs/ai/AGENT_GUIDE.md` § Floating UI & contextual help.
 
@@ -86,13 +85,13 @@ See `skills-step.tsx` (character) and `creature-creator/page.tsx` (creature).
 
 | Setting | Value | Where |
 |---------|-------|-------|
-| Hover open delay | 100ms | `FloatingTooltip` in `tooltip.tsx` |
+| Hover open delay | 100ms | `InfoTippy` |
 | Hover close delay | 0ms | same |
 | Focus | `visibleOnly: false` | same |
 | Max width | 320px | `FLOATING_HELP_MAX_WIDTH_PX` |
 | Fallback placements | left→right→top→bottom, etc. | `getTooltipFallbackPlacements` |
 
-`InfoTippy` adds touch-hold (~400ms) and `safePolygon` for panels with links/lists — product-only, not on the styleguide `Tooltip`.
+`InfoTippy` adds touch-hold (~400ms) and `safePolygon` for panels with links/lists.
 
 ## Do not reintroduce
 

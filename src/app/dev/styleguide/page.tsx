@@ -43,19 +43,19 @@ import {
   TabContentPanel,
   useTabGroup,
   Modal,
-  Tooltip,
   PageContainer,
   PageHeader,
   useToast,
 } from '@/components/ui';
 import { PointStatus } from '@/components/patterns/chrome/point-status';
+import { InfoTippy } from '@/components/patterns/help/info-tippy';
 import { TabSummarySection, SummaryItem } from '@/components/patterns/chrome/tab-summary-section';
 import { GridListRow } from '@/components/patterns/list/grid-list-row';
 import { buildFeatDetailSections } from '@/lib/codex/feat-list';
 import type { Feat } from '@/hooks';
 import { buildPartsAndMetadataDetailSections } from '@/lib/chip/list-row-metadata';
 import { descriptorChipData } from '@/lib/chip/chip-data-helpers';
-import { Search, Inbox, Plus, Trash2, Pencil, Settings } from 'lucide-react';
+import { Inbox, Plus, Trash2, Pencil, Settings } from 'lucide-react';
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -861,22 +861,15 @@ export default function StyleguidePage() {
             </Button>
           </Row>
           <Row label="Overlays: tooltip + modal trigger">
-            <Tooltip content="Tooltip on hover/focus">
+            <InfoTippy content="Tooltip on hover/focus" label="Tooltip target">
               <Button variant="secondary">Tooltip target</Button>
-            </Tooltip>
+            </InfoTippy>
             <Button onClick={() => setModalOpen(true)}>Open modal</Button>
           </Row>
         </Section>
 
         {/* Overlays */}
         <Section title="Overlays">
-          <Row label="Tooltip">
-            <Tooltip content="This is a tooltip">
-              <Button variant="secondary">
-                <Search /> Hover me
-              </Button>
-            </Tooltip>
-          </Row>
           <Row label="Modal">
             <Button onClick={() => setModalOpen(true)}>Open modal</Button>
             <Modal
@@ -889,7 +882,8 @@ export default function StyleguidePage() {
             >
               <div className="flex flex-col gap-3">
                 <p className="text-sm text-text-secondary">
-                  This dialog demonstrates the standard modal surface, header, and footer.
+                  This dialog demonstrates the standard modal surface, header, and footer.{' '}
+                  <InfoTippy content="Help stays above the open modal." label="Modal help" />
                 </p>
                 <Alert variant="info">Inline alert inside a modal.</Alert>
               </div>

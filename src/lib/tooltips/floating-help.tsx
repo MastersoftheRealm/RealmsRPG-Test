@@ -4,8 +4,7 @@
  * Shared Floating UI panel + placement helpers for contextual help.
  *
  * Lineage: Collin PR #14 (`286064c6`) — Tippy removal, flip/shift/arrow, fallback
- * placements. Refactored here during KadinBranch merge so `InfoTippy` and
- * `@/components/ui/tooltip` share one implementation.
+ * placements. Shared by `InfoTippy` and `WordHelpTip`.
  *
  * Onboarding: `src/lib/tooltips/README.md`
  */
@@ -116,7 +115,7 @@ interface FloatingHelpPanelProps {
   children: ReactNode;
 }
 
-/** Shared popover chrome: portal, arrow, fade transition, design-system z-index. */
+/** Shared popover chrome: portal, arrow, opaque plate, above-modal z-index. */
 export function FloatingHelpPanel({
   id,
   refs,
@@ -135,12 +134,14 @@ export function FloatingHelpPanel({
   const floatingProps = getFloatingProps({
     id,
     className: cn(
-      'z-popover rounded-lg border border-border-light bg-surface text-text-primary shadow-xl text-left',
-      'outline-none will-change-opacity p-3',
+      'z-tooltip rounded-lg border border-border-light bg-surface text-text-primary shadow-xl text-left',
+      'outline-none p-3',
       floatingHelpPanelPointerClass(interactive),
       className,
     ),
-    style: { ...floatingStyles, ...transitionStyles } as CSSProperties,
+    // Keep the plate fully opaque so underlying text cannot bleed through.
+    // Fade only the inner copy during enter/exit.
+    style: { ...floatingStyles, opacity: 1 } as CSSProperties,
   }) as HTMLAttributes<HTMLDivElement>;
 
   return (
@@ -156,7 +157,7 @@ export function FloatingHelpPanel({
           stroke="var(--color-border-light)"
           strokeWidth={1}
         />
-        {children}
+        <div style={{ opacity: transitionStyles.opacity }}>{children}</div>
       </div>
     </FloatingPortal>
   );
