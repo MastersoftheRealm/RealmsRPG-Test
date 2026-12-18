@@ -47,7 +47,17 @@ import {
   fetchUncachedOfficialColumnarItems,
   fetchUncachedOfficialSpeciesItems,
 } from '@/lib/official-library-get-payload';
-import { allocateCodexNumericId, retireCodexId } from '@/lib/codex/id-allocation';
+import { allocateCodexNumericId } from '@/lib/codex/id-allocation';
+import {
+  clientDraftRevision,
+  completeRuleRow,
+  draftTakenIds,
+  findAdminRow,
+  isRulesReleaseTable,
+  stageRuleTableWrite,
+} from '@/lib/rules-release';
+import { mapRulesReleaseError } from '@/lib/rules-release-error';
+import { revalidatePath } from 'next/cache';
 import { stripClientRulesVersion } from '@/rules/rules-version';
 import {
   parseCatalogListing,
@@ -132,6 +142,16 @@ function filterSpeciesCodexRow(row: Record<string, unknown>): Record<string, unk
 
 function officialTable(supabase: ReturnType<typeof createServiceRoleClient>, table: string) {
   return fromPublicTable(supabase, table as PublicTableName);
+}
+
+function revalidateAdminOfficialPaths(): void {
+  revalidatePath('/admin/public-library');
+  revalidatePath('/admin/releases');
+}
+
+function officialStageError(err: unknown, fallback: string): NextResponse {
+  const message = err instanceof Error ? err.message : fallback;
+  return NextResponse.json({ error: mapRulesReleaseError({ message }, fallback) }, { status: 409 });
 }
 
 function catalogListingFromBody(body: Record<string, unknown>): CatalogListing | undefined {
@@ -250,13 +270,15 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (!queryResult.success) return queryResult.error;
     const includeUnlistedRequested = queryResult.data.includeUnlisted === '1';
     const includeUnlisted = await adminMayIncludeUnlisted(request);
+    const { user } = includeUnlisted ? await getSession() : { user: null };
+    const adminActorId = includeUnlisted ? user?.uid : undefined;
     const { supabase, usedPublicClient } =
       await createOfficialReadClient(!includeUnlistedRequested);
 
     if (type === 'species') {
       try {
         const items = includeUnlisted
-          ? await fetchUncachedOfficialSpeciesItems(supabase, includeUnlisted)
+          ? await fetchUncachedOfficialSpeciesItems(supabase, includeUnlisted, adminActorId)
           : await fetchCachedOfficialSpeciesItems(supabase, includeUnlisted);
         const cacheControl = officialCacheControlHeader(items, {
           includeUnlisted,
@@ -281,7 +303,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const table = OFFICIAL_LIBRARY_COLUMNAR_TABLES[columnarType];
     try {
       items = includeUnlisted
-        ? await fetchUncachedOfficialColumnarItems(supabase, columnarType, includeUnlisted)
+        ? await fetchUncachedOfficialColumnarItems(
+            supabase,
+            columnarType,
+            includeUnlisted,
+            adminActorId,
+          )
         : await fetchCachedOfficialColumnarItems(supabase, columnarType, includeUnlisted);
     } catch (error) {
       const err = error as { code?: string; message?: string };
@@ -351,84 +378,67 @@ export async function POST(
           speciesBody.name,
         );
         if (nameConflict) return nameConflict;
-        const { data: beforeRow } = await officialTable(supabase, SPECIES_TABLE)
-          .select('*')
-          .eq('id', existingId)
-          .maybeSingle();
-        const { data: updatedRows, error: updateError } = await officialTable(
-          supabase,
-          SPECIES_TABLE,
-        )
-          .update(dbRow)
-          .eq('id', existingId)
-          .select('*');
-        if (updateError) {
-          if (isRulesPublishGuardError(updateError)) {
-            return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
-          }
-          return apiErrorResponse(
-            'Failed to update item',
-            500,
-            'POST /api/official/[type] (species update)',
-            updateError,
-          );
+        const beforeRow = await findAdminRow(user.uid, 'codex_species', existingId);
+        if (!beforeRow) {
+          return NextResponse.json({ error: 'Official item not found' }, { status: 404 });
         }
-        if (updatedRows && updatedRows.length > 0) {
-          const afterRow = updatedRows[0] as Record<string, unknown>;
-          try {
-            await recordOfficialChangeBestEffort({
-              entityType: 'codex_species',
-              entityId: existingId,
-              operation: 'update',
-              changedByUserId: user.uid,
-              beforeData: (beforeRow as Record<string, unknown> | null) ?? null,
-              afterData: afterRow,
-            });
-            return NextResponse.json({ id: existingId });
-          } finally {
-            purgeOfficialLibraryPublicCachesBestEffort(
-              SPECIES_TABLE,
-              'POST /api/official/[type] species update cache purge',
-            );
-          }
+        try {
+          const draftLock = clientDraftRevision(body.expectedRevision ?? body._draft);
+          const afterRow = await stageRuleTableWrite({
+            actorId: user.uid,
+            table: 'codex_species',
+            rowKey: existingId,
+            op: 'update',
+            patch: { ...dbRow, id: existingId },
+            expectedRevision: draftLock.revision,
+            expectedRevisionProvided: draftLock.provided,
+          });
+          await recordOfficialChangeBestEffort({
+            entityType: 'codex_species',
+            entityId: existingId,
+            operation: 'update',
+            changedByUserId: user.uid,
+            beforeData: beforeRow,
+            afterData: afterRow,
+          });
+          revalidateAdminOfficialPaths();
+          return NextResponse.json({ id: existingId });
+        } catch (err) {
+          return officialStageError(err, 'Failed to update item');
         }
-        return NextResponse.json({ error: 'Official item not found' }, { status: 404 });
       }
 
+      const takenDraftIds = await draftTakenIds(user.uid, 'codex_species');
       for (let attempt = 0; attempt < 3; attempt++) {
-        const id = await allocateCodexNumericId(supabase, SPECIES_TABLE);
-        const { data: inserted, error: insertError } = await officialTable(supabase, SPECIES_TABLE)
-          .insert({ id, catalog_listing: listing ?? 'listed', ...dbRow })
-          .select('*')
-          .single();
-        if (!insertError) {
-          try {
-            await recordOfficialChangeBestEffort({
-              entityType: 'codex_species',
-              entityId: id,
-              operation: 'create',
-              changedByUserId: user.uid,
-              beforeData: null,
-              afterData: (inserted as Record<string, unknown> | null) ?? null,
-            });
-            return NextResponse.json({ id });
-          } finally {
-            purgeOfficialLibraryPublicCachesBestEffort(
-              SPECIES_TABLE,
-              'POST /api/official/[type] species insert cache purge',
-            );
-          }
-        }
-        if (insertError.code !== '23505') {
-          if (isRulesPublishGuardError(insertError)) {
-            return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
-          }
-          return apiErrorResponse(
-            'Failed to save item',
-            500,
-            'POST /api/official/[type] (species insert)',
-            insertError,
-          );
+        const id = await allocateCodexNumericId(supabase, SPECIES_TABLE, SPECIES_TABLE, user.uid);
+        if (takenDraftIds.has(id)) continue;
+        try {
+          const snapshot = completeRuleRow('codex_species', {
+            ...dbRow,
+            id,
+            catalog_listing: listing ?? 'listed',
+          });
+          await stageRuleTableWrite({
+            actorId: user.uid,
+            table: 'codex_species',
+            rowKey: id,
+            op: 'insert',
+            patch: snapshot,
+          });
+          await recordOfficialChangeBestEffort({
+            entityType: 'codex_species',
+            entityId: id,
+            operation: 'create',
+            changedByUserId: user.uid,
+            beforeData: null,
+            afterData: snapshot,
+          });
+          revalidateAdminOfficialPaths();
+          return NextResponse.json({ id });
+        } catch (err) {
+          const message = err instanceof Error ? err.message : '';
+          if (message.includes('already exists') || message.includes('retired')) continue;
+          return officialStageError(err, 'Failed to save item');
         }
       }
       return apiErrorResponse('Failed to save item', 500);
@@ -442,6 +452,10 @@ export async function POST(
     const existingId = body.id as string | undefined;
     const table = OFFICIAL_LIBRARY_COLUMNAR_TABLES[type as Exclude<OfficialType, 'species'>];
 
+    if (!isRulesReleaseTable(table)) {
+      return apiErrorResponse('Failed to save item', 500);
+    }
+
     if (existingId) {
       const nameConflict = await officialNameConflictForUpdate(
         supabase,
@@ -450,83 +464,64 @@ export async function POST(
         body.name,
       );
       if (nameConflict) return nameConflict;
-      const { data: beforeRow } = await officialTable(supabase, table)
-        .select('*')
-        .eq('id', existingId)
-        .maybeSingle();
-      const { data: updatedRows, error: updateError } = await officialTable(supabase, table)
-        .update(dbRow)
-        .eq('id', existingId)
-        .select('*');
-      if (updateError) {
-        if (isRulesPublishGuardError(updateError)) {
-          return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
-        }
-        return apiErrorResponse(
-          'Failed to update item',
-          500,
-          'POST /api/official/[type] (update)',
-          updateError,
-        );
+      const beforeRow = await findAdminRow(user.uid, table, existingId);
+      if (!beforeRow) {
+        return NextResponse.json({ error: 'Official item not found' }, { status: 404 });
       }
-      if (updatedRows && updatedRows.length > 0) {
-        try {
-          await recordOfficialChangeBestEffort({
-            entityType: table,
-            entityId: existingId,
-            operation: 'update',
-            changedByUserId: user.uid,
-            beforeData: (beforeRow as Record<string, unknown> | null) ?? null,
-            afterData: updatedRows[0] as Record<string, unknown>,
-          });
-          return NextResponse.json({ id: existingId });
-        } finally {
-          purgeOfficialLibraryPublicCachesBestEffort(
-            table,
-            'POST /api/official/[type] update cache purge',
-          );
-        }
+      try {
+        const draftLock = clientDraftRevision(body.expectedRevision ?? body._draft);
+        const afterRow = await stageRuleTableWrite({
+          actorId: user.uid,
+          table,
+          rowKey: existingId,
+          op: 'update',
+          patch: { ...dbRow, id: existingId },
+          expectedRevision: draftLock.revision,
+          expectedRevisionProvided: draftLock.provided,
+        });
+        await recordOfficialChangeBestEffort({
+          entityType: table,
+          entityId: existingId,
+          operation: 'update',
+          changedByUserId: user.uid,
+          beforeData: beforeRow,
+          afterData: afterRow,
+        });
+        revalidateAdminOfficialPaths();
+        return NextResponse.json({ id: existingId });
+      } catch (err) {
+        return officialStageError(err, 'Failed to update item');
       }
-      return NextResponse.json({ error: 'Official item not found' }, { status: 404 });
     }
 
     const id = crypto.randomUUID();
-    const { data: inserted, error: insertError } = await officialTable(supabase, table)
-      .insert({
+    try {
+      const snapshot = completeRuleRow(table, {
+        ...dbRow,
         id,
         catalog_listing: listing ?? 'listed',
-        ...dbRow,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
-      })
-      .select('*')
-      .single();
-    if (insertError) {
-      if (isRulesPublishGuardError(insertError)) {
-        return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
-      }
-      return apiErrorResponse(
-        'Failed to save item',
-        500,
-        'POST /api/official/[type] (insert)',
-        insertError,
-      );
-    }
-    try {
+      });
+      await stageRuleTableWrite({
+        actorId: user.uid,
+        table,
+        rowKey: id,
+        op: 'insert',
+        patch: snapshot,
+      });
       await recordOfficialChangeBestEffort({
         entityType: table,
         entityId: id,
         operation: 'create',
         changedByUserId: user.uid,
         beforeData: null,
-        afterData: (inserted as Record<string, unknown> | null) ?? null,
+        afterData: snapshot,
       });
+      revalidateAdminOfficialPaths();
       return NextResponse.json({ id });
-    } finally {
-      purgeOfficialLibraryPublicCachesBestEffort(
-        table,
-        'POST /api/official/[type] insert cache purge',
-      );
+    } catch (err) {
+      return officialStageError(err, 'Failed to save item');
     }
   } catch (err) {
     logApiError('POST /api/official/[type]', err);
@@ -630,56 +625,38 @@ export async function DELETE(
     if (!queryResult.success) return queryResult.error;
     const { id } = queryResult.data;
 
-    const supabase = createServiceRoleClient();
     const table =
       type === 'species'
         ? SPECIES_TABLE
         : OFFICIAL_LIBRARY_COLUMNAR_TABLES[type as Exclude<OfficialType, 'species'>];
-    const { data: beforeRow } = await officialTable(supabase, table)
-      .select('*')
-      .eq('id', id)
-      .maybeSingle();
-    let committed = false;
+    if (!isRulesReleaseTable(table)) {
+      return apiErrorResponse('Failed to delete item', 500);
+    }
+    const beforeRow = await findAdminRow(user.uid, table, id);
+    if (!beforeRow) {
+      return NextResponse.json({ error: 'Item not found or already deleted' }, { status: 404 });
+    }
     try {
-      const { data: deleted, error: deleteError } = await officialTable(supabase, table)
-        .delete()
-        .eq('id', id)
-        .select('id');
-      if (deleteError) {
-        if (isRulesPublishGuardError(deleteError)) {
-          return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
-        }
-        return apiErrorResponse(
-          'Failed to delete item',
-          500,
-          'DELETE /api/official/[type]',
-          deleteError,
-        );
-      }
-      if (!deleted || deleted.length === 0) {
-        return NextResponse.json({ error: 'Item not found or already deleted' }, { status: 404 });
-      }
-      committed = true;
+      await stageRuleTableWrite({
+        actorId: user.uid,
+        table,
+        rowKey: id,
+        op: 'delete',
+        patch: null,
+      });
       const entityType = type === 'species' ? 'codex_species' : table;
       await recordOfficialChangeBestEffort({
         entityType,
         entityId: id,
         operation: 'delete',
         changedByUserId: user.uid,
-        beforeData: (beforeRow as Record<string, unknown> | null) ?? null,
+        beforeData: beforeRow,
         afterData: null,
       });
-      // Tombstone so the id is never handed to a different entity, which would silently
-      // repoint every saved character that referenced the deleted one.
-      await retireCodexId(supabase, table, id);
+      revalidateAdminOfficialPaths();
       return NextResponse.json({ ok: true });
-    } finally {
-      if (committed) {
-        purgeOfficialLibraryPublicCachesBestEffort(
-          table,
-          'DELETE /api/official/[type] cache purge',
-        );
-      }
+    } catch (err) {
+      return officialStageError(err, 'Failed to delete item');
     }
   } catch (err) {
     logApiError('DELETE /api/official/[type]', err);

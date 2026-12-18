@@ -96,6 +96,17 @@ export default function AdminPage() {
         </section>
 
         <section className="rounded-lg border border-border bg-surface p-6">
+          <h2 className="mb-2 text-lg font-semibold text-text-primary">Releases</h2>
+          <p className="mb-4 text-text-secondary">
+            Start a draft, review staged rule-table changes, then submit, approve, release, or
+            withdraw a version.
+          </p>
+          <Button asChild>
+            <Link href="/admin/releases">Open Releases</Link>
+          </Button>
+        </section>
+
+        <section className="rounded-lg border border-border bg-surface p-6">
           <h2 className="mb-2 text-lg font-semibold text-text-primary">Changelogs</h2>
           <p className="mb-4 text-text-secondary">
             Review the latest codex and core-rules edits by category, including timestamp, actor,

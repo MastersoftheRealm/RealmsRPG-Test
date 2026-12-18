@@ -45,8 +45,9 @@ async function saveCategory(
   docId: string,
   data: Record<string, unknown>,
   failureMessage: string,
+  expectedRevision: number | null,
 ): Promise<void> {
-  const result = await updateCodexDoc('core_rules', docId, data);
+  const result = await updateCodexDoc('core_rules', docId, data, { expectedRevision });
   if (result.success) return;
   if (result.error !== 'Document not found') {
     throw new Error(result.error || failureMessage);
@@ -194,14 +195,25 @@ export default function AdminCoreRulesPage() {
       setSuccess(null);
 
       // Save main category
-      await saveCategory(categoryId, editData, 'Failed to save');
+      const categoryDraft = (rules?.[categoryId] as { _draft?: { revision?: number } } | undefined)
+        ?._draft;
+      await saveCategory(
+        categoryId,
+        editData,
+        'Failed to save',
+        typeof categoryDraft?.revision === 'number' ? categoryDraft.revision : null,
+      );
 
       // Also save creature progression if on progression tab
       if (categoryId === 'PROGRESSION_PLAYER' && Object.keys(creatureEditData).length > 0) {
+        const creatureDraft = (
+          rules?.PROGRESSION_CREATURE as { _draft?: { revision?: number } } | undefined
+        )?._draft;
         await saveCategory(
           'PROGRESSION_CREATURE',
           creatureEditData,
           'Failed to save creature progression',
+          typeof creatureDraft?.revision === 'number' ? creatureDraft.revision : null,
         );
       }
 
@@ -214,7 +226,7 @@ export default function AdminCoreRulesPage() {
     } finally {
       setSaving(false);
     }
-  }, [editData, creatureEditData, categoryId, activeTabDef.label, queryClient]);
+  }, [editData, creatureEditData, categoryId, activeTabDef.label, queryClient, rules]);
 
   if (isLoading) {
     return (

@@ -15,7 +15,12 @@ import {
   withVercelCacheTags,
 } from '@/lib/api/public-cdn-cache';
 import { createPublicClient } from '@/lib/supabase/public-client';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
+import {
+  attachDraftMeta,
+  fetchRulesReleaseAdminRows,
+  isRulesReleaseTable,
+} from '@/lib/rules-release';
 import { logApiError } from '@/lib/api-error';
 import { codexGetQuerySchema, validateQuery } from '@/lib/api-validation';
 import { getSession } from '@/lib/supabase/session';
@@ -83,9 +88,10 @@ function toVersion(val: unknown): string | undefined {
 function withRowVersion<T extends object>(
   mapped: T,
   r: Row,
-): T & { updated_at?: string | undefined } {
+): T & { updated_at?: string | undefined; _draft?: { op: string; revision: number } } {
   const updated_at = toVersion(r.updated_at);
-  return updated_at ? { ...mapped, updated_at } : { ...mapped };
+  const withVersion = updated_at ? { ...mapped, updated_at } : { ...mapped };
+  return attachDraftMeta(withVersion, r);
 }
 
 type TableError = { message?: string | undefined; code?: string | undefined } | null;
@@ -128,8 +134,24 @@ async function selectTable(
   supabase: TypedSupabaseClient,
   table: CodexTable,
   needed: ReadonlySet<CodexTable>,
+  adminActorId?: string,
 ): Promise<TableResult> {
   if (!needed.has(table)) return { data: [], error: null };
+  if (adminActorId && isRulesReleaseTable(table)) {
+    try {
+      const { rows } = await fetchRulesReleaseAdminRows(
+        adminActorId,
+        table,
+        createServiceRoleClient(),
+      );
+      return { data: rows, error: null };
+    } catch (err) {
+      return {
+        data: null,
+        error: { message: err instanceof Error ? err.message : 'Failed to load draft rows' },
+      };
+    }
+  }
   const columns = CODEX_API_TABLE_SELECT[table];
   let result = (await fromPublicTable(supabase, table).select(columns)) as TableResult;
   // Skills and properties name `sources`. If that column is missing, retry once
@@ -179,6 +201,7 @@ async function buildCodexPayloadUncached(
   supabase: TypedSupabaseClient,
   keys: ReadonlySet<CodexPayloadKey>,
   includeUnlisted = false,
+  adminActorId?: string,
 ): Promise<Partial<CodexPayload>> {
   const needed = new Set<CodexTable>();
   for (const key of keys) {
@@ -198,19 +221,19 @@ async function buildCodexPayloadUncached(
     { data: creatureFeats, error: eCreature },
     coreRules,
   ] = await Promise.all([
-    selectTable(supabase, 'codex_feats', needed),
-    selectTable(supabase, 'codex_skills', needed),
-    selectTable(supabase, 'codex_species', needed),
-    selectTable(supabase, 'codex_traits', needed),
-    selectTable(supabase, 'codex_parts', needed),
-    selectTable(supabase, 'codex_properties', needed),
-    selectTable(supabase, 'codex_equipment', needed),
-    selectTable(supabase, 'codex_archetypes', needed),
-    selectTable(supabase, 'codex_archetype_levels', needed),
-    selectTable(supabase, 'codex_creature_feats', needed),
+    selectTable(supabase, 'codex_feats', needed, adminActorId),
+    selectTable(supabase, 'codex_skills', needed, adminActorId),
+    selectTable(supabase, 'codex_species', needed, adminActorId),
+    selectTable(supabase, 'codex_traits', needed, adminActorId),
+    selectTable(supabase, 'codex_parts', needed, adminActorId),
+    selectTable(supabase, 'codex_properties', needed, adminActorId),
+    selectTable(supabase, 'codex_equipment', needed, adminActorId),
+    selectTable(supabase, 'codex_archetypes', needed, adminActorId),
+    selectTable(supabase, 'codex_archetype_levels', needed, adminActorId),
+    selectTable(supabase, 'codex_creature_feats', needed, adminActorId),
     keys.has('coreRules')
       ? includeUnlisted
-        ? fetchCoreRulesUncached(supabase)
+        ? fetchCoreRulesUncached(supabase, adminActorId)
         : fetchCoreRules(supabase)
       : Promise.resolve({} as Awaited<ReturnType<typeof fetchCoreRules>>),
   ]);
@@ -356,42 +379,47 @@ async function buildCodexPayloadUncached(
       return Boolean(value);
     });
 
-    return {
-      id: r.id,
-      name: r.name ?? '',
-      type: toArchetypeCategory(r.type),
-      description: r.description ?? '',
-      sources: mapCodexSources(r.sources, r.source),
-      archetype_ability: (r.archetype_ability as string | undefined) ?? undefined,
-      secondary_ability: (r.secondary_ability as string | undefined) ?? undefined,
-      power_prof_start: toNum(r.power_prof_start),
-      martial_prof_start: toNum(r.martial_prof_start),
-      power_prof_level5: toNum(r.power_prof_level5),
-      martial_prof_level5: toNum(r.martial_prof_level5),
-      path_data:
-        hasLevel1Columns || levelRows.length > 0
-          ? {
-              ...(hasLevel1Columns ? { level1: level1FromColumns } : {}),
-              ...(levelRows.length > 0 ? { levels: levelRows } : {}),
-            }
-          : legacyPath,
-      level1_feats: toStrArray(r.level1_feats),
-      level1_skills: toStrArray(r.level1_skills),
-      level1_powers: toStrArray(r.level1_powers),
-      level1_innate_powers: toStrArray(
-        r.level1_innate_powers ?? level1FromLegacy?.innatePowers ?? level1FromLegacy?.innate_powers,
-      ),
-      level1_techniques: toStrArray(r.level1_techniques),
-      level1_armaments: toStrArray(r.level1_armaments),
-      level1_equipment: toStrArray(r.level1_equipment),
-      level1_remove_feats: toStrArray(r.level1_remove_feats),
-      level1_remove_powers: toStrArray(r.level1_remove_powers),
-      level1_remove_techniques: toStrArray(r.level1_remove_techniques),
-      level1_remove_armaments: toStrArray(r.level1_remove_armaments),
-      level1_notes: r.level1_notes ?? level1FromLegacy?.notes ?? '',
-      level1_guidance_groups: level1FromColumns.guidance_groups ?? null,
-      updated_at: toVersion(r.updated_at),
-    };
+    return attachDraftMeta(
+      {
+        id: r.id,
+        name: r.name ?? '',
+        type: toArchetypeCategory(r.type),
+        description: r.description ?? '',
+        sources: mapCodexSources(r.sources, r.source),
+        archetype_ability: (r.archetype_ability as string | undefined) ?? undefined,
+        secondary_ability: (r.secondary_ability as string | undefined) ?? undefined,
+        power_prof_start: toNum(r.power_prof_start),
+        martial_prof_start: toNum(r.martial_prof_start),
+        power_prof_level5: toNum(r.power_prof_level5),
+        martial_prof_level5: toNum(r.martial_prof_level5),
+        path_data:
+          hasLevel1Columns || levelRows.length > 0
+            ? {
+                ...(hasLevel1Columns ? { level1: level1FromColumns } : {}),
+                ...(levelRows.length > 0 ? { levels: levelRows } : {}),
+              }
+            : legacyPath,
+        level1_feats: toStrArray(r.level1_feats),
+        level1_skills: toStrArray(r.level1_skills),
+        level1_powers: toStrArray(r.level1_powers),
+        level1_innate_powers: toStrArray(
+          r.level1_innate_powers ??
+            level1FromLegacy?.innatePowers ??
+            level1FromLegacy?.innate_powers,
+        ),
+        level1_techniques: toStrArray(r.level1_techniques),
+        level1_armaments: toStrArray(r.level1_armaments),
+        level1_equipment: toStrArray(r.level1_equipment),
+        level1_remove_feats: toStrArray(r.level1_remove_feats),
+        level1_remove_powers: toStrArray(r.level1_remove_powers),
+        level1_remove_techniques: toStrArray(r.level1_remove_techniques),
+        level1_remove_armaments: toStrArray(r.level1_remove_armaments),
+        level1_notes: r.level1_notes ?? level1FromLegacy?.notes ?? '',
+        level1_guidance_groups: level1FromColumns.guidance_groups ?? null,
+        updated_at: toVersion(r.updated_at),
+      },
+      r,
+    );
   });
 
   const codexCreatureFeats = creatureRows.map((r) => withRowVersion(mapCodexCreatureFeat(r), r));
@@ -497,14 +525,16 @@ export async function GET(request: NextRequest | Request) {
   try {
     const includeUnlistedRequested = query.includeUnlisted === '1';
     let includeUnlisted = false;
+    let adminActorId: string | undefined;
     if (includeUnlistedRequested) {
       const { user } = await getSession();
       includeUnlisted = !!user?.uid && (await isAdmin(user.uid));
+      if (includeUnlisted && user?.uid) adminActorId = user.uid;
     }
     const cookieLessRead = !debug && !includeUnlistedRequested;
     const { supabase, usedPublicClient } = await createCodexReadClient(cookieLessRead);
     const body = includeUnlisted
-      ? await buildCodexPayloadUncached(supabase, keys, includeUnlisted)
+      ? await buildCodexPayloadUncached(supabase, keys, includeUnlisted, adminActorId)
       : await fetchCodexFromClient(supabase, keys, includeUnlisted);
     const cacheControl = codexCacheControlHeader(keys, body, {
       debug,

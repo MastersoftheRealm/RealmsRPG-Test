@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(),
+  createServiceRoleClient: vi.fn(),
 }));
 
 vi.mock('@/lib/supabase/public-client', () => ({
@@ -17,11 +18,13 @@ vi.mock('@/lib/admin', () => ({
 }));
 
 import { GET } from './route';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
+import { FakeSupabase } from '@/lib/codex/fake-supabase';
 import { getSession } from '@/lib/supabase/session';
 import { isAdmin } from '@/lib/admin';
 
 const mockCreateClient = vi.mocked(createClient);
+const mockCreateServiceRoleClient = vi.mocked(createServiceRoleClient);
 const mockGetSession = vi.mocked(getSession);
 const mockIsAdmin = vi.mocked(isAdmin);
 
@@ -37,22 +40,13 @@ describe('GET /api/codex admin coreRules (uncached)', () => {
       error: null,
     });
     mockIsAdmin.mockResolvedValue(true);
-    mockCreateClient.mockResolvedValue({
-      from: (table: string) => {
-        if (table !== 'core_rules') {
-          throw new Error(`Unexpected table ${table}`);
-        }
-        return {
-          select: async () => {
-            selectCalls += 1;
-            return {
-              data: [{ id: 'PROGRESSION_PLAYER', data: { baseHealth: selectCalls } }],
-              error: null,
-            };
-          },
-        };
-      },
-    } as never);
+    mockCreateClient.mockResolvedValue({} as never);
+    mockCreateServiceRoleClient.mockImplementation(() => {
+      selectCalls += 1;
+      return new FakeSupabase({
+        core_rules: [{ id: 'PROGRESSION_PLAYER', data: { baseHealth: selectCalls } }],
+      }) as never;
+    });
 
     const url = 'http://localhost/api/codex?collection=coreRules&includeUnlisted=1';
     const first = await GET(new Request(url));

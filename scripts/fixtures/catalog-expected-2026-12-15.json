@@ -26454,14 +26454,6 @@
     {
       "grantable": false,
       "grantee": "postgres",
-      "identity_args": "p_cols text[]",
-      "name": "rules_release_col_list",
-      "privilege": "EXECUTE",
-      "schema": "private"
-    },
-    {
-      "grantable": false,
-      "grantee": "postgres",
       "identity_args": "p_document jsonb",
       "name": "assert_character_document_mapped",
       "privilege": "EXECUTE",
@@ -26592,22 +26584,6 @@
       "grantee": "postgres",
       "identity_args": "p_table text",
       "name": "rules_release_column_names",
-      "privilege": "EXECUTE",
-      "schema": "private"
-    },
-    {
-      "grantable": false,
-      "grantee": "postgres",
-      "identity_args": "p_table text",
-      "name": "rules_release_content_cols",
-      "privilege": "EXECUTE",
-      "schema": "private"
-    },
-    {
-      "grantable": false,
-      "grantee": "postgres",
-      "identity_args": "p_table text",
-      "name": "rules_release_insert_cols",
       "privilege": "EXECUTE",
       "schema": "private"
     },
@@ -27188,20 +27164,6 @@
       "volatility": "i"
     },
     {
-      "body_hash": "162df44071f47fba0b86f092fa94699f",
-      "config": ["search_path=\"\""],
-      "extension": null,
-      "identity_args": "p_cols text[]",
-      "kind": "f",
-      "language": "sql",
-      "name": "rules_release_col_list",
-      "owner": "postgres",
-      "returns": "text",
-      "schema": "private",
-      "security_definer": false,
-      "volatility": "i"
-    },
-    {
       "body_hash": "203828ad5b93a3ccb6da1fc357c1c028",
       "config": ["search_path=pg_catalog, public"],
       "extension": null,
@@ -27286,20 +27248,6 @@
       "volatility": "v"
     },
     {
-      "body_hash": "29673c724bc933dc9c671a150d1f6927",
-      "config": ["search_path=\"\""],
-      "extension": null,
-      "identity_args": "",
-      "kind": "f",
-      "language": "plpgsql",
-      "name": "enforce_rules_publish_guard",
-      "owner": "postgres",
-      "returns": "trigger",
-      "schema": "public",
-      "security_definer": true,
-      "volatility": "v"
-    },
-    {
       "body_hash": "2ebaa38e15e988842862a6ed172cd7c1",
       "config": ["search_path=public"],
       "extension": null,
@@ -27356,6 +27304,20 @@
       "volatility": "v"
     },
     {
+      "body_hash": "3ed3c0ad8618749a3eb58f5beb4b7c63",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "track_archetype_level_guard",
+      "owner": "postgres",
+      "returns": "trigger",
+      "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
       "body_hash": "405d162eecac6bc4a0b62d3883217ead",
       "config": ["search_path=\"\""],
       "extension": null,
@@ -27409,20 +27371,6 @@
       "returns": "trigger",
       "schema": "public",
       "security_definer": false,
-      "volatility": "v"
-    },
-    {
-      "body_hash": "4ada627f395ecf32ae4a1e3dee69eeae",
-      "config": ["search_path=\"\""],
-      "extension": null,
-      "identity_args": "",
-      "kind": "f",
-      "language": "plpgsql",
-      "name": "track_archetype_level_guard",
-      "owner": "postgres",
-      "returns": "trigger",
-      "schema": "public",
-      "security_definer": true,
       "volatility": "v"
     },
     {
@@ -27720,6 +27668,20 @@
       "volatility": "s"
     },
     {
+      "body_hash": "74ebbd9687f900e31a7941dd52e35f2a",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_actor uuid, p_version text",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_release_withdraw",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
       "body_hash": "771556742c9c69c558048208ace106a0",
       "config": ["search_path=\"\""],
       "extension": null,
@@ -27902,6 +27864,20 @@
       "volatility": "s"
     },
     {
+      "body_hash": "9094260158bc7ccf0587b98646796a16",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "enforce_rules_publish_guard",
+      "owner": "postgres",
+      "returns": "trigger",
+      "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
       "body_hash": "9759de2ef696213929302e262b262fa0",
       "config": ["search_path=\"\""],
       "extension": null,
@@ -27958,20 +27934,6 @@
       "volatility": "v"
     },
     {
-      "body_hash": "a298c6609b73fd940af57460244ff4da",
-      "config": ["search_path=\"\""],
-      "extension": null,
-      "identity_args": "p_table text",
-      "kind": "f",
-      "language": "sql",
-      "name": "rules_release_content_cols",
-      "owner": "postgres",
-      "returns": "text[]",
-      "schema": "private",
-      "security_definer": false,
-      "volatility": "s"
-    },
-    {
       "body_hash": "a4d34504624353e0072e359d52254947",
       "config": ["search_path=public"],
       "extension": null,
@@ -28009,20 +27971,6 @@
       "name": "insert_table_row_from_jsonb_keys",
       "owner": "postgres",
       "returns": "void",
-      "schema": "public",
-      "security_definer": true,
-      "volatility": "v"
-    },
-    {
-      "body_hash": "a93840dd686562825225c46230b78ca2",
-      "config": ["search_path=\"\""],
-      "extension": null,
-      "identity_args": "p_actor uuid, p_version text",
-      "kind": "f",
-      "language": "plpgsql",
-      "name": "rules_release_withdraw",
-      "owner": "postgres",
-      "returns": "jsonb",
       "schema": "public",
       "security_definer": true,
       "volatility": "v"
@@ -28096,20 +28044,6 @@
       "schema": "public",
       "security_definer": true,
       "volatility": "v"
-    },
-    {
-      "body_hash": "b64067592258ab0bec265da45e37d2e9",
-      "config": ["search_path=\"\""],
-      "extension": null,
-      "identity_args": "p_table text",
-      "kind": "f",
-      "language": "sql",
-      "name": "rules_release_insert_cols",
-      "owner": "postgres",
-      "returns": "text[]",
-      "schema": "private",
-      "security_definer": false,
-      "volatility": "s"
     },
     {
       "body_hash": "b8f6879df4ead653162a393620324351",
@@ -28322,6 +28256,20 @@
       "volatility": "s"
     },
     {
+      "body_hash": "ed4edcf59eebc48a9533a0ba238b83e6",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "check_archetype_level_guard",
+      "owner": "postgres",
+      "returns": "trigger",
+      "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
       "body_hash": "f458716079337b0c9612f29bea133cf7",
       "config": ["search_path=public"],
       "extension": null,
@@ -28375,20 +28323,6 @@
       "returns": "void",
       "schema": "public",
       "security_definer": false,
-      "volatility": "v"
-    },
-    {
-      "body_hash": "fab8b7006458ef38664a412067914a86",
-      "config": ["search_path=\"\""],
-      "extension": null,
-      "identity_args": "",
-      "kind": "f",
-      "language": "plpgsql",
-      "name": "check_archetype_level_guard",
-      "owner": "postgres",
-      "returns": "trigger",
-      "schema": "public",
-      "security_definer": true,
       "volatility": "v"
     },
     {
@@ -28562,28 +28496,12 @@
       "table": "encounters"
     },
     {
-      "definition_hash": "0d05df987c6a1f18582e6d05cdbc7ce8",
-      "enabled": "O",
-      "function": "enforce_rules_publish_guard()",
-      "name": "rules_publish_guard_core_rules",
-      "schema": "public",
-      "table": "core_rules"
-    },
-    {
       "definition_hash": "0dcbea99b2af802855565168604edc76",
       "enabled": "O",
       "function": "sync_library_promoted_columns()",
       "name": "trg_sync_library_promoted_columns_user_techniques",
       "schema": "public",
       "table": "user_techniques"
-    },
-    {
-      "definition_hash": "1115eee2711713ffba63fa382a9ce0df",
-      "enabled": "O",
-      "function": "enforce_rules_publish_guard()",
-      "name": "rules_publish_guard_codex_archetypes",
-      "schema": "public",
-      "table": "codex_archetypes"
     },
     {
       "definition_hash": "119060e149dc85627a1ca3113fd50778",
@@ -28600,14 +28518,6 @@
       "name": "codex_properties_touch_updated_at",
       "schema": "public",
       "table": "codex_properties"
-    },
-    {
-      "definition_hash": "12da4b5ec037f716cec4053ec3041666",
-      "enabled": "O",
-      "function": "enforce_rules_publish_guard()",
-      "name": "rules_publish_guard_official_techniques",
-      "schema": "public",
-      "table": "official_techniques"
     },
     {
       "definition_hash": "17a2a170883d05c28473ae0ad79a522d",
@@ -28642,6 +28552,14 @@
       "table": "crafting_sessions"
     },
     {
+      "definition_hash": "29908eab8a454e57d1eb065f8525e938",
+      "enabled": "O",
+      "function": "enforce_rules_publish_guard()",
+      "name": "rules_publish_guard_official_enhanced_items",
+      "schema": "public",
+      "table": "official_enhanced_items"
+    },
+    {
       "definition_hash": "2c0f05fcac7b34b5f191c31536e59125",
       "enabled": "O",
       "function": "assert_character_library_owner()",
@@ -28658,28 +28576,12 @@
       "table": "official_powers"
     },
     {
-      "definition_hash": "2e8282dc2bb766c7aeefed54f42e9077",
+      "definition_hash": "2db457ebd5546f09f44bc84e94b334ba",
       "enabled": "O",
       "function": "enforce_rules_publish_guard()",
       "name": "rules_publish_guard_official_powers",
       "schema": "public",
       "table": "official_powers"
-    },
-    {
-      "definition_hash": "2f17ca4687c0982bc7557a07c04706da",
-      "enabled": "O",
-      "function": "enforce_rules_publish_guard()",
-      "name": "rules_publish_guard_official_empowered_techniques",
-      "schema": "public",
-      "table": "official_empowered_techniques"
-    },
-    {
-      "definition_hash": "325f743c5f0acc2d03ecc884fd09e5f2",
-      "enabled": "O",
-      "function": "enforce_rules_publish_guard()",
-      "name": "rules_publish_guard_codex_traits",
-      "schema": "public",
-      "table": "codex_traits"
     },
     {
       "definition_hash": "341dd55ed8e610c595085751d6b00c39",
@@ -28714,14 +28616,6 @@
       "table": "character_techniques"
     },
     {
-      "definition_hash": "41d720fa86036c22b70c71a2cb93a388",
-      "enabled": "O",
-      "function": "enforce_rules_publish_guard()",
-      "name": "rules_publish_guard_codex_species",
-      "schema": "public",
-      "table": "codex_species"
-    },
-    {
       "definition_hash": "4219a4fccb56ae8ce7e21f2d3fcf2e7c",
       "enabled": "O",
       "function": "touch_character_from_child()",
@@ -28736,22 +28630,6 @@
       "name": "trg_prevent_unauthorized_role_change",
       "schema": "public",
       "table": "user_profiles"
-    },
-    {
-      "definition_hash": "43026f86f4b15b56e0c47088c8db8f12",
-      "enabled": "O",
-      "function": "enforce_rules_publish_guard()",
-      "name": "rules_publish_guard_codex_equipment",
-      "schema": "public",
-      "table": "codex_equipment"
-    },
-    {
-      "definition_hash": "44cbf5a59533b2942e4335e6da0be2bc",
-      "enabled": "O",
-      "function": "enforce_rules_publish_guard()",
-      "name": "rules_publish_guard_codex_properties",
-      "schema": "public",
-      "table": "codex_properties"
     },
     {
       "definition_hash": "4682aa2e34ed2701eb2b687831189e0c",
@@ -28802,6 +28680,14 @@
       "table": "character_temp_modifiers"
     },
     {
+      "definition_hash": "556f9c4486f5a8cb9f70c15411ae403f",
+      "enabled": "O",
+      "function": "enforce_rules_publish_guard()",
+      "name": "rules_publish_guard_codex_species",
+      "schema": "public",
+      "table": "codex_species"
+    },
+    {
       "definition_hash": "58824f22c48ffa69e81e575faffcbfbd",
       "enabled": "O",
       "function": "touch_updated_at()",
@@ -28810,20 +28696,12 @@
       "table": "codex_traits"
     },
     {
-      "definition_hash": "5b0b82de99c75d45d41f2f3e35101050",
+      "definition_hash": "5c1ce8cb5f0a152ef9827df2c9e4addc",
       "enabled": "O",
       "function": "enforce_rules_publish_guard()",
-      "name": "rules_publish_guard_official_enhanced_items",
+      "name": "rules_publish_guard_official_creatures",
       "schema": "public",
-      "table": "official_enhanced_items"
-    },
-    {
-      "definition_hash": "5deb8efb15752273714fb5614672f0a0",
-      "enabled": "O",
-      "function": "enforce_rules_publish_guard()",
-      "name": "rules_publish_guard_official_items",
-      "schema": "public",
-      "table": "official_items"
+      "table": "official_creatures"
     },
     {
       "definition_hash": "5f11322de8347d1aedc16e60440cb73f",
@@ -28858,6 +28736,14 @@
       "table": "user_species"
     },
     {
+      "definition_hash": "649880fe8dae2305f76bbc6142236f9d",
+      "enabled": "O",
+      "function": "enforce_rules_publish_guard()",
+      "name": "rules_publish_guard_codex_equipment",
+      "schema": "public",
+      "table": "codex_equipment"
+    },
+    {
       "definition_hash": "650d67633fbe036254e759d9e1d867cb",
       "enabled": "O",
       "function": "sync_library_promoted_columns()",
@@ -28890,12 +28776,12 @@
       "table": "codex_feats"
     },
     {
-      "definition_hash": "6fcd4bf68e1a0f2697408c761c27696c",
+      "definition_hash": "6f9e1801b5686261235fca9ec01e9dd6",
       "enabled": "O",
       "function": "enforce_rules_publish_guard()",
-      "name": "rules_publish_guard_codex_skills",
+      "name": "rules_publish_guard_codex_archetypes",
       "schema": "public",
-      "table": "codex_skills"
+      "table": "codex_archetypes"
     },
     {
       "definition_hash": "703a38db0f9408d5892f167c7d84c15f",
@@ -28930,14 +28816,6 @@
       "table": "character_named_notes"
     },
     {
-      "definition_hash": "820cb45e2824373668a4decd5b5af16a",
-      "enabled": "O",
-      "function": "enforce_rules_publish_guard()",
-      "name": "rules_publish_guard_codex_feats",
-      "schema": "public",
-      "table": "codex_feats"
-    },
-    {
       "definition_hash": "82db5257fd1e910a24ae2210151ed593",
       "enabled": "O",
       "function": "track_archetype_level_guard()",
@@ -28954,20 +28832,20 @@
       "table": "rules_release_events"
     },
     {
-      "definition_hash": "84c60b943e90e98d21408118dbea6e51",
-      "enabled": "O",
-      "function": "enforce_rules_publish_guard()",
-      "name": "rules_publish_guard_codex_creature_feats",
-      "schema": "public",
-      "table": "codex_creature_feats"
-    },
-    {
       "definition_hash": "88b9360983f11674eb6a5345732cd8e5",
       "enabled": "O",
       "function": "sync_library_promoted_columns()",
       "name": "trg_sync_library_promoted_columns_user_items",
       "schema": "public",
       "table": "user_items"
+    },
+    {
+      "definition_hash": "8a0c30725932eb521d107d774bb80b1f",
+      "enabled": "O",
+      "function": "enforce_rules_publish_guard()",
+      "name": "rules_publish_guard_official_techniques",
+      "schema": "public",
+      "table": "official_techniques"
     },
     {
       "definition_hash": "8aa8f89e49f593b87d14de3ea8e43446",
@@ -28986,12 +28864,28 @@
       "table": "codex_traits"
     },
     {
+      "definition_hash": "8dba533132e33187711c0f984c10552a",
+      "enabled": "O",
+      "function": "enforce_rules_publish_guard()",
+      "name": "rules_publish_guard_official_items",
+      "schema": "public",
+      "table": "official_items"
+    },
+    {
       "definition_hash": "8eead8b22f5e3d5f79e5e6bae0065916",
       "enabled": "O",
       "function": "enforce_rules_publish_guard()",
       "name": "rules_publish_guard_truncate_official_techniques",
       "schema": "public",
       "table": "official_techniques"
+    },
+    {
+      "definition_hash": "91759911aa3ae07d5d9a240750701440",
+      "enabled": "O",
+      "function": "enforce_rules_publish_guard()",
+      "name": "rules_publish_guard_codex_creature_feats",
+      "schema": "public",
+      "table": "codex_creature_feats"
     },
     {
       "definition_hash": "92ada6362dcff773da40d1a00a66193a",
@@ -29018,12 +28912,12 @@
       "table": "character_ability_components"
     },
     {
-      "definition_hash": "9a3b83a3c703793f2cbcc7053a94c56c",
+      "definition_hash": "a01bc48f2629a0c380cf3d569271a7b4",
       "enabled": "O",
       "function": "enforce_rules_publish_guard()",
-      "name": "rules_publish_guard_official_creatures",
+      "name": "rules_publish_guard_codex_parts",
       "schema": "public",
-      "table": "official_creatures"
+      "table": "codex_parts"
     },
     {
       "definition_hash": "a10e939678e3a0f7e455dde1fa31a11c",
@@ -29082,6 +28976,14 @@
       "table": "codex_species"
     },
     {
+      "definition_hash": "b0f69918d0829930e956fa42fada36ae",
+      "enabled": "O",
+      "function": "enforce_rules_publish_guard()",
+      "name": "rules_publish_guard_codex_properties",
+      "schema": "public",
+      "table": "codex_properties"
+    },
+    {
       "definition_hash": "b165b190eb19dca82cfc903ce3a9cb53",
       "enabled": "O",
       "function": "touch_character_from_child()",
@@ -29122,6 +29024,14 @@
       "table": "user_creatures"
     },
     {
+      "definition_hash": "ba43328590ec81de78e82126e9a97a69",
+      "enabled": "O",
+      "function": "enforce_rules_publish_guard()",
+      "name": "rules_publish_guard_official_empowered_techniques",
+      "schema": "public",
+      "table": "official_empowered_techniques"
+    },
+    {
       "definition_hash": "bcd62a806bc4e9091a39abfc1778d75e",
       "enabled": "O",
       "function": "enforce_rules_version_stamp()",
@@ -29136,6 +29046,30 @@
       "name": "codex_archetypes_touch_updated_at",
       "schema": "public",
       "table": "codex_archetypes"
+    },
+    {
+      "definition_hash": "c9eb3fe4b80bca95a1a6856e7304ccd7",
+      "enabled": "O",
+      "function": "enforce_rules_publish_guard()",
+      "name": "rules_publish_guard_codex_traits",
+      "schema": "public",
+      "table": "codex_traits"
+    },
+    {
+      "definition_hash": "d1743572aaa976a41bb860788a0f3c66",
+      "enabled": "O",
+      "function": "enforce_rules_publish_guard()",
+      "name": "rules_publish_guard_codex_skills",
+      "schema": "public",
+      "table": "codex_skills"
+    },
+    {
+      "definition_hash": "d36c811f8c8305eea9d163dc5eaf35ba",
+      "enabled": "O",
+      "function": "enforce_rules_publish_guard()",
+      "name": "rules_publish_guard_codex_feats",
+      "schema": "public",
+      "table": "codex_feats"
     },
     {
       "definition_hash": "d607d237ef385fc3fa4632730cb45324",
@@ -29192,6 +29126,14 @@
       "name": "touch_character_parent",
       "schema": "public",
       "table": "character_conditions"
+    },
+    {
+      "definition_hash": "e720bcffbb30c9074182a9be6be93f27",
+      "enabled": "O",
+      "function": "enforce_rules_publish_guard()",
+      "name": "rules_publish_guard_core_rules",
+      "schema": "public",
+      "table": "core_rules"
     },
     {
       "definition_hash": "e8837eb6b8c7e6eb8bb8f43b1c47e2b0",
@@ -29280,14 +29222,6 @@
       "name": "rules_publish_guard_truncate_codex_archetype_levels",
       "schema": "public",
       "table": "codex_archetype_levels"
-    },
-    {
-      "definition_hash": "fc255c4e3fb74a3f3ab066edd59e9656",
-      "enabled": "O",
-      "function": "enforce_rules_publish_guard()",
-      "name": "rules_publish_guard_codex_parts",
-      "schema": "public",
-      "table": "codex_parts"
     },
     {
       "definition_hash": "ffb26377a85022be4ca7f6ec20511fdb",

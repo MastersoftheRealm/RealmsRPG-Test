@@ -13,6 +13,8 @@ import {
 import type { TypedSupabaseClient } from '@/lib/supabase/database';
 import { OFFICIAL_LIBRARY_COLUMNAR_TABLES } from '@/lib/library-columnar-keys';
 import { fetchOfficialColumnarRows, fetchOfficialSpeciesRows } from '@/lib/official-library-server';
+import { attachDraftMeta, fetchRulesReleaseAdminRows } from '@/lib/rules-release';
+import { createServiceRoleClient } from '@/lib/supabase/server';
 
 function sortLibraryItemsByName(items: Record<string, unknown>[]): void {
   items.sort((a, b) => {
@@ -29,8 +31,12 @@ function officialPayloadCacheTags(table: string, listedOnly: boolean): string[] 
 async function buildOfficialSpeciesItems(
   supabase: TypedSupabaseClient,
   includeUnlisted: boolean,
+  adminActorId?: string,
 ): Promise<Record<string, unknown>[]> {
-  const speciesRows = await fetchOfficialSpeciesRows(supabase, includeUnlisted);
+  const speciesRows = adminActorId
+    ? (await fetchRulesReleaseAdminRows(adminActorId, 'codex_species', createServiceRoleClient()))
+        .rows
+    : await fetchOfficialSpeciesRows(supabase, includeUnlisted);
   await enrichRowsWithBankImageUrls(supabase, speciesRows);
   const items = speciesRows.map((r) => {
     const item = rowToItemSpecies(r as Record<string, unknown>);
@@ -39,7 +45,7 @@ async function buildOfficialSpeciesItems(
     // Official species live on `codex_species`, which is not a stamped save table.
     delete (item as Record<string, unknown>).rulesVersion;
     delete (item as Record<string, unknown>).rules_version;
-    return item as Record<string, unknown>;
+    return attachDraftMeta(item as Record<string, unknown>, r as Record<string, unknown>);
   });
   sortLibraryItemsByName(items);
   return items;
@@ -49,10 +55,16 @@ async function buildOfficialColumnarItems(
   supabase: TypedSupabaseClient,
   type: ColumnarLibraryType,
   includeUnlisted: boolean,
+  adminActorId?: string,
 ): Promise<Record<string, unknown>[]> {
-  const officialRows = await fetchOfficialColumnarRows(supabase, type, includeUnlisted);
+  const table = OFFICIAL_LIBRARY_COLUMNAR_TABLES[type];
+  const officialRows = adminActorId
+    ? (await fetchRulesReleaseAdminRows(adminActorId, table, createServiceRoleClient())).rows
+    : await fetchOfficialColumnarRows(supabase, type, includeUnlisted);
   await enrichRowsWithBankImageUrls(supabase, officialRows);
-  const items = officialRows.map((r) => rowToItem(type, r, 'official') as Record<string, unknown>);
+  const items = officialRows.map((r) =>
+    attachDraftMeta(rowToItem(type, r, 'official') as Record<string, unknown>, r),
+  );
   sortLibraryItemsByName(items);
   return items;
 }
@@ -61,16 +73,18 @@ async function buildOfficialColumnarItems(
 export async function fetchUncachedOfficialSpeciesItems(
   supabase: TypedSupabaseClient,
   includeUnlisted: boolean,
+  adminActorId?: string,
 ): Promise<Record<string, unknown>[]> {
-  return buildOfficialSpeciesItems(supabase, includeUnlisted);
+  return buildOfficialSpeciesItems(supabase, includeUnlisted, adminActorId);
 }
 
 export async function fetchUncachedOfficialColumnarItems(
   supabase: TypedSupabaseClient,
   type: ColumnarLibraryType,
   includeUnlisted: boolean,
+  adminActorId?: string,
 ): Promise<Record<string, unknown>[]> {
-  return buildOfficialColumnarItems(supabase, type, includeUnlisted);
+  return buildOfficialColumnarItems(supabase, type, includeUnlisted, adminActorId);
 }
 
 export async function fetchCachedOfficialSpeciesItems(

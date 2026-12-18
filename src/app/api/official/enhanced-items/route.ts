@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
 import { requireAdminSession, requireLiveAdminSession } from '@/lib/admin';
 import { getGameRulesFallback } from '@/hooks/use-game-rules';
 import { apiErrorResponse } from '@/lib/api-error';
@@ -18,9 +17,15 @@ import {
 } from '@/rules/crafting-utils';
 import { resolveRulesVersion, stripClientRulesVersion } from '@/rules/rules-version';
 import {
-  isRulesPublishGuardError,
-  RULES_PUBLISH_GUARD_MESSAGE,
-} from '@/lib/rules-publish-guard-error';
+  completeRuleRow,
+  fetchRulesReleaseAdminRows,
+  findAdminRow,
+  isMetadataOnlyPatch,
+  stageRuleTableWrite,
+} from '@/lib/rules-release';
+import { mapRulesReleaseError } from '@/lib/rules-release-error';
+import { createServiceRoleClient } from '@/lib/supabase/server';
+import { revalidatePath } from 'next/cache';
 
 /** Market price and rarity are derived from the power's energy after the uses adjustment. */
 function computeEnhancedPricing(
@@ -66,6 +71,16 @@ function getMultipleUseIndex(
   );
 }
 
+function revalidateAdminEnhancedPaths(): void {
+  revalidatePath('/admin/public-library');
+  revalidatePath('/admin/releases');
+}
+
+function enhancedStageError(err: unknown, fallback: string): NextResponse {
+  const message = err instanceof Error ? err.message : fallback;
+  return NextResponse.json({ error: mapRulesReleaseError({ message }, fallback) }, { status: 409 });
+}
+
 export async function GET() {
   try {
     const auth = await requireAdminSession();
@@ -73,30 +88,14 @@ export async function GET() {
       return NextResponse.json(auth.body, { status: auth.status });
     }
 
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from('official_enhanced_items')
-      .select(
-        'id, name, description, currency_cost, rarity, base_item_source, base_item_id, base_item_name, base_item_description, power_source, power_id, power_name, uses_type, uses_count, catalog_listing, payload, created_at, updated_at, rules_version',
-      )
-      .order('updated_at', { ascending: false });
-
-    if (error) {
-      return apiErrorResponse(
-        'Failed to load official enhanced items',
-        500,
-        'GET /api/official/enhanced-items',
-        error,
-      );
-    }
-
-    const items = (data ?? []).map((row) => {
-      const record = row as Record<string, unknown>;
-      return {
+    const { rows } = await fetchRulesReleaseAdminRows(auth.userId, 'official_enhanced_items');
+    const items = rows
+      .slice()
+      .sort((a, b) => String(b.updated_at ?? '').localeCompare(String(a.updated_at ?? '')))
+      .map((record) => ({
         ...record,
         rulesVersion: resolveRulesVersion(record.rules_version),
-      };
-    });
+      }));
     return NextResponse.json(items);
   } catch (err) {
     return apiErrorResponse(
@@ -127,9 +126,9 @@ export async function POST(req: NextRequest) {
       );
     }
     const { currencyCost, rarity } = pricing;
-
-    const supabase = await createClient();
-    const { error } = await supabase.from('official_enhanced_items').insert({
+    const id = crypto.randomUUID();
+    const snapshot = completeRuleRow('official_enhanced_items', {
+      id,
       name: parsed.name,
       description: parsed.description ?? null,
       currency_cost: currencyCost,
@@ -147,19 +146,19 @@ export async function POST(req: NextRequest) {
       payload: stripClientRulesVersion((parsed.payload ?? {}) as Record<string, unknown>),
     });
 
-    if (error) {
-      if (isRulesPublishGuardError(error)) {
-        return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
-      }
-      return apiErrorResponse(
-        'Failed to create enhanced item',
-        500,
-        'POST /api/official/enhanced-items (insert)',
-        error,
-      );
+    try {
+      await stageRuleTableWrite({
+        actorId: auth.userId,
+        table: 'official_enhanced_items',
+        rowKey: id,
+        op: 'insert',
+        patch: snapshot,
+      });
+      revalidateAdminEnhancedPaths();
+      return NextResponse.json({ ok: true, id });
+    } catch (err) {
+      return enhancedStageError(err, 'Failed to create enhanced item');
     }
-
-    return NextResponse.json({ ok: true });
   } catch (err) {
     return apiErrorResponse(
       'Failed to create enhanced item',
@@ -185,25 +184,11 @@ export async function PATCH(req: NextRequest) {
     if (!validation.success) return validation.error;
     const body = validation.data;
 
-    const supabase = await createClient();
-    const { data: current, error: loadError } = await supabase
-      .from('official_enhanced_items')
-      .select('uses_type, uses_count')
-      .eq('id', id)
-      .maybeSingle();
-    if (loadError) {
-      return apiErrorResponse(
-        'Failed to update enhanced item',
-        500,
-        'PATCH /api/official/enhanced-items (load)',
-        loadError,
-      );
-    }
+    const current = await findAdminRow(auth.userId, 'official_enhanced_items', id);
     if (!current) {
       return NextResponse.json({ error: 'Enhanced item not found' }, { status: 404 });
     }
 
-    // Build the update from only the validated, provided fields.
     const updates: Record<string, unknown> = {};
     if (body.name !== undefined) updates.name = body.name;
     if (body.description !== undefined) updates.description = body.description;
@@ -227,8 +212,6 @@ export async function PATCH(req: NextRequest) {
     }
     if (body.catalogListing !== undefined) updates.catalog_listing = body.catalogListing;
 
-    // Cost and rarity are derived, so they have to be recomputed whenever the power or its
-    // uses change; leaving the stored values would price the item off its previous power.
     if (body.powerEnergy !== undefined) {
       const usesType = body.usesType ?? (current.uses_type as 'full' | 'partial' | 'permanent');
       const usesCount =
@@ -246,21 +229,40 @@ export async function PATCH(req: NextRequest) {
       updates.rarity = pricing.rarity;
     }
 
-    const { error } = await supabase.from('official_enhanced_items').update(updates).eq('id', id);
-
-    if (error) {
-      if (isRulesPublishGuardError(error)) {
-        return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
+    if (isMetadataOnlyPatch(updates)) {
+      const supabase = createServiceRoleClient();
+      const { error } = await supabase
+        .from('official_enhanced_items')
+        .update({
+          catalog_listing: String(updates.catalog_listing),
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', id);
+      if (error) {
+        return NextResponse.json(
+          { error: mapRulesReleaseError(error, 'Failed to update listing') },
+          { status: 409 },
+        );
       }
-      return apiErrorResponse(
-        'Failed to update enhanced item',
-        500,
-        'PATCH /api/official/enhanced-items (update)',
-        error,
-      );
+      revalidateAdminEnhancedPaths();
+      return NextResponse.json({ ok: true });
     }
 
-    return NextResponse.json({ ok: true });
+    try {
+      await stageRuleTableWrite({
+        actorId: auth.userId,
+        table: 'official_enhanced_items',
+        rowKey: id,
+        op: 'update',
+        patch: updates,
+        expectedRevision: body.expectedRevision ?? null,
+        expectedRevisionProvided: body.expectedRevision !== undefined,
+      });
+      revalidateAdminEnhancedPaths();
+      return NextResponse.json({ ok: true });
+    } catch (err) {
+      return enhancedStageError(err, 'Failed to update enhanced item');
+    }
   } catch (err) {
     return apiErrorResponse(
       'Failed to update enhanced item',
@@ -285,22 +287,24 @@ export async function DELETE(req: NextRequest) {
     if (!queryResult.success) return queryResult.error;
     const { id } = queryResult.data;
 
-    const supabase = await createClient();
-    const { error } = await supabase.from('official_enhanced_items').delete().eq('id', id);
-
-    if (error) {
-      if (isRulesPublishGuardError(error)) {
-        return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
-      }
-      return apiErrorResponse(
-        'Failed to delete enhanced item',
-        500,
-        'DELETE /api/official/enhanced-items',
-        error,
-      );
+    const current = await findAdminRow(auth.userId, 'official_enhanced_items', id);
+    if (!current) {
+      return NextResponse.json({ error: 'Enhanced item not found' }, { status: 404 });
     }
 
-    return NextResponse.json({ ok: true });
+    try {
+      await stageRuleTableWrite({
+        actorId: auth.userId,
+        table: 'official_enhanced_items',
+        rowKey: id,
+        op: 'delete',
+        patch: null,
+      });
+      revalidateAdminEnhancedPaths();
+      return NextResponse.json({ ok: true });
+    } catch (err) {
+      return enhancedStageError(err, 'Failed to delete enhanced item');
+    }
   } catch (err) {
     return apiErrorResponse(
       'Failed to delete enhanced item',

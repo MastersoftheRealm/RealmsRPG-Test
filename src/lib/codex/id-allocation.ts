@@ -11,6 +11,7 @@ import {
   type PublicTableName,
   type TypedSupabaseClient,
 } from '@/lib/supabase/database';
+import { draftTakenIds, isRulesReleaseTable } from '@/lib/rules-release';
 
 const RETIRED_IDS_TABLE = 'codex_retired_ids' as const;
 
@@ -63,6 +64,7 @@ export async function allocateCodexNumericId(
   supabase: TypedSupabaseClient,
   table: string,
   entityType: string = table,
+  actorId?: string,
 ): Promise<string> {
   const { data, error } = await fromPublicTable(supabase, table as PublicTableName).select('id');
   if (error) throw new Error(error.message);
@@ -77,23 +79,12 @@ export async function allocateCodexNumericId(
     if (n != null) taken.add(n);
   }
 
-  return lowestUnusedNumericId(taken);
-}
-
-/** Tombstone a deleted id. Best-effort: never blocks or fails the delete that triggered it. */
-export async function retireCodexId(
-  supabase: TypedSupabaseClient,
-  entityType: string,
-  id: string,
-): Promise<void> {
-  try {
-    const { error } = await supabase
-      .from(RETIRED_IDS_TABLE)
-      .upsert({ entity_type: entityType, id }, { onConflict: 'entity_type,id' });
-    if (error) {
-      console.error('[Codex ids] Failed to retire id', entityType, id, error.message);
+  if (actorId && isRulesReleaseTable(table)) {
+    for (const id of await draftTakenIds(actorId, table, supabase)) {
+      const n = parseNumericId(id);
+      if (n != null) taken.add(n);
     }
-  } catch (err) {
-    console.error('[Codex ids] Failed to retire id', entityType, id, err);
   }
+
+  return lowestUnusedNumericId(taken);
 }

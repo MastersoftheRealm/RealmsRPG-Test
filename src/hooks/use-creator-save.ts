@@ -215,6 +215,9 @@ export function useCreatorSave(options: UseCreatorSaveOptions): UseCreatorSaveRe
     }
     return null;
   });
+  const [loadedOfficialDraftRevision, setLoadedOfficialDraftRevision] = useState<number | null>(
+    null,
+  );
 
   // Creature/species stay mounted when ?edit= is cleared; sync row ids without a save.
   useEffect(() => {
@@ -240,6 +243,11 @@ export function useCreatorSave(options: UseCreatorSaveOptions): UseCreatorSaveRe
       setSaveTarget(resolveCreatorSaveTargetFromItem(item, { canSaveToOfficial }));
       setLoadedLibraryId(libraryItemId(item));
       setLoadedOfficialId(officialLibraryItemId(item));
+      const draft =
+        item && typeof item === 'object' && '_draft' in item
+          ? (item as { _draft?: { revision?: number } })._draft
+          : undefined;
+      setLoadedOfficialDraftRevision(typeof draft?.revision === 'number' ? draft.revision : null);
     },
     [canSaveToOfficial],
   );
@@ -247,6 +255,7 @@ export function useCreatorSave(options: UseCreatorSaveOptions): UseCreatorSaveRe
   const forgetLoadedLibraryItem = useCallback(() => {
     setLoadedLibraryId(null);
     setLoadedOfficialId(null);
+    setLoadedOfficialDraftRevision(null);
   }, []);
 
   const setShowEmptyOverwriteConfirm = useCallback((show: boolean) => {
@@ -278,6 +287,7 @@ export function useCreatorSave(options: UseCreatorSaveOptions): UseCreatorSaveRe
           await saveToOfficialLibrary(type, payload, {
             ...(existingId ? { existingId } : {}),
             ...(listing ? { catalogListing: listing } : {}),
+            ...(existingId ? { expectedRevision: loadedOfficialDraftRevision } : {}),
           });
           await queryClient.invalidateQueries({
             queryKey: officialLibraryKeys.all,
@@ -344,6 +354,7 @@ export function useCreatorSave(options: UseCreatorSaveOptions): UseCreatorSaveRe
       queryClient,
       user,
       forgetLoadedLibraryItem,
+      loadedOfficialDraftRevision,
     ],
   );
 

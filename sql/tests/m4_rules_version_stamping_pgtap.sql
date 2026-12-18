@@ -333,6 +333,7 @@ SELECT lives_ok(
   $q$
     DO $do$
     BEGIN
+      INSERT INTO private.rules_guard_bypass (txid) VALUES (txid_current()) ON CONFLICT DO NOTHING;
       PERFORM set_config('request.jwt.claim.role', 'service_role', true);
       SET LOCAL ROLE service_role;
       INSERT INTO public.official_powers (id, name, rules_version)

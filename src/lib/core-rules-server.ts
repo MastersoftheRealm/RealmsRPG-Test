@@ -16,6 +16,8 @@ import 'server-only';
 
 import type { CoreRulesMap } from '@/types/core-rules';
 import type { TypedSupabaseClient } from '@/lib/supabase/database';
+import { fetchRulesReleaseAdminRows } from '@/lib/rules-release';
+import { createServiceRoleClient } from '@/lib/supabase/server';
 import { CORE_RULES_CACHE_TAG } from '@/lib/codex/cache-tags';
 import {
   CODEX_PUBLIC_ISR_SECONDS,
@@ -56,6 +58,25 @@ export async function fetchCoreRules(
 /** Admin reads — never memoized (`CODEX_PUBLIC_ISR_SECONDS` is 3600 for listed public GETs). */
 export async function fetchCoreRulesUncached(
   supabase: Pick<TypedSupabaseClient, 'from'>,
+  adminActorId?: string,
 ): Promise<Partial<CoreRulesMap>> {
-  return loadCoreRulesFromSupabase(supabase);
+  if (!adminActorId) return loadCoreRulesFromSupabase(supabase);
+  const { rows } = await fetchRulesReleaseAdminRows(
+    adminActorId,
+    'core_rules',
+    createServiceRoleClient(),
+  );
+  const rules: Record<string, unknown> = {};
+  for (const row of rows) {
+    if (typeof row.id !== 'string') continue;
+    const data =
+      row.data && typeof row.data === 'object' && !Array.isArray(row.data)
+        ? { ...(row.data as Record<string, unknown>) }
+        : {};
+    if (row._draft && typeof row._draft === 'object') {
+      data._draft = row._draft;
+    }
+    rules[row.id] = data;
+  }
+  return rules as Partial<CoreRulesMap>;
 }

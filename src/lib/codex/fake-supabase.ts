@@ -18,6 +18,13 @@ export class FakeSupabase {
   readonly tables: Record<string, Row[]>;
   readonly rpcCalls: FakeRpcCall[] = [];
   readonly updateCalls: string[] = [];
+  readonly releaseChanges: Array<{
+    table_name: string;
+    row_key: string;
+    op: string;
+    revision: number;
+    proposed_row: Row | null;
+  }> = [];
   rpcResult: QueryResult = { data: null, error: null };
   nextWriteError: QueryResult['error'] = null;
   private readonly options: FakeSupabaseOptions;
@@ -34,6 +41,139 @@ export class FakeSupabase {
   async rpc(name = 'rpc', args?: unknown): Promise<QueryResult> {
     this.rpcCalls.push({ name: String(name), args });
     if (this.rpcResult.error) return this.rpcResult;
+    if (
+      this.nextWriteError &&
+      (name === 'rules_release_save_change' ||
+        name === 'rules_release_drop_change' ||
+        name === 'rules_release_transition' ||
+        name === 'rules_release_publish' ||
+        name === 'rules_release_withdraw' ||
+        name === 'rules_release_create')
+    ) {
+      const error = this.nextWriteError;
+      this.nextWriteError = null;
+      return { data: null, error };
+    }
+    if (name === 'rules_release_admin_rows') {
+      const payload = (args ?? {}) as { p_table?: string };
+      const table = String(payload.p_table ?? '');
+      return {
+        data: { draft_version: 'soc-v2', rows: [...(this.tables[table] ?? [])] },
+        error: null,
+      };
+    }
+    if (name === 'rules_release_workspace') {
+      return {
+        data: {
+          active_version: 'soc-v1',
+          open_draft_version: 'soc-v2',
+          selected_version: 'soc-v2',
+          releases: [
+            {
+              version: 'soc-v2',
+              status: 'draft',
+              review_state: 'preparing',
+              change_count: this.releaseChanges.length,
+            },
+          ],
+          changes: this.releaseChanges.map((change) => ({
+            release_version: 'soc-v2',
+            ...change,
+            base_row: null,
+          })),
+          events: [],
+        },
+        error: null,
+      };
+    }
+    if (name === 'rules_release_create') {
+      return { data: 'soc-v2', error: null };
+    }
+    if (name === 'rules_release_save_change') {
+      const payload = (args ?? {}) as {
+        p_table?: string;
+        p_row_key?: string;
+        p_op?: string;
+        p_proposed?: Row | null;
+        p_expected_revision?: number | null;
+      };
+      const table = String(payload.p_table ?? '');
+      const rows = this.tables[table] ?? (this.tables[table] = []);
+      const key = String(payload.p_row_key ?? '');
+      const matches = (row: Row) =>
+        table === 'codex_archetype_levels'
+          ? `${String(row.archetype_id ?? '')}:${String(row.level ?? '')}` === key
+          : String(row.id ?? '') === key;
+      const existing = this.releaseChanges.find(
+        (change) => change.table_name === table && change.row_key === key,
+      );
+      const expected = payload.p_expected_revision;
+      if (existing) {
+        if (expected == null || expected !== existing.revision) {
+          return {
+            data: null,
+            error: { code: 'PGR02', message: 'RULES_RELEASE_STATE: draft row changed' },
+          };
+        }
+      } else if (expected != null) {
+        return {
+          data: null,
+          error: { code: 'PGR02', message: 'RULES_RELEASE_STATE: draft row changed' },
+        };
+      }
+      const revision = (existing?.revision ?? 0) + 1;
+      if (payload.p_op === 'delete') {
+        this.tables[table] = rows.filter((row) => !matches(row));
+        if (existing) {
+          existing.op = 'delete';
+          existing.revision = revision;
+          existing.proposed_row = null;
+        } else {
+          this.releaseChanges.push({
+            table_name: table,
+            row_key: key,
+            op: 'delete',
+            revision,
+            proposed_row: null,
+          });
+        }
+        return { data: revision, error: null };
+      }
+      const proposed = (payload.p_proposed ?? {}) as Row;
+      const index = rows.findIndex(matches);
+      const nextRow = {
+        ...(index >= 0 ? rows[index] : {}),
+        ...proposed,
+        _draft: { op: payload.p_op, revision },
+      };
+      if (index >= 0) rows[index] = nextRow;
+      else rows.push(nextRow);
+      if (existing) {
+        existing.op = String(payload.p_op ?? 'update');
+        existing.revision = revision;
+        existing.proposed_row = proposed;
+      } else {
+        this.releaseChanges.push({
+          table_name: table,
+          row_key: key,
+          op: String(payload.p_op ?? 'update'),
+          revision,
+          proposed_row: proposed,
+        });
+      }
+      return { data: revision, error: null };
+    }
+    if (
+      name === 'rules_release_drop_change' ||
+      name === 'rules_release_transition' ||
+      name === 'rules_release_publish' ||
+      name === 'rules_release_withdraw'
+    ) {
+      return {
+        data: name === 'rules_release_transition' ? 'preparing' : { ok: true },
+        error: null,
+      };
+    }
     if (name === 'replace_archetype_levels') {
       if (this.options.failInsertOnce?.has('codex_archetype_levels')) {
         this.options.failInsertOnce.delete('codex_archetype_levels');
@@ -102,6 +242,20 @@ class FakeQuery implements PromiseLike<QueryResult> {
     return this;
   }
 
+  neq(column: string, value: unknown): this {
+    this.filters.push([`neq:${column}`, value]);
+    return this;
+  }
+
+  ilike(column: string, value: unknown): this {
+    this.filters.push([`ilike:${column}`, value]);
+    return this;
+  }
+
+  limit(): this {
+    return this;
+  }
+
   order(): this {
     return this;
   }
@@ -128,7 +282,15 @@ class FakeQuery implements PromiseLike<QueryResult> {
   }
 
   private matches(row: Row): boolean {
-    return this.filters.every(([column, value]) => String(row[column] ?? '') === String(value));
+    return this.filters.every(([column, value]) => {
+      if (column.startsWith('neq:')) {
+        return String(row[column.slice(4)] ?? '') !== String(value);
+      }
+      if (column.startsWith('ilike:')) {
+        return String(row[column.slice(6)] ?? '').toLowerCase() === String(value).toLowerCase();
+      }
+      return String(row[column] ?? '') === String(value);
+    });
   }
 
   private async run(): Promise<QueryResult> {
