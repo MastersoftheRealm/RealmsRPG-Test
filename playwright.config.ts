@@ -35,7 +35,8 @@ const UNScoped_RUN_IGNORE = [
 
 const chromiumProject: Project = {
   name: 'chromium',
-  testMatch: /(screenshots|a11y)\.pw\.ts/,
+  testMatch: /(^|[\\/])(screenshots|a11y)\.pw\.ts$/,
+  testIgnore: [/auth-.*\.pw\.ts$/],
   use: { ...devices['Desktop Chrome'] },
 };
 

@@ -34,7 +34,7 @@
     "verify:auth-visual:update": "npm run build && playwright test --project=auth-chromium tests/visual/auth-screenshots.pw.ts --update-snapshots",
     "verify:auth-a11y": "npm run build && playwright test --project=auth-chromium tests/visual/auth-a11y.pw.ts",
     "verify:auth-a11y:update": "npm run build && cross-env UPDATE_AUTH_A11Y_BASELINE=1 playwright test --project=auth-chromium tests/visual/auth-a11y.pw.ts --workers=1",
-    "verify:shell-creators-audit": "npm run build && playwright test --project=shell-creators-audit",
+    "verify:shell-creators-audit": "npm run build && playwright test --project=shell-creators-audit --workers=1",
     "verify:responsive": "npm run build && playwright test --project=responsive",
     "verify:responsive:update": "npm run build && cross-env UPDATE_RESPONSIVE_BASELINE=1 playwright test --project=responsive --workers=1",
     "verify:chip-unification": "npm run build && playwright test --project=chip-unification",
