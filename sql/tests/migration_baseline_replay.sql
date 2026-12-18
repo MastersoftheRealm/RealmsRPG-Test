@@ -10,16 +10,16 @@ SELECT is(
   (SELECT count(*)::int FROM pg_class c
     JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = 'public' AND c.relkind = 'r'),
-  57,
-  '57 public tables'
+  59,
+  '59 public tables'
 );
 
 SELECT is(
   (SELECT count(*)::int FROM pg_class c
     JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relrowsecurity),
-  57,
-  'RLS enabled on all 57 public tables'
+  59,
+  'RLS enabled on all 59 public tables'
 );
 
 SELECT is(
@@ -84,8 +84,8 @@ SELECT is(
 
 SELECT is(
   (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public'),
-  124,
-  '124 public policies'
+  135,
+  '135 public policies'
 );
 
 SELECT is(

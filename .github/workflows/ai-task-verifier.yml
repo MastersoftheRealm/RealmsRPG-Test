@@ -95,6 +95,7 @@ jobs:
           DB_URL="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
           pgtap_files=(
             sql/tests/migration_baseline_replay.sql
+            sql/tests/m4_plain_domain_tables_pgtap.sql
             sql/tests/storage_objects_deny.sql
           )
           for f in "${pgtap_files[@]}"; do
