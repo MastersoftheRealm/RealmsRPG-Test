@@ -23,6 +23,7 @@ Single workflow authority for all coding, review, QA, and planning agents (Curso
 - **Schema & migrations:** Plain domain tables only. All schema changes go through `supabase/migrations/`. `sql/` holds owner-run data fixes, verification SQL, and pgTAP tests, not migrations (see `sql/README.md`). Never edit an applied migration or paste ad-hoc SQL in the Dashboard.
 - **Rules versioning:** Stamp `rules_version` on every character and content save. Never edit released rule values in place—typo fixes ship as auto-accepted new versions; numeric changes are blocked by a publish guard until per-account accept-or-defer ships.
 - **Expand and contract:** Post-launch schema changes must remain compatible with the previous app build so Vercel Instant Rollback never requires a DB rollback.
+- **`scripts/` freeze:** `scripts/` is capped at **84 files max** — delete-or-replace only; no new bespoke static analyzers or ratchets unless a real failure repeats 2+ times.
 
 ## 4. Pipeline (ClickUp → PR → Merge)
 1. **Plan (<60 lines):** Post on ClickUp: *Real? / Root cause / Files & tables / Architecture impact / Tests*.
@@ -32,21 +33,21 @@ Single workflow authority for all coding, review, QA, and planning agents (Curso
 5. **Merge:** **Never merge a red or pending head.** **Kadin** merges high-risk PRs (see below). Nobody merges until required CI is green and **Realms Independent Critic** is success on the current head; required checks are never skipped or bypassed. If `master` changed files the PR also touches, update the branch and rerun CI first. Then the Critic may merge standard-risk PRs; coding agents never merge. If `master` CI goes red after a merge, fix or revert it before merging anything else.
 
 ### High-risk by path
-A PR is **high-risk** when it touches a path below, or when it changes how player data is saved (including autosave). Anything else is **standard**. Apply the GitHub label **`high-risk`** when the diff is high-risk. Workflow or critic-enforcement edits are always high-risk.
+Kadin's manual merge gate applies only to **runtime blast radius**. A PR is **high-risk** when it touches a path below, or when it changes how player data is saved (including autosave). Apply the GitHub label **`high-risk`** when the diff is high-risk. Workflow or critic-enforcement edits to `AGENTS.md` (or prose that gates the Critic) are always high-risk.
 
 | Area | Paths (examples) |
 |---|---|
-| Database, SQL, migrations, seeds | `sql/`, `supabase/`, `scripts/*seed*`, `src/types/database.types.ts` |
-| Auth, session, CSRF, roles | `src/proxy.ts`, `src/lib/supabase/`, `src/app/(auth)/`, `src/lib/api-mutation-guard.ts`, `src/lib/api-validation.ts` |
-| Game rules and legality | `src/lib/game/`, `src/lib/calculators/`, `data/core-rules/`, `src/app/(main)/admin/core-rules/` |
+| Database, SQL, migrations, RLS/storage, seeds | `sql/`, `supabase/`, `scripts/*seed*`, `src/types/database.types.ts` |
+| Auth, session, CSRF, roles, secrets | `src/proxy.ts`, `src/lib/supabase/`, `src/app/(auth)/`, `src/lib/api-mutation-guard.ts`, `src/lib/api-validation.ts`, `.env.example` |
+| `src/rules/` math, rules-versioning, publish guard | `src/rules/` (math/versioning logic), `data/core-rules/`, `src/app/(main)/admin/core-rules/` |
 | Admin tools that write or delete data | `src/app/(main)/admin/`, `src/app/api/admin/` |
-| CI, tooling, settings, workflow docs | `.github/`, `scripts/`, `.husky/`, `package.json`, `next.config.ts`, `vercel.json`, `AGENTS.md`, `.cursor/commands/audit.md`, `.cursor/commands/remediate.md`, `src/docs/ai/ARCHITECTURE_CONSTITUTION.md`, `scripts/critic-gate-tests.mjs` |
-| Secrets, env, deploy | `.env.example`, deploy docs, Vercel settings |
+| Deploy, hosting, security/CI gates, billing | `.github/workflows/`, `next.config.ts`, `vercel.json`, `AGENTS.md`, `package.json` (dependency/billing changes) |
 | Anything sent outside the team | email, messages, posts, billing |
 
+- **Standard-risk:** pure refactors/shims (zero behavior change), tests, docs (outside `AGENTS.md`/critic-enforcement), and non-prod `scripts/` — the **Critic merges** these after green CI and **Realms Independent Critic** success on the head.
 - **Also high-risk:** any change to how player data is saved even if no row matches; pin versions in CI/tooling (never `latest`); do not weaken checks or critic-enforcement prose without justification.
 
-**Kadin** merges high-risk PRs: database schema/migrations, auth/RLS or storage policies, `src/rules` math or rules-versioning/publish guard, saved player data or data migrations, security/hosting/CI gate config, or third-party billing/dependencies.
+**Kadin** merges high-risk PRs: database schema/migrations/RLS or storage policies, auth/secrets, `src/rules` math or rules-versioning/publish guard, saved player data or data migrations, deploy/hosting/security CI gate config, third-party billing/dependencies, or `AGENTS.md`/critic-enforcement changes.
 
 ## 5. Security, Database & Machine Checks
 - **Isolation:** Local dev and CI use local Supabase, built from `supabase/migrations/`; `supabase/seed.sql` adds synthetic `@example.test` QA fixtures only and refuses non-fixture `auth.users` emails. Reset via `npm run db:local:reset` (loopback `DB_URL` guard). Vercel previews use the separate RealmsRPG-Preview Supabase project, not a local seeded database. Never point a non-production environment at production, and never test against production. Never commit secrets.
@@ -63,6 +64,6 @@ A PR is **high-risk** when it touches a path below, or when it changes how playe
 - **Order of work:** Master Plan v3 sequence; ClickUp is the queue.
 - **Statuses:** Reported (where it was seen + evidence) → Root cause / Plan (the <60-line plan comment) → Plan approved (Critic; plus Kadin only for player-visible, rule or value changes) → In progress (coding agent) → In review (Critic) → Testing (merged; QA, or the bot that found a prod failure, moves it on; no QA needed → Complete) → Complete (QA sign-off). Cancelled: blocked, already fixed, superseded or duplicate, with a note saying why.
 - **ClickUp writes:** Coding agents never edit ClickUp descriptions. Web Manager writes the approved plan into the description only after saving a backup snapshot.
-- **Definition of done:** the plan's done-when is met (or the gap is on the task); labelled REAL FIX or PATCH; for a fix, the test failed on `master` and passes after; required CI green and **Realms Independent Critic** success on the final head; replaced code deleted; stale docs updated in the same PR.
+- **Definition of done:** the plan's done-when is met (or the gap is on the task); labelled REAL FIX or PATCH; for a fix, the test failed on `master` and passes after; required CI green and **Realms Independent Critic** success on the final head; replaced code deleted; stale docs updated in the same PR; **ClickUp task status updated on every PR merge** (moved to `Testing`, or `Complete` when no QA is needed).
 - **How to test:** before every push run `npm run typecheck` and `npm run tasks:validate`; run the regression test for your change (`npx vitest run path/to/file.test.ts`); for layout changes run `npm run verify:responsive`. CI is the gate: typecheck, lint (with ratchets), unit suite, dependency audit, doc/SQL checks, production build, visual/a11y Playwright.
 - **Cursor model picks (guidance, not a gate; other tools follow §6):** [`src/docs/ai/CURSOR_MODEL_PICKS.md`](src/docs/ai/CURSOR_MODEL_PICKS.md).
