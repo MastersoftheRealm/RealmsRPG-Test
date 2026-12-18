@@ -43,6 +43,28 @@ function isPgCatalogToken(t) {
   return t.kind === 'qident' && t.value.toLowerCase() === 'pg_catalog';
 }
 
+/** @param {import('./sql-lexer.mjs').SqlToken | undefined} t */
+function languageName(t) {
+  if (!t) return null;
+  if (t.kind === 'word') return t.value ?? null;
+  if (t.kind === 'qident' || t.kind === 'string') return (t.value ?? '').toLowerCase();
+  return null;
+}
+
+/**
+ * LANGUAGE may appear before or after the routine body.
+ * @param {import('./sql-lexer.mjs').SqlToken[]} toks
+ * @param {number} [from]
+ */
+function findRoutineLanguage(toks, from = 0) {
+  for (let i = from; i < toks.length; i += 1) {
+    if (!isKw(toks, i, 'language')) continue;
+    const name = languageName(toks[i + 1]);
+    if (name) return name;
+  }
+  return null;
+}
+
 /** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} i */
 function parseQualifiedName(toks, i) {
   if (toks[i]?.text === '%' && toks[i + 1]?.kind === 'word' && (toks[i + 1].value === 'i' || toks[i + 1].value === 's')) {
@@ -364,13 +386,16 @@ function walkStatement(toks, out, stmt) {
 
 /** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} i */
 function scanDoBody(toks, i, out, stmt) {
+  // DO defaults to plpgsql. LANGUAGE may appear before or after the body.
+  const language = findRoutineLanguage(toks, i) ?? 'plpgsql';
+  const plpgsqlBody = language === 'plpgsql';
   while (i < toks.length && !isEof(toks[i])) {
     if (isKw(toks, i, 'language')) {
       i += 2;
       continue;
     }
     if (toks[i].kind === 'string' || toks[i].kind === 'dollar') {
-      scanEmbeddedSql(toks[i].value ?? '', out, stmt, { plpgsqlBody: true });
+      scanEmbeddedSql(toks[i].value ?? '', out, stmt, { plpgsqlBody });
       return;
     }
     i += 1;
@@ -383,7 +408,9 @@ function scanRoutineBody(toks, from, out, stmt) {
   if (asIdx === -1) return;
   const bodyTok = toks[asIdx + 1];
   if (bodyTok?.kind === 'string' || bodyTok?.kind === 'dollar') {
-    scanEmbeddedSql(bodyTok.value ?? '', out, stmt, { plpgsqlBody: true });
+    // SELECT ... INTO creates a table in LANGUAGE sql; it assigns locals only in plpgsql.
+    const plpgsqlBody = findRoutineLanguage(toks, from) === 'plpgsql';
+    scanEmbeddedSql(bodyTok.value ?? '', out, stmt, { plpgsqlBody });
   }
 }
 

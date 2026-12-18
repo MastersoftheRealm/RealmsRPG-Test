@@ -5,7 +5,7 @@ BEGIN;
 CREATE SCHEMA IF NOT EXISTS extensions;
 CREATE EXTENSION IF NOT EXISTS pgtap SCHEMA extensions;
 
-SELECT plan(53);
+SELECT plan(59);
 
 -- ---------------------------------------------------------------------------
 -- Helpers exist and stay closed
@@ -78,9 +78,27 @@ VALUES ('901', 'Guard Part', 'A sturdy plate.', 4, ARRAY['Core']);
 INSERT INTO public.codex_feats (id, name, description, skill_req, sources)
 VALUES ('902', 'Guard Feat', 'Needs a skill.', '10', ARRAY['Core']);
 
-INSERT INTO public.codex_skills (id, name, description, sources)
-VALUES ('10', 'Athletics', 'Climb.', ARRAY['Core']),
-       ('11', 'Stealth', 'Hide.', ARRAY['Core']);
+INSERT INTO public.codex_skills (id, name, description, base_skill, sources)
+VALUES ('10', 'Athletics', 'Climb.', 'athletics-base', ARRAY['Core']),
+       ('11', 'Stealth', 'Hide.', NULL, ARRAY['Core']);
+
+INSERT INTO public.official_enhanced_items (
+  id, name, currency_cost, rarity, base_item_source, base_item_id, base_item_name,
+  power_source, power_id, power_name, uses_type, payload
+) VALUES (
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'Guard Item',
+  10,
+  'common',
+  'codex',
+  'a1b2c3e4-1111-4111-8111-aaaaaaaaaaaa',
+  'Base Sword',
+  'official',
+  'a1b2c3e4-2222-4222-8222-bbbbbbbbbbbb',
+  'Guard Bolt',
+  'permanent',
+  '{}'::jsonb
+);
 
 INSERT INTO public.official_powers (id, name, description, payload, created_at, updated_at)
 VALUES (
@@ -591,6 +609,87 @@ SELECT throws_ok(
   NULL,
   'the next write after the bypass row is gone is guarded again'
 );
+
+-- ---------------------------------------------------------------------------
+-- Exact-match reference columns (Critic: digit-preserving ID / source / base_skill)
+-- ---------------------------------------------------------------------------
+SELECT throws_ok(
+  $q$
+    UPDATE public.official_enhanced_items
+      SET power_id = 'f1e2a3b4-2222-4222-8222-bbbbbbbbbbbb',
+          base_item_id = 'f1e2a3b4-1111-4111-8111-aaaaaaaaaaaa'
+      WHERE id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  $q$,
+  'PGR01',
+  NULL,
+  'digit-preserving power_id and base_item_id swap is blocked'
+);
+
+SELECT throws_ok(
+  $q$
+    UPDATE public.official_enhanced_items
+      SET power_source = 'custom',
+          base_item_source = 'custom'
+      WHERE id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  $q$,
+  'PGR01',
+  NULL,
+  'flipping power_source and base_item_source is blocked'
+);
+
+SELECT throws_ok(
+  $q$
+    UPDATE public.codex_skills SET base_skill = 'acrobatics-base' WHERE id = '10';
+  $q$,
+  'PGR01',
+  NULL,
+  'changing codex_skills.base_skill is blocked'
+);
+
+CREATE OR REPLACE FUNCTION public.accept_or_defer_ready() RETURNS boolean
+    LANGUAGE sql
+    STABLE
+    SECURITY INVOKER
+    SET search_path = ''
+    AS $$
+  SELECT true;
+$$;
+
+SELECT lives_ok(
+  $q$
+    UPDATE public.official_enhanced_items
+      SET power_id = 'f1e2a3b4-2222-4222-8222-bbbbbbbbbbbb',
+          base_item_id = 'f1e2a3b4-1111-4111-8111-aaaaaaaaaaaa'
+      WHERE id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  $q$,
+  'digit-preserving power_id and base_item_id swap is allowed when accept-or-defer is ready'
+);
+
+SELECT lives_ok(
+  $q$
+    UPDATE public.official_enhanced_items
+      SET power_source = 'custom',
+          base_item_source = 'custom'
+      WHERE id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  $q$,
+  'flipping power_source and base_item_source is allowed when accept-or-defer is ready'
+);
+
+SELECT lives_ok(
+  $q$
+    UPDATE public.codex_skills SET base_skill = 'acrobatics-base' WHERE id = '10';
+  $q$,
+  'changing codex_skills.base_skill is allowed when accept-or-defer is ready'
+);
+
+CREATE OR REPLACE FUNCTION public.accept_or_defer_ready() RETURNS boolean
+    LANGUAGE sql
+    STABLE
+    SECURITY INVOKER
+    SET search_path = ''
+    AS $$
+  SELECT false;
+$$;
 
 SELECT is(
   (SELECT count(*)::int FROM pg_trigger t

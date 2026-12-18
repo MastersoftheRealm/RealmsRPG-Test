@@ -326,4 +326,60 @@ describe('checkMigrationSql — PL/pgSQL locals and TEMP tables', () => {
       $$;
     `);
   });
+
+  it('fails LANGUAGE sql SELECT INTO a public table, with LANGUAGE before or after the body', () => {
+    fails(`
+      CREATE FUNCTION public.bad_sql_clone() RETURNS void
+      LANGUAGE sql AS $$
+        SELECT id, name INTO public.staging_chars FROM characters;
+      $$;
+    `);
+    fails(`
+      CREATE FUNCTION public.bad_sql_clone_after() RETURNS void
+      AS $$
+        SELECT id, name INTO public.staging_chars FROM characters;
+      $$ LANGUAGE sql;
+    `);
+    fails(`
+      CREATE PROCEDURE public.bad_sql_proc()
+      LANGUAGE sql AS $$
+        SELECT id, name INTO public.staging_chars FROM characters;
+      $$;
+    `);
+    fails(`
+      DO LANGUAGE sql $$
+        SELECT id, name INTO public.staging_chars FROM characters;
+      $$;
+    `);
+    fails(`
+      DO $$
+        SELECT id, name INTO public.staging_chars FROM characters;
+      $$ LANGUAGE sql;
+    `);
+  });
+
+  it('passes LANGUAGE plpgsql SELECT INTO locals, with LANGUAGE before or after the body', () => {
+    passes(`
+      CREATE FUNCTION public.ok_plpgsql_after() RETURNS jsonb
+      AS $$
+      DECLARE
+        projected jsonb;
+      BEGIN
+        SELECT '{}'::jsonb INTO projected;
+        RETURN projected;
+      END;
+      $$ LANGUAGE plpgsql;
+    `);
+    passes(`
+      CREATE FUNCTION public.ok_plpgsql_before() RETURNS jsonb
+      LANGUAGE plpgsql AS $$
+      DECLARE
+        projected jsonb;
+      BEGIN
+        SELECT '{}'::jsonb INTO projected;
+        RETURN projected;
+      END;
+      $$;
+    `);
+  });
 });

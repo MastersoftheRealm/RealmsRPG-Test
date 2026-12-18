@@ -26233,20 +26233,6 @@
       "volatility": "i"
     },
     {
-      "body_hash": "154199310b39dfb98fbf8234b485e1bb",
-      "config": ["search_path=\"\""],
-      "extension": null,
-      "identity_args": "p_table text, p_row jsonb",
-      "kind": "f",
-      "language": "plpgsql",
-      "name": "rules_mechanical_projection",
-      "owner": "postgres",
-      "returns": "jsonb",
-      "schema": "public",
-      "security_definer": false,
-      "volatility": "i"
-    },
-    {
       "body_hash": "203828ad5b93a3ccb6da1fc357c1c028",
       "config": ["search_path=pg_catalog, public"],
       "extension": null,
@@ -26329,6 +26315,20 @@
       "schema": "public",
       "security_definer": false,
       "volatility": "v"
+    },
+    {
+      "body_hash": "405d162eecac6bc4a0b62d3883217ead",
+      "config": ["search_path=\"\""],
+      "extension": null,
+      "identity_args": "p_table text, p_row jsonb",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rules_mechanical_projection",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "security_definer": false,
+      "volatility": "i"
     },
     {
       "body_hash": "42032f4dcae6393db377b8e69bb0a64c",

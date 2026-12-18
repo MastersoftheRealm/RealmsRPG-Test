@@ -330,6 +330,10 @@ BEGIN
       'level1_remove_feats', 'level1_remove_powers', 'level1_remove_techniques',
       'level1_remove_armaments'
     ]
+    WHEN 'codex_skills' THEN ARRAY['base_skill']
+    WHEN 'official_enhanced_items' THEN ARRAY[
+      'base_item_id', 'power_id', 'base_item_source', 'power_source'
+    ]
     ELSE ARRAY[]::text[]
   END;
 
@@ -363,7 +367,7 @@ END;
 $$;
 
 COMMENT ON FUNCTION public.rules_mechanical_projection(text, jsonb) IS
-  'Mechanical projection of a guarded row. Includes id. Excludes name/source/sources/image/catalog/timestamps. ID lists are sorted sets. Text uses rules_number_tokens.';
+  'Mechanical projection of a guarded row. Includes id. Excludes name/source/sources/image/catalog/timestamps. ID lists and exact-match reference columns (codex_feats.skill_req/base_feat_id, codex_skills.base_skill, official_enhanced_items.base_item_id/power_id/base_item_source/power_source, and the other listed ID-set columns) are sorted sets. Text uses rules_number_tokens.';
 
 CREATE FUNCTION private.rules_guard_bypassed() RETURNS boolean
     LANGUAGE sql
