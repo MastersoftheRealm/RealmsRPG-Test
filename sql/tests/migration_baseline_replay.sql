@@ -84,8 +84,8 @@ SELECT is(
 
 SELECT is(
   (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public'),
-  127,
-  '127 public policies'
+  128,
+  '128 public policies'
 );
 
 SELECT is(

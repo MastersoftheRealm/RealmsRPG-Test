@@ -40,6 +40,8 @@ My Account remove is `DELETE /api/upload/profile-picture`. That handler uses the
 
 **Applied (ClickUp [1dfe8wf2hu8](https://app.clickup.com/t/1dfe8wf2hu8)) — `codex_retired_ids` table grants:** Live Test grants no privileges on `public.codex_retired_ids` to `anon` or `authenticated`. The intended `REVOKE ALL ... FROM anon, authenticated` is already live.
 
+**`codex_retired_ids` deny-all RLS (ClickUp [1dfe8wf65u0](https://app.clickup.com/t/1dfe8wf65u0)):** RLS stays enabled. Policy `"Deny client access to codex_retired_ids"` is `FOR ALL TO anon, authenticated USING (false) WITH CHECK (false)`. `service_role` keeps full table access for id-allocation tombstones.
+
 ---
 
 ### 2.3 Codex (reference data) — all in `public`
@@ -355,6 +357,8 @@ CREATE POLICY "Admin can delete official enhanced items" ON public.official_enha
 Stores role-level quotas and permission flags used by campaign, character, library, and profile feature gating. This is the source for admin-editable role limits in the app.
 
 **Atomic quota enforcement (applied — `sql/role-quota-atomic.sql`):** `lock_user_profile_for_writes` takes `FOR UPDATE` on the caller's `user_profiles` row. `assert_account_create_quota` (requires that lock) reads caps from `role_policies` (static fallbacks when a row is missing), counts the target table, and raises `P0001` / `ROLE_QUOTA_EXCEEDED` with JSON `DETAIL` when the cap is reached. `create_character_relational` locks first, re-reads idempotent `client_request_id`, asserts quota, then inserts; `insert_user_library_row_with_quota` uses `insert_table_row_from_jsonb_keys`, which inserts only JSON-present columns but reads values from `jsonb_populate_record` so timestamps, UUIDs, and text coerce correctly while omitted columns keep table defaults. `POST /api/characters` still pre-counts in the route (`characterQuotaBlockedResponse`) before calling the RPC, so quota is enforced in both layers. Library kinds map to quota resources: powers → `custom_powers`; techniques and empowered-techniques → combined `custom_techniques`; items → `custom_armaments`; creatures → `custom_creatures`; species is unchecked (unchanged).
+
+**Intentional `authenticated` `SECURITY DEFINER` boundary (ClickUp [1dfe8wf65u0](https://app.clickup.com/t/1dfe8wf65u0)):** Next.js server routes call four RPCs with the signed-in user's `authenticated` client so character and library writes stay off `service_role`: `create_character_relational`, `patch_character_relational`, `get_campaign_character_relational_document`, and `insert_user_library_row_with_quota`. Each checks `auth.uid()` (and ownership, campaign membership, visibility, or quota as applicable). Direct `authenticated` writes on `characters` stay denied. `insert_user_library_row_with_quota` rejects a non-empty `user_id` or `userId` that does not match the caller, rejects conflicting snake/camel owner fields, and forces `user_id = auth.uid()` before insert. `EXECUTE` on that RPC is `authenticated` only (`anon` and `service_role` revoked). Helper `insert_table_row_from_jsonb_keys` is `postgres`-only and allowlists `user_powers`, `user_techniques`, `user_empowered_techniques`, `user_items`, `user_creatures`, and `user_species`.
 
 **Migration:** (was `sql/supabase-role-policies.sql`, deleted 2026-10-29)
 

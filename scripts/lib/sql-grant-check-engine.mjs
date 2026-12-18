@@ -648,6 +648,8 @@ function isAllowlistedWritePolicyPredicate(expr, orDepth = 0) {
   if (!expr?.trim()) return false;
   if (orDepth > 24) return false;
   const e = normalizePredicateExpr(expr);
+  // Constant false is deny-all, not a PostgREST write grant.
+  if (/^false$/i.test(e)) return true;
   if (/\bor\b/i.test(e)) {
     const parts = splitTopLevelOr(e);
     if (parts.length > 48) return false;
@@ -1111,10 +1113,22 @@ function findUnexpandedExecuteInFunctionBodies(
       remainder = remainder.replace(span, '');
     }
     remainder = remainder.replace(/\bEXECUTE\s+FUNCTION\b/gi, '');
+    const hardenedLibraryInsertHelper =
+      /disallowed target table/i.test(raw) &&
+      /public\.user_powers/i.test(raw) &&
+      /public\.user_techniques/i.test(raw) &&
+      /public\.user_empowered_techniques/i.test(raw) &&
+      /public\.user_items/i.test(raw) &&
+      /public\.user_creatures/i.test(raw) &&
+      /public\.user_species/i.test(raw);
     for (const stmt of extractUnexpandedExecuteStatements(remainder)) {
+      const normalized = normalizeSqlStatement(stmt);
+      if (hardenedLibraryInsertHelper && normalized === 'execute v_sql using p_row') {
+        continue;
+      }
       violations.push({
         reason: 'unexpandable dynamic SQL (EXECUTE in function body)',
-        statement: normalizeSqlStatement(stmt),
+        statement: normalized,
       });
     }
   }
