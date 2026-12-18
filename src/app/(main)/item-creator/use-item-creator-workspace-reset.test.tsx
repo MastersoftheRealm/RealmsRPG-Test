@@ -103,3 +103,58 @@ describe('useItemCreatorWorkspace handleReset (VC103-01)', () => {
     expect(result.current.imageUrl).toBeNull();
   });
 });
+
+describe('changeArmamentType keeps stored properties (86e3jww8e)', () => {
+  const graze = {
+    property: { id: '28', name: 'Graze', type: 'weapon' as const, description: '' },
+    op_1_lvl: 2,
+  };
+  const plated = {
+    property: {
+      id: '19',
+      name: 'Bludgeoning Vulnerability',
+      type: 'armor' as const,
+      description: '',
+    },
+    op_1_lvl: 0,
+  };
+
+  function weaponWithMixedProperties(): ItemCreatorFormState {
+    const base = emptyItemCreatorFormState();
+    return {
+      ...base,
+      armamentType: 'Weapon',
+      selectedProperties: [graze, plated],
+    };
+  }
+
+  it('shows weapon properties again after switching to armor and back to weapon', () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(
+      () =>
+        useItemCreatorWorkspace({
+          initialFormState: weaponWithMixedProperties(),
+          editItemId: null,
+          editReplacesDraft: false,
+          requestedType: null,
+          itemProperties: [],
+          closeLoadModal: () => {},
+        }),
+      { wrapper: wrapper(queryClient) },
+    );
+
+    expect(result.current.selectedProperties.map((p) => p.property.name)).toEqual(['Graze']);
+
+    act(() => {
+      result.current.changeArmamentType('Armor');
+    });
+    expect(result.current.selectedProperties.map((p) => p.property.name)).toEqual([
+      'Bludgeoning Vulnerability',
+    ]);
+
+    act(() => {
+      result.current.changeArmamentType('Weapon');
+    });
+    expect(result.current.selectedProperties.map((p) => p.property.name)).toEqual(['Graze']);
+  });
+});
