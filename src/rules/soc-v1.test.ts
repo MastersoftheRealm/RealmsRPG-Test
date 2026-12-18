@@ -182,8 +182,6 @@ function playerDerivedStats(args: {
   };
 }
 
-const CREATURE_CONSTANTS_BASE_TP = 22;
-
 function prowessDamageDieLabel(charLevel: number): string | null {
   const levels = availableUnarmedProwessLevels(charLevel);
   const top = levels[levels.length - 1];
@@ -388,9 +386,9 @@ describe('FIX-02 — Player progression: Powered-Martial archetype', () => {
         maxEN: 45,
         tp: 45,
         armamentMax: 8,
-        innateThreshold: 8,
+        innateThreshold: 7,
         innatePools: 2,
-        innateEnergy: 16,
+        innateEnergy: 14,
         charFeats: 5,
         bonusArchFeats: 1,
         archFeats: 6,
@@ -413,9 +411,9 @@ describe('FIX-02 — Player progression: Powered-Martial archetype', () => {
         maxEN: 100,
         tp: 80,
         armamentMax: 12,
-        innateThreshold: 9,
+        innateThreshold: 8,
         innatePools: 3,
-        innateEnergy: 27,
+        innateEnergy: 24,
         charFeats: 10,
         bonusArchFeats: 2,
         archFeats: 12,
@@ -424,79 +422,62 @@ describe('FIX-02 — Player progression: Powered-Martial archetype', () => {
     },
   ] as const;
 
-  it.each(rows.filter((r) => r.level !== 5 && r.level !== 10))(
+  function poweredMartialGot(row: (typeof rows)[number]) {
+    return playerDerivedStats({
+      level: row.level,
+      archetype: 'powered-martial',
+      vitality: 2,
+      hpAlloc: row.hp,
+      enAlloc: row.en,
+      highestArchetypeAbility: row.aa,
+      powAbil: 'charisma',
+      martAbil: 'strength',
+      powProf: row.powProf,
+      martProf: row.martProf,
+      choices: row.choices,
+    });
+  }
+
+  it.each(rows.filter((r) => r.level === 1 || r.level === 3))(
     'level $level powered-martial progression',
     (row) => {
-      const got = playerDerivedStats({
-        level: row.level,
-        archetype: 'powered-martial',
-        vitality: 2,
-        hpAlloc: row.hp,
-        enAlloc: row.en,
-        highestArchetypeAbility: row.aa,
-        powAbil: 'charisma',
-        martAbil: 'strength',
-        powProf: row.powProf,
-        martProf: row.martProf,
-        choices: row.choices,
-      });
-      expect(got).toMatchObject(row.expected);
+      expect(poweredMartialGot(row)).toMatchObject(row.expected);
     },
   );
 
-  it('level 5 and 10 powered-martial progression on master (excludes SoC innateEnergy delta)', () => {
-    for (const row of rows.filter((r) => r.level === 5 || r.level === 10)) {
-      const expectedRest = { ...row.expected };
-      delete (expectedRest as { innateEnergy?: number }).innateEnergy;
-      const got = playerDerivedStats({
-        level: row.level,
-        archetype: 'powered-martial',
-        vitality: 2,
-        hpAlloc: row.hp,
-        enAlloc: row.en,
-        highestArchetypeAbility: row.aa,
-        powAbil: 'charisma',
-        martAbil: 'strength',
-        powProf: row.powProf,
-        martProf: row.martProf,
-        choices: row.choices,
+  it.each(rows.filter((r) => r.level === 5 || r.level === 10))(
+    'level $level powered-martial progression (non-innate fields only; innate SoC deltas are it.fails)',
+    (row) => {
+      expect(poweredMartialGot(row)).toMatchObject({
+        abilityPts: row.expected.abilityPts,
+        skillPts: row.expected.skillPts,
+        hePool: row.expected.hePool,
+        maxHP: row.expected.maxHP,
+        maxEN: row.expected.maxEN,
+        tp: row.expected.tp,
+        armamentMax: row.expected.armamentMax,
+        charFeats: row.expected.charFeats,
+        bonusArchFeats: row.expected.bonusArchFeats,
+        archFeats: row.expected.archFeats,
+        total: row.expected.total,
       });
-      expect(got).toMatchObject(expectedRest);
-    }
+    },
+  );
+
+  it.fails('FIX-02 L5 innateThreshold 7 [DELTA vs master 8 on first innate milestone]', () => {
+    expect(poweredMartialGot(rows[2]!).innateThreshold).toBe(7);
   });
 
-  it.fails('FIX-02 L5 innateEnergy 14 (threshold×pools) [DELTA vs master 16]', () => {
-    const got = playerDerivedStats({
-      level: 5,
-      archetype: 'powered-martial',
-      vitality: 2,
-      hpAlloc: 36,
-      enAlloc: 30,
-      highestArchetypeAbility: 3,
-      powAbil: 'charisma',
-      martAbil: 'strength',
-      powProf: 2,
-      martProf: 1,
-      choices: { 4: 'innate' },
-    });
-    expect(got.innateEnergy).toBe(14);
+  it.fails('FIX-02 L10 innateThreshold 8 [DELTA vs master 9]', () => {
+    expect(poweredMartialGot(rows[3]!).innateThreshold).toBe(8);
+  });
+
+  it.fails('FIX-02 L5 innateEnergy 14 [DELTA vs master 16]', () => {
+    expect(poweredMartialGot(rows[2]!).innateEnergy).toBe(14);
   });
 
   it.fails('FIX-02 L10 innateEnergy 24 [DELTA vs master 27]', () => {
-    const got = playerDerivedStats({
-      level: 10,
-      archetype: 'powered-martial',
-      vitality: 2,
-      hpAlloc: 66,
-      enAlloc: 60,
-      highestArchetypeAbility: 4,
-      powAbil: 'charisma',
-      martAbil: 'strength',
-      powProf: 2,
-      martProf: 2,
-      choices: { 4: 'innate', 7: 'innate', 10: 'feat' },
-    });
-    expect(got.innateEnergy).toBe(24);
+    expect(poweredMartialGot(rows[3]!).innateEnergy).toBe(24);
   });
 });
 
@@ -832,8 +813,7 @@ describe('FIX-07 — Creatures: sub-levels 0.25 / 0.5 / 0.75', () => {
       expect(calculateAbilityPoints(level, true)).toBe(expected.abilityPts);
       expect(calculateProficiency(level, true)).toBe(expected.prof);
       expect(calculateCreatureFeatPoints(level, 0)).toBe(expected.featPts);
-      const masterBaseTp = Math.ceil(CREATURE_CONSTANTS_BASE_TP * level);
-      expect(masterBaseTp).toBe(expected.baseTP);
+      expect(calculateCreatureTrainingPoints(level, 0)).toBe(expected.baseTP);
     },
   );
 
@@ -879,14 +859,31 @@ describe('FIX-08 — Creatures: integer levels & ability bounds', () => {
     expect(calculateCreatureCurrency(5)).toBe(885);
   });
 
-  it('creature ability bounds validation', () => {
+  it('creature absolute ceiling via canIncreaseAbility (non-creation, isCreature)', () => {
     const bounds = getCreatureAbilityBounds();
-    expect(bounds.min).toBe(-4);
-    expect(bounds.max).toBe(10);
-    expect(canIncreaseAbility(bounds.min - 1, 99, true, true)).toBe(true);
-    expect(canIncreaseAbility(bounds.max, 99, true, true)).toBe(false);
-    expect(canIncreaseAbility(bounds.max + 1, 99, true, true)).toBe(false);
-    const l1Valid = abilitiesFromScores({
+    expect(bounds).toEqual({ min: -4, max: 10 });
+    expect(canIncreaseAbility(9, 99, false, true)).toBe(true);
+    expect(canIncreaseAbility(10, 99, false, true)).toBe(false);
+  });
+
+  it.fails('FIX-08 creature ability floor −4 valid / −5 invalid [no src/rules validation API]', () => {
+    const validate = (rulesBarrel as { isCreatureAbilityScoreLegal?: (score: number) => boolean })
+      .isCreatureAbilityScoreLegal;
+    expect(typeof validate).toBe('function');
+    expect(validate!(-4)).toBe(true);
+    expect(validate!(-5)).toBe(false);
+    expect(validate!(10)).toBe(true);
+    expect(validate!(11)).toBe(false);
+  });
+
+  it.fails('FIX-08 L1 creature array [4,4,3,2,−3,−3] cost 7 VALID [no src/rules allocation API]', () => {
+    const validate = (
+      rulesBarrel as {
+        isCreatureAbilityAllocationValid?: (scores: Abilities, level: number) => boolean;
+      }
+    ).isCreatureAbilityAllocationValid;
+    expect(typeof validate).toBe('function');
+    const l1Creature = abilitiesFromScores({
       strength: 4,
       vitality: 4,
       agility: 3,
@@ -894,7 +891,8 @@ describe('FIX-08 — Creatures: integer levels & ability bounds', () => {
       intelligence: -3,
       charisma: -3,
     });
-    expect(abilityPointsSpent(l1Valid, undefined)).toBe(7);
+    expect(abilityPointsSpent(l1Creature)).toBe(7);
+    expect(validate!(l1Creature, 1)).toBe(true);
   });
 });
 
@@ -927,9 +925,12 @@ describe('FIX-09 — Unarmed Prowess', () => {
     expect(unproficientBonus(-2)).toBe(-4);
   });
 
-  it.fails('FIX-09 L20 1d10 tier & 40 TP [DELTA vs master — 5 tiers only through 1d8]', () => {
-    expect(prowessDamageDieLabel(20)).toBe('1d10');
+  it('FIX-09 L20 TP 40 already matches master via tier 6 cost', () => {
     expect(computeUnarmedProwessTpCost(6)).toBe(40);
+  });
+
+  it.fails('FIX-09 L20 1d10 die cap [DELTA vs master — 5 tiers only through 1d8]', () => {
+    expect(prowessDamageDieLabel(20)).toBe('1d10');
   });
 });
 
@@ -1176,33 +1177,72 @@ describe('FIX-13 — Missing-TP error behavior', () => {
     ).toThrow();
   });
 
+  it.fails('FIX-13 op_1_tp NaN with op_1_lvl 2 must error [DELTA vs master returns 2]', () => {
+    expect(() =>
+      computePartTrainingPoints(
+        { id: 1, name: 'Bad', base_tp: 2, op_1_tp: Number.NaN },
+        { op_1_lvl: 2 },
+      ),
+    ).toThrow();
+  });
+
   it.fails('FIX-13 unknown part id must error, never 0 TP [DELTA vs master skip]', () => {
-    const costs = calculatePowerCosts([{ id: 999999, name: 'Missing', op_1_lvl: 1 }], []);
-    expect(costs.totalTP).toBeNaN();
+    expect(() =>
+      calculatePowerCosts([{ id: 999999, name: 'Missing', op_1_lvl: 1 }], []),
+    ).toThrow();
   });
 });
 
-describe('FIX-14 — Dying dice & energy bounds', () => {
-  const dyingDiceByTurn = (turn: number) => {
-    const dice = Math.min(16, 2 ** Math.max(0, turn - 1));
-    return `${dice}d4`;
-  };
+type RulesBarrelWithCombat = typeof rulesBarrel & {
+  getDyingDamageDice?: (turn: number) => string;
+  isDying?: (currentHp: number) => boolean;
+  isDead?: (currentHp: number, maxHp: number) => boolean;
+  canSpendEnergy?: (currentEn: number, cost: number) => boolean;
+  applyEnergyCost?: (currentEn: number, cost: number) => number;
+  applyEnergyChange?: (currentEn: number, delta: number, maxEn: number) => number;
+};
 
-  it.fails('FIX-14 dying dice doubling [no src/rules API yet]', () => {
-    expect(typeof (rulesBarrel as { getDyingDamageDice?: unknown }).getDyingDamageDice).toBe(
-      'function',
+function rulesCombatExport<Fn extends (...args: never[]) => unknown>(name: keyof RulesBarrelWithCombat): Fn {
+  const value = (rulesBarrel as RulesBarrelWithCombat)[name];
+  expect(typeof value).toBe('function');
+  return value as Fn;
+}
+
+describe('FIX-14 — Dying dice & energy bounds', () => {
+  it.fails('FIX-14 dying dice doubling turns 1–5 [no src/rules API yet]', () => {
+    const getDyingDamageDice = rulesCombatExport<(turn: number) => string>(
+      'getDyingDamageDice',
     );
-    expect(dyingDiceByTurn(1)).toBe('1d4');
-    expect(dyingDiceByTurn(5)).toBe('16d4');
+    expect(getDyingDamageDice(1)).toBe('1d4');
+    expect(getDyingDamageDice(2)).toBe('2d4');
+    expect(getDyingDamageDice(3)).toBe('4d4');
+    expect(getDyingDamageDice(4)).toBe('8d4');
+    expect(getDyingDamageDice(5)).toBe('16d4');
+  });
+
+  it.fails('FIX-14 dying at HP<=0, dead at HP<=-maxHP [no src/rules API yet]', () => {
+    const isDying = rulesCombatExport<(hp: number) => boolean>('isDying');
+    const isDead = rulesCombatExport<(hp: number, maxHp: number) => boolean>('isDead');
+    expect(isDying(0)).toBe(true);
+    expect(isDying(-1)).toBe(true);
+    expect(isDead(-25, 25)).toBe(true);
   });
 
   it.fails('FIX-14 EN spend cannot go below 0 [no src/rules API yet]', () => {
-    expect(typeof (rulesBarrel as { canSpendEnergy?: unknown }).canSpendEnergy).toBe('function');
+    const canSpendEnergy = rulesCombatExport<(current: number, cost: number) => boolean>(
+      'canSpendEnergy',
+    );
+    const applyEnergyCost = rulesCombatExport<(current: number, cost: number) => number>(
+      'applyEnergyCost',
+    );
+    expect(canSpendEnergy(5, 6)).toBe(false);
+    expect(applyEnergyCost(10, 10)).toBe(0);
   });
 
   it.fails('FIX-14 Over Energized may exceed maxEN [no src/rules API yet]', () => {
-    expect(typeof (rulesBarrel as { applyEnergyChange?: unknown }).applyEnergyChange).toBe(
-      'function',
+    const applyEnergyChange = rulesCombatExport<(current: number, delta: number, max: number) => number>(
+      'applyEnergyChange',
     );
+    expect(applyEnergyChange(12, 5, 12)).toBe(17);
   });
 });
