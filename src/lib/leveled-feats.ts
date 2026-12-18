@@ -1,32 +1,23 @@
 import type { ChipData } from '@/components/patterns/list/grid-list-row';
-import type { AllowUndefinedOptionals } from '@/lib/utils/exact-optional';
-
-interface LeveledFeatLikeFields {
-  id: string | number;
-  name?: string | undefined;
-  description?: string | undefined;
-  feat_lvl?: number | undefined;
-  base_feat_id?: string | undefined;
-  lvl_req?: number | undefined;
-  uses_per_rec?: number | undefined;
-  rec_period?: string | undefined;
-}
-
-export type LeveledFeatLike = AllowUndefinedOptionals<LeveledFeatLikeFields>;
+export {
+  type LeveledFeatLike,
+  getFeatLevel,
+  getFeatFamilyId,
+  formatFeatName,
+  levelToRomanNumeral,
+  parseFeatNameRomanSuffix,
+} from '@/rules/leveled-feats';
+import {
+  type LeveledFeatLike,
+  formatFeatName,
+  getFeatFamilyId,
+  getFeatLevel,
+} from '@/rules/leveled-feats';
 
 interface FeatFamily<T extends LeveledFeatLike> {
   familyId: string;
   main: T;
   levels: T[];
-}
-
-export function getFeatLevel(feat: LeveledFeatLike | undefined): number {
-  const lvl = feat?.feat_lvl;
-  return lvl != null && lvl > 0 ? lvl : 1;
-}
-
-export function getFeatFamilyId(feat: LeveledFeatLike): string {
-  return feat.base_feat_id ? String(feat.base_feat_id) : String(feat.id);
 }
 
 /** Level-1 row with no parent. Admin “add level” and the base-feat picker use this. */
@@ -51,75 +42,6 @@ export function peakFeatInFamily<T extends LeveledFeatLike>(levels: readonly T[]
 export function maxFeatLevelInFamily(levels: readonly LeveledFeatLike[]): number {
   if (levels.length === 0) return 1;
   return levels.reduce((max, row) => Math.max(max, getFeatLevel(row)), 1);
-}
-
-/** Roman suffixes on feat names (longest first for parsing). Matches codex migration pattern. */
-const FEAT_ROMAN_SUFFIXES = ['XI', 'X', 'IX', 'VIII', 'VII', 'VI', 'V', 'IV', 'III', 'II'] as const;
-
-const ROMAN_TO_LEVEL: Record<string, number> = {
-  II: 2,
-  III: 3,
-  IV: 4,
-  V: 5,
-  VI: 6,
-  VII: 7,
-  VIII: 8,
-  IX: 9,
-  X: 10,
-  XI: 11,
-};
-
-function romanSuffixToLevel(suffix: string): number | null {
-  return ROMAN_TO_LEVEL[suffix.toUpperCase()] ?? null;
-}
-
-export function levelToRomanNumeral(level: number): string {
-  if (level <= 1) return '';
-  const pairs: Array<[number, string]> = [
-    [10, 'X'],
-    [9, 'IX'],
-    [5, 'V'],
-    [4, 'IV'],
-    [1, 'I'],
-  ];
-  let remaining = level;
-  let result = '';
-  for (const [value, numeral] of pairs) {
-    while (remaining >= value) {
-      result += numeral;
-      remaining -= value;
-    }
-  }
-  return result;
-}
-
-export function parseFeatNameRomanSuffix(name: string): {
-  baseName: string;
-  romanSuffix: string | null;
-  levelFromSuffix: number | null;
-} {
-  for (const suffix of FEAT_ROMAN_SUFFIXES) {
-    const pattern = new RegExp(`\\s+${suffix}$`, 'i');
-    if (pattern.test(name)) {
-      return {
-        baseName: name.replace(pattern, '').trim(),
-        romanSuffix: suffix,
-        levelFromSuffix: romanSuffixToLevel(suffix),
-      };
-    }
-  }
-  return { baseName: name, romanSuffix: null, levelFromSuffix: null };
-}
-
-export function formatFeatName(feat: LeveledFeatLike): string {
-  const storedName = feat.name ?? '';
-  const lvl = getFeatLevel(feat);
-  if (lvl <= 1) return storedName;
-
-  const { baseName, levelFromSuffix } = parseFeatNameRomanSuffix(storedName);
-  if (levelFromSuffix === lvl) return storedName;
-
-  return `${baseName} ${levelToRomanNumeral(lvl)}`;
 }
 
 export function groupFeatFamilies<T extends LeveledFeatLike>(feats: T[]): FeatFamily<T>[] {

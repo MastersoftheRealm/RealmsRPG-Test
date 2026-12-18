@@ -1,23 +1,12 @@
 ﻿/**
  * Game Module Index
  * ==================
- * Export all game-related utilities
+ * Re-export pure rules from `@/rules` plus remaining server/UI helpers in `src/lib/game/`.
  */
 
-// Constants
-export * from './constants';
+export * from '@/rules';
 
-// Formulas
-export * from './formulas';
-
-// Calculations
-export * from './calculations';
-
-// Creature level display (user-facing fractions)
-export * from './creature-level-display';
-
-// Creature inventory document (kind buckets + migrate-on-read)
-export * from './creature-inventory';
-
-// Unarmed Prowess levels + Training Point cost (GAME_RULES)
-export * from './unarmed-prowess';
+// Deep-import only (barrel re-export pulls `server-only` into client bundles):
+// `@/lib/game/character-legality`, `@/lib/game/archetype-display` (Supabase fetch).
+export * from './creator-cache';
+export * from './mixed-encounter-view-tab';
