@@ -11070,6 +11070,16 @@
       "table": "action_receipts"
     },
     {
+      "check_hash": "68934a3e9455fa72420237eb05902327",
+      "cmd": "ALL",
+      "name": "Deny client access to codex_retired_ids",
+      "permissive": "PERMISSIVE",
+      "qual_hash": "68934a3e9455fa72420237eb05902327",
+      "roles": "{anon,authenticated}",
+      "schema": "public",
+      "table": "codex_retired_ids"
+    },
+    {
       "check_hash": "6a0e2db3a0a952cf0dbfd11fc96dc8da",
       "cmd": "INSERT",
       "name": "campaigns_owner_insert",
@@ -25589,14 +25599,6 @@
     {
       "grantable": false,
       "grantee": "service_role",
-      "identity_args": "p_library_kind text, p_row jsonb",
-      "name": "insert_user_library_row_with_quota",
-      "privilege": "EXECUTE",
-      "schema": "public"
-    },
-    {
-      "grantable": false,
-      "grantee": "service_role",
       "identity_args": "raw text",
       "name": "collapse_codex_source_name",
       "privilege": "EXECUTE",
@@ -26071,7 +26073,21 @@
       "volatility": "v"
     },
     {
-      "body_hash": "9e458bf4538becbca8e5e552c7e9e9e2",
+      "body_hash": "a4d34504624353e0072e359d52254947",
+      "config": ["search_path=public"],
+      "extension": null,
+      "identity_args": "from_name text, to_name text, actor uuid",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "rename_codex_source",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "body_hash": "a651193c639092d8b609677a52bea011",
       "config": ["search_path=pg_catalog, public, auth"],
       "extension": null,
       "identity_args": "p_library_kind text, p_row jsonb",
@@ -26085,15 +26101,15 @@
       "volatility": "v"
     },
     {
-      "body_hash": "a4d34504624353e0072e359d52254947",
-      "config": ["search_path=public"],
+      "body_hash": "a79e56fa9bef2ed1711ce7310a69f236",
+      "config": ["search_path=pg_catalog, public"],
       "extension": null,
-      "identity_args": "from_name text, to_name text, actor uuid",
+      "identity_args": "p_target regclass, p_row jsonb",
       "kind": "f",
       "language": "plpgsql",
-      "name": "rename_codex_source",
+      "name": "insert_table_row_from_jsonb_keys",
       "owner": "postgres",
-      "returns": "jsonb",
+      "returns": "void",
       "schema": "public",
       "security_definer": true,
       "volatility": "v"
@@ -26250,20 +26266,6 @@
       "returns": "void",
       "schema": "public",
       "security_definer": false,
-      "volatility": "v"
-    },
-    {
-      "body_hash": "e6a18d62348257b86daf359b1f05786e",
-      "config": ["search_path=pg_catalog, public"],
-      "extension": null,
-      "identity_args": "p_target regclass, p_row jsonb",
-      "kind": "f",
-      "language": "plpgsql",
-      "name": "insert_table_row_from_jsonb_keys",
-      "owner": "postgres",
-      "returns": "void",
-      "schema": "public",
-      "security_definer": true,
       "volatility": "v"
     },
     {

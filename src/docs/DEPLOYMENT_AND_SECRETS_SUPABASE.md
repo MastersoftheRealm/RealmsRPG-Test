@@ -142,6 +142,8 @@ Supabase security advisors flag **Leaked password protection** when disabled. Th
 
 Applies to email/password sign-up and password updates (including **My Account** password change). OAuth-only users are unaffected. Re-check **Dashboard → Advisors → Security** after enabling.
 
+**Plan gate (ClickUp [86e3qf2an](https://app.clickup.com/t/86e3qf2an), [1dfe8wf65u0](https://app.clickup.com/t/1dfe8wf65u0), M7 [1dfe8wf68fg](https://app.clickup.com/t/1dfe8wf68fg)):** Supabase Auth leaked-password protection (HaveIBeenPwned) requires the **Supabase Pro Plan ($25/mo)+**. The org is currently on Free, so the live toggle is deferred until the Pro upgrade **and** Kadin's explicit OK. Do not treat the advisor warning as a SQL or Dashboard change that can ship on Free.
+
 ---
 
 ## Auth: CAPTCHA + signup abuse protection (TASK-899)

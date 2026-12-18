@@ -695,6 +695,25 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.g TO service_role;`;
   it('accepts owner_id = (select auth.uid())::text', () => {
     expect(isAllowlistedWritePolicyPredicate('owner_id = ((SELECT auth.uid())::text)')).toBe(true);
   });
+
+  it('accepts constant false deny-all write predicates', () => {
+    expect(isAllowlistedWritePolicyPredicate('false')).toBe(true);
+    expect(isAllowlistedWritePolicyPredicate('(false)')).toBe(true);
+    expect(
+      findSqlFileViolations(
+        `ALTER TABLE public.codex_retired_ids ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Deny client access to codex_retired_ids"
+  ON public.codex_retired_ids
+  FOR ALL
+  TO anon, authenticated
+  USING (false)
+  WITH CHECK (false);
+REVOKE ALL ON public.codex_retired_ids FROM PUBLIC, anon, authenticated;
+GRANT ALL ON public.codex_retired_ids TO service_role;`,
+        { relPath: 'supabase/migrations/20261218010000_security_hardening_rls_and_rpcs.sql' },
+      ),
+    ).toEqual([]);
+  });
 });
 
 describe('allowlist dynamic SQL', () => {
@@ -1111,23 +1130,17 @@ SELECT * INTO public.leak3 FROM auth.users;`;
       findCreateTableSetupViolations(
         `ALTER POLICY "Users can update own portraits" ON storage.objects USING (true);`,
       ),
-    ).toEqual(
-      expect.arrayContaining([expect.stringMatching(/overly broad write policy/i)]),
-    );
+    ).toEqual(expect.arrayContaining([expect.stringMatching(/overly broad write policy/i)]));
     expect(
       findCreateTableSetupViolations(
         `ALTER POLICY wide ON public.items USING (owner_id = auth.uid()) WITH CHECK (true);`,
       ),
-    ).toEqual(
-      expect.arrayContaining([expect.stringMatching(/overly broad write policy/i)]),
-    );
+    ).toEqual(expect.arrayContaining([expect.stringMatching(/overly broad write policy/i)]));
     expect(
       findCreateTableSetupViolations(
         `ALTER POLICY broad_write ON public.items USING (true) WITH CHECK (owner_id = auth.uid());`,
       ),
-    ).toEqual(
-      expect.arrayContaining([expect.stringMatching(/overly broad write policy/i)]),
-    );
+    ).toEqual(expect.arrayContaining([expect.stringMatching(/overly broad write policy/i)]));
   });
 
   it('fail-closed: fake dollar tags in comments/strings do not disable SELECT INTO / VIEW tripwire', () => {
@@ -1323,6 +1336,27 @@ $p$;`;
     expect(findCreateTableSetupViolations(sql)).toEqual(
       expect.arrayContaining([expect.stringMatching(/VIEW or MATERIALIZED VIEW/i)]),
     );
+  });
+
+  it('allows EXECUTE only in the allowlisted library insert helper', () => {
+    const sql = `CREATE OR REPLACE FUNCTION public.insert_table_row_from_jsonb_keys(p_target regclass, p_row jsonb) RETURNS void LANGUAGE plpgsql AS $b$
+BEGIN
+  IF p_target NOT IN (
+    'public.user_powers'::regclass,
+    'public.user_techniques'::regclass,
+    'public.user_empowered_techniques'::regclass,
+    'public.user_items'::regclass,
+    'public.user_creatures'::regclass,
+    'public.user_species'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Disallowed target table %', p_target USING ERRCODE = '42501';
+  END IF;
+  EXECUTE v_sql USING p_row;
+END;
+$b$;`;
+    expect(
+      findSqlFileViolations(sql).filter((v) => v.reason.includes('EXECUTE in function body')),
+    ).toHaveLength(0);
   });
 
   it('P1-2: baselined EXECUTE does not exempt other violations in the same SQL', () => {
