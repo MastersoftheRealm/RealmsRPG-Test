@@ -45,7 +45,7 @@
       "taskNumeric": 2
     },
     "src/app/(main)/admin/codex/admin-archetype-path-form.ts": {
-      "taskNumeric": 2
+      "taskNumeric": 1
     },
     "src/app/(main)/admin/codex/admin-archetype-workspace-mutators.ts": {
       "taskNumeric": 1
@@ -144,8 +144,7 @@
       "clickupLegacy": 1
     },
     "src/app/(main)/campaigns/actions.ts": {
-      "taskNumeric": 1,
-      "clickupLegacy": 3
+      "clickupLegacy": 1
     },
     "src/app/(main)/characters/new/page.tsx": {
       "taskNumeric": 1
@@ -224,14 +223,10 @@
       "taskNumeric": 1
     },
     "src/app/(main)/creature-creator/transformers.ts": {
-      "taskNumeric": 1,
       "clickupLegacy": 1
     },
     "src/app/(main)/creature-creator/use-creature-creator-workspace.ts": {
       "taskNumeric": 3
-    },
-    "src/app/(main)/empowered-technique-creator/empowered-technique-bootstrap.ts": {
-      "clickupLegacy": 1
     },
     "src/app/(main)/empowered-technique-creator/empowered-technique-cost-derivation.ts": {
       "taskNumeric": 2
@@ -379,7 +374,7 @@
       "taskNumeric": 1
     },
     "src/app/(main)/my-account/_components/use-my-account-page.ts": {
-      "taskNumeric": 4
+      "taskNumeric": 1
     },
     "src/app/(main)/my-account/page.tsx": {
       "taskNumeric": 1
@@ -444,9 +439,6 @@
     "src/app/(main)/species-creator/species-creator-editor.tsx": {
       "taskNumeric": 1
     },
-    "src/app/(main)/species-creator/species-creator-reset.ts": {
-      "clickupLegacy": 1
-    },
     "src/app/(main)/species-creator/use-species-creator-workspace.ts": {
       "taskNumeric": 1
     },
@@ -459,9 +451,6 @@
     "src/app/(main)/technique-creator/technique-creator-editor.tsx": {
       "taskNumeric": 1
     },
-    "src/app/(main)/technique-creator/technique-creator-reset.ts": {
-      "clickupLegacy": 1
-    },
     "src/app/(main)/technique-creator/use-technique-creator-workspace.ts": {
       "taskNumeric": 1,
       "clickupLegacy": 2
@@ -472,26 +461,17 @@
     "src/app/api/admin/role-policies/route.ts": {
       "taskNumeric": 1
     },
-    "src/app/api/admin/users/route.ts": {
-      "taskNumeric": 1
-    },
     "src/app/api/campaigns/[id]/rolls/route.ts": {
       "taskNumeric": 1
     },
-    "src/app/api/campaigns/[id]/route.ts": {
-      "taskNumeric": 1
-    },
     "src/app/api/campaigns/invite/[code]/route.ts": {
-      "taskNumeric": 1
-    },
-    "src/app/api/campaigns/route.ts": {
       "taskNumeric": 1
     },
     "src/app/api/official/counts/route.ts": {
       "taskNumeric": 1
     },
     "src/app/api/upload/profile-picture/route.ts": {
-      "taskNumeric": 2,
+      "taskNumeric": 1,
       "clickupLegacy": 1
     },
     "src/app/api/user/library/counts/route.ts": {
@@ -730,7 +710,7 @@
       "taskNumeric": 2
     },
     "src/components/patterns/list/ability-score-grid.tsx": {
-      "taskNumeric": 2
+      "taskNumeric": 1
     },
     "src/components/patterns/list/codex-browse-list-shell.tsx": {
       "taskNumeric": 1
@@ -746,7 +726,7 @@
     },
     "src/components/patterns/list/grid-list-row-chrome.ts": {
       "taskNumeric": 7,
-      "clickupLegacy": 2,
+      "clickupLegacy": 1,
       "clickupCustom": 1
     },
     "src/components/patterns/list/grid-list-row-collapsed.tsx": {
@@ -848,9 +828,6 @@
       "taskNumeric": 1,
       "clickupLegacy": 1
     },
-    "src/hooks/use-character-resource-sync.ts": {
-      "taskNumeric": 1
-    },
     "src/hooks/use-characters.ts": {
       "taskNumeric": 5
     },
@@ -869,9 +846,6 @@
     "src/hooks/use-library-section-collapse.ts": {
       "clickupLegacy": 1
     },
-    "src/hooks/use-modal-list-state.ts": {
-      "taskNumeric": 1
-    },
     "src/hooks/use-path-recommendation-index.ts": {
       "taskNumeric": 4
     },
@@ -888,15 +862,6 @@
       "taskNumeric": 1
     },
     "src/lib/auth/should-ignore-null-auth-session.ts": {
-      "clickupLegacy": 1
-    },
-    "src/lib/calculators/empowered-overlap-parts.ts": {
-      "taskNumeric": 1
-    },
-    "src/lib/calculators/item-calc.ts": {
-      "taskNumeric": 3
-    },
-    "src/lib/calculators/power-calc.ts": {
       "clickupLegacy": 1
     },
     "src/lib/character-library-section-visibility.ts": {
@@ -956,7 +921,7 @@
       "taskNumeric": 4
     },
     "src/lib/codex/feat-list.ts": {
-      "taskNumeric": 4
+      "taskNumeric": 3
     },
     "src/lib/codex/part-type.ts": {
       "taskNumeric": 1
@@ -1019,44 +984,14 @@
     "src/lib/entity-image-url.ts": {
       "taskNumeric": 1
     },
-    "src/lib/game/archetype-path.ts": {
-      "taskNumeric": 4
-    },
     "src/lib/game/character-legality.ts": {
       "taskNumeric": 1
     },
     "src/lib/game/creator-cache.ts": {
       "clickupLegacy": 1
     },
-    "src/lib/game/creature-inventory.ts": {
-      "taskNumeric": 2
-    },
-    "src/lib/game/creature-power-instances.ts": {
-      "clickupLegacy": 1
-    },
-    "src/lib/game/dedupe-saved-parts.ts": {
-      "clickupLegacy": 1
-    },
-    "src/lib/game/feat-requirements.ts": {
-      "clickupLegacy": 1
-    },
-    "src/lib/game/formulas.ts": {
-      "taskNumeric": 1
-    },
-    "src/lib/game/innate-eligibility.ts": {
-      "taskNumeric": 2
-    },
     "src/lib/game/mixed-encounter-view-tab.ts": {
       "clickupLegacy": 1
-    },
-    "src/lib/game/path-recommendation-index.ts": {
-      "taskNumeric": 5
-    },
-    "src/lib/game/path-validation.ts": {
-      "taskNumeric": 3
-    },
-    "src/lib/game/resolve-armor-damage-reduction.ts": {
-      "taskNumeric": 1
     },
     "src/lib/glr/glr-chrome-spacing-norms.ts": {
       "taskNumeric": 9
@@ -1095,7 +1030,7 @@
       "taskNumeric": 1
     },
     "src/lib/guided-creator/equipment-phase-nav.ts": {
-      "taskNumeric": 2
+      "taskNumeric": 1
     },
     "src/lib/guided-creator/equipment-phase-stats.ts": {
       "taskNumeric": 2
@@ -1228,6 +1163,48 @@
       "taskNumeric": 1
     },
     "src/lib/utils/string.ts": {
+      "taskNumeric": 1
+    },
+    "src/rules/archetype-path.ts": {
+      "taskNumeric": 4
+    },
+    "src/rules/character-legality.ts": {
+      "taskNumeric": 1
+    },
+    "src/rules/creature-inventory.ts": {
+      "taskNumeric": 2
+    },
+    "src/rules/creature-power-instances.ts": {
+      "clickupLegacy": 1
+    },
+    "src/rules/dedupe-saved-parts.ts": {
+      "clickupLegacy": 1
+    },
+    "src/rules/empowered-overlap-parts.ts": {
+      "taskNumeric": 1
+    },
+    "src/rules/feat-requirements.ts": {
+      "clickupLegacy": 1
+    },
+    "src/rules/formulas.ts": {
+      "taskNumeric": 1
+    },
+    "src/rules/innate-eligibility.ts": {
+      "taskNumeric": 2
+    },
+    "src/rules/item-calc.ts": {
+      "taskNumeric": 3
+    },
+    "src/rules/path-recommendation-index.ts": {
+      "taskNumeric": 5
+    },
+    "src/rules/path-validation.ts": {
+      "taskNumeric": 3
+    },
+    "src/rules/power-calc.ts": {
+      "clickupLegacy": 1
+    },
+    "src/rules/resolve-armor-damage-reduction.ts": {
       "taskNumeric": 1
     },
     "src/services/character-service.ts": {

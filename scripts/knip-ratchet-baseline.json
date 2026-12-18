@@ -1,5 +1,5 @@
 {
-  "unusedExports": 0,
+  "unusedExports": 1,
   "unusedTypes": 0,
   "production": [
     {
@@ -685,54 +685,44 @@
       "kind": "export"
     },
     {
-      "file": "src/lib/calculators/item-calc.ts",
-      "name": "calculateCurrencyCostAndRarity",
-      "kind": "export"
+      "file": "src/lib/calculators/action-type.ts",
+      "kind": "file"
     },
     {
-      "file": "src/lib/calculators/item-calc.ts",
-      "name": "formatRange",
-      "kind": "export"
+      "file": "src/lib/calculators/dice-splits.ts",
+      "kind": "file"
+    },
+    {
+      "file": "src/lib/calculators/empowered-energy-breakdown.ts",
+      "kind": "file"
+    },
+    {
+      "file": "src/lib/calculators/empowered-overlap-parts.ts",
+      "kind": "file"
+    },
+    {
+      "file": "src/lib/calculators/empowered-technique-calc.ts",
+      "kind": "file"
+    },
+    {
+      "file": "src/lib/calculators/item-cost-breakdown.ts",
+      "kind": "file"
     },
     {
       "file": "src/lib/calculators/mechanic-builder.ts",
-      "name": "calculateDamageOptionLevel",
-      "kind": "export"
+      "kind": "file"
     },
     {
-      "file": "src/lib/calculators/power-composition.ts",
-      "name": "composedPowerDurationLabel",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/calculators/power-composition.ts",
-      "name": "drawbackReductionForAction",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/calculators/power-energy-breakdown.ts",
-      "name": "formatDurationPartModifier",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/calculators/power-energy-breakdown.ts",
-      "name": "formatSignedPercent",
-      "kind": "export"
+      "file": "src/lib/calculators/no-attack-creator-warning.ts",
+      "kind": "file"
     },
     {
       "file": "src/lib/calculators/technique-creator-section-costs.ts",
-      "name": "isTechniqueAttackMechanicName",
-      "kind": "export"
+      "kind": "file"
     },
     {
-      "file": "src/lib/calculators/technique-creator-section-costs.ts",
-      "name": "sectionAttributedEnergyRaw",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/calculators/technique-creator-section-costs.ts",
-      "name": "techniqueNamesEnergyRaw",
-      "kind": "export"
+      "file": "src/lib/calculators/technique-energy-breakdown.ts",
+      "kind": "file"
     },
     {
       "file": "src/lib/campaign-invite-code.ts",
@@ -1000,43 +990,8 @@
     },
     {
       "file": "src/lib/game/archetype-display.ts",
-      "name": "applyProficiencyGainForLevelUp",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/archetype-display.ts",
-      "name": "applyProficiencyLossForLevelDown",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/archetype-display.ts",
       "name": "fetchArchetypeNameMap",
       "kind": "export"
-    },
-    {
-      "file": "src/lib/game/archetype-edit.ts",
-      "name": "isForgeArchetypeTypeId",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/calculations.ts",
-      "name": "resolveEnergyArchetypeAbility",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/character-legality.ts",
-      "name": "FEAT_CATALOG_PATCH_TRIGGER_KEYS",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/character-legality.ts",
-      "name": "findCharacterLegalityViolations",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/character-legality.ts",
-      "name": "CharacterLegalityRulesStatus",
-      "kind": "type"
     },
     {
       "file": "src/lib/game/creator-cache.ts",
@@ -1054,64 +1009,8 @@
       "kind": "export"
     },
     {
-      "file": "src/lib/game/creature-inventory.ts",
-      "name": "splitCreatureInventoryByKind",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/creature-power-instances.ts",
-      "name": "CreaturePowerInstanceRow",
-      "kind": "type"
-    },
-    {
-      "file": "src/lib/game/equipment-equipped.ts",
-      "name": "pickArmorEquipIndex",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/equipment-equipped.ts",
-      "name": "InventoryEquipRow",
-      "kind": "type"
-    },
-    {
-      "file": "src/lib/game/feat-requirements.ts",
-      "name": "applyTempModifiersForFeatRequirements",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/innate-eligibility.ts",
-      "name": "evaluateInnatePowerEligibility",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/innate-eligibility.ts",
-      "name": "getLevel1InnateBudget",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/innate-eligibility.ts",
-      "name": "innateDurationToMinutes",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/innate-eligibility.ts",
-      "name": "isAdaptationCategoryPart",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/innate-eligibility.ts",
-      "name": "isHealingOrEnergyGainPart",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/innate-eligibility.ts",
-      "name": "isInnateEligibleActionType",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/innate-eligibility.ts",
-      "name": "isInnateEligibleDuration",
-      "kind": "export"
+      "file": "src/lib/game/loadout-entries.ts",
+      "kind": "file"
     },
     {
       "file": "src/lib/game/mixed-encounter-view-tab.ts",
@@ -1121,91 +1020,6 @@
     {
       "file": "src/lib/game/mixed-encounter-view-tab.ts",
       "name": "parseMixedEncounterViewTab",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/path-recommendation-index.ts",
-      "name": "PATH_FILTER_ALIAS",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/path-recommendation-index.ts",
-      "name": "expandPathFilterSelection",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/path-recommendation-index.ts",
-      "name": "pathIdsForArchetypeType",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/resolve-armor-damage-reduction.ts",
-      "name": "armorCurrencyCost",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/resolve-armor-damage-reduction.ts",
-      "name": "armorDamageReductionForHit",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/resolve-armor-damage-reduction.ts",
-      "name": "damageAfterArmorReduction",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/resolve-armor-damage-reduction.ts",
-      "name": "effectiveDamageReduction",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/resolve-armor-damage-reduction.ts",
-      "name": "standardArmorReducesDamageType",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/skill-allocation.ts",
-      "name": "DEFAULT_SKILL_ALLOCATION_RULES",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/skill-allocation.ts",
-      "name": "UNPROFICIENT_SKILL_ALLOCATION",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/skill-allocation.ts",
-      "name": "canIncreaseDefense",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/skill-allocation.ts",
-      "name": "SkillAllocationRules",
-      "kind": "type"
-    },
-    {
-      "file": "src/lib/game/targeted-defenses.ts",
-      "name": "parseDefensesFromDescription",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/targeted-defenses.ts",
-      "name": "suggestTargetedDefenses",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/unarmed-prowess.ts",
-      "name": "UNARMED_PROWESS_BASE_TP",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/unarmed-prowess.ts",
-      "name": "UNARMED_PROWESS_UPGRADE_TP",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/game/unarmed-prowess.ts",
-      "name": "availableUnarmedProwessLevels",
       "kind": "export"
     },
     {
@@ -1644,6 +1458,246 @@
     {
       "file": "src/lib/utils/normalize-id.ts",
       "name": "rowMatchesNormalizedId",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/archetype-display.ts",
+      "name": "applyProficiencyGainForLevelUp",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/archetype-display.ts",
+      "name": "applyProficiencyLossForLevelDown",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/archetype-edit.ts",
+      "name": "isForgeArchetypeTypeId",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/calculations.ts",
+      "name": "resolveEnergyArchetypeAbility",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/character-legality.ts",
+      "name": "FEAT_CATALOG_PATCH_TRIGGER_KEYS",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/character-legality.ts",
+      "name": "CharacterLegalityRulesStatus",
+      "kind": "type"
+    },
+    {
+      "file": "src/rules/creature-inventory.ts",
+      "name": "splitCreatureInventoryByKind",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/creature-power-instances.ts",
+      "name": "CreaturePowerInstanceRow",
+      "kind": "type"
+    },
+    {
+      "file": "src/rules/equipment-equipped.ts",
+      "name": "pickArmorEquipIndex",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/equipment-equipped.ts",
+      "name": "InventoryEquipRow",
+      "kind": "type"
+    },
+    {
+      "file": "src/rules/feat-requirements.ts",
+      "name": "applyTempModifiersForFeatRequirements",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/index.ts",
+      "name": "computeActionTypeFromSelection",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/innate-eligibility.ts",
+      "name": "evaluateInnatePowerEligibility",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/innate-eligibility.ts",
+      "name": "getLevel1InnateBudget",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/innate-eligibility.ts",
+      "name": "innateDurationToMinutes",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/innate-eligibility.ts",
+      "name": "isAdaptationCategoryPart",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/innate-eligibility.ts",
+      "name": "isHealingOrEnergyGainPart",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/innate-eligibility.ts",
+      "name": "isInnateEligibleActionType",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/innate-eligibility.ts",
+      "name": "isInnateEligibleDuration",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/item-calc.ts",
+      "name": "calculateCurrencyCostAndRarity",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/item-calc.ts",
+      "name": "formatRange",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/leveled-feats.ts",
+      "name": "levelToRomanNumeral",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/leveled-feats.ts",
+      "name": "parseFeatNameRomanSuffix",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/mechanic-builder.ts",
+      "name": "calculateDamageOptionLevel",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/path-recommendation-index.ts",
+      "name": "PATH_FILTER_ALIAS",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/path-recommendation-index.ts",
+      "name": "expandPathFilterSelection",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/path-recommendation-index.ts",
+      "name": "pathIdsForArchetypeType",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/power-composition.ts",
+      "name": "composedPowerDurationLabel",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/power-composition.ts",
+      "name": "drawbackReductionForAction",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/power-energy-breakdown.ts",
+      "name": "formatDurationPartModifier",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/power-energy-breakdown.ts",
+      "name": "formatSignedPercent",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/resolve-armor-damage-reduction.ts",
+      "name": "armorCurrencyCost",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/resolve-armor-damage-reduction.ts",
+      "name": "armorDamageReductionForHit",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/resolve-armor-damage-reduction.ts",
+      "name": "damageAfterArmorReduction",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/resolve-armor-damage-reduction.ts",
+      "name": "effectiveDamageReduction",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/resolve-armor-damage-reduction.ts",
+      "name": "standardArmorReducesDamageType",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/skill-allocation.ts",
+      "name": "DEFAULT_SKILL_ALLOCATION_RULES",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/skill-allocation.ts",
+      "name": "UNPROFICIENT_SKILL_ALLOCATION",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/skill-allocation.ts",
+      "name": "canIncreaseDefense",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/skill-allocation.ts",
+      "name": "SkillAllocationRules",
+      "kind": "type"
+    },
+    {
+      "file": "src/rules/targeted-defenses.ts",
+      "name": "parseDefensesFromDescription",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/targeted-defenses.ts",
+      "name": "suggestTargetedDefenses",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/technique-creator-section-costs.ts",
+      "name": "isTechniqueAttackMechanicName",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/technique-creator-section-costs.ts",
+      "name": "sectionAttributedEnergyRaw",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/technique-creator-section-costs.ts",
+      "name": "techniqueNamesEnergyRaw",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/unarmed-prowess.ts",
+      "name": "UNARMED_PROWESS_BASE_TP",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/unarmed-prowess.ts",
+      "name": "UNARMED_PROWESS_UPGRADE_TP",
+      "kind": "export"
+    },
+    {
+      "file": "src/rules/unarmed-prowess.ts",
+      "name": "availableUnarmedProwessLevels",
       "kind": "export"
     },
     {

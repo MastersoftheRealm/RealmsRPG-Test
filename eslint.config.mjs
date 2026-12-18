@@ -13,6 +13,46 @@ const realmsPlugin = {
   },
 };
 
+/** Repeated in every `no-restricted-imports` block — flat config replaces earlier rules instead of merging. */
+const sharedComponentSharedImportBan = {
+  paths: [
+    {
+      name: '@/components/shared',
+      message:
+        'src/components/shared was removed (ADR-0019 / TASK-794). Import from @/components/patterns, or AddCombatantModal from @/components/encounters/add-combatant-modal.',
+    },
+  ],
+  patterns: [
+    {
+      group: ['@/components/shared', '@/components/shared/*'],
+      message:
+        'src/components/shared was removed (ADR-0019 / TASK-794). Import from @/components/patterns (or a patterns/<bucket> deep path).',
+    },
+  ],
+};
+
+const patternsIntraBarrelImportBan = {
+  paths: [
+    {
+      name: '@/components/patterns',
+      message:
+        'Deep-import siblings under patterns/<bucket>/; do not import the patterns barrel from inside patterns/ (ADR-0019 / TASK-794).',
+    },
+    {
+      name: '@/components/shared',
+      message:
+        'src/components/shared was removed (ADR-0019 / TASK-794). Import siblings under patterns/<bucket>/.',
+    },
+  ],
+  patterns: [
+    {
+      group: ['@/components/shared', '@/components/shared/*'],
+      message:
+        'src/components/shared was removed (ADR-0019 / TASK-794). Import siblings under patterns/<bucket>/.',
+    },
+  ],
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -58,55 +98,7 @@ const eslintConfig = defineConfig([
       'realms/no-raw-color': 'error',
       'realms/no-muted-dark-secondary-pairing': 'error',
       'realms/no-raw-upload-fetch': 'error',
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: '@/components/shared',
-              message:
-                'src/components/shared was removed (ADR-0019 / TASK-794). Import from @/components/patterns, or AddCombatantModal from @/components/encounters/add-combatant-modal.',
-            },
-          ],
-          patterns: [
-            {
-              group: ['@/components/shared', '@/components/shared/*'],
-              message:
-                'src/components/shared was removed (ADR-0019 / TASK-794). Import from @/components/patterns (or a patterns/<bucket> deep path).',
-            },
-          ],
-        },
-      ],
-    },
-  },
-  // ADR-0019: do not import the patterns barrel from inside patterns/ (intra-barrel cycles).
-  {
-    files: ['src/components/patterns/**/*.{ts,tsx}'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: '@/components/patterns',
-              message:
-                'Deep-import siblings under patterns/<bucket>/; do not import the patterns barrel from inside patterns/ (ADR-0019 / TASK-794).',
-            },
-            {
-              name: '@/components/shared',
-              message:
-                'src/components/shared was removed (ADR-0019 / TASK-794). Import siblings under patterns/<bucket>/.',
-            },
-          ],
-          patterns: [
-            {
-              group: ['@/components/shared', '@/components/shared/*'],
-              message:
-                'src/components/shared was removed (ADR-0019 / TASK-794). Import siblings under patterns/<bucket>/.',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', sharedComponentSharedImportBan],
     },
   },
   // Exemptions:
@@ -126,6 +118,87 @@ const eslintConfig = defineConfig([
     ],
     rules: {
       'realms/no-raw-color': 'off',
+    },
+  },
+  // B1a: test fixtures under src/rules/__fixtures__ are not production runtime imports.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: [
+      'src/**/*.test.{ts,tsx}',
+      'src/**/*.spec.{ts,tsx}',
+      'src/rules/__fixtures__/**',
+      // Temporary B1a shim until PR B1-shims rewires test imports.
+      'src/lib/calculators/power-composition.fixture.ts',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          ...sharedComponentSharedImportBan,
+          paths: [
+            ...sharedComponentSharedImportBan.paths,
+            {
+              name: '@/rules/__fixtures__',
+              message: 'Import test fixtures only from tests or src/rules/__fixtures__ (B1a).',
+            },
+          ],
+          patterns: [
+            ...sharedComponentSharedImportBan.patterns,
+            {
+              group: ['@/rules/__fixtures__', '@/rules/__fixtures__/*', '**/__fixtures__/**'],
+              message: 'Import test fixtures only from tests (B1a fixture quarantine).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // B1a: pure rules modules must not depend on React, Next, Supabase, hooks, components, or legacy game shims.
+  {
+    files: ['src/rules/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          ...sharedComponentSharedImportBan,
+          paths: [
+            ...sharedComponentSharedImportBan.paths,
+            { name: 'react', message: 'src/rules is pure TypeScript (no React).' },
+            { name: 'react-dom', message: 'src/rules is pure TypeScript (no React DOM).' },
+            { name: 'next', message: 'src/rules is pure TypeScript (no Next.js).' },
+            { name: '@/hooks', message: 'src/rules imports types from @/types, not @/hooks.' },
+            { name: '@/components', message: 'src/rules must not import UI components.' },
+            { name: '@/lib/game', message: 'Use relative imports inside src/rules (B1a).' },
+            { name: '@/lib/calculators', message: 'Use relative imports inside src/rules (B1a).' },
+            { name: '@/lib/core-rules-server', message: 'src/rules has no server IO.' },
+            { name: '@/lib/api-error', message: 'src/rules has no server IO.' },
+          ],
+          patterns: [
+            ...sharedComponentSharedImportBan.patterns,
+            {
+              group: ['next/*', '@supabase/*', '@/hooks/*', '@/components/*'],
+              message: 'src/rules purity boundary (B1a).',
+            },
+            {
+              group: [
+                '@/lib/supabase/*',
+                '@/lib/codex/*-server',
+                '@/lib/game/*',
+                '@/lib/calculators/*',
+              ],
+              message: 'src/rules purity boundary (B1a).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // ADR-0019: do not import the patterns barrel from inside patterns/ (intra-barrel cycles).
+  // Must follow B1a blocks above so this override is not replaced for patterns/ files.
+  {
+    files: ['src/components/patterns/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', patternsIntraBarrelImportBan],
     },
   },
 ]);
