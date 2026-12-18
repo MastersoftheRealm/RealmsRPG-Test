@@ -1571,6 +1571,55 @@ function isAllowedClientRoleTableGrant(privs, privilegeListRaw) {
 }
 
 /**
+ * Append-only client tables: authenticated may hold SELECT+INSERT when INSERT is
+ * scoped to auth.uid() and no UPDATE/DELETE policies exist in the same file.
+ * @param {string} code
+ * @param {string} schema
+ * @param {string} tableName
+ */
+function isAppendOnlyAuthenticatedClientTable(code, schema, tableName) {
+  const authGrants =
+    grantsByRoleForTable(code, schema, tableName).get('authenticated') ?? new Set();
+  if (!authGrants.has('select') || !authGrants.has('insert')) return false;
+  if (authGrants.has('update') || authGrants.has('delete')) return false;
+  if (findBroadWritePolicyViolations(code, schema, tableName).length > 0) return false;
+  const ref = tableReferencePattern(schema, tableName);
+  const insertPolicyRe = new RegExp(
+    `\\bcreate\\s+policy\\s+(?:«Q[0-9a-f]+»|[a-z_][a-z0-9_]*)\\s+on\\s+${ref}(?=\\s|;|$)[^;]*\\bfor\\s+insert\\b[^;]*\\bwith\\s+check\\b([^;]*)`,
+    'gi',
+  );
+  let hasInsertPolicy = false;
+  let match;
+  while ((match = insertPolicyRe.exec(code))) {
+    const checkExpr = extractPolicyPredicateExpression(
+      (match[0] + (match[1] ?? '')).replace(/\s+/g, ' ').trim().toLowerCase(),
+      'with check',
+    );
+    if (checkExpr && isAllowlistedWritePolicyPredicate(checkExpr)) {
+      hasInsertPolicy = true;
+      break;
+    }
+  }
+  if (!hasInsertPolicy) return false;
+  const updateDeleteRe = new RegExp(
+    `\\bcreate\\s+policy\\s+(?:«Q[0-9a-f]+»|[a-z_][a-z0-9_]*)\\s+on\\s+${ref}(?=\\s|;|$)[^;]*\\bfor\\s+(update|delete)\\b`,
+    'gi',
+  );
+  return !updateDeleteRe.test(code);
+}
+
+/**
+ * @param {SqlGrantCheckViolation} violation
+ * @param {string} code
+ */
+function isExcusedAppendOnlyClientGrant(violation, code) {
+  if (!/GRANT INSERT TO authenticated/i.test(violation.reason)) return false;
+  const targetMatch = /^([a-z_][a-z0-9_]*)\.([a-z_][a-z0-9_]*):/.exec(violation.reason);
+  if (!targetMatch) return false;
+  return isAppendOnlyAuthenticatedClientTable(code, targetMatch[1], targetMatch[2]);
+}
+
+/**
  * @param {string} sanitizedBodies
  * @param {string[]} rawBodies
  */
@@ -1839,9 +1888,7 @@ function blankPlpgsqlBodiesForScan(code, bodySpans = []) {
     const clampedStart = Math.max(0, Math.min(start, scan.length));
     const clampedEnd = Math.max(clampedStart, Math.min(end, scan.length));
     scan =
-      scan.slice(0, clampedStart) +
-      ' '.repeat(clampedEnd - clampedStart) +
-      scan.slice(clampedEnd);
+      scan.slice(0, clampedStart) + ' '.repeat(clampedEnd - clampedStart) + scan.slice(clampedEnd);
   }
   return { spans, scan };
 }
@@ -1889,8 +1936,7 @@ function findUnauditedObjectCreationViolations(code, plpgsqlBodySpans = []) {
     const target = intoMatch[1].replace(/\s+/g, ' ').trim();
     const intoOffsetInStmt = intoMatch.index ?? trimmed.toLowerCase().indexOf('into');
     const intoPos = stmtStart + Math.max(0, intoOffsetInStmt);
-    const isBarePlpgsqlVar =
-      !/^«Q[0-9a-f]+»$/i.test(target) && /^[a-z_][a-z0-9_]*$/i.test(target);
+    const isBarePlpgsqlVar = !/^«Q[0-9a-f]+»$/i.test(target) && /^[a-z_][a-z0-9_]*$/i.test(target);
     if (isBarePlpgsqlVar && positionInPlpgsqlBody(intoPos, bodySpans)) {
       continue;
     }
@@ -2109,7 +2155,11 @@ export function findSqlFileViolations(sql, options = {}) {
     }
   }
 
-  violations.push(...findClientRoleGrantViolations(code));
+  for (const grantViolation of findClientRoleGrantViolations(code)) {
+    if (!isExcusedAppendOnlyClientGrant(grantViolation, code)) {
+      violations.push(grantViolation);
+    }
+  }
 
   for (const { schema, name } of collectReferencedTables(code)) {
     const key = `${schema}.${name}`;

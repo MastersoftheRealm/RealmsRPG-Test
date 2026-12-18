@@ -15,7 +15,7 @@
 | **Migrations** | SQL only (run in Supabase Dashboard or CI). No Prisma. |
 | **Local seed** | `supabase/seed.sql` runs on `supabase db reset` / `npm run db:local:reset`. Synthetic QA fixtures only (`@example.test` auth users, `qa_owner` / `qa_member` / `qa_lead`, campaign `qa-test-campaign-e4`, character `qa-test-character-e4`). Does not seed codex, official library, `core_rules`, or `role_policies`. |
 
-**Shape convention:** Prefer **columnar** (scalar columns ± one JSONB for variable payload) where possible. Some tables remain **id + data (JSONB)** or hybrid (list columns + data); see table list below.
+**Shape convention:** Prefer **columnar** (scalar columns ± one JSONB for variable payload) where possible. New gameplay tables must not add JSONB gameplay columns (M4 plain-domain baseline). Some legacy tables remain **id + data (JSONB)** or hybrid (list columns + data); see table list below.
 
 ---
 
@@ -385,6 +385,21 @@ Retention rule: DB trigger keeps only the latest 10 rows per `(entity_type, enti
 Records admin role changes from `PATCH /api/admin/users/update-role`. RLS: admins read-only; writes via service role only.
 
 **Migration:** (was `sql/supabase-admin-role-audit-2026-06.sql`, deleted 2026-10-29)
+
+---
+
+### 2.16 Rules releases & action receipts (M4 plain domain)
+
+| Table | Shape | Key columns |
+|-------|--------|-------------|
+| `rules_releases` | Columnar (zero JSONB) | version (PK), status (`draft` \| `released` \| `withdrawn`), parent_version (FK → rules_releases), accept_or_defer_enabled, numeric_diff_count, rules_checksum, notes, created_by (FK auth.users), created_at, released_at (required when `status = released`) |
+| `action_receipts` | Columnar (zero JSONB) | id (PK), user_id (UUID FK auth.users), action_kind, idempotency_key, target_id, created_at; UNIQUE (user_id, action_kind, idempotency_key) |
+
+`rules_releases`: RLS allows `anon` and `authenticated` to `SELECT` only rows with `status = released`; writes are service-role only. Seeded baseline: `soc-v1` released.
+
+`action_receipts`: append-only for `authenticated` (`SELECT` + `INSERT` on own rows only; no `anon` grant). Idempotency for future mutation RPCs.
+
+**Migration:** `supabase/migrations/20261218000000_m4_plain_domain_tables.sql` (ADR-0032).
 
 ---
 
