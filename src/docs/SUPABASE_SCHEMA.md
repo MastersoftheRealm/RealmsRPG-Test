@@ -10,7 +10,7 @@
 
 | Item | Value |
 |------|--------|
-| **Schema** | Single schema: **`public`** only. There is **no `codex` schema** — all tables (including `codex_feats`, `codex_skills`, etc.) live in `public`. |
+| **Schema** | App tables live in **`public`**. There is **no `codex` schema** — all tables (including `codex_feats`, `codex_skills`, etc.) live in `public`. The `private` schema holds owner-only helpers and `private.rules_guard_bypass` (publish-guard bypass keyed by `txid_current()`; no client grants). |
 | **Data access** | Generated `Database` (`src/types/database.types.ts`; ADR-0020) flows through `lib/supabase/database.ts` (`TypedSupabaseClient`, `asDbJson`, `fromPublicTable`). Typed today: `createServiceRoleClient` and `createPublicClient()` in `lib/supabase/server.ts` / `lib/supabase/public-client.ts`. Still untyped: browser `lib/supabase/client.ts`, cookie-server `createClient` in `lib/supabase/server.ts` (also used by auth callback and confirm routes), and `lib/supabase/middleware.ts`. All reads/writes use `.from('table_name')` on `public`. Regenerate types: `npm run db:types`. Schema-type drift shows up as a git diff of `database.types.ts` after regen (catalog drift vs fixture is `npm run db:diff` after local reset). JSONB writes use `asDbJson`; dynamic table names use `fromPublicTable`. |
 | **Migrations** | SQL only (run in Supabase Dashboard or CI). No Prisma. |
 | **Local seed** | `supabase/seed.sql` runs on `supabase db reset` / `npm run db:local:reset`. Synthetic QA fixtures only (`@example.test` auth users, `qa_owner` / `qa_member` / `qa_lead`, campaign `qa-test-campaign-e4`, character `qa-test-character-e4`). Does not seed codex, official library, `core_rules`, or `role_policies`. |
@@ -408,6 +408,10 @@ Records admin role changes from `PATCH /api/admin/users/update-role`. RLS: admin
 **Rules-version stamp (M4):** `characters` (parent only; not the 16 `character_*` child tables), the seven user library tables, `encounters`, `crafting_sessions`, and the six official library tables each have `rules_version text NOT NULL DEFAULT 'soc-v1'` referencing `rules_releases(version)`. `public.active_rules_version()` returns the latest `released` row (`released_at DESC NULLS LAST`, then `version DESC`), or `soc-v1` if none. `public.enforce_rules_version_stamp()` runs `BEFORE INSERT OR UPDATE` on those 16 tables: insert writes the active version; update keeps `OLD.rules_version`. Postgres is the write source of truth. Character documents emit `rulesVersion` from `get_character_relational_document`; patch ignores client `rulesVersion` / `rules_version`.
 
 **Migration:** `supabase/migrations/20261219000000_m4_rules_version_stamping.sql`.
+
+**Publish guard (M4):** Until accept-or-defer ships, `public.accept_or_defer_ready()` returns false. BEFORE UPDATE/DELETE/TRUNCATE triggers on `core_rules`, the nine columnar `codex_*` tables, `codex_archetype_levels` (TRUNCATE plus a deferred `(archetype_id, level)` net-diff), and the six `official_*` tables raise SQLSTATE `PGR01` (`RULES_PUBLISH_GUARD:`) when a mechanical projection changes. Typo and wording edits that keep the same number tokens and ID sets are allowed. Exact-match reference columns include `codex_skills.base_skill` and `official_enhanced_items.base_item_id`, `power_id`, `base_item_source`, and `power_source`. Brand-new INSERT rows may carry any numbers; DELETE of an existing row is blocked, so delete-then-reinsert cannot land. `id` PK changes are blocked. `rules_releases` refuses `accept_or_defer_enabled = true`, refuses a released row with `numeric_diff_count > 0`, keeps released rows immutable except `status -> withdrawn`, and refuses DELETE of a released row. Owner bypass is `private.rules_guard_bypass` keyed by `txid_current()`; keep the row through COMMIT so the deferred archetype-level check still sees it.
+
+**Migration:** `supabase/migrations/20261220000000_m4_publish_guard_numeric_rules.sql`.
 
 ---
 

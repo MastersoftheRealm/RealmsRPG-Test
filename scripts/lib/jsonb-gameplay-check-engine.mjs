@@ -43,6 +43,28 @@ function isPgCatalogToken(t) {
   return t.kind === 'qident' && t.value.toLowerCase() === 'pg_catalog';
 }
 
+/** @param {import('./sql-lexer.mjs').SqlToken | undefined} t */
+function languageName(t) {
+  if (!t) return null;
+  if (t.kind === 'word') return t.value ?? null;
+  if (t.kind === 'qident' || t.kind === 'string') return (t.value ?? '').toLowerCase();
+  return null;
+}
+
+/**
+ * LANGUAGE may appear before or after the routine body.
+ * @param {import('./sql-lexer.mjs').SqlToken[]} toks
+ * @param {number} [from]
+ */
+function findRoutineLanguage(toks, from = 0) {
+  for (let i = from; i < toks.length; i += 1) {
+    if (!isKw(toks, i, 'language')) continue;
+    const name = languageName(toks[i + 1]);
+    if (name) return name;
+  }
+  return null;
+}
+
 /** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} i */
 function parseQualifiedName(toks, i) {
   if (toks[i]?.text === '%' && toks[i + 1]?.kind === 'word' && (toks[i + 1].value === 'i' || toks[i + 1].value === 's')) {
@@ -242,9 +264,13 @@ function walkAlterTableAt(toks, i, out, stmt) {
 function walkCreateAt(toks, i, out, stmt) {
   let j = i + 1;
   if (isKw(toks, j, 'or') && isKw(toks, j + 1, 'replace')) j += 2;
-  if (isKw(toks, j, 'temp') || isKw(toks, j, 'temporary') || isKw(toks, j, 'unlogged')) j += 1;
+  if (isKw(toks, j, 'global') || isKw(toks, j, 'local')) j += 1;
+  const isTempTable = isKw(toks, j, 'temp') || isKw(toks, j, 'temporary');
+  if (isTempTable || isKw(toks, j, 'unlogged')) j += 1;
 
   if (isKw(toks, j, 'table')) {
+    // TEMP/TEMPORARY tables live in pg_temp for the session; they are not permanent gameplay tables.
+    if (isTempTable) return;
     j += 1;
     if (isKw(toks, j, 'if') && isKw(toks, j + 1, 'not') && isKw(toks, j + 2, 'exists')) j += 3;
     const ref = parseQualifiedName(toks, j);
@@ -325,7 +351,8 @@ function walkSelectIntoAt(toks, i, out, stmt) {
   const intoIdx = toks.findIndex((t, idx) => idx >= i && t.kind === 'word' && t.value === 'into');
   if (intoIdx === -1) return;
   let j = intoIdx + 1;
-  if (isKw(toks, j, 'temp') || isKw(toks, j, 'temporary') || isKw(toks, j, 'only')) j += 1;
+  if (isKw(toks, j, 'temp') || isKw(toks, j, 'temporary')) return;
+  if (isKw(toks, j, 'only')) j += 1;
   const ref = parseQualifiedName(toks, j);
   if (ref && isGameplayPublicTable(ref.schema, ref.name)) {
     out.push({
@@ -335,12 +362,18 @@ function walkSelectIntoAt(toks, i, out, stmt) {
   }
 }
 
-/** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {JsonbGameplayViolation[]} out @param {string} stmt */
-function scanTokensForDdl(toks, out, stmt) {
+/**
+ * @param {import('./sql-lexer.mjs').SqlToken[]} toks
+ * @param {JsonbGameplayViolation[]} out
+ * @param {string} stmt
+ * @param {{ skipSelectInto?: boolean }} [opts]
+ *   skipSelectInto: PL/pgSQL SELECT ... INTO assigns local variables, it does not create tables.
+ */
+function scanTokensForDdl(toks, out, stmt, opts = {}) {
   for (let i = 0; i < toks.length; i += 1) {
     if (isKw(toks, i, 'alter') && isKw(toks, i + 1, 'table')) walkAlterTableAt(toks, i, out, stmt);
     if (isKw(toks, i, 'create')) walkCreateAt(toks, i, out, stmt);
-    if (isKw(toks, i, 'select')) walkSelectIntoAt(toks, i, out, stmt);
+    if (!opts.skipSelectInto && isKw(toks, i, 'select')) walkSelectIntoAt(toks, i, out, stmt);
   }
 }
 
@@ -353,13 +386,16 @@ function walkStatement(toks, out, stmt) {
 
 /** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} i */
 function scanDoBody(toks, i, out, stmt) {
+  // DO defaults to plpgsql. LANGUAGE may appear before or after the body.
+  const language = findRoutineLanguage(toks, i) ?? 'plpgsql';
+  const plpgsqlBody = language === 'plpgsql';
   while (i < toks.length && !isEof(toks[i])) {
     if (isKw(toks, i, 'language')) {
       i += 2;
       continue;
     }
     if (toks[i].kind === 'string' || toks[i].kind === 'dollar') {
-      scanEmbeddedSql(toks[i].value ?? '', out, stmt);
+      scanEmbeddedSql(toks[i].value ?? '', out, stmt, { plpgsqlBody });
       return;
     }
     i += 1;
@@ -372,7 +408,9 @@ function scanRoutineBody(toks, from, out, stmt) {
   if (asIdx === -1) return;
   const bodyTok = toks[asIdx + 1];
   if (bodyTok?.kind === 'string' || bodyTok?.kind === 'dollar') {
-    scanEmbeddedSql(bodyTok.value ?? '', out, stmt);
+    // SELECT ... INTO creates a table in LANGUAGE sql; it assigns locals only in plpgsql.
+    const plpgsqlBody = findRoutineLanguage(toks, from) === 'plpgsql';
+    scanEmbeddedSql(bodyTok.value ?? '', out, stmt, { plpgsqlBody });
   }
 }
 
@@ -480,10 +518,15 @@ function scanExecuteLiterals(toks, out, stmt) {
   }
 }
 
-/** @param {string} sql @param {JsonbGameplayViolation[]} out @param {string} stmt */
-function scanEmbeddedSql(sql, out, stmt) {
+/**
+ * @param {string} sql
+ * @param {JsonbGameplayViolation[]} out
+ * @param {string} stmt
+ * @param {{ plpgsqlBody?: boolean }} [opts]
+ */
+function scanEmbeddedSql(sql, out, stmt, opts = {}) {
   const toks = tokenize(sql);
-  scanTokensForDdl(toks, out, stmt || sql);
+  scanTokensForDdl(toks, out, stmt || sql, { skipSelectInto: Boolean(opts.plpgsqlBody) });
   scanExecuteLiterals(toks, out, stmt || sql);
 }
 

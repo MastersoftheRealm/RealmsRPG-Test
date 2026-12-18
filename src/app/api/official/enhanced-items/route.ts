@@ -17,6 +17,10 @@ import {
   getMultipleUseAdjustedEnergy,
 } from '@/rules/crafting-utils';
 import { resolveRulesVersion, stripClientRulesVersion } from '@/rules/rules-version';
+import {
+  isRulesPublishGuardError,
+  RULES_PUBLISH_GUARD_MESSAGE,
+} from '@/lib/rules-publish-guard-error';
 
 /** Market price and rarity are derived from the power's energy after the uses adjustment. */
 function computeEnhancedPricing(
@@ -144,6 +148,9 @@ export async function POST(req: NextRequest) {
     });
 
     if (error) {
+      if (isRulesPublishGuardError(error)) {
+        return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
+      }
       return apiErrorResponse(
         'Failed to create enhanced item',
         500,
@@ -242,6 +249,9 @@ export async function PATCH(req: NextRequest) {
     const { error } = await supabase.from('official_enhanced_items').update(updates).eq('id', id);
 
     if (error) {
+      if (isRulesPublishGuardError(error)) {
+        return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
+      }
       return apiErrorResponse(
         'Failed to update enhanced item',
         500,
@@ -279,6 +289,9 @@ export async function DELETE(req: NextRequest) {
     const { error } = await supabase.from('official_enhanced_items').delete().eq('id', id);
 
     if (error) {
+      if (isRulesPublishGuardError(error)) {
+        return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
+      }
       return apiErrorResponse(
         'Failed to delete enhanced item',
         500,

@@ -50,24 +50,24 @@ SELECT is(
   (SELECT count(*)::int FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname IN ('public', 'private')),
-  51,
-  '51 functions'
+  59,
+  '59 functions'
 );
 
 SELECT is(
   (SELECT count(*)::int FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'),
-  45,
-  '45 public functions'
+  52,
+  '52 public functions'
 );
 
 SELECT is(
   (SELECT count(*)::int FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'private'),
-  6,
-  '6 private functions'
+  7,
+  '7 private functions'
 );
 
 SELECT is(
@@ -99,8 +99,8 @@ SELECT is(
     JOIN pg_class c ON c.oid = t.tgrelid
     JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = 'public' AND NOT t.tgisinternal),
-  58,
-  '58 public non-internal triggers'
+  94,
+  '94 public non-internal triggers'
 );
 
 SELECT ok(

@@ -2153,18 +2153,22 @@ export function findSqlFileViolations(sql, options = {}) {
       violations.push(...findBroadWritePolicyViolations(code, schema, name));
     }
 
-    for (const role of REQUIRED_ROLES) {
-      const grants = grantsByRoleForTable(code, schema, name);
-      const held = grants.get(role) ?? new Set();
-      const required =
-        role === 'authenticated'
-          ? AUTHENTICATED_REQUIRED_PRIVILEGES
-          : SERVICE_ROLE_REQUIRED_PRIVILEGES;
-      const missing = required.filter((p) => !held.has(p));
-      if (missing.length) {
-        violations.push(
-          `${key}: GRANT missing ${missing.join(', ').toUpperCase()} TO ${role} in the same file`,
-        );
+    // private tables are owner-only. Requiring client GRANTs would let
+    // service_role bypass RLS and write owner switches such as the publish-guard bypass.
+    if (schema !== 'private') {
+      for (const role of REQUIRED_ROLES) {
+        const grants = grantsByRoleForTable(code, schema, name);
+        const held = grants.get(role) ?? new Set();
+        const required =
+          role === 'authenticated'
+            ? AUTHENTICATED_REQUIRED_PRIVILEGES
+            : SERVICE_ROLE_REQUIRED_PRIVILEGES;
+        const missing = required.filter((p) => !held.has(p));
+        if (missing.length) {
+          violations.push(
+            `${key}: GRANT missing ${missing.join(', ').toUpperCase()} TO ${role} in the same file`,
+          );
+        }
       }
     }
   }

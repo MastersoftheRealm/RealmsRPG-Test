@@ -106,6 +106,23 @@ After `supabase db reset`, `supabase/seed.sql` inserts three `@example.test` use
 
 **After a live schema change:** Add a new file under `supabase/migrations/`, update `SUPABASE_SCHEMA.md` and types (`npm run db:types`), and refresh the catalog fixture when the export changes. Do not re-run deleted migration files against production. Approvals: `AGENTS.md` (Database safety).
 
+### Rules publish guard (M4)
+
+Until accept-or-defer ships, live rule tables reject mechanical UPDATE, DELETE, and TRUNCATE with SQLSTATE `PGR01`. Brand-new INSERT rows may carry any numbers. DELETE of an existing row is blocked, so a delete followed by re-insert of the same id cannot land.
+
+**Owner / migration bypass** (same transaction; keep the row through COMMIT):
+
+```sql
+BEGIN;
+INSERT INTO private.rules_guard_bypass (txid) VALUES (txid_current());
+-- numeric data change, including archetype levels and rules_releases
+COMMIT;
+```
+
+Do not DELETE the bypass row before COMMIT. The deferred `codex_archetype_levels` check runs at commit and must still see the row. A leftover row cannot open a later transaction because the next `txid_current()` is different. Optional cleanup after COMMIT: `DELETE FROM private.rules_guard_bypass WHERE txid <> txid_current();`.
+
+**Restore** (`postgres` is not superuser, so `pg_restore --disable-triggers` fails). As `postgres`, disable USER triggers on the guarded tables, restore, re-enable, then re-run `sql/tests/m4_publish_guard_pgtap.sql`.
+
 ---
 
 ## Applying changes to the database
@@ -124,5 +141,5 @@ Codex **data** edits follow the same owner gate. `codex-category-offense-to-offe
 1. **Back up** before any migration (same fresh-backup standard as step 2 above).
 2. **Do not** paste deleted historical SQL into production — many scripts were superseded and re-running them would undo later security fixes.
 3. **New `public` tables:** RLS + policies + `GRANT` in the **same migration file** as `CREATE TABLE`. CI: `npm run tasks:check-sql-grants` on changed `sql/` and `supabase/migrations/` paths (the three MPv3 baseline migrations above are excluded); the full-tree grant check scans only top-level `sql/*.sql`.
-4. **No new `json`/`jsonb` on gameplay tables:** CI runs `npm run tasks:check-jsonb-columns` on **newly added** `supabase/migrations/*.sql` only. Every `public` table is treated as gameplay unless its name is in the non-gameplay allowlist: `admin_role_audit`, `codex_change_logs`, `realms_images`, `realms_image_categories`, `usernames`, `user_profiles` (`role_policies` is gameplay). Owner-run scripts under top-level `sql/` are outside `supabase/migrations` and are not scanned by this gate.
+4. **No new `json`/`jsonb` on gameplay tables:** CI runs `npm run tasks:check-jsonb-columns` on **newly added** `supabase/migrations/*.sql` only. Every `public` table is treated as gameplay unless its name is in the non-gameplay allowlist: `admin_role_audit`, `codex_change_logs`, `realms_images`, `realms_image_categories`, `usernames`, `user_profiles` (`role_policies` is gameplay). `CREATE TEMP`/`TEMPORARY TABLE` and `LANGUAGE plpgsql` `SELECT ... INTO` local variables are not permanent gameplay tables. Top-level `SELECT ... INTO` a public table, `LANGUAGE sql` `SELECT ... INTO`, `CREATE TABLE`/`ALTER TABLE` on gameplay tables (including inside function bodies), and `EXECUTE` of those statements still fail. Owner-run scripts under top-level `sql/` are outside `supabase/migrations` and are not scanned by this gate.
 5. **Drop legacy:** `DROP TABLE IF EXISTS public._prisma_migrations;` — safe if Prisma was removed.

@@ -90,6 +90,13 @@ describe('findCreateTableSetupViolations', () => {
     );
   });
 
+  it('does not require client GRANTs on a private owner-only table', () => {
+    const sql = `CREATE TABLE private.rules_guard_bypass (txid bigint PRIMARY KEY);
+ALTER TABLE private.rules_guard_bypass ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE private.rules_guard_bypass FROM PUBLIC, anon, authenticated, service_role;`;
+    expect(findCreateTableSetupViolations(sql)).toEqual([]);
+  });
+
   it('handles CREATE TABLE IF NOT EXISTS, mixed case, and schema-qualified names', () => {
     expect(
       sqlDefinesCreateTableWithoutGrant('create table if not exists public.foo (id int);'),
