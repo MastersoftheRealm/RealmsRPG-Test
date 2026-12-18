@@ -5,13 +5,16 @@
  * A recovered amount is never negative.
  */
 
+import { calculateTerminal } from '@/rules/calculations';
+import { halfRecoveryQuarters } from '@/rules/recovery-quarters';
+
 function recoveryGap(current: number, max: number): number {
   return Math.max(0, max - current);
 }
 
 /** Each 2 hours is one quarter of max, rounded up (GAME_RULES.md Recovery). */
 export function quarterRestoreAmount(max: number): number {
-  return Math.ceil(max / 4);
+  return calculateTerminal(max);
 }
 
 export function partialAmountRestored(
@@ -68,7 +71,7 @@ export function autoRecoveryQuarters(input: {
   const enPerQuarter = quarterRestoreAmount(maxEnergy);
 
   if (hpGap === 0 && enGap === 0) {
-    const halfQuarters = Math.floor(totalQuarters / 2);
+    const halfQuarters = halfRecoveryQuarters(totalQuarters);
     return { hp: halfQuarters, en: totalQuarters - halfQuarters };
   }
 

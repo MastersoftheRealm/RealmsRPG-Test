@@ -6,6 +6,7 @@ import {
 } from '@/rules/item-calc';
 import { computePartTrainingPoints, type PartTpVariant } from '@/rules/part-training-points';
 import { DEFENSE_DISPLAY_NAMES } from '@/rules/constants';
+import { calculateScoreFromBonus } from '@/rules/calculations';
 import type { AbilityName } from '@/types';
 import type { CreatureAbilities, CreatureDefenses } from './creature-stat-block-types';
 import type { CodexPowerPart, CodexTechniquePart } from '@/types/codex';
@@ -79,7 +80,7 @@ export function buildCreatureDefensesSummaryLine(
     const defenseBonus =
       typeof defs[d.defenseKey] === 'number' ? (defs[d.defenseKey] as number) : 0;
     const ability = getAbilityValue(abilities ?? {}, d.ability);
-    return `${d.label} ${10 + ability + defenseBonus}`;
+    return `${d.label} ${calculateScoreFromBonus(ability + defenseBonus)}`;
   });
   return `Defenses ${parts.join(', ')}`;
 }

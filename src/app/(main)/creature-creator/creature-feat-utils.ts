@@ -17,6 +17,9 @@ import {
   type CreatureFeat,
   type FeatSourceLookup,
 } from './transformers';
+import { creaturePointsForPlayerFeat } from '@/rules/creature-feat-cost';
+
+export { creaturePointsForPlayerFeat };
 
 declare const creatureCodexFeatIdBrand: unique symbol;
 declare const playerCodexFeatIdBrand: unique symbol;
@@ -136,14 +139,6 @@ export function creatureToFeatRequirementCharacter(
     feats: playerFeats.map((f) => ({ id: f.id, name: f.name })),
     archetypeFeats: [],
   };
-}
-
-export function creaturePointsForPlayerFeat(feat: {
-  char_feat?: boolean | undefined;
-  feat_lvl?: number | undefined;
-}): number {
-  const lvl = feat.feat_lvl != null && feat.feat_lvl > 0 ? feat.feat_lvl : 1;
-  return feat.char_feat ? 0.5 * lvl : 1 * lvl;
 }
 
 export function codexFeatToCreatureFeat(feat: Feat): CreatureFeat {

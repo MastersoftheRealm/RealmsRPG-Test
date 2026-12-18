@@ -140,6 +140,34 @@ const RARITY_BRACKETS = [
   { name: 'Ascended', low: 100000, currencyMax: Infinity, ipLow: 16.01, ipHigh: Infinity },
 ] as const;
 
+/** Display rows for the item-creator rarity reference. Strings stay the written GAME_RULES bands. */
+const RARITY_REFERENCE_DISPLAY: Record<
+  (typeof RARITY_BRACKETS)[number]['name'],
+  { ipRange: string; currencyRange: string }
+> = {
+  Common: { ipRange: '0 – 4', currencyRange: '0–99' },
+  Uncommon: { ipRange: '4 – 6', currencyRange: '100–499' },
+  Rare: { ipRange: '6 – 8', currencyRange: '500–1,499' },
+  Epic: { ipRange: '8 – 11', currencyRange: '1,500–9,999' },
+  Legendary: { ipRange: '11 – 14', currencyRange: '10,000–49,999' },
+  Mythic: { ipRange: '14 – 16', currencyRange: '50,000–99,999' },
+  Ascended: { ipRange: '16+', currencyRange: '100,000+' },
+};
+
+export function buildRarityReference(): Array<{
+  name: string;
+  ipRange: string;
+  baseCost: number;
+  currencyRange: string;
+}> {
+  return RARITY_BRACKETS.map((bracket) => ({
+    name: bracket.name,
+    ipRange: RARITY_REFERENCE_DISPLAY[bracket.name].ipRange,
+    baseCost: bracket.low,
+    currencyRange: RARITY_REFERENCE_DISPLAY[bracket.name].currencyRange,
+  }));
+}
+
 /** Property IDs that are driven by dedicated UI (damage, range, DR, etc.) and must not appear in the add-property list on load to avoid duplicating cost/display. */
 const MECHANIC_PROPERTY_IDS = new Set<number>([
   PROPERTY_IDS.DAMAGE_REDUCTION,

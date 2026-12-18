@@ -23,6 +23,7 @@ import type { LibraryTabCounts } from '@/lib/library/library-tab-counts';
 import { useCodexSpecies } from './use-codex';
 import type { Species } from './codex-types';
 import { readRecordImageUrl } from '@/components/guided-creator/guided-choice-image';
+import { COMBAT_DEFAULTS } from '@/rules/constants';
 
 export type {
   LibraryItemType,
@@ -177,7 +178,7 @@ export function userSpeciesToSpecies(u: UserSpecies): Species {
     type: u.type ?? '',
     size: sizes[0] ?? 'Medium',
     sizes,
-    speed: u.speed ?? 6,
+    speed: u.speed ?? COMBAT_DEFAULTS.BASE_SPEED,
     traits: [],
     species_traits: u.species_traits ?? [],
     ancestry_traits: u.ancestry_traits ?? [],

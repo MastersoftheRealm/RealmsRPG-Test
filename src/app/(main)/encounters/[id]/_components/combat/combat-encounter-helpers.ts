@@ -7,6 +7,9 @@
 import type { Combatant, CombatantType, Encounter, TrackedCombatant } from '@/types/encounter';
 import type { CampaignCharacter, CampaignCharacterEncounterData } from '@/types/campaign';
 import { generateId, rollInitiative } from '../encounter-view-helpers';
+import { calculateEvasion } from '@/rules/calculations';
+import { ENCOUNTER_DEFAULTS } from '@/rules/encounter-defaults';
+import { ACTION_POINT_DEFAULTS } from '@/rules/constants';
 
 /** Initiative order used for turn tracking and drag-reorder remapping. */
 export function sortCombatantsForTurnOrder<T extends Combatant>(
@@ -193,10 +196,10 @@ export function createEmptyNewCombatantForm(): NewCombatantForm {
     name: '',
     initiative: rollInitiative(0),
     acuity: 0,
-    maxHealth: 20,
-    maxEnergy: 10,
+    maxHealth: ENCOUNTER_DEFAULTS.MAX_HEALTH,
+    maxEnergy: ENCOUNTER_DEFAULTS.MAX_ENERGY,
     armor: 0,
-    evasion: 10,
+    evasion: ENCOUNTER_DEFAULTS.EVASION,
     combatantType: 'ally',
     isAlly: true,
     isSurprised: false,
@@ -221,7 +224,7 @@ export function buildManualCombatantsFromForm(form: NewCombatantForm): TrackedCo
       evasion: form.evasion,
       currentHealth: form.maxHealth,
       currentEnergy: form.maxEnergy,
-      ap: 4,
+      ap: ACTION_POINT_DEFAULTS.PER_ROUND,
       conditions: [],
       notes: '',
       combatantType: form.combatantType,
@@ -284,15 +287,21 @@ export function buildCampaignCharacterCombatant(
     name: charMeta.characterName,
     initiative: rollInitiative(acuity),
     acuity,
-    maxHealth: data.health?.max ?? 20,
+    maxHealth: data.health?.max ?? ENCOUNTER_DEFAULTS.MAX_HEALTH,
     currentHealth:
-      (d.currentHealth as number | undefined) ?? data.health?.current ?? data.health?.max ?? 20,
-    maxEnergy: data.energy?.max ?? 10,
+      (d.currentHealth as number | undefined) ??
+      data.health?.current ??
+      data.health?.max ??
+      ENCOUNTER_DEFAULTS.CURRENT_HEALTH,
+    maxEnergy: data.energy?.max ?? ENCOUNTER_DEFAULTS.MAX_ENERGY,
     currentEnergy:
-      (d.currentEnergy as number | undefined) ?? data.energy?.current ?? data.energy?.max ?? 10,
+      (d.currentEnergy as number | undefined) ??
+      data.energy?.current ??
+      data.energy?.max ??
+      ENCOUNTER_DEFAULTS.CURRENT_ENERGY,
     armor: 0,
-    evasion: data.evasion ?? 10 + (abilities.agility ?? 0),
-    ap: (d.actionPoints as number | undefined) ?? 4,
+    evasion: data.evasion ?? calculateEvasion(abilities.agility ?? 0),
+    ap: (d.actionPoints as number | undefined) ?? ACTION_POINT_DEFAULTS.PER_ROUND,
     conditions: [],
     notes: '',
     combatantType: 'ally' as CombatantType,

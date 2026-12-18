@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { useGameRules } from '@/hooks';
 import { calculateHealthEnergyPool } from '@/rules/formulas';
 import { calculateCriticalRange } from '@/rules/calculations';
+import { ACTION_POINT_DEFAULTS } from '@/rules/constants';
 import {
   applyTempModifier,
   getScalarTempModifier,
@@ -91,7 +92,7 @@ interface SheetHeaderPropsFields {
 
 type SheetHeaderProps = AllowUndefinedOptionals<SheetHeaderPropsFields>;
 
-const DEFAULT_ACTION_POINTS = 4;
+const DEFAULT_ACTION_POINTS = ACTION_POINT_DEFAULTS.PER_ROUND;
 
 export function SheetHeader({
   character: characterProp,

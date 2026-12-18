@@ -6,6 +6,8 @@ import { RollButton } from '../chrome/roll-button';
 import { DecrementButton, IncrementButton } from '../select/value-stepper';
 import { WordHelpTip } from '../help/info-tippy';
 import { DEFENSE_INCREASE_COST } from '@/rules/skill-allocation';
+import { calculateScoreFromBonus } from '@/rules/calculations';
+import { COMBAT_DEFAULTS } from '@/rules/constants';
 import { defenseScoreHelp, getDefenseHelp } from '@/lib/tooltips/tooltip-text';
 import {
   getAbilityTempModifier,
@@ -67,7 +69,9 @@ export function DefenseStatTile({
   const defenseTemp = getDefenseTempModifier(tempModifiers, defenseKey as DefenseName);
   const abilityTemp = getAbilityTempModifier(tempModifiers, ability);
   const spendDefenseBonus = (abilities[ability] ?? 0) + defenseValue;
-  const glanceDefenseScore = showSpendControls ? 10 + spendDefenseBonus : (defenseScore ?? 10);
+  const glanceDefenseScore = showSpendControls
+    ? calculateScoreFromBonus(spendDefenseBonus)
+    : (defenseScore ?? COMBAT_DEFAULTS.BASE_SCORE);
   const displayDefenseBonus = defenseBonus ?? spendDefenseBonus;
   const netTempDelta = abilityTemp + defenseTemp;
   const canDecreaseDefense = defenseValue > 0;

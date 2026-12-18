@@ -4,12 +4,14 @@ import nextTs from 'eslint-config-next/typescript';
 import noRawColor from './eslint-rules/no-raw-color.mjs';
 import noMutedDarkSecondaryPairing from './eslint-rules/no-muted-dark-secondary-pairing.mjs';
 import noRawUploadFetch from './eslint-rules/no-raw-upload-fetch.mjs';
+import noHardcodedRuleValues from './eslint-rules/no-hardcoded-rule-values.mjs';
 
 const realmsPlugin = {
   rules: {
     'no-raw-color': noRawColor,
     'no-muted-dark-secondary-pairing': noMutedDarkSecondaryPairing,
     'no-raw-upload-fetch': noRawUploadFetch,
+    'no-hardcoded-rule-values': noHardcodedRuleValues,
   },
 };
 
@@ -114,6 +116,7 @@ const eslintConfig = defineConfig([
       'realms/no-raw-color': 'error',
       'realms/no-muted-dark-secondary-pairing': 'error',
       'realms/no-raw-upload-fetch': 'error',
+      'realms/no-hardcoded-rule-values': 'error',
       'no-restricted-imports': ['error', sharedComponentSharedImportBan],
     },
   },
@@ -134,6 +137,13 @@ const eslintConfig = defineConfig([
     ],
     rules: {
       'realms/no-raw-color': 'off',
+    },
+  },
+  // TODO(1dfe8wf5y6r): remove when FALLBACK_RULES and admin core_rules editor defaults are deleted.
+  {
+    files: ['src/hooks/use-game-rules.ts', 'src/app/(main)/admin/core-rules/**'],
+    rules: {
+      'realms/no-hardcoded-rule-values': 'off',
     },
   },
   // B1a: test fixtures under src/rules/__fixtures__ are not production runtime imports.
