@@ -114,3 +114,51 @@ describe('checkMigrationSql — DOMAIN and TYPE', () => {
     fails(`CREATE TYPE my_rec AS (payload jsonb, id uuid);`);
   });
 });
+
+describe('checkMigrationSql — Critic Postgres 17 bypass regressions', () => {
+  it('catches ALTER TABLE IF EXISTS ADD COLUMN jsonb', () => {
+    fails('ALTER TABLE IF EXISTS characters ADD COLUMN blob jsonb;');
+  });
+
+  it('catches CREATE TABLE (cols) AS SELECT with jsonb cast', () => {
+    fails(`CREATE TABLE public.foo (a, b) AS SELECT 1, '{}'::jsonb;`);
+  });
+
+  it('catches CREATE TABLE WITH (...) AS SELECT jsonb', () => {
+    fails(`CREATE TABLE public.foo WITH (fillfactor=70) AS SELECT '{}'::jsonb AS payload;`);
+  });
+
+  it('catches quoted json/jsonb type names and CREATE DOMAIN AS quoted jsonb', () => {
+    fails(`CREATE TABLE public.characters (id uuid, payload "jsonb");`);
+    fails(`CREATE TABLE public.characters (notes "pg_catalog"."jsonb");`);
+    fails(`CREATE TABLE public.items (meta "json");`);
+    fails(`CREATE DOMAIN escape_blob AS "jsonb";`);
+  });
+
+  it('catches CREATE TABLE when LIKE is not the first column element', () => {
+    fails(`CREATE TABLE public.foo (id uuid, LIKE characters INCLUDING ALL);`);
+  });
+
+  it('catches dynamic SQL in single-quoted DO body', () => {
+    fails(`DO 'BEGIN EXECUTE ''ALTER TABLE characters ADD COLUMN x jsonb''; END;';`);
+  });
+
+  it('catches dynamic SQL in single-quoted CREATE FUNCTION body', () => {
+    fails(`
+      CREATE FUNCTION public.bad() RETURNS void
+      LANGUAGE plpgsql AS 'BEGIN EXECUTE ''ALTER TABLE characters ADD COLUMN x jsonb''; END;';
+    `);
+  });
+
+  it('catches EXECUTE ... USING before semicolon', () => {
+    fails(`DO $$ BEGIN EXECUTE 'ALTER TABLE characters ADD COLUMN x jsonb' USING 1; END $$;`);
+  });
+
+  it('catches EXECUTE E-prefix escape-string syntax', () => {
+    fails(`DO $$ BEGIN EXECUTE E'ALTER TABLE characters ADD COLUMN x jsonb'; END $$;`);
+  });
+
+  it('does not false-positive ADD COLUMN json typed as text', () => {
+    passes('ALTER TABLE characters ADD COLUMN json text;');
+  });
+});

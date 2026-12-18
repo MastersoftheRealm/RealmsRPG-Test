@@ -13,12 +13,7 @@ import { checkMigrationSql } from './lib/jsonb-gameplay-check-engine.mjs';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIGRATIONS_PREFIX = 'supabase/migrations/';
 
-export { checkMigrationSql };
-export {
-  NON_GAMEPLAY_PUBLIC_TABLES,
-  isGameplayPublicTable,
-  checkMigrationSql as checkMigrationSqlPure,
-} from './lib/jsonb-gameplay-check-engine.mjs';
+export { checkMigrationSql, NON_GAMEPLAY_PUBLIC_TABLES, isGameplayPublicTable } from './lib/jsonb-gameplay-check-engine.mjs';
 
 /** @param {NodeJS.ProcessEnv} env */
 function readGithubEvent(env) {
