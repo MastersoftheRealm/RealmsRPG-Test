@@ -41,6 +41,10 @@ import {
 import { useAuthStore } from '@/stores';
 import { calculateCreatureMaxHealth, calculateCreatureMaxEnergy } from '@/rules/encounter-utils';
 import { formatCreatureLevelShort } from '@/rules';
+import { calculateEvasion } from '@/rules/calculations';
+import { ENCOUNTER_DEFAULTS } from '@/rules/encounter-defaults';
+import { ACTION_POINT_DEFAULTS } from '@/rules/constants';
+import { rollInitiative } from '@/app/(main)/encounters/[id]/_components/encounter-view-helpers';
 import type { TrackedCombatant, CombatantType, SkillParticipant } from '@/types/encounter';
 import type { Campaign } from '@/types/campaign';
 
@@ -85,11 +89,6 @@ interface AddCombatantModalProps {
   /** Mixed encounter pages reuse combat/skill views — pass those modes, not a third value. */
   mode: 'combat' | 'skill';
   existingCampaignCharacterIds?: Iterable<string> | undefined;
-}
-
-/** Roll initiative: d20 + acuity bonus */
-function rollInitiative(acuity: number): number {
-  return Math.floor(Math.random() * 20) + 1 + acuity;
 }
 
 export function AddCombatantModal({
@@ -210,7 +209,7 @@ function CreatureLibraryTab({
     const acuity = abilities.acuity ?? abilities.acu ?? 0;
     const maxHealth = calculateCreatureMaxHealth(level, abilities, selected.hitPoints ?? 0);
     const maxEnergy = calculateCreatureMaxEnergy(level, abilities, selected.energyPoints ?? 0);
-    const evasion = 10 + agility;
+    const evasion = calculateEvasion(agility);
 
     if (mode === 'skill' && onAddParticipants) {
       const participants: SkillParticipant[] = [];
@@ -243,7 +242,7 @@ function CreatureLibraryTab({
         currentEnergy: maxEnergy,
         armor: 0,
         evasion,
-        ap: 4,
+        ap: ACTION_POINT_DEFAULTS.PER_ROUND,
         conditions: [],
         notes: '',
         combatantType,
@@ -476,21 +475,21 @@ function CampaignCharactersTab({
           name: r.charMeta.characterName,
           initiative: rollInitiative(acuity),
           acuity,
-          maxHealth: d.health?.max ?? 20,
+          maxHealth: d.health?.max ?? ENCOUNTER_DEFAULTS.MAX_HEALTH,
           currentHealth:
             ((d as Record<string, unknown>).currentHealth as number) ??
             d.health?.current ??
             d.health?.max ??
-            20,
-          maxEnergy: d.energy?.max ?? 10,
+            ENCOUNTER_DEFAULTS.CURRENT_HEALTH,
+          maxEnergy: d.energy?.max ?? ENCOUNTER_DEFAULTS.MAX_ENERGY,
           currentEnergy:
             ((d as Record<string, unknown>).currentEnergy as number) ??
             d.energy?.current ??
             d.energy?.max ??
-            10,
+            ENCOUNTER_DEFAULTS.CURRENT_ENERGY,
           armor: 0,
-          evasion: d.evasion ?? 10 + (abilities.agility ?? 0),
-          ap: 4,
+          evasion: d.evasion ?? calculateEvasion(abilities.agility ?? 0),
+          ap: ACTION_POINT_DEFAULTS.PER_ROUND,
           conditions: [],
           notes: '',
           combatantType: 'ally' as CombatantType,

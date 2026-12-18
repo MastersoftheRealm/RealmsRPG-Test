@@ -29,6 +29,7 @@ import { Card } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { resolveSkillAllocationRules } from '@/rules/skill-allocation';
 import { calculateAbilityScoreCost } from '@/rules/formulas';
+import { calculateScoreFromBonus } from '@/rules/calculations';
 import { useGameRules } from '@/hooks';
 import {
   getDefenseTempModifier,
@@ -133,7 +134,7 @@ export function AbilitiesSection({
   };
 
   const getDefenseScore = (ability: AbilityName, useEffective: boolean): number => {
-    return 10 + getDefenseBonus(ability, useEffective);
+    return calculateScoreFromBonus(getDefenseBonus(ability, useEffective));
   };
 
   const maxAbility = SHEET_ABILITY_MAX;

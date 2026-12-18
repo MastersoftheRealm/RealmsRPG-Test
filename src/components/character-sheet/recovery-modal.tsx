@@ -24,6 +24,7 @@ import {
   quarterRestoreAmount,
   resourceAfterFullRecovery,
 } from '@/lib/character/recovery-over-max';
+import { halfRecoveryQuarters } from '@/rules/recovery-quarters';
 import { formatRecoveryUseReset, recoveryUseNames } from '@/lib/character/recovery-uses';
 import { statusPanel } from '@/lib/ui/status-surface-classes';
 import { cn } from '@/lib/utils';
@@ -152,7 +153,7 @@ export function RecoveryModal({
   const handleHoursChange = (newHours: PartialHours) => {
     setHours(newHours);
     const newTotalQuarters = Number(newHours);
-    setHpQuarters(Math.floor(newTotalQuarters / 2));
+    setHpQuarters(halfRecoveryQuarters(newTotalQuarters));
   };
 
   return (

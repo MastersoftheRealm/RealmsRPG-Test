@@ -15,6 +15,7 @@ import { isCodexSubSkill } from '@/rules/codex-base-skill';
 import { validateLevel1Skills } from '@/rules/path-validation';
 import { LAYER1_GOVERNANCE } from '@/lib/constants/creator-layer-governance';
 import { ABILITY_ORDER, type AbilityName } from '@/types/abilities';
+import { ABILITY_LIMITS } from '@/rules/constants';
 import type { CodexSkill, CodexArchetype } from '@/types/codex';
 import type {
   PathGuidanceAudience,
@@ -25,7 +26,7 @@ import type {
 export type ArchetypeItem = CodexArchetype;
 
 /** Level-1 ability cap mirrors the character creator (ABILITY_CONSTRAINTS.getMaxAbility(1)). */
-export const RECOMMENDED_ABILITY_MAX = 3;
+export const RECOMMENDED_ABILITY_MAX = ABILITY_LIMITS.MAX_STARTING;
 export const PATH_LEVEL1_MAX_BASE_SKILLS = LAYER1_GOVERNANCE.maxPathRecommendedBaseSkills;
 
 type RecommendedAbilities = Partial<Record<AbilityName, number>>;

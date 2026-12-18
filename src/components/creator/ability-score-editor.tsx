@@ -27,7 +27,7 @@ import {
   WordHelpTip,
 } from '@/components/patterns';
 import { ABILITY_ORDER, type AbilityName, type Abilities } from '@/types';
-import { ABILITY_ABBR, ABILITY_DISPLAY_NAMES } from '@/rules/constants';
+import { ABILITY_ABBR, ABILITY_DISPLAY_NAMES, ABILITY_LIMITS } from '@/rules/constants';
 import { calculateAbilityScoreCost, getAbilityIncreaseCost } from '@/rules/formulas';
 import { getAbilityHelp } from '@/lib/tooltips/tooltip-text';
 
@@ -77,9 +77,9 @@ export function AbilityScoreEditor({
   abilities,
   totalPoints,
   onAbilityChange,
-  maxAbility = 3,
-  minAbility = -2,
-  maxNegativeSum = -3,
+  maxAbility = ABILITY_LIMITS.MAX_STARTING,
+  minAbility = ABILITY_LIMITS.MIN,
+  maxNegativeSum = ABILITY_LIMITS.MAX_TOTAL_NEGATIVE,
   isEditMode = true,
   powerAbility,
   martialAbility,

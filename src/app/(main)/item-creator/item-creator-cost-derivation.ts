@@ -12,6 +12,9 @@ import {
   resolveItemMarketPricing,
   weaponRangeOpLevelFromSpaces,
   buildItemAdvancedCalculationGroups,
+  calculateDamageOptionLevel,
+  computeSplits,
+  DIE_SIZES,
   type ItemPropertyPayload,
   type WeaponRangeType,
 } from '@/rules';
@@ -254,14 +257,14 @@ export function useItemCreatorCostDerivation({
     }
 
     if (armamentType === 'Weapon' && damage.type !== 'none' && damage.amount >= 1) {
-      const validSizes = [4, 6, 8, 10, 12];
-      if (validSizes.includes(damage.size)) {
+      const validSizes = DIE_SIZES;
+      if ((validSizes as readonly number[]).includes(damage.size)) {
         const weaponDamageProp = itemProperties.find(
           (p: ItemProperty) =>
             p.name === 'Weapon Damage' || Number(p.id) === PROPERTY_IDS.WEAPON_DAMAGE,
         );
         if (weaponDamageProp) {
-          const weaponDamageLevel = Math.max(0, (damage.amount * damage.size - 4) / 2);
+          const weaponDamageLevel = calculateDamageOptionLevel(damage.amount, damage.size);
           baseProps.push({
             id: Number(weaponDamageProp.id),
             name: 'Weapon Damage',
@@ -270,9 +273,7 @@ export function useItemCreatorCostDerivation({
         }
 
         if (damage.amount > 1) {
-          const total = damage.amount * damage.size;
-          const minDiceUsingD12 = Math.ceil(total / 12);
-          const splits = Math.max(0, damage.amount - minDiceUsingD12);
+          const splits = computeSplits(damage.amount, damage.size);
           if (splits > 0) {
             const splitDiceProp = itemProperties.find(
               (p: ItemProperty) =>
@@ -341,14 +342,14 @@ export function useItemCreatorCostDerivation({
         baseProps.push({ id: Number(shieldBaseProp.id), name: shieldBaseProp.name, op_1_lvl: 0 });
       }
 
-      const validSizes = [4, 6, 8, 10, 12];
-      if (validSizes.includes(shieldDR.size) && shieldDR.amount >= 1) {
+      const validSizes = DIE_SIZES;
+      if ((validSizes as readonly number[]).includes(shieldDR.size) && shieldDR.amount >= 1) {
         const shieldAmountProp = itemProperties.find(
           (p: ItemProperty) =>
             p.name === 'Shield Amount' || Number(p.id) === PROPERTY_IDS.SHIELD_AMOUNT,
         );
         if (shieldAmountProp) {
-          const shieldDRLevel = Math.max(0, (shieldDR.amount * shieldDR.size - 4) / 2);
+          const shieldDRLevel = calculateDamageOptionLevel(shieldDR.amount, shieldDR.size);
           baseProps.push({
             id: Number(shieldAmountProp.id),
             name: 'Shield Amount',
@@ -357,13 +358,20 @@ export function useItemCreatorCostDerivation({
         }
       }
 
-      if (hasShieldDamage && validSizes.includes(shieldDamage.size) && shieldDamage.amount >= 1) {
+      if (
+        hasShieldDamage &&
+        (validSizes as readonly number[]).includes(shieldDamage.size) &&
+        shieldDamage.amount >= 1
+      ) {
         const shieldDamageProp = itemProperties.find(
           (p: ItemProperty) =>
             p.name === 'Shield Damage' || Number(p.id) === PROPERTY_IDS.SHIELD_DAMAGE,
         );
         if (shieldDamageProp) {
-          const shieldDamageLevel = Math.max(0, (shieldDamage.amount * shieldDamage.size - 4) / 2);
+          const shieldDamageLevel = calculateDamageOptionLevel(
+            shieldDamage.amount,
+            shieldDamage.size,
+          );
           baseProps.push({
             id: Number(shieldDamageProp.id),
             name: 'Shield Damage',

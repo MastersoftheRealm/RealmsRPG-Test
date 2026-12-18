@@ -7,6 +7,9 @@ import {
   calculateCreatureMaxHealth,
   getCreatureAbilityScore,
 } from '@/rules/encounter-utils';
+import { calculateEvasion } from '@/rules/calculations';
+import { ENCOUNTER_DEFAULTS } from '@/rules/encounter-defaults';
+import { ACTION_POINT_DEFAULTS } from '@/rules/constants';
 import { snapPointToGrid } from './grid';
 
 const TOKEN_COLORS: Record<TrackedCombatant['combatantType'], string> = {
@@ -220,7 +223,7 @@ export function buildTokenFromCreature(params: {
     creature.hitPoints ?? creature.hp ?? 0,
   );
   const maxEnergy = calculateCreatureMaxEnergy(safeLevel, abilities, creature.energyPoints ?? 0);
-  const evasion = Number(creature.defenses?.evasion ?? 10 + agility);
+  const evasion = Number(creature.defenses?.evasion ?? calculateEvasion(agility));
   const armor = Number(creature.defenses?.armor ?? 0);
   const cell = Math.max(32, grid.cellSize);
   const point = tokenPointForIndex(index, grid);
@@ -247,8 +250,8 @@ export function buildTokenFromCreature(params: {
       currentEnergy: maxEnergy,
       maxEnergy,
       armor: Number.isFinite(armor) ? armor : 0,
-      evasion: Number.isFinite(evasion) ? evasion : 10,
-      ap: 4,
+      evasion: Number.isFinite(evasion) ? evasion : ENCOUNTER_DEFAULTS.EVASION,
+      ap: ACTION_POINT_DEFAULTS.PER_ROUND,
       notes: creature.description || undefined,
       creatureLevel: safeLevel,
       creatureType: creature.type,

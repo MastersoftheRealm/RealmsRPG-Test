@@ -34,6 +34,11 @@ import { getSkillBonusForFeatRequirement, type CodexSkillForFeat } from './formu
 import { getFeatFamilyId, getFeatLevel, formatFeatName } from './leveled-feats';
 import { DEFAULT_DEFENSE_SKILLS } from '@/types/skills';
 
+/** Character level required for an untagged feat: 2 × feat level (GAME_RULES Half Pattern). */
+export function characterLevelRequiredForFeatLevel(featLevel: number): number {
+  return featLevel * 2;
+}
+
 /** Proficient skill allocation row used by feat requirement checks (sheet rows may include chosen ability). */
 export type FeatRequirementSkillAllocation = {
   prof?: boolean | undefined;
@@ -252,7 +257,7 @@ export function checkFeatRequirements(
     }
   } else {
     const featLevel = getFeatLevel(feat);
-    const minCharacterLevel = 2 * featLevel;
+    const minCharacterLevel = characterLevelRequiredForFeatLevel(featLevel);
     if (featLevel > 1 && level < minCharacterLevel) {
       reasons.push(`Requires character level ${minCharacterLevel}+ (feat level ${featLevel})`);
     }

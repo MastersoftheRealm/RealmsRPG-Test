@@ -45,6 +45,8 @@ export const CREATURE_CONSTANTS = {
 export const ABILITY_LIMITS = {
   MIN: -2,
   MAX_STARTING: 3,
+  /** Total of negative ability scores cannot go below −3 (ABILITY_RULES.maxTotalNegative). */
+  MAX_TOTAL_NEGATIVE: -3,
   /** Hard cap for player characters (no level-based cap; cost doubling at 4+ is the soft cap) */
   MAX_ABSOLUTE: 10,
   /** Hard cap for creatures/NPCs */

@@ -26,6 +26,18 @@ describe('Rarity Reference wording (86e3jww8g)', () => {
       '50,000–99,999',
       '100,000+',
     ]);
+    expect(RARITY_REFERENCE.map((row) => row.ipRange)).toEqual([
+      '0 – 4',
+      '4 – 6',
+      '6 – 8',
+      '8 – 11',
+      '11 – 14',
+      '14 – 16',
+      '16+',
+    ]);
+    expect(RARITY_REFERENCE.map((row) => row.baseCost)).toEqual([
+      25, 100, 500, 1500, 10000, 50000, 100000,
+    ]);
   });
 });
 

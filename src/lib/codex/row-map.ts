@@ -10,6 +10,7 @@ import { normalizeFeatAbilities } from '@/lib/codex/feat-ability';
 import { codexSourcesOrCore } from '@/lib/codex/sources';
 import { mapCodexBaseSkillToId } from '@/rules/character-legality';
 import { parseCatalogListing } from '@/lib/library/catalog-listing';
+import { COMBAT_DEFAULTS } from '@/rules/constants';
 import { normalizeArmamentKind } from '@/lib/library/official-item-list';
 import type { ItemPropertyPayload, ItemStoredCostSums } from '@/rules/item-calc';
 import type {
@@ -156,7 +157,7 @@ export function mapCodexSpecies(r: CodexDbRow): CodexSpecies {
     type: asString(r.type),
     size: sizes[0] || 'Medium',
     sizes,
-    speed: 6,
+    speed: COMBAT_DEFAULTS.BASE_SPEED,
     traits: speciesTraits,
     species_traits: speciesTraits,
     ancestry_traits: toStrArray(r.ancestry_traits),

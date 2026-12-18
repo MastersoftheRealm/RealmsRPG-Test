@@ -13,6 +13,13 @@ import type {
   ConsumableEnhancedTableRow,
 } from '@/types/core-rules';
 
+/** Fallbacks matching CRAFTING core_rules defaults when a field is missing. */
+export const CRAFTING_RULE_FALLBACKS = {
+  bulkCraftCount: 4,
+  bulkCraftMaterialCount: 3,
+  craftingDayHours: 8,
+} as const;
+
 /**
  * Find the general crafting table row for a given currency cost (market price).
  * Uses first row where currencyMin <= cost and (currencyMax is null or cost <= currencyMax).
