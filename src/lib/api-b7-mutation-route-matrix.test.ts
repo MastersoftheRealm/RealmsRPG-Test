@@ -38,7 +38,6 @@ vi.mock('@/lib/entity-image-enrich-server', () => ({
 
 vi.mock('@/lib/codex/id-allocation', () => ({
   allocateCodexNumericId: vi.fn(),
-  retireCodexId: vi.fn(() => Promise.resolve()),
 }));
 
 vi.mock('@/lib/codex-changelog', () => ({
@@ -67,6 +66,7 @@ import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { createPublicClient } from '@/lib/supabase/public-client';
 import { standardLimiter } from '@/lib/rate-limit';
 import { allocateCodexNumericId } from '@/lib/codex/id-allocation';
+import { FakeSupabase } from '@/lib/codex/fake-supabase';
 
 const mockGetSession = vi.mocked(getSession);
 const mockRequireLiveAdminSession = vi.mocked(requireLiveAdminSession);
@@ -436,28 +436,26 @@ describe('B7 matrix — enhanced-items PATCH', () => {
 });
 
 describe('B7 matrix — official mutations', () => {
-  const officialInsert = vi.fn();
+  let officialDb: FakeSupabase;
+
+  function stagedSave(): { p_proposed?: Record<string, unknown> } | undefined {
+    return officialDb.rpcCalls.find((call) => call.name === 'rules_release_save_change')?.args as
+      | { p_proposed?: Record<string, unknown> }
+      | undefined;
+  }
 
   beforeEach(() => {
     vi.clearAllMocks();
-    officialInsert.mockReset();
-    officialInsert.mockImplementation(() => ({
-      select: vi.fn(() => ({
-        single: vi.fn(async () => ({ data: { id: 'new' }, error: null })),
-      })),
-    }));
+    officialDb = new FakeSupabase({
+      official_powers: [],
+      official_techniques: [],
+      official_empowered_techniques: [],
+      official_items: [],
+      official_creatures: [],
+      codex_species: [],
+    });
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: OWNER.uid });
-    mockCreateServiceRoleClient.mockReturnValue({
-      from: vi.fn(() => ({
-        insert: officialInsert,
-        select: vi.fn(() => ({
-          ilike: vi.fn().mockReturnThis(),
-          neq: vi.fn().mockReturnThis(),
-          limit: vi.fn().mockReturnThis(),
-          maybeSingle: vi.fn(async () => ({ data: null, error: null })),
-        })),
-      })),
-    } as never);
+    mockCreateServiceRoleClient.mockReturnValue(officialDb as never);
   });
 
   it('POST returns 403 when Origin is missing without writing', async () => {
@@ -514,7 +512,7 @@ describe('B7 matrix — official mutations', () => {
     );
 
     expect(response.status).toBe(413);
-    expect(officialInsert).not.toHaveBeenCalled();
+    expect(stagedSave()).toBeUndefined();
     expect(mockCreateServiceRoleClient).not.toHaveBeenCalled();
   });
 
@@ -531,7 +529,7 @@ describe('B7 matrix — official mutations', () => {
       );
 
       expect(response.status).toBe(400);
-      expect(officialInsert).not.toHaveBeenCalled();
+      expect(stagedSave()).toBeUndefined();
     },
   );
 
@@ -548,21 +546,11 @@ describe('B7 matrix — official mutations', () => {
       );
 
       expect(response.status).toBe(400);
-      expect(officialInsert).not.toHaveBeenCalled();
+      expect(stagedSave()).toBeUndefined();
     },
   );
 
-  it('official power POST then GET returns the normalized persisted shape', async () => {
-    let insertedRow: Record<string, unknown> | null = null;
-    officialInsert.mockImplementation((row: Record<string, unknown>) => {
-      insertedRow = { ...row };
-      return {
-        select: vi.fn(() => ({
-          single: vi.fn(async () => ({ data: insertedRow, error: null })),
-        })),
-      };
-    });
-
+  it('official power POST stages the normalized draft shape and public GET stays on live rows', async () => {
     const postResponse = await postOfficial(
       new NextRequest('http://localhost/api/official/powers', {
         method: 'POST',
@@ -573,8 +561,13 @@ describe('B7 matrix — official mutations', () => {
     );
     expect(postResponse.status).toBe(200);
     const postBody = (await postResponse.json()) as { id: string };
-    expect(insertedRow).not.toBeNull();
-    expect(postBody.id).toBe(insertedRow!.id);
+    const proposed = stagedSave()?.p_proposed;
+    expect(proposed).toBeTruthy();
+    expect(postBody.id).toBe(proposed!.id);
+    expect(proposed).toMatchObject({
+      name: 'Normalized Bolt',
+    });
+    expect(proposed).not.toHaveProperty('b7UnknownField');
 
     const listQuery = {
       eq: vi.fn(function eq() {
@@ -584,10 +577,7 @@ describe('B7 matrix — official mutations', () => {
         onFulfilled?: (value: { data: unknown[]; error: null }) => unknown,
         onRejected?: (reason: unknown) => unknown,
       ) {
-        return Promise.resolve({ data: insertedRow ? [insertedRow] : [], error: null }).then(
-          onFulfilled,
-          onRejected,
-        );
+        return Promise.resolve({ data: [], error: null }).then(onFulfilled, onRejected);
       },
     };
     mockCreatePublicClient.mockReturnValue({
@@ -601,36 +591,11 @@ describe('B7 matrix — official mutations', () => {
     });
     expect(getResponse.status).toBe(200);
     const items = (await getResponse.json()) as Record<string, unknown>[];
-    expect(items).toHaveLength(1);
-    expect(items[0]?.id).toBe(postBody.id);
-    expect(items[0]?.id).toBe(insertedRow!.id);
-    expect(items[0]).toMatchObject({
-      name: 'Normalized Bolt',
-      parts: [],
-    });
-    expect(items[0]).not.toHaveProperty('b7UnknownField');
+    expect(items).toHaveLength(0);
   });
 
   it('POST official species accepts a populated creator-shaped payload and persists list fields', async () => {
     mockAllocateCodexNumericId.mockResolvedValueOnce('901');
-    let insertedRow: Record<string, unknown> | null = null;
-    const speciesInsert = vi.fn((row: Record<string, unknown>) => {
-      insertedRow = row;
-      const persisted = { ...row, id: '901' };
-      return {
-        select: vi.fn(() => ({
-          single: vi.fn(async () => ({ data: persisted, error: null })),
-        })),
-      };
-    });
-    mockCreateServiceRoleClient.mockReturnValue({
-      from: vi.fn((table: string) => {
-        if (table !== 'codex_species') throw new Error(`Unexpected table: ${table}`);
-        return {
-          insert: speciesInsert,
-        };
-      }),
-    } as never);
 
     const response = await postOfficial(
       new NextRequest('http://localhost/api/official/species', {
@@ -643,8 +608,8 @@ describe('B7 matrix — official mutations', () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ id: '901' });
-    expect(speciesInsert).toHaveBeenCalled();
-    expect(insertedRow).toMatchObject({
+    expect(stagedSave()?.p_proposed).toMatchObject({
+      id: '901',
       name: 'Riverfolk',
       languages: 'Common,Aquan',
       sizes: 'Medium,Small',
@@ -653,21 +618,6 @@ describe('B7 matrix — official mutations', () => {
 
   it('POST official species maps creator ave_height / ave_weight strings without turning empty weight into zero', async () => {
     mockAllocateCodexNumericId.mockResolvedValueOnce('902');
-    let insertedRow: Record<string, unknown> | null = null;
-    const speciesInsert = vi.fn((row: Record<string, unknown>) => {
-      insertedRow = row;
-      return {
-        select: vi.fn(() => ({
-          single: vi.fn(async () => ({ data: { ...row, id: '902' }, error: null })),
-        })),
-      };
-    });
-    mockCreateServiceRoleClient.mockReturnValue({
-      from: vi.fn((table: string) => {
-        if (table !== 'codex_species') throw new Error(`Unexpected table: ${table}`);
-        return { insert: speciesInsert };
-      }),
-    } as never);
 
     const response = await postOfficial(
       new NextRequest('http://localhost/api/official/species', {
@@ -685,10 +635,11 @@ describe('B7 matrix — official mutations', () => {
     );
 
     expect(response.status).toBe(200);
+    const insertedRow = stagedSave()?.p_proposed;
     expect(insertedRow).toMatchObject({ ave_hgt_cm: 180 });
-    expect(insertedRow).not.toHaveProperty('ave_wgt_kg');
-    const speciesPayload = (insertedRow as unknown as { payload?: Record<string, unknown> })
-      .payload;
+    expect(insertedRow?.ave_wgt_kg ?? null).toBeNull();
+    expect(insertedRow?.ave_wgt_kg).not.toBe(0);
+    const speciesPayload = insertedRow?.payload as Record<string, unknown> | undefined;
     if (speciesPayload) {
       expect(speciesPayload).not.toHaveProperty('ave_height');
       expect(speciesPayload).not.toHaveProperty('ave_weight');

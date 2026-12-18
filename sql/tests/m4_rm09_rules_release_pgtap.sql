@@ -117,6 +117,7 @@ DELETE FROM public.rules_releases WHERE version = 'soc-owner-draft';
 -- ---------------------------------------------------------------------------
 -- Fixtures
 -- ---------------------------------------------------------------------------
+INSERT INTO private.rules_guard_bypass (txid) VALUES (txid_current());
 INSERT INTO public.codex_parts (id, name, description, base_tp, sources)
 VALUES ('901', 'Release Part', 'A sturdy plate.', 4, ARRAY['Core']);
 
@@ -141,6 +142,7 @@ VALUES (
   'qa/release.png',
   'https://example.test/release.png'
 );
+DELETE FROM private.rules_guard_bypass WHERE txid = txid_current();
 
 -- ---------------------------------------------------------------------------
 -- Create / naming / parent_version / drafts invisible
@@ -565,7 +567,9 @@ SELECT public.rules_release_save_change(
   (SELECT to_jsonb(p) || '{"description":"Prep text"}'::jsonb FROM public.codex_parts p WHERE id = '901'),
   NULL
 );
+INSERT INTO private.rules_guard_bypass (txid) VALUES (txid_current()) ON CONFLICT DO NOTHING;
 UPDATE public.codex_parts SET description = 'Live drift' WHERE id = '901';
+DELETE FROM private.rules_guard_bypass WHERE txid = txid_current();
 SELECT public.rules_release_transition('21000000-0000-4000-8000-000000000003'::uuid, 'soc-v6', 'submit', NULL);
 SELECT public.rules_release_transition('21000000-0000-4000-8000-000000000003'::uuid, 'soc-v6', 'approve', NULL);
 SELECT throws_ok(
@@ -579,7 +583,9 @@ SELECT throws_ok(
   NULL,
   'stale content base is refused'
 );
+INSERT INTO private.rules_guard_bypass (txid) VALUES (txid_current()) ON CONFLICT DO NOTHING;
 UPDATE public.codex_parts SET description = 'A sturdy plate.' WHERE id = '901';
+DELETE FROM private.rules_guard_bypass WHERE txid = txid_current();
 SELECT public.rules_release_transition('21000000-0000-4000-8000-000000000003'::uuid, 'soc-v6', 'return', NULL);
 SELECT public.rules_release_transition('21000000-0000-4000-8000-000000000003'::uuid, 'soc-v6', 'discard', 'drop it');
 SELECT ok(
@@ -646,6 +652,7 @@ VALUES (
   'qa/release.png',
   'https://example.test/release.png'
 );
+DELETE FROM private.rules_guard_bypass WHERE txid = txid_current();
 SELECT public.rules_release_create('21000000-0000-4000-8000-000000000003'::uuid, 'apply spec');
 SELECT public.rules_release_save_change(
   '21000000-0000-4000-8000-000000000003'::uuid,

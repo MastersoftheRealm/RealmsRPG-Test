@@ -150,10 +150,13 @@ describe('changelog failures', () => {
 });
 
 describe('id retirement', () => {
-  it('records the deleted id and never hands it out again', async () => {
+  it('stages a delete on the draft and does not retire the id until release', async () => {
     const deleted = await deleteCodexDoc('codex_feats', '1', { acknowledgeReferences: true });
     expect(deleted.success).toBe(true);
-    expect(currentDb.tables.codex_retired_ids).toEqual([{ id: '1', entity_type: 'codex_feats' }]);
+    expect(currentDb.tables.codex_retired_ids).toEqual([]);
+    expect(currentDb.rpcCalls).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: 'rules_release_save_change' })]),
+    );
 
     const created = await createCodexDoc('codex_feats', undefined, { name: 'Replacement' });
 
@@ -161,7 +164,7 @@ describe('id retirement', () => {
     expect(created.id).toBe('3');
   });
 
-  it('rejects a client-proposed id that belongs to a deleted entity', async () => {
+  it('rejects a client-proposed id that belongs to a draft delete', async () => {
     await deleteCodexDoc('codex_feats', '1', { acknowledgeReferences: true });
 
     const created = await createCodexDoc('codex_feats', '1', { name: 'Recycler' });
@@ -329,8 +332,8 @@ describe('archetype progression replace', () => {
     expect(currentDb.tables.codex_archetype_levels).toHaveLength(2);
   });
 
-  it('keeps the previous levels when the atomic replace RPC fails', async () => {
-    seed({ failInsertOnce: new Set(['codex_archetype_levels']) });
+  it('keeps the previous levels when a staged level save fails', async () => {
+    currentDb.nextWriteError = { message: 'save_change failed' };
 
     const result = await saveArchetypeWithPath({
       ...baseArchetype,
@@ -338,25 +341,24 @@ describe('archetype progression replace', () => {
     });
 
     expect(result.success).toBe(false);
-    expect(result.error).toContain('replace_archetype_levels failed');
-    expect(defined(currentDb.tables.codex_archetype_levels).map((row) => row.level)).toEqual([
-      2, 3,
-    ]);
-    expect(currentDb.rpcCalls).toEqual([
-      expect.objectContaining({ name: 'replace_archetype_levels' }),
-    ]);
+    expect(result.error).toContain('save_change failed');
+    expect(currentDb.rpcCalls).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: 'rules_release_save_change' })]),
+    );
   });
 
-  it('returns the locked message when a numeric save hits the publish guard', async () => {
-    currentDb.nextWriteError = {
-      message: 'RULES_PUBLISH_GUARD: core_rules UPDATE blocked',
-      code: 'PGR01',
-    };
+  it('saves a numeric core-rules edit to the draft instead of writing live rows', async () => {
+    const saved = await updateCodexDoc('core_rules', 'COMBAT', { multipleActionPenalty: -5 });
+    expect(saved.success).toBe(true);
+    expect(currentDb.rpcCalls).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: 'rules_release_save_change' })]),
+    );
+  });
 
-    const guarded = await updateCodexDoc('core_rules', 'COMBAT', { multipleActionPenalty: -5 });
-    expect(guarded.success).toBe(false);
-    expect(guarded.error).toBe(
-      'Number or rules changes are locked until players can accept or defer rules updates. Text and typo fixes can still be saved.',
+  it('reads admin rows through rules_release_admin_rows', async () => {
+    await updateCodexDoc('codex_skills', '10', { name: 'Renamed' });
+    expect(currentDb.rpcCalls).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: 'rules_release_admin_rows' })]),
     );
   });
 

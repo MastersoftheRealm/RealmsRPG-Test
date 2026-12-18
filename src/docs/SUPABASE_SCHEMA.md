@@ -417,6 +417,10 @@ Records admin role changes from `PATCH /api/admin/users/update-role`. RLS: admin
 
 **Migration:** `supabase/migrations/20261221000000_m4_rm09_rules_release_workspace.sql`.
 
+**Single-writer lock (M4 RM-09 PR 2):** Live content `INSERT` / `UPDATE` / `DELETE` on `core_rules`, the nine columnar `codex_*` tables, `codex_archetype_levels`, and the six `official_*` tables is refused with SQLSTATE `PGR01` (`RULES_RELEASE_REQUIRED:`) unless a release RPC or the owner bypass is active. Metadata-only `UPDATE` of `image_id`, `image_url`, `catalog_listing`, `source`, `sources`, and `updated_at` stays allowed so image sync, listing toggle, Admin > Sources, and `rename_codex_source` keep working. `rules_release_withdraw` refuses baseline `soc-v1`. Unused PR 1 helpers `private.rules_release_col_list`, `private.rules_release_insert_cols`, and `private.rules_release_content_cols` are dropped.
+
+**Migration:** `supabase/migrations/20261222000000_m4_rm09_single_writer_lock.sql`.
+
 ---
 
 ## 3. Enums

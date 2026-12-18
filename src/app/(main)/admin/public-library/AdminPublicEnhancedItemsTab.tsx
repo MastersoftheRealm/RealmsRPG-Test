@@ -26,7 +26,13 @@ import type { LibraryItem, LibraryPower } from '@/types/library';
 function useUpdateOfficialEnhancedItem() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, body }: { id: string; body: CreateOfficialEnhancedItemInput }) =>
+    mutationFn: ({
+      id,
+      body,
+    }: {
+      id: string;
+      body: CreateOfficialEnhancedItemInput & { expectedRevision?: number | null };
+    }) =>
       apiFetch(`/api/official/enhanced-items?id=${encodeURIComponent(id)}`, {
         method: 'PATCH',
         body: JSON.stringify(body),
@@ -110,8 +116,12 @@ export function AdminPublicEnhancedItemsTab() {
           initial={editTarget ?? undefined}
           isSaving={createMutation.isPending || updateMutation.isPending}
           onSave={async (body) => {
-            if (editTarget) await updateMutation.mutateAsync({ id: editTarget.id, body });
-            else await createMutation.mutateAsync(body);
+            if (editTarget) {
+              await updateMutation.mutateAsync({
+                id: editTarget.id,
+                body: { ...body, expectedRevision: editTarget._draft?.revision ?? null },
+              });
+            } else await createMutation.mutateAsync(body);
             setIsCreateOpen(false);
           }}
         />

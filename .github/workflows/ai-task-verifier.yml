@@ -100,6 +100,7 @@ jobs:
             sql/tests/m4_rules_version_stamping_pgtap.sql
             sql/tests/m4_publish_guard_pgtap.sql
             sql/tests/m4_rm09_rules_release_pgtap.sql
+            sql/tests/m4_rm09_single_writer_pgtap.sql
             sql/tests/storage_objects_deny.sql
           )
           for f in "${pgtap_files[@]}"; do

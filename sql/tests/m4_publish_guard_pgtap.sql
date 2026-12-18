@@ -5,7 +5,7 @@ BEGIN;
 CREATE SCHEMA IF NOT EXISTS extensions;
 CREATE EXTENSION IF NOT EXISTS pgtap SCHEMA extensions;
 
-SELECT plan(59);
+SELECT plan(63);
 
 -- ---------------------------------------------------------------------------
 -- Helpers exist and stay closed
@@ -65,8 +65,9 @@ SELECT ok(
 );
 
 -- ---------------------------------------------------------------------------
--- Fixtures (INSERT of brand-new rows is allowed)
+-- Fixtures (owner bypass; live INSERT is locked in PR 2)
 -- ---------------------------------------------------------------------------
+INSERT INTO private.rules_guard_bypass (txid) VALUES (txid_current());
 INSERT INTO public.core_rules (id, data, updated_at)
 VALUES
   ('COMBAT', '{"baseSpeed":30,"note":"walk"}'::jsonb, now()),
@@ -115,20 +116,25 @@ VALUES ('guard-arch-1', 'Guard Path', 'martial', ARRAY['Core']);
 
 INSERT INTO public.codex_archetype_levels (archetype_id, level, feats, notes)
 VALUES ('guard-arch-1', 2, '902', 'Gain 1 feat');
+DELETE FROM private.rules_guard_bypass WHERE txid = txid_current();
 
-SELECT lives_ok(
+SELECT throws_ok(
   $q$
     INSERT INTO public.codex_parts (id, name, description, base_tp, sources)
     VALUES ('903', 'New Part', 'Brand new.', 9, ARRAY['Core']);
   $q$,
-  'INSERT of a new codex_parts row is allowed'
+  'PGR01',
+  NULL,
+  'INSERT of a new codex_parts row requires a release'
 );
-SELECT lives_ok(
+SELECT throws_ok(
   $q$
     INSERT INTO public.official_powers (id, name, description, payload)
     VALUES ('guard-power-new', 'New Power', 'Fresh.', '{"energy":12}'::jsonb);
   $q$,
-  'INSERT of a new official_powers row is allowed'
+  'PGR01',
+  NULL,
+  'INSERT of a new official_powers row requires a release'
 );
 
 -- ---------------------------------------------------------------------------
@@ -202,7 +208,7 @@ SELECT throws_ok(
 );
 RESET ROLE;
 
-SELECT lives_ok(
+SELECT throws_ok(
   $q$
     DO $do$
     BEGIN
@@ -214,11 +220,13 @@ SELECT lives_ok(
     END;
     $do$;
   $q$,
-  'core_rules condition description typo is allowed'
+  'PGR01',
+  NULL,
+  'core_rules condition description typo requires a release'
 );
 RESET ROLE;
 
-SELECT lives_ok(
+SELECT throws_ok(
   $q$
     DO $do$
     BEGIN
@@ -228,30 +236,38 @@ SELECT lives_ok(
     END;
     $do$;
   $q$,
-  'codex_parts description typo is allowed'
+  'PGR01',
+  NULL,
+  'codex_parts description typo requires a release'
 );
 RESET ROLE;
 
+INSERT INTO private.rules_guard_bypass (txid) VALUES (txid_current()) ON CONFLICT DO NOTHING;
 INSERT INTO public.codex_parts (id, name, description, base_tp, sources)
 VALUES
   ('904', 'Token Part', 'Costs 1.0 TP.', 1, ARRAY['Core']),
   ('905', 'Dice Part', 'Deal 1D4 damage.', 1, ARRAY['Core']);
+DELETE FROM private.rules_guard_bypass WHERE txid = txid_current();
 
-SELECT lives_ok(
+SELECT throws_ok(
   $q$
     UPDATE public.codex_parts SET description = 'Costs 1 TP.' WHERE id = '904';
   $q$,
-  '1.0 vs 1 in mechanical text is allowed'
+  'PGR01',
+  NULL,
+  '1.0 vs 1 in mechanical text requires a release'
 );
 
-SELECT lives_ok(
+SELECT throws_ok(
   $q$
     UPDATE public.codex_parts SET description = 'Deal 1d4 damage.' WHERE id = '905';
   $q$,
-  'dice case change is allowed'
+  'PGR01',
+  NULL,
+  'dice case change requires a release'
 );
 
-SELECT lives_ok(
+SELECT throws_ok(
   $q$
     DO $do$
     BEGIN
@@ -265,7 +281,9 @@ SELECT lives_ok(
     END;
     $do$;
   $q$,
-  'official description typo with refreshed payload.updatedAt is allowed'
+  'PGR01',
+  NULL,
+  'official description typo with refreshed payload.updatedAt requires a release'
 );
 RESET ROLE;
 
@@ -322,8 +340,8 @@ SELECT throws_ok(
     BEGIN
       UPDATE public.core_rules SET data = jsonb_set(data, '{baseSpeed}', '40') WHERE id = 'COMBAT';
     EXCEPTION WHEN SQLSTATE 'PGR01' THEN
-      IF SQLERRM NOT LIKE 'RULES_PUBLISH_GUARD:%' THEN
-        RAISE EXCEPTION 'missing RULES_PUBLISH_GUARD prefix: %', SQLERRM;
+      IF SQLERRM NOT LIKE 'RULES_RELEASE_REQUIRED:%' THEN
+        RAISE EXCEPTION 'missing RULES_RELEASE_REQUIRED prefix: %', SQLERRM;
       END IF;
       RAISE;
     END;
@@ -331,14 +349,14 @@ SELECT throws_ok(
   $q$,
   'PGR01',
   NULL,
-  'guard error uses PGR01 and RULES_PUBLISH_GUARD prefix'
+  'guard error uses PGR01 and RULES_RELEASE_REQUIRED prefix'
 );
 
 -- ---------------------------------------------------------------------------
 -- Archetype levels through replace_archetype_levels as service_role
 -- Deferred checks are forced with SET CONSTRAINTS before assertions.
 -- ---------------------------------------------------------------------------
-SELECT lives_ok(
+SELECT throws_ok(
   $q$
     DO $do$
     BEGIN
@@ -353,11 +371,13 @@ SELECT lives_ok(
     END;
     $do$;
   $q$,
-  'identical replace_archetype_levels is allowed'
+  'PGR01',
+  NULL,
+  'identical replace_archetype_levels requires a release'
 );
 RESET ROLE;
 
-SELECT lives_ok(
+SELECT throws_ok(
   $q$
     DO $do$
     BEGIN
@@ -372,7 +392,9 @@ SELECT lives_ok(
     END;
     $do$;
   $q$,
-  'replace_archetype_levels adding a level is allowed'
+  'PGR01',
+  NULL,
+  'replace_archetype_levels adding a level requires a release'
 );
 RESET ROLE;
 
@@ -655,31 +677,37 @@ CREATE OR REPLACE FUNCTION public.accept_or_defer_ready() RETURNS boolean
   SELECT true;
 $$;
 
-SELECT lives_ok(
+SELECT throws_ok(
   $q$
     UPDATE public.official_enhanced_items
       SET power_id = 'f1e2a3b4-2222-4222-8222-bbbbbbbbbbbb',
           base_item_id = 'f1e2a3b4-1111-4111-8111-aaaaaaaaaaaa'
       WHERE id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   $q$,
-  'digit-preserving power_id and base_item_id swap is allowed when accept-or-defer is ready'
+  'PGR01',
+  NULL,
+  'digit-preserving power_id swap still requires a release when accept-or-defer is ready'
 );
 
-SELECT lives_ok(
+SELECT throws_ok(
   $q$
     UPDATE public.official_enhanced_items
       SET power_source = 'custom',
           base_item_source = 'custom'
       WHERE id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   $q$,
-  'flipping power_source and base_item_source is allowed when accept-or-defer is ready'
+  'PGR01',
+  NULL,
+  'flipping power_source still requires a release when accept-or-defer is ready'
 );
 
-SELECT lives_ok(
+SELECT throws_ok(
   $q$
     UPDATE public.codex_skills SET base_skill = 'acrobatics-base' WHERE id = '10';
   $q$,
-  'changing codex_skills.base_skill is allowed when accept-or-defer is ready'
+  'PGR01',
+  NULL,
+  'changing codex_skills.base_skill still requires a release when accept-or-defer is ready'
 );
 
 CREATE OR REPLACE FUNCTION public.accept_or_defer_ready() RETURNS boolean
@@ -690,6 +718,43 @@ CREATE OR REPLACE FUNCTION public.accept_or_defer_ready() RETURNS boolean
     AS $$
   SELECT false;
 $$;
+
+-- Typo edits publish through the release workspace, not a direct live UPDATE.
+SELECT is(
+  public.rules_release_create('21000000-0000-4000-8000-000000000003'::uuid, 'typo release'),
+  'soc-v2',
+  'typo release draft is soc-v2'
+);
+SELECT lives_ok(
+  $q$
+    SELECT public.rules_release_save_change(
+      '21000000-0000-4000-8000-000000000003'::uuid,
+      'soc-v2',
+      'codex_parts',
+      '901',
+      'update',
+      (SELECT to_jsonb(p) || '{"description":"A sturdy plate!"}'::jsonb FROM public.codex_parts p WHERE id = '901'),
+      NULL
+    );
+  $q$,
+  'typo edit saves onto the draft'
+);
+SELECT public.rules_release_transition('21000000-0000-4000-8000-000000000003'::uuid, 'soc-v2', 'submit', NULL);
+SELECT public.rules_release_transition('21000000-0000-4000-8000-000000000003'::uuid, 'soc-v2', 'approve', NULL);
+SELECT lives_ok(
+  $q$
+    SELECT public.rules_release_publish(
+      '21000000-0000-4000-8000-000000000003'::uuid,
+      'soc-v2'
+    );
+  $q$,
+  'typo release publishes through rules_release_publish'
+);
+SELECT is(
+  (SELECT description FROM public.codex_parts WHERE id = '901'),
+  'A sturdy plate!',
+  'published typo is live'
+);
 
 SELECT is(
   (SELECT count(*)::int FROM pg_trigger t

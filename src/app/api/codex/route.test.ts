@@ -13,6 +13,7 @@ vi.mock('@/lib/supabase/cached-public-read', async (importOriginal) => {
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(),
+  createServiceRoleClient: vi.fn(),
 }));
 
 vi.mock('@/lib/supabase/public-client', () => ({
@@ -38,7 +39,8 @@ vi.mock('@/lib/entity-image-enrich-server', () => ({
 
 import { readCachedPublicDataWhenValid } from '@/lib/supabase/cached-public-read';
 import { GET } from './route';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
+import { FakeSupabase } from '@/lib/codex/fake-supabase';
 import { getSession } from '@/lib/supabase/session';
 import { isAdmin } from '@/lib/admin';
 import { fetchCoreRules } from '@/lib/core-rules-server';
@@ -55,6 +57,7 @@ import { createPublicClient } from '@/lib/supabase/public-client';
 import { CODEX_PAYLOAD_KEYS, type CodexPayload } from '@/types/codex';
 
 const mockCreateClient = vi.mocked(createClient);
+const mockCreateServiceRoleClient = vi.mocked(createServiceRoleClient);
 const mockCreatePublicClient = vi.mocked(createPublicClient);
 const mockGetSession = vi.mocked(getSession);
 const mockIsAdmin = vi.mocked(isAdmin);
@@ -139,6 +142,7 @@ describe('GET /api/codex', () => {
     mockCreateClient.mockResolvedValue(mockSupabase());
     mockCreatePublicClient.mockReturnValue(null);
     mockIsAdmin.mockResolvedValue(false);
+    mockCreateServiceRoleClient.mockReturnValue(new FakeSupabase({ ...ROWS }) as never);
   });
 
   it('returns every collection when ?collection= is omitted', async () => {

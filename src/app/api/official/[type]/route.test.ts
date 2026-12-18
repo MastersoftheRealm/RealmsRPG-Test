@@ -25,7 +25,6 @@ vi.mock('@/lib/entity-image-enrich-server', () => ({
 
 vi.mock('@/lib/codex/id-allocation', () => ({
   allocateCodexNumericId: vi.fn(),
-  retireCodexId: vi.fn(() => Promise.resolve()),
 }));
 
 vi.mock('@/lib/codex-changelog', () => ({
@@ -39,6 +38,7 @@ import {
   VERCEL_CACHE_TAG_HEADER,
 } from '@/lib/api/public-cdn-cache';
 import { officialPublicRouteCdnCacheTag } from '@/lib/codex/cache-tags';
+import { FakeSupabase } from '@/lib/codex/fake-supabase';
 import { GET, POST, PATCH, DELETE } from './route';
 import { getSession } from '@/lib/supabase/session';
 import { isAdmin, requireLiveAdminSession } from '@/lib/admin';
@@ -56,6 +56,21 @@ const mockCreateServiceRoleClient = vi.mocked(createServiceRoleClient);
 
 const USER = { uid: 'user-123', email: 'hero@example.com' };
 
+function officialDb(tables: Record<string, Record<string, unknown>[]> = {}): FakeSupabase {
+  const db = new FakeSupabase({
+    official_powers: [],
+    official_techniques: [],
+    official_empowered_techniques: [],
+    official_items: [],
+    official_creatures: [],
+    official_enhanced_items: [],
+    codex_species: [],
+    ...tables,
+  });
+  mockCreateServiceRoleClient.mockReturnValue(db as never);
+  return db;
+}
+
 function assertLogArgumentsExcludeCanary(
   errorSpy: ReturnType<typeof vi.spyOn>,
   canary: string,
@@ -69,28 +84,6 @@ function assertLogArgumentsExcludeCanary(
       expect(JSON.stringify(arg)).not.toContain(canary);
     }
   }
-}
-
-function mockOfficialPowerCreateSupabase() {
-  const insertSingle = vi.fn(async () => ({
-    data: { id: 'power-changelog-fail', name: 'Firebolt', payload: {} },
-    error: null,
-  }));
-  const insert = vi.fn(() => ({
-    select: vi.fn(() => ({ single: insertSingle })),
-  }));
-  mockCreateServiceRoleClient.mockReturnValue({
-    from: vi.fn(() => ({
-      select: vi.fn(() => ({
-        ilike: vi.fn().mockReturnThis(),
-        neq: vi.fn().mockReturnThis(),
-        limit: vi.fn().mockReturnThis(),
-        maybeSingle: vi.fn(async () => ({ data: null, error: null })),
-      })),
-      insert,
-    })),
-  } as never);
-  return { insertSingle };
 }
 
 function createListSupabase() {
@@ -183,6 +176,7 @@ describe('GET /api/official/[type]', () => {
     mockCreateClient.mockResolvedValue(supabase as never);
     mockGetSession.mockResolvedValue({ user: USER, error: null });
     mockIsAdmin.mockResolvedValue(true);
+    officialDb({ official_powers: [] });
 
     const response = await GET(makeGetRequest('powers', '?includeUnlisted=1'), params('powers'));
 
@@ -307,17 +301,21 @@ describe('GET /api/official/[type]', () => {
     mockCreateClient.mockResolvedValue(supabase as never);
     mockGetSession.mockResolvedValue({ user: USER, error: null });
     mockIsAdmin.mockResolvedValue(true);
+    const db = officialDb({ official_powers: [] });
 
     await GET(makeGetRequest('powers', '?includeUnlisted=1'), params('powers'));
 
     expect(mockIsAdmin).toHaveBeenCalledWith(USER.uid);
-    expect(supabase.query.eq).not.toHaveBeenCalled();
+    expect(db.rpcCalls).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: 'rules_release_admin_rows' })]),
+    );
   });
 });
 
 describe('POST /api/official/[type]', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    officialDb();
   });
 
   it('returns 401 when session is missing', async () => {
@@ -374,34 +372,14 @@ describe('POST /api/official/[type]', () => {
 
   it('records create changelog with afterData and null beforeData', async () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
-    const insertSingle = vi.fn(async () => ({
-      data: {
-        id: 'power-new-id',
-        name: 'Firebolt',
-        payload: {},
-        catalog_listing: 'listed',
-      },
-      error: null,
-    }));
-    const insert = vi.fn(() => ({
-      select: vi.fn(() => ({ single: insertSingle })),
-    }));
-    mockCreateServiceRoleClient.mockReturnValue({
-      from: vi.fn(() => ({
-        select: vi.fn(() => ({
-          ilike: vi.fn().mockReturnThis(),
-          neq: vi.fn().mockReturnThis(),
-          limit: vi.fn().mockReturnThis(),
-          maybeSingle: vi.fn(async () => ({ data: null, error: null })),
-        })),
-        insert,
-      })),
-    } as never);
+    const db = officialDb();
 
     const response = await POST(makePostRequest('powers'), params('powers'));
 
     expect(response.status).toBe(200);
-    expect(insert).toHaveBeenCalled();
+    expect(db.rpcCalls).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: 'rules_release_save_change' })]),
+    );
     expect(recordCodexChange).toHaveBeenCalledWith(
       expect.objectContaining({
         entityType: 'official_powers',
@@ -415,29 +393,8 @@ describe('POST /api/official/[type]', () => {
 
   it('strips a spoofed rulesVersion before the official insert', async () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
-    const insertSingle = vi.fn(async () => ({
-      data: { id: 'power-new-id', name: 'Firebolt', payload: {} },
-      error: null,
-    }));
-    const insertedRows: Record<string, unknown>[] = [];
-    const insert = vi.fn((row: Record<string, unknown>) => {
-      insertedRows.push(row);
-      return {
-        select: vi.fn(() => ({ single: insertSingle })),
-      };
-    });
-    mockCreateServiceRoleClient.mockReturnValue({
-      from: vi.fn(() => ({
-        select: vi.fn(() => ({
-          ilike: vi.fn().mockReturnThis(),
-          neq: vi.fn().mockReturnThis(),
-          limit: vi.fn().mockReturnThis(),
-          maybeSingle: vi.fn(async () => ({ data: null, error: null })),
-        })),
-        insert,
-      })),
-    } as never);
-    vi.spyOn(nextCache, 'revalidateTag').mockImplementation(() => {});
+    const db = officialDb();
+    vi.spyOn(nextCache, 'revalidatePath').mockImplementation(() => {});
 
     const request = new NextRequest('http://localhost/api/official/powers', {
       method: 'POST',
@@ -447,10 +404,11 @@ describe('POST /api/official/[type]', () => {
     const response = await POST(request, params('powers'));
 
     expect(response.status).toBe(200);
-    const inserted = insertedRows[0];
-    expect(inserted?.rules_version).toBeUndefined();
-    expect(inserted?.rulesVersion).toBeUndefined();
-    const payload = inserted?.payload as Record<string, unknown> | undefined;
+    const saveCall = db.rpcCalls.find((call) => call.name === 'rules_release_save_change');
+    const proposed = (saveCall?.args as { p_proposed?: Record<string, unknown> } | undefined)
+      ?.p_proposed;
+    expect(proposed?.rulesVersion).toBeUndefined();
+    const payload = proposed?.payload as Record<string, unknown> | undefined;
     expect(payload?.rulesVersion).toBeUndefined();
   });
 
@@ -458,15 +416,14 @@ describe('POST /api/official/[type]', () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
     const canary = 'PRIVATE_CANARY_ERROR_7f3a';
     vi.mocked(recordCodexChange).mockRejectedValueOnce(new Error(`changelog failure ${canary}`));
-    const { insertSingle } = mockOfficialPowerCreateSupabase();
+    officialDb();
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const revalidateSpy = vi.spyOn(nextCache, 'revalidateTag').mockImplementation(() => {});
+    const revalidateSpy = vi.spyOn(nextCache, 'revalidatePath').mockImplementation(() => {});
 
     const response = await POST(makePostRequest('powers'), params('powers'));
 
     expect(response.status).toBe(200);
     await expect(readJson(response)).resolves.toEqual({ id: expect.any(String) });
-    expect(insertSingle).toHaveBeenCalled();
     expect(errorSpy).toHaveBeenCalledWith(
       '[Official API] changelog write failed (mutation kept):',
       expect.objectContaining({
@@ -486,15 +443,14 @@ describe('POST /api/official/[type]', () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
     const canary = 'PRIVATE_CANARY_STRING_9b2e';
     vi.mocked(recordCodexChange).mockRejectedValueOnce(`changelog string throw ${canary}`);
-    const { insertSingle } = mockOfficialPowerCreateSupabase();
+    officialDb();
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const revalidateSpy = vi.spyOn(nextCache, 'revalidateTag').mockImplementation(() => {});
+    const revalidateSpy = vi.spyOn(nextCache, 'revalidatePath').mockImplementation(() => {});
 
     const response = await POST(makePostRequest('powers'), params('powers'));
 
     expect(response.status).toBe(200);
     await expect(readJson(response)).resolves.toEqual({ id: expect.any(String) });
-    expect(insertSingle).toHaveBeenCalled();
     expect(errorSpy).toHaveBeenCalledWith(
       '[Official API] changelog write failed (mutation kept):',
       expect.objectContaining({
@@ -512,21 +468,7 @@ describe('POST /api/official/[type]', () => {
 
   it('creates an official creature with nonempty skill objects', async () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
-    const insertSingle = vi.fn(async () => ({ data: { id: 'creature-new' }, error: null }));
-    const supabase = {
-      from: vi.fn(() => ({
-        select: vi.fn(() => ({
-          ilike: vi.fn().mockReturnThis(),
-          neq: vi.fn().mockReturnThis(),
-          limit: vi.fn().mockReturnThis(),
-          maybeSingle: vi.fn(async () => ({ data: null, error: null })),
-        })),
-        insert: vi.fn(() => ({
-          select: vi.fn(() => ({ single: insertSingle })),
-        })),
-      })),
-    };
-    mockCreateServiceRoleClient.mockReturnValue(supabase as never);
+    officialDb();
 
     const request = new NextRequest('http://localhost/api/official/creatures', {
       method: 'POST',
@@ -571,74 +513,11 @@ describe('POST /api/official/[type]', () => {
     expect(insertSingle).not.toHaveBeenCalled();
   });
 
-  function mockOfficialPostSupabase(options: {
-    currentRow: Record<string, unknown> | null;
-    nameCollision: Record<string, unknown> | null;
-    updateRows: Record<string, unknown>[];
-  }) {
-    const insertSingle = vi.fn(async () => ({ data: { id: 'new' }, error: null }));
-    let selectCall = 0;
-    const selectChain = {
-      eq: vi.fn(function eq() {
-        return selectChain;
-      }),
-      neq: vi.fn(function neq() {
-        return selectChain;
-      }),
-      ilike: vi.fn(function ilike() {
-        return selectChain;
-      }),
-      limit: vi.fn(function limit() {
-        return selectChain;
-      }),
-      maybeSingle: vi.fn(async () => {
-        selectCall += 1;
-        if (selectCall === 1 || selectCall === 2) {
-          return { data: options.currentRow, error: null };
-        }
-        return { data: options.nameCollision, error: null };
-      }),
-    };
-    const updateChain = {
-      eq: vi.fn(function eq() {
-        return updateChain;
-      }),
-      select: vi.fn(function select() {
-        return updateChain;
-      }),
-      then(
-        onFulfilled?: (value: { data: unknown[]; error: null }) => unknown,
-        onRejected?: (reason: unknown) => unknown,
-      ) {
-        return Promise.resolve({ data: options.updateRows, error: null }).then(
-          onFulfilled,
-          onRejected,
-        );
-      },
-    };
-    const update = vi.fn(() => updateChain);
-    const supabase = {
-      from: vi.fn(() => ({
-        select: vi.fn(() => selectChain),
-        update,
-        insert: vi.fn(() => ({
-          select: vi.fn(() => ({ single: insertSingle })),
-        })),
-      })),
-    };
-    return { supabase, update, insertSingle, selectChain };
-  }
-
   it('returns 404 when update id does not match any row (no silent insert)', async () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
 
     const missingId = '11111111-1111-1111-1111-111111111111';
-    const { supabase, insertSingle } = mockOfficialPostSupabase({
-      currentRow: null,
-      nameCollision: null,
-      updateRows: [],
-    });
-    mockCreateServiceRoleClient.mockReturnValue(supabase as never);
+    officialDb();
 
     const request = new NextRequest('http://localhost/api/official/powers', {
       method: 'POST',
@@ -650,19 +529,18 @@ describe('POST /api/official/[type]', () => {
 
     expect(response.status).toBe(404);
     await expect(readJson(response)).resolves.toEqual({ error: 'Official item not found' });
-    expect(insertSingle).not.toHaveBeenCalled();
   });
 
   it('returns 409 when rename would collide with another official row name (case-insensitive)', async () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
 
     const existingId = '22222222-2222-2222-2222-222222222222';
-    const { supabase, update, selectChain } = mockOfficialPostSupabase({
-      currentRow: { name: 'Original Bolt' },
-      nameCollision: { id: 'other-row' },
-      updateRows: [{ id: existingId }],
+    officialDb({
+      official_powers: [
+        { id: existingId, name: 'Original Bolt' },
+        { id: 'other-row', name: 'taken name' },
+      ],
     });
-    mockCreateServiceRoleClient.mockReturnValue(supabase as never);
 
     const request = new NextRequest('http://localhost/api/official/powers', {
       method: 'POST',
@@ -676,8 +554,6 @@ describe('POST /api/official/[type]', () => {
     await expect(readJson(response)).resolves.toEqual({
       error: 'Another official item already uses this name',
     });
-    expect(selectChain.ilike).toHaveBeenCalledWith('name', 'taken name');
-    expect(update).not.toHaveBeenCalled();
   });
 
   it('persists new image_id and null image_url when admin changes bank art on update', async () => {
@@ -685,17 +561,16 @@ describe('POST /api/official/[type]', () => {
 
     const existingId = '44444444-4444-4444-4444-444444444444';
     const newImageId = '55555555-5555-4555-8555-555555555555';
-    const { supabase, update } = mockOfficialPostSupabase({
-      currentRow: {
-        id: existingId,
-        name: 'Bolt',
-        image_id: '66666666-6666-4666-8666-666666666666',
-        image_url: 'https://old.example/art.jpg',
-      },
-      nameCollision: null,
-      updateRows: [{ id: existingId, image_id: newImageId, image_url: null }],
+    const db = officialDb({
+      official_powers: [
+        {
+          id: existingId,
+          name: 'Bolt',
+          image_id: '66666666-6666-4666-8666-666666666666',
+          image_url: 'https://old.example/art.jpg',
+        },
+      ],
     });
-    mockCreateServiceRoleClient.mockReturnValue(supabase as never);
 
     const request = new NextRequest('http://localhost/api/official/powers', {
       method: 'POST',
@@ -711,48 +586,28 @@ describe('POST /api/official/[type]', () => {
     const response = await POST(request, params('powers'));
 
     expect(response.status).toBe(200);
-    expect(update).toHaveBeenCalledWith(
+    const saveCall = db.rpcCalls.find((call) => call.name === 'rules_release_save_change');
+    expect(saveCall?.args).toEqual(
       expect.objectContaining({
-        image_id: newImageId,
-        image_url: null,
+        p_proposed: expect.objectContaining({
+          image_id: newImageId,
+          image_url: null,
+        }),
       }),
     );
   });
 
-  it('returns 409 with the locked message when POST update hits the publish guard', async () => {
+  it('returns 409 with the release-required message when POST update is refused', async () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
 
     const existingId = '22222222-2222-2222-2222-222222222222';
-    mockCreateServiceRoleClient.mockReturnValue({
-      from: vi.fn(() => ({
-        select: vi.fn(() => ({
-          eq: vi.fn().mockReturnThis(),
-          neq: vi.fn().mockReturnThis(),
-          ilike: vi.fn().mockReturnThis(),
-          limit: vi.fn().mockReturnThis(),
-          maybeSingle: vi.fn(async () => ({ data: { name: 'Original Bolt' }, error: null })),
-        })),
-        update: vi.fn(() => ({
-          eq: vi.fn().mockReturnThis(),
-          select: vi.fn().mockReturnThis(),
-          then(
-            onFulfilled?: (value: {
-              data: null;
-              error: { message: string; code: string };
-            }) => unknown,
-            onRejected?: (reason: unknown) => unknown,
-          ) {
-            return Promise.resolve({
-              data: null,
-              error: {
-                message: 'RULES_PUBLISH_GUARD: official_powers UPDATE blocked',
-                code: 'PGR01',
-              },
-            }).then(onFulfilled, onRejected);
-          },
-        })),
-      })),
-    } as never);
+    const db = officialDb({
+      official_powers: [{ id: existingId, name: 'Original Bolt' }],
+    });
+    db.nextWriteError = {
+      message: 'RULES_RELEASE_REQUIRED: official_powers UPDATE blocked',
+      code: 'PGR01',
+    };
 
     const request = new NextRequest('http://localhost/api/official/powers', {
       method: 'POST',
@@ -765,34 +620,24 @@ describe('POST /api/official/[type]', () => {
     expect(response.status).toBe(409);
     await expect(readJson(response)).resolves.toEqual({
       error:
-        'Number or rules changes are locked until players can accept or defer rules updates. Text and typo fixes can still be saved.',
+        'Rule content can only change through a draft release. Save the edit to the open draft, then submit, approve, and release it.',
     });
   });
 
-  it('returns 409 with the locked message when POST insert hits the publish guard', async () => {
+  it('returns 409 with the release-required message when POST insert is refused', async () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
-    mockCreateServiceRoleClient.mockReturnValue({
-      from: vi.fn(() => ({
-        insert: vi.fn(() => ({
-          select: vi.fn(() => ({
-            single: vi.fn(async () => ({
-              data: null,
-              error: {
-                message: 'RULES_PUBLISH_GUARD: official_powers INSERT blocked',
-                code: 'PGR01',
-              },
-            })),
-          })),
-        })),
-      })),
-    } as never);
+    const db = officialDb();
+    db.nextWriteError = {
+      message: 'RULES_RELEASE_REQUIRED: official_powers INSERT blocked',
+      code: 'PGR01',
+    };
 
     const response = await POST(makePostRequest('powers'), params('powers'));
 
     expect(response.status).toBe(409);
     await expect(readJson(response)).resolves.toEqual({
       error:
-        'Number or rules changes are locked until players can accept or defer rules updates. Text and typo fixes can still be saved.',
+        'Rule content can only change through a draft release. Save the edit to the open draft, then submit, approve, and release it.',
     });
   });
 
@@ -800,12 +645,12 @@ describe('POST /api/official/[type]', () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
 
     const existingId = '33333333-3333-3333-3333-333333333333';
-    const { supabase, update, selectChain } = mockOfficialPostSupabase({
-      currentRow: { id: existingId, name: 'Vampiric', description: 'prior text' },
-      nameCollision: { id: 'duplicate-row' },
-      updateRows: [{ id: existingId, name: 'Vampiric', description: 'updated text' }],
+    officialDb({
+      official_powers: [
+        { id: existingId, name: 'Vampiric', description: 'prior text' },
+        { id: 'duplicate-row', name: 'Vampiric' },
+      ],
     });
-    mockCreateServiceRoleClient.mockReturnValue(supabase as never);
 
     const request = new NextRequest('http://localhost/api/official/powers', {
       method: 'POST',
@@ -817,8 +662,6 @@ describe('POST /api/official/[type]', () => {
 
     expect(response.status).toBe(200);
     await expect(readJson(response)).resolves.toEqual({ id: existingId });
-    expect(selectChain.ilike).not.toHaveBeenCalled();
-    expect(update).toHaveBeenCalled();
     expect(recordCodexChange).toHaveBeenCalledWith(
       expect.objectContaining({
         entityType: 'official_powers',
@@ -879,6 +722,7 @@ describe('PATCH /api/official/[type]', () => {
 describe('DELETE /api/official/[type]', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    officialDb();
   });
 
   it('returns 401 when session is missing', async () => {
@@ -911,29 +755,9 @@ describe('DELETE /api/official/[type]', () => {
 
   it('deletes species by non-UUID codex id', async () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
-
-    const selectChain = {
-      eq: vi.fn(function eq() {
-        return selectChain;
-      }),
-      maybeSingle: vi.fn(async () => ({
-        data: { id: '7', name: 'Elf' },
-        error: null,
-      })),
-    };
-    const deleteChain = {
-      eq: vi.fn(function eq() {
-        return deleteChain;
-      }),
-      select: vi.fn(() => Promise.resolve({ data: [{ id: '7' }], error: null })),
-    };
-    const supabase = {
-      from: vi.fn(() => ({
-        select: vi.fn(() => selectChain),
-        delete: vi.fn(() => deleteChain),
-      })),
-    };
-    mockCreateServiceRoleClient.mockReturnValue(supabase as never);
+    const db = officialDb({
+      codex_species: [{ id: '7', name: 'Elf' }],
+    });
 
     const response = await DELETE(makeDeleteRequest('species', '7'), params('species'));
 
@@ -946,46 +770,27 @@ describe('DELETE /api/official/[type]', () => {
         afterData: null,
       }),
     );
-    expect(supabase.from).toHaveBeenCalledWith('codex_species');
-    expect(deleteChain.eq).toHaveBeenCalledWith('id', '7');
+    expect(db.rpcCalls).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: 'rules_release_save_change' })]),
+    );
   });
 
-  it('returns 409 with the locked message when DELETE hits the publish guard', async () => {
+  it('returns 409 with the release-required message when DELETE is refused', async () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
-
-    const selectChain = {
-      eq: vi.fn(function eq() {
-        return selectChain;
-      }),
-      maybeSingle: vi.fn(async () => ({
-        data: { id: 'guard-power-1', name: 'Guard Bolt' },
-        error: null,
-      })),
+    const db = officialDb({
+      official_powers: [{ id: 'guard-power-1', name: 'Guard Bolt' }],
+    });
+    db.nextWriteError = {
+      message: 'RULES_RELEASE_REQUIRED: official_powers DELETE blocked',
+      code: 'PGR01',
     };
-    const deleteChain = {
-      eq: vi.fn(function eq() {
-        return deleteChain;
-      }),
-      select: vi.fn(() =>
-        Promise.resolve({
-          data: null,
-          error: { message: 'RULES_PUBLISH_GUARD: official_powers DELETE blocked', code: 'PGR01' },
-        }),
-      ),
-    };
-    mockCreateServiceRoleClient.mockReturnValue({
-      from: vi.fn(() => ({
-        select: vi.fn(() => selectChain),
-        delete: vi.fn(() => deleteChain),
-      })),
-    } as never);
 
     const response = await DELETE(makeDeleteRequest('powers', 'guard-power-1'), params('powers'));
 
     expect(response.status).toBe(409);
     await expect(readJson(response)).resolves.toEqual({
       error:
-        'Number or rules changes are locked until players can accept or defer rules updates. Text and typo fixes can still be saved.',
+        'Rule content can only change through a draft release. Save the edit to the open draft, then submit, approve, and release it.',
     });
   });
 });

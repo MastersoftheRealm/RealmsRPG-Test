@@ -297,7 +297,15 @@ export function useCodexSpreadsheet({ activeTab }: UseCodexSpreadsheetArgs) {
       }
       const expectedUpdatedAt =
         typeof row.original?.updated_at === 'string' ? row.original.updated_at : undefined;
-      const result = await updateCodexDoc(collection, row.originalId, data, { expectedUpdatedAt });
+      const draft = row.original?._draft;
+      const expectedRevision =
+        draft && typeof draft === 'object' && 'revision' in draft
+          ? Number((draft as { revision?: unknown }).revision)
+          : null;
+      const result = await updateCodexDoc(collection, row.originalId, data, {
+        expectedUpdatedAt,
+        expectedRevision: Number.isFinite(expectedRevision) ? expectedRevision : null,
+      });
       return result.success ? null : `Update ${row.originalId}: ${result.error}`;
     },
     [activeTab, collection],

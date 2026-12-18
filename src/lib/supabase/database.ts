@@ -9,12 +9,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { MergeDeep } from 'type-fest';
-import type {
-  Database as DatabaseGenerated,
-  Json,
-  Tables,
-  TablesInsert,
-} from '@/types/database.types';
+import type { Database as DatabaseGenerated, Json, Tables } from '@/types/database.types';
 
 /**
  * App Database type. `database.types.ts` stays purely generated (`npm run db:types`).
@@ -38,7 +33,7 @@ export type Database = MergeDeep<
   }
 >;
 
-export type { Json, Tables, TablesInsert };
+export type { Json, Tables };
 
 export type TypedSupabaseClient = SupabaseClient<Database>;
 export type PublicTableName = keyof Database['public']['Tables'];

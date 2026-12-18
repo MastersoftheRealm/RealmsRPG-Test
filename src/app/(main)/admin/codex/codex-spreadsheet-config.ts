@@ -160,7 +160,7 @@ export const NUMERIC_COLUMNS = new Set([
 export const READONLY_COLUMNS = new Set(['id']);
 
 /** Carried on the row for the optimistic lock, not shown as a column. */
-export const HIDDEN_COLUMNS = new Set(['updated_at']);
+export const HIDDEN_COLUMNS = new Set(['updated_at', '_draft']);
 
 /**
  * Display copies and composites. They are not the columns list mode writes, so an edit

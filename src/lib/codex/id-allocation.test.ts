@@ -5,12 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { FakeSupabase } from './fake-supabase';
-import {
-  allocateCodexNumericId,
-  lowestUnusedNumericId,
-  parseNumericId,
-  retireCodexId,
-} from './id-allocation';
+import { allocateCodexNumericId, lowestUnusedNumericId, parseNumericId } from './id-allocation';
 
 describe('lowestUnusedNumericId', () => {
   it('fills a gap that was never used', () => {
@@ -48,23 +43,37 @@ describe('allocateCodexNumericId', () => {
     await expect(allocateCodexNumericId(db as never, 'codex_feats')).resolves.toBe('4');
   });
 
+  it('skips ids inserted or deleted in the open draft', async () => {
+    const db = new FakeSupabase({
+      codex_feats: [{ id: '1' }],
+      codex_retired_ids: [],
+    });
+    db.releaseChanges.push(
+      {
+        table_name: 'codex_feats',
+        row_key: '2',
+        op: 'insert',
+        revision: 1,
+        proposed_row: { id: '2' },
+      },
+      {
+        table_name: 'codex_feats',
+        row_key: '3',
+        op: 'delete',
+        revision: 1,
+        proposed_row: null,
+      },
+    );
+    db.tables.codex_feats = [{ id: '1' }, { id: '2', _draft: { op: 'insert', revision: 1 } }];
+
+    await expect(
+      allocateCodexNumericId(db as never, 'codex_feats', 'codex_feats', 'admin-1'),
+    ).resolves.toBe('4');
+  });
+
   it('keeps allocating when the tombstone table is missing', async () => {
     const db = new FakeSupabase({ codex_feats: [{ id: '1' }] });
 
     await expect(allocateCodexNumericId(db as never, 'codex_feats')).resolves.toBe('2');
-  });
-
-  it('tombstones a deleted id under its entity type', async () => {
-    const db = new FakeSupabase({ codex_retired_ids: [] });
-
-    await retireCodexId(db as never, 'codex_species', '7');
-
-    expect(db.tables.codex_retired_ids).toEqual([{ entity_type: 'codex_species', id: '7' }]);
-  });
-
-  it('never throws when the tombstone write fails', async () => {
-    const db = new FakeSupabase({});
-
-    await expect(retireCodexId(db as never, 'codex_species', '7')).resolves.toBeUndefined();
   });
 });

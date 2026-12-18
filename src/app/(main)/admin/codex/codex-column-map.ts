@@ -99,7 +99,7 @@ export function assertCodexAdminPayloadKeys(
 ): void {
   const allowed = new Set(COLUMNAR_FIELDS[collection] ?? []);
   if (allowed.size === 0) return;
-  const skip = new Set(['id', 'data', 'expectedUpdatedAt', 'updated_at', 'updatedAt']);
+  const skip = new Set(['id', 'data', 'expectedUpdatedAt', 'updated_at', 'updatedAt', '_draft']);
   const camelBody: Record<string, unknown> = {};
   for (const key of Object.keys(data)) {
     if (skip.has(key)) continue;

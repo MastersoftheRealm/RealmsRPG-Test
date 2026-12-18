@@ -108,7 +108,7 @@ After `supabase db reset`, `supabase/seed.sql` inserts three `@example.test` use
 
 ### Rules publish guard (M4)
 
-Until accept-or-defer ships, live rule tables reject mechanical UPDATE, DELETE, and TRUNCATE with SQLSTATE `PGR01`. Brand-new INSERT rows may carry any numbers. DELETE of an existing row is blocked, so a delete followed by re-insert of the same id cannot land.
+Until accept-or-defer ships, numeric rule changes cannot be released. After the RM-09 single-writer lock, live rule tables also reject content INSERT, UPDATE, and DELETE with SQLSTATE `PGR01` (`RULES_RELEASE_REQUIRED:`) unless a release or the owner bypass is active. Metadata-only updates of image, listing, and source columns stay allowed.
 
 **Owner / migration bypass** (same transaction; keep the row through COMMIT):
 
@@ -125,7 +125,11 @@ Do not DELETE the bypass row before COMMIT. The deferred `codex_archetype_levels
 
 ### Rules release workspace (M4 RM-09 PR 1)
 
-Private prep, approval, and release live in `supabase/migrations/20261221000000_m4_rm09_rules_release_workspace.sql`. Workflow RPCs are `SECURITY DEFINER` and `service_role` EXECUTE only. `service_role` cannot write `public.rules_releases` directly. Direct admin editing of live rule tables is unchanged until PR 2. pgTAP: `sql/tests/m4_rm09_rules_release_pgtap.sql`.
+Private prep, approval, and release live in `supabase/migrations/20261221000000_m4_rm09_rules_release_workspace.sql`. Workflow RPCs are `SECURITY DEFINER` and `service_role` EXECUTE only. `service_role` cannot write `public.rules_releases` directly. PR 2 turns on the single-writer lock. pgTAP: `sql/tests/m4_rm09_rules_release_pgtap.sql`.
+
+### Single-writer lock (M4 RM-09 PR 2)
+
+`supabase/migrations/20261222000000_m4_rm09_single_writer_lock.sql` refuses live content `INSERT` / `UPDATE` / `DELETE` on the 17 rule tables with SQLSTATE `PGR01` and prefix `RULES_RELEASE_REQUIRED:` unless `private.rules_in_release()` or `private.rules_guard_bypassed()`. Metadata-only `UPDATE` of `image_id`, `image_url`, `catalog_listing`, `source`, `sources`, and `updated_at` stays allowed. The unused PR 1 helpers `private.rules_release_col_list`, `private.rules_release_insert_cols`, and `private.rules_release_content_cols` are dropped. `rules_release_withdraw` refuses baseline `soc-v1`. pgTAP: `sql/tests/m4_rm09_single_writer_pgtap.sql`.
 
 ---
 

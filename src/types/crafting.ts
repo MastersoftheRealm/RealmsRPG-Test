@@ -201,6 +201,7 @@ export interface OfficialEnhancedItem {
   payload: OfficialEnhancedItemPayload | null;
   created_at?: string | undefined;
   updated_at?: string | undefined;
+  _draft?: { op: string; revision: number } | undefined;
 }
 
 /** POST body for creating an official enhanced item (admin). */

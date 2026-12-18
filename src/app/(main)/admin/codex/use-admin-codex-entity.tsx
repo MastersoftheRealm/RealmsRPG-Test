@@ -19,6 +19,7 @@ type AdminCodexNamedEntity = {
   id: string;
   name?: string | undefined;
   updated_at?: string | undefined;
+  _draft?: { op: string; revision: number } | undefined;
 };
 
 export function useAdminCodexEntity<TEntity extends AdminCodexNamedEntity>(options: {
@@ -117,6 +118,7 @@ export function useAdminCodexEntity<TEntity extends AdminCodexNamedEntity>(optio
       const result = targetId
         ? await updateCodexDoc(collection, targetId, args.payload, {
             expectedUpdatedAt: args.expectedUpdatedAt,
+            expectedRevision: editing?._draft?.revision ?? null,
           })
         : await createCodexDoc(collection, undefined, args.payload);
       setSaving(false);
@@ -124,6 +126,7 @@ export function useAdminCodexEntity<TEntity extends AdminCodexNamedEntity>(optio
         showToast(result.error ?? 'Operation failed', 'error');
         return false;
       }
+      showToast('Saved to draft', 'success');
       const createdId = 'id' in result ? result.id : undefined;
       const savedId = createdId ?? targetId;
       if (savedId && 'updatedAt' in result && result.updatedAt) {

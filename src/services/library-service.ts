@@ -115,11 +115,18 @@ export async function addOfficialItemToLibrary<T extends LibraryItemType>(
 export async function saveToOfficialLibrary(
   type: LibraryItemType,
   data: LibrarySaveBody,
-  options?: { existingId?: string | undefined; catalogListing?: 'listed' | 'unlisted' | undefined },
+  options?: {
+    existingId?: string | undefined;
+    catalogListing?: 'listed' | 'unlisted' | undefined;
+    expectedRevision?: number | null | undefined;
+  },
 ): Promise<string> {
   const body = {
     ...(options?.existingId ? { ...data, id: options.existingId } : data),
     ...(options?.catalogListing ? { catalogListing: options.catalogListing } : {}),
+    ...(options && 'expectedRevision' in options
+      ? { expectedRevision: options.expectedRevision ?? null }
+      : {}),
   };
   const result = await apiFetch<{ id: string }>(`/api/official/${type}`, {
     method: 'POST',

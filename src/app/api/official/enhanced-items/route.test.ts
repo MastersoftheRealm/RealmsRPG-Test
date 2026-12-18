@@ -8,24 +8,24 @@ vi.mock('@/lib/admin', () => ({
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(),
+  createServiceRoleClient: vi.fn(),
 }));
+
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
 import { GET, POST, PATCH, DELETE } from './route';
 import { requireAdminSession, requireLiveAdminSession } from '@/lib/admin';
-import { createClient } from '@/lib/supabase/server';
+import { createServiceRoleClient } from '@/lib/supabase/server';
+import { FakeSupabase } from '@/lib/codex/fake-supabase';
 
 const mockRequireAdminSession = vi.mocked(requireAdminSession);
 const mockRequireLiveAdminSession = vi.mocked(requireLiveAdminSession);
-const mockCreateClient = vi.mocked(createClient);
+const mockCreateServiceRoleClient = vi.mocked(createServiceRoleClient);
 
-function createListSupabase() {
-  return {
-    from: vi.fn(() => ({
-      select: vi.fn().mockReturnValue({
-        order: vi.fn().mockResolvedValue({ data: [], error: null }),
-      }),
-    })),
-  };
+function enhancedDb(rows: Record<string, unknown>[] = []): FakeSupabase {
+  const db = new FakeSupabase({ official_enhanced_items: rows });
+  mockCreateServiceRoleClient.mockReturnValue(db as never);
+  return db;
 }
 
 function makePostRequest() {
@@ -60,6 +60,7 @@ async function readJson<T>(response: Response): Promise<T> {
 describe('/api/official/enhanced-items (admin-only)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    enhancedDb();
   });
 
   it('GET returns 401 when session is missing', async () => {
@@ -73,7 +74,7 @@ describe('/api/official/enhanced-items (admin-only)', () => {
 
     expect(response.status).toBe(401);
     await expect(readJson(response)).resolves.toEqual({ error: 'Unauthorized' });
-    expect(mockCreateClient).not.toHaveBeenCalled();
+    expect(mockCreateServiceRoleClient).not.toHaveBeenCalled();
   });
 
   it('GET returns 403 when the user is authenticated but not admin', async () => {
@@ -91,12 +92,15 @@ describe('/api/official/enhanced-items (admin-only)', () => {
 
   it('GET returns official enhanced items for an authenticated admin', async () => {
     mockRequireAdminSession.mockResolvedValue({ ok: true, userId: 'admin-user-123' });
-    mockCreateClient.mockResolvedValue(createListSupabase() as never);
+    const db = enhancedDb([]);
 
     const response = await GET();
 
     expect(response.status).toBe(200);
     await expect(readJson(response)).resolves.toEqual([]);
+    expect(db.rpcCalls).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: 'rules_release_admin_rows' })]),
+    );
   });
 
   it('POST returns 401 when session is missing', async () => {
@@ -177,18 +181,13 @@ describe('/api/official/enhanced-items (admin-only)', () => {
     await expect(readJson(response)).resolves.toEqual({ error: 'Forbidden' });
   });
 
-  it('POST returns 409 with the locked message when insert hits the publish guard', async () => {
+  it('POST returns 409 with the release-required message when insert is refused', async () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: 'admin-user-123' });
-    mockCreateClient.mockResolvedValue({
-      from: vi.fn(() => ({
-        insert: vi.fn(async () => ({
-          error: {
-            message: 'RULES_PUBLISH_GUARD: official_enhanced_items INSERT blocked',
-            code: 'PGR01',
-          },
-        })),
-      })),
-    } as never);
+    const db = enhancedDb();
+    db.nextWriteError = {
+      message: 'RULES_RELEASE_REQUIRED: official_enhanced_items INSERT blocked',
+      code: 'PGR01',
+    };
 
     const request = new NextRequest('http://localhost/api/official/enhanced-items', {
       method: 'POST',
@@ -209,61 +208,41 @@ describe('/api/official/enhanced-items (admin-only)', () => {
     expect(response.status).toBe(409);
     await expect(readJson(response)).resolves.toEqual({
       error:
-        'Number or rules changes are locked until players can accept or defer rules updates. Text and typo fixes can still be saved.',
+        'Rule content can only change through a draft release. Save the edit to the open draft, then submit, approve, and release it.',
     });
   });
 
-  it('PATCH returns 409 with the locked message when update hits the publish guard', async () => {
+  it('PATCH returns 409 with the release-required message when update is refused', async () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: 'admin-user-123' });
-    mockCreateClient.mockResolvedValue({
-      from: vi.fn(() => ({
-        select: vi.fn(() => ({
-          eq: vi.fn(() => ({
-            maybeSingle: vi.fn(async () => ({
-              data: { uses_type: 'permanent', uses_count: null },
-              error: null,
-            })),
-          })),
-        })),
-        update: vi.fn(() => ({
-          eq: vi.fn(async () => ({
-            error: {
-              message: 'RULES_PUBLISH_GUARD: official_enhanced_items UPDATE blocked',
-              code: 'PGR01',
-            },
-          })),
-        })),
-      })),
-    } as never);
+    const db = enhancedDb([
+      { id: ENHANCED_ITEM_ID, name: 'Spark Blade', uses_type: 'permanent', uses_count: null },
+    ]);
+    db.nextWriteError = {
+      message: 'RULES_RELEASE_REQUIRED: official_enhanced_items UPDATE blocked',
+      code: 'PGR01',
+    };
 
     const response = await PATCH(makePatchRequest());
     expect(response.status).toBe(409);
     await expect(readJson(response)).resolves.toEqual({
       error:
-        'Number or rules changes are locked until players can accept or defer rules updates. Text and typo fixes can still be saved.',
+        'Rule content can only change through a draft release. Save the edit to the open draft, then submit, approve, and release it.',
     });
   });
 
-  it('DELETE returns 409 with the locked message when delete hits the publish guard', async () => {
+  it('DELETE returns 409 with the release-required message when delete is refused', async () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: 'admin-user-123' });
-    mockCreateClient.mockResolvedValue({
-      from: vi.fn(() => ({
-        delete: vi.fn(() => ({
-          eq: vi.fn(async () => ({
-            error: {
-              message: 'RULES_PUBLISH_GUARD: official_enhanced_items DELETE blocked',
-              code: 'PGR01',
-            },
-          })),
-        })),
-      })),
-    } as never);
+    const db = enhancedDb([{ id: ENHANCED_ITEM_ID, name: 'Spark Blade' }]);
+    db.nextWriteError = {
+      message: 'RULES_RELEASE_REQUIRED: official_enhanced_items DELETE blocked',
+      code: 'PGR01',
+    };
 
     const response = await DELETE(makeDeleteRequest());
     expect(response.status).toBe(409);
     await expect(readJson(response)).resolves.toEqual({
       error:
-        'Number or rules changes are locked until players can accept or defer rules updates. Text and typo fixes can still be saved.',
+        'Rule content can only change through a draft release. Save the edit to the open draft, then submit, approve, and release it.',
     });
   });
 });

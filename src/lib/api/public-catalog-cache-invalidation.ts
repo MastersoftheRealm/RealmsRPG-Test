@@ -117,3 +117,8 @@ function officialWriteTags(table: string): string[] {
 export function invalidateOfficialLibraryPublicCachesFromRouteHandler(table: string): void {
   expireTagsFromRouteHandler(officialWriteTags(table));
 }
+
+/** After Release or Withdraw in a server action. Same official tags, expired with updateTag. */
+export function invalidateOfficialLibraryPublicCachesFromServerAction(table: string): void {
+  expireTagsFromServerAction(officialWriteTags(table));
+}

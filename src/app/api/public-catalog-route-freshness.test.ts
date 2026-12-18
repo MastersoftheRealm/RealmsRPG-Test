@@ -30,10 +30,10 @@ vi.mock('@/lib/codex-changelog', () => ({
 
 vi.mock('@/lib/codex/id-allocation', () => ({
   allocateCodexNumericId: vi.fn(),
-  retireCodexId: vi.fn(() => Promise.resolve()),
 }));
 
-import { GET, POST } from '@/app/api/official/[type]/route';
+import { GET, PATCH } from '@/app/api/official/[type]/route';
+import { FakeSupabase } from '@/lib/codex/fake-supabase';
 import { GET as getCodex } from '@/app/api/codex/route';
 import { createPublicClient } from '@/lib/supabase/public-client';
 import { createServiceRoleClient } from '@/lib/supabase/server';
@@ -66,7 +66,7 @@ describe('public catalog route freshness after writes', () => {
     vi.mocked(nextCache.revalidateTag).mockClear();
   });
 
-  it('purges listed official powers after POST using GET cache tags', async () => {
+  it('purges listed official powers after a listing PATCH using GET cache tags', async () => {
     let listName = 'Bolt';
 
     const listQuery = {
@@ -116,33 +116,30 @@ describe('public catalog route freshness after writes', () => {
     ]);
 
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
-    const insertSingle = vi.fn(async () => ({
-      data: { id: 'power-new', name: 'Firebolt', payload: {} },
-      error: null,
-    }));
-    mockCreateServiceRoleClient.mockReturnValue({
-      from: vi.fn(() => ({
-        select: vi.fn(() => ({
-          ilike: vi.fn().mockReturnThis(),
-          neq: vi.fn().mockReturnThis(),
-          limit: vi.fn().mockReturnThis(),
-          maybeSingle: vi.fn(async () => ({ data: null, error: null })),
-        })),
-        insert: vi.fn(() => ({
-          select: vi.fn(() => ({ single: insertSingle })),
-        })),
-      })),
-    } as never);
+    mockCreateServiceRoleClient.mockReturnValue(
+      new FakeSupabase({
+        official_powers: [
+          {
+            id: 'p1',
+            name: 'Bolt',
+            catalog_listing: 'listed',
+            payload: {},
+            created_at: '2026-01-01T00:00:00Z',
+            updated_at: '2026-01-01T00:00:00Z',
+          },
+        ],
+      }) as never,
+    );
 
-    const postResponse = await POST(
+    const patchResponse = await PATCH(
       new NextRequest('http://localhost/api/official/powers', {
-        method: 'POST',
+        method: 'PATCH',
         headers: { 'content-type': 'application/json', origin: 'http://localhost' },
-        body: JSON.stringify({ name: 'Firebolt' }),
+        body: JSON.stringify({ id: 'p1', catalogListing: 'unlisted' }),
       }),
       params('powers'),
     );
-    expect(postResponse.status).toBe(200);
+    expect(patchResponse.status).toBe(200);
 
     for (const tag of getTags) {
       expect(nextCache.revalidateTag).toHaveBeenCalledWith(tag, { expire: 0 });

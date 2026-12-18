@@ -892,6 +892,7 @@ export const officialEnhancedItemPatchSchema = z
     catalogListing: z.enum(['listed', 'unlisted']).optional(),
     rulesVersion: z.string().optional(),
     rules_version: z.string().optional(),
+    expectedRevision: z.number().int().nullable().optional(),
   })
   .strict()
   .refine((v) => Object.keys(v).length > 0, { message: 'No fields to update' });
