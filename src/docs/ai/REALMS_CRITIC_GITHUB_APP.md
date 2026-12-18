@@ -124,9 +124,13 @@ Use `"conclusion": "failure"` when the audit fails or gates fail. GitHub sets **
 
 **Applied 2026-11-19** with critic App **`integration_id` `5837498`**.
 
+**Ruleset ID:** **`27668167`** — same name as the JSON below (`master — merge gate (Realms Critic App)`).
+
 **After apply:** Confirm the ruleset API/UI accepted the **User** bypass on this personal-account repo (GitHub sometimes treats bypass differently than org repos).
 
-**`strict_required_status_checks_policy: true`:** Every merge to `master` requires checks on the **current** PR head. When `master` moves, open PRs often need a **merge / update branch** → **new head SHA** → **new critic run** (extra cost; intentional).
+**`strict_required_status_checks_policy: true`:** Every merge to `master` requires checks on the **current** PR head. When `master` moves, open PRs often need a **merge / update branch** → **new head SHA** → **new critic run** (extra cost; intentional). Keep this **`true`** when editing the live ruleset (including CodeQL merge protection).
+
+**Code scanning (CodeQL):** The ruleset includes a **`code_scanning`** rule — tool **CodeQL**, **`security_alerts_threshold`:** **`high_or_higher`** (GitHub UI: **Security alerts: High or higher**), **`alerts_threshold`:** **`none`** (**Alerts: None**). Open **High+** security findings on the PR head block merge; non-security alert severities do not block via this rule.
 
 **Stack order:** Strict checks do **not** enforce GitHub stack merge order. Policy: no merging out of stack order; critic **failure** if `base.ref !== master` (see `AGENTS.md`).
 
@@ -174,6 +178,18 @@ Use `"conclusion": "failure"` when the audit fails or gates fail. GitHub sets **
           {
             "context": "Visual regression & accessibility",
             "integration_id": 15368
+          }
+        ]
+      }
+    },
+    {
+      "type": "code_scanning",
+      "parameters": {
+        "code_scanning_tools": [
+          {
+            "tool": "CodeQL",
+            "security_alerts_threshold": "high_or_higher",
+            "alerts_threshold": "none"
           }
         ]
       }
