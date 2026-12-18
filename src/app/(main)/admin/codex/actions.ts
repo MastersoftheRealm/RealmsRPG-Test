@@ -3,7 +3,12 @@
 import { requireLiveAdminSession } from '@/lib/admin';
 import { recordCodexChange, type RecordCodexChangeInput } from '@/lib/codex-changelog';
 import { featTagsToNormalizeInput, parseFeatTagsFromDb } from '@/lib/codex/feat-tags';
-import { fromPublicTable, type PublicTableName, type TablesInsert } from '@/lib/supabase/database';
+import {
+  asDbJson,
+  fromPublicTable,
+  type PublicTableName,
+  type TablesInsert,
+} from '@/lib/supabase/database';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { purgeCodexCollectionPublicCachesBestEffort } from '@/lib/api/public-catalog-cache-purge';
@@ -18,10 +23,13 @@ import { findReferencesInRows, REFERENCE_PROBES } from '@/lib/codex/references';
 import {
   buildArchetypeLevelRows,
   buildArchetypeRow,
-  restorableLevelRows,
   type SaveArchetypeWithPathInput,
 } from './codex-archetype-write';
 import { coreRulesDocumentNumberError } from '../core-rules/core-rules-number';
+import {
+  isRulesPublishGuardError,
+  RULES_PUBLISH_GUARD_MESSAGE,
+} from '@/lib/rules-publish-guard-error';
 import {
   buildSaveArchetypePathValidationContext,
   normalizeSaveArchetypeWithPathInput,
@@ -91,6 +99,22 @@ async function applyFeatTagNormalization(
 
 function serviceTable(client: ReturnType<typeof createServiceRoleClient>, table: string) {
   return fromPublicTable(client, table as PublicTableName);
+}
+
+function throwIfWriteFailed(error: { code?: string | undefined; message: string } | null): void {
+  if (!error) return;
+  if (isRulesPublishGuardError(error)) {
+    throw new Error(RULES_PUBLISH_GUARD_MESSAGE);
+  }
+  throw new Error(error.message);
+}
+
+function adminWriteError(e: unknown, fallback: string): string {
+  if (e instanceof Error) {
+    if (isRulesPublishGuardError({ message: e.message })) return RULES_PUBLISH_GUARD_MESSAGE;
+    return e.message;
+  }
+  return fallback;
 }
 
 async function fetchRowById(table: string, id: string): Promise<Record<string, unknown> | null> {
@@ -203,7 +227,7 @@ export async function createCodexDoc(
           .insert(dbPayload)
           .select('*')
           .single();
-        if (error) throw new Error(error.message);
+        throwIfWriteFailed(error);
         committed = true;
         await recordCodexChangeBestEffort({
           entityType: safeCollection,
@@ -218,7 +242,7 @@ export async function createCodexDoc(
           .insert({ id: docId, data })
           .select('*')
           .single();
-        if (error) throw new Error(error.message);
+        throwIfWriteFailed(error);
         committed = true;
         await recordCodexChangeBestEffort({
           entityType: safeCollection,
@@ -236,7 +260,7 @@ export async function createCodexDoc(
       }
     }
   } catch (e) {
-    return { success: false, error: e instanceof Error ? e.message : 'Failed to create' };
+    return { success: false, error: adminWriteError(e, 'Failed to create') };
   }
 }
 
@@ -286,7 +310,7 @@ export async function updateCodexDoc(
         let query = serviceTable(supabase, table).update(dbPayload).eq('id', id);
         if (lockOn) query = query.eq('updated_at', lockOn);
         const { data: after, error } = await query.select('*').maybeSingle();
-        if (error) throw new Error(error.message);
+        throwIfWriteFailed(error);
         if (!after) return { success: false, conflict: true, error: CONFLICT_MESSAGE };
         afterRow = after as Record<string, unknown>;
         committed = true;
@@ -304,7 +328,7 @@ export async function updateCodexDoc(
           .eq('id', id);
         if (lockOn) query = query.eq('updated_at', lockOn);
         const { data: after, error } = await query.select('*').maybeSingle();
-        if (error) throw new Error(error.message);
+        throwIfWriteFailed(error);
         if (!after) return { success: false, conflict: true, error: CONFLICT_MESSAGE };
         afterRow = after as Record<string, unknown>;
         committed = true;
@@ -327,7 +351,7 @@ export async function updateCodexDoc(
       }
     }
   } catch (e) {
-    return { success: false, error: e instanceof Error ? e.message : 'Failed to update' };
+    return { success: false, error: adminWriteError(e, 'Failed to update') };
   }
 }
 
@@ -357,7 +381,7 @@ export async function deleteCodexDoc(
     let committed = false;
     try {
       const { error } = await serviceTable(supabase, table).delete().eq('id', id);
-      if (error) throw new Error(error.message);
+      throwIfWriteFailed(error);
       committed = true;
 
       // Tombstone before anything else can fail: a reused id silently repoints saved characters.
@@ -383,7 +407,7 @@ export async function deleteCodexDoc(
       }
     }
   } catch (e) {
-    return { success: false, error: e instanceof Error ? e.message : 'Failed to delete' };
+    return { success: false, error: adminWriteError(e, 'Failed to delete') };
   }
 }
 
@@ -432,10 +456,10 @@ export async function saveArchetypeWithPath(
       const { error: upsertError } = await supabase
         .from('codex_archetypes')
         .upsert(buildArchetypeRow(id, normalizedPayload) as TablesInsert<'codex_archetypes'>);
-      if (upsertError) throw new Error(upsertError.message);
+      throwIfWriteFailed(upsertError);
       committed = true;
 
-      await replaceArchetypeLevels(id, cleanLevels, existingLevels);
+      await replaceArchetypeLevels(id, cleanLevels);
 
       const afterSnapshot = await getArchetypeSnapshot(id);
       if (!afterSnapshot) throw new Error('Failed to load saved archetype snapshot');
@@ -458,69 +482,25 @@ export async function saveArchetypeWithPath(
   } catch (e) {
     return {
       success: false,
-      error: e instanceof Error ? e.message : 'Failed to save archetype path data',
+      error: adminWriteError(e, 'Failed to save archetype path data'),
     };
   }
 }
 
 /**
- * `codex_archetype_levels` has UNIQUE (archetype_id, level), so the new rows cannot be inserted
- * before the old ones are removed. Until the replace runs inside a Postgres function, the old
- * rows are restored from the snapshot when the insert or the row-count check fails.
+ * `codex_archetype_levels` has UNIQUE (archetype_id, level), so the replace runs inside
+ * `replace_archetype_levels`, which deletes and re-inserts in one transaction.
+ * Parent upsert and levels replace stay two transactions: a refused levels step can leave a
+ * non-mechanical parent edit saved, and the admin sees the guard message.
  */
 async function replaceArchetypeLevels(
   archetypeId: string,
   incoming: Record<string, unknown>[],
-  snapshot: Record<string, unknown>[],
 ): Promise<void> {
   const supabase = createServiceRoleClient();
-
-  const { error: clearError } = await supabase
-    .from('codex_archetype_levels')
-    .delete()
-    .eq('archetype_id', archetypeId);
-  if (clearError) throw new Error(clearError.message);
-
-  if (incoming.length === 0) return;
-
-  const { data: inserted, error: insertError } = await supabase
-    .from('codex_archetype_levels')
-    .insert(incoming as TablesInsert<'codex_archetype_levels'>[])
-    .select('id');
-
-  const insertedCount = (inserted ?? []).length;
-  if (insertError || insertedCount !== incoming.length) {
-    const reason = insertError
-      ? insertError.message
-      : `wrote ${insertedCount} of ${incoming.length} levels`;
-    const restored = await restoreArchetypeLevels(archetypeId, snapshot);
-    throw new Error(
-      restored
-        ? `Progression levels were not saved (${reason}). The previous levels were restored.`
-        : `Progression levels were not saved (${reason}) and could not be restored. ` +
-            'The previous levels are in codex_change_logs.before_data for this archetype.',
-    );
-  }
-}
-
-async function restoreArchetypeLevels(
-  archetypeId: string,
-  snapshot: Record<string, unknown>[],
-): Promise<boolean> {
-  const supabase = createServiceRoleClient();
-  try {
-    await supabase.from('codex_archetype_levels').delete().eq('archetype_id', archetypeId);
-    if (snapshot.length === 0) return true;
-    const { error } = await supabase
-      .from('codex_archetype_levels')
-      .insert(restorableLevelRows(snapshot) as TablesInsert<'codex_archetype_levels'>[]);
-    if (error) {
-      console.error('[Admin Codex] archetype level restore failed:', error.message);
-      return false;
-    }
-    return true;
-  } catch (err) {
-    console.error('[Admin Codex] archetype level restore failed:', err);
-    return false;
-  }
+  const { error } = await supabase.rpc('replace_archetype_levels', {
+    p_archetype_id: archetypeId,
+    p_levels: asDbJson(incoming),
+  });
+  throwIfWriteFailed(error);
 }

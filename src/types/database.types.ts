@@ -1355,6 +1355,9 @@ isOneToOne: false
             "_official_power_rebuilt_mechanic_part_names":
 { Args: { "p_action_type": string,"p_area_type": string,"p_damage": Json,"p_duration_type": string,"p_is_reaction": boolean,"p_payload_duration": Json,"p_range_steps": number }; Returns: (string)[]
                            },
+"accept_or_defer_ready":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "active_rules_version":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -1451,6 +1454,12 @@ isOneToOne: false
 { Args: { "p_role": Database["public"]['Enums']["UserRole"] }; Returns: {
               "max_characters": number,"max_custom_armaments": number,"max_custom_creatures": number,"max_custom_powers": number,"max_custom_techniques": number
             }[]
+                           },
+"rules_mechanical_projection":
+{ Args: { "p_row": Json,"p_table": string }; Returns: Json
+                           },
+"rules_number_tokens":
+{ Args: { "p_text": string }; Returns: (string)[]
                            },
 "sync_character_child_tables":
 { Args: { "p_character_id": string,"p_document": Json }; Returns: undefined

@@ -329,7 +329,7 @@ describe('archetype progression replace', () => {
     expect(currentDb.tables.codex_archetype_levels).toHaveLength(2);
   });
 
-  it('restores the previous levels when the replacement insert fails', async () => {
+  it('keeps the previous levels when the atomic replace RPC fails', async () => {
     seed({ failInsertOnce: new Set(['codex_archetype_levels']) });
 
     const result = await saveArchetypeWithPath({
@@ -338,10 +338,26 @@ describe('archetype progression replace', () => {
     });
 
     expect(result.success).toBe(false);
-    expect(result.error).toContain('restored');
+    expect(result.error).toContain('replace_archetype_levels failed');
     expect(defined(currentDb.tables.codex_archetype_levels).map((row) => row.level)).toEqual([
       2, 3,
     ]);
+    expect(currentDb.rpcCalls).toEqual([
+      expect.objectContaining({ name: 'replace_archetype_levels' }),
+    ]);
+  });
+
+  it('returns the locked message when a numeric save hits the publish guard', async () => {
+    currentDb.nextWriteError = {
+      message: 'RULES_PUBLISH_GUARD: core_rules UPDATE blocked',
+      code: 'PGR01',
+    };
+
+    const guarded = await updateCodexDoc('core_rules', 'COMBAT', { multipleActionPenalty: -5 });
+    expect(guarded.success).toBe(false);
+    expect(guarded.error).toBe(
+      'Number or rules changes are locked until players can accept or defer rules updates. Text and typo fixes can still be saved.',
+    );
   });
 
   it('replaces the levels on a normal save', async () => {

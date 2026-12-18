@@ -106,6 +106,23 @@ After `supabase db reset`, `supabase/seed.sql` inserts three `@example.test` use
 
 **After a live schema change:** Add a new file under `supabase/migrations/`, update `SUPABASE_SCHEMA.md` and types (`npm run db:types`), and refresh the catalog fixture when the export changes. Do not re-run deleted migration files against production. Approvals: `AGENTS.md` (Database safety).
 
+### Rules publish guard (M4)
+
+Until accept-or-defer ships, live rule tables reject mechanical UPDATE, DELETE, and TRUNCATE with SQLSTATE `PGR01`. Brand-new INSERT rows may carry any numbers. DELETE of an existing row is blocked, so a delete followed by re-insert of the same id cannot land.
+
+**Owner / migration bypass** (same transaction; keep the row through COMMIT):
+
+```sql
+BEGIN;
+INSERT INTO private.rules_guard_bypass (txid) VALUES (txid_current());
+-- numeric data change, including archetype levels and rules_releases
+COMMIT;
+```
+
+Do not DELETE the bypass row before COMMIT. The deferred `codex_archetype_levels` check runs at commit and must still see the row. A leftover row cannot open a later transaction because the next `txid_current()` is different. Optional cleanup after COMMIT: `DELETE FROM private.rules_guard_bypass WHERE txid <> txid_current();`.
+
+**Restore** (`postgres` is not superuser, so `pg_restore --disable-triggers` fails). As `postgres`, disable USER triggers on the guarded tables, restore, re-enable, then re-run `sql/tests/m4_publish_guard_pgtap.sql`.
+
 ---
 
 ## Applying changes to the database

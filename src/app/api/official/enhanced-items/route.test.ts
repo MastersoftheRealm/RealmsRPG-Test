@@ -36,8 +36,10 @@ function makePostRequest() {
   });
 }
 
+const ENHANCED_ITEM_ID = '11111111-1111-4111-8111-111111111111';
+
 function makePatchRequest() {
-  return new NextRequest('http://localhost/api/official/enhanced-items?id=enh-1', {
+  return new NextRequest(`http://localhost/api/official/enhanced-items?id=${ENHANCED_ITEM_ID}`, {
     method: 'PATCH',
     headers: { 'content-type': 'application/json', origin: 'http://localhost' },
     body: JSON.stringify({ name: 'Stolen' }),
@@ -45,7 +47,7 @@ function makePatchRequest() {
 }
 
 function makeDeleteRequest() {
-  return new NextRequest('http://localhost/api/official/enhanced-items?id=enh-1', {
+  return new NextRequest(`http://localhost/api/official/enhanced-items?id=${ENHANCED_ITEM_ID}`, {
     method: 'DELETE',
     headers: { origin: 'http://localhost' },
   });
@@ -173,5 +175,95 @@ describe('/api/official/enhanced-items (admin-only)', () => {
 
     expect(response.status).toBe(403);
     await expect(readJson(response)).resolves.toEqual({ error: 'Forbidden' });
+  });
+
+  it('POST returns 409 with the locked message when insert hits the publish guard', async () => {
+    mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: 'admin-user-123' });
+    mockCreateClient.mockResolvedValue({
+      from: vi.fn(() => ({
+        insert: vi.fn(async () => ({
+          error: {
+            message: 'RULES_PUBLISH_GUARD: official_enhanced_items INSERT blocked',
+            code: 'PGR01',
+          },
+        })),
+      })),
+    } as never);
+
+    const request = new NextRequest('http://localhost/api/official/enhanced-items', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'http://localhost' },
+      body: JSON.stringify({
+        name: 'Spark Blade',
+        powerEnergy: 4,
+        usesType: 'permanent',
+        baseItemSource: 'codex',
+        baseItemName: 'Longsword',
+        powerSource: 'official',
+        powerId: 'p1',
+        powerName: 'Spark',
+      }),
+    });
+
+    const response = await POST(request);
+    expect(response.status).toBe(409);
+    await expect(readJson(response)).resolves.toEqual({
+      error:
+        'Number or rules changes are locked until players can accept or defer rules updates. Text and typo fixes can still be saved.',
+    });
+  });
+
+  it('PATCH returns 409 with the locked message when update hits the publish guard', async () => {
+    mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: 'admin-user-123' });
+    mockCreateClient.mockResolvedValue({
+      from: vi.fn(() => ({
+        select: vi.fn(() => ({
+          eq: vi.fn(() => ({
+            maybeSingle: vi.fn(async () => ({
+              data: { uses_type: 'permanent', uses_count: null },
+              error: null,
+            })),
+          })),
+        })),
+        update: vi.fn(() => ({
+          eq: vi.fn(async () => ({
+            error: {
+              message: 'RULES_PUBLISH_GUARD: official_enhanced_items UPDATE blocked',
+              code: 'PGR01',
+            },
+          })),
+        })),
+      })),
+    } as never);
+
+    const response = await PATCH(makePatchRequest());
+    expect(response.status).toBe(409);
+    await expect(readJson(response)).resolves.toEqual({
+      error:
+        'Number or rules changes are locked until players can accept or defer rules updates. Text and typo fixes can still be saved.',
+    });
+  });
+
+  it('DELETE returns 409 with the locked message when delete hits the publish guard', async () => {
+    mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: 'admin-user-123' });
+    mockCreateClient.mockResolvedValue({
+      from: vi.fn(() => ({
+        delete: vi.fn(() => ({
+          eq: vi.fn(async () => ({
+            error: {
+              message: 'RULES_PUBLISH_GUARD: official_enhanced_items DELETE blocked',
+              code: 'PGR01',
+            },
+          })),
+        })),
+      })),
+    } as never);
+
+    const response = await DELETE(makeDeleteRequest());
+    expect(response.status).toBe(409);
+    await expect(readJson(response)).resolves.toEqual({
+      error:
+        'Number or rules changes are locked until players can accept or defer rules updates. Text and typo fixes can still be saved.',
+    });
   });
 });

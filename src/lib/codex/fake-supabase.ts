@@ -19,6 +19,7 @@ export class FakeSupabase {
   readonly rpcCalls: FakeRpcCall[] = [];
   readonly updateCalls: string[] = [];
   rpcResult: QueryResult = { data: null, error: null };
+  nextWriteError: QueryResult['error'] = null;
   private readonly options: FakeSupabaseOptions;
 
   constructor(tables: Record<string, Row[]>, options: FakeSupabaseOptions = {}) {
@@ -32,6 +33,28 @@ export class FakeSupabase {
 
   async rpc(name = 'rpc', args?: unknown): Promise<QueryResult> {
     this.rpcCalls.push({ name: String(name), args });
+    if (this.rpcResult.error) return this.rpcResult;
+    if (name === 'replace_archetype_levels') {
+      if (this.options.failInsertOnce?.has('codex_archetype_levels')) {
+        this.options.failInsertOnce.delete('codex_archetype_levels');
+        return { data: null, error: { message: 'replace_archetype_levels failed' } };
+      }
+      const payload = (args ?? {}) as { p_archetype_id?: string; p_levels?: Row[] };
+      const archetypeId = String(payload.p_archetype_id ?? '');
+      const incoming = Array.isArray(payload.p_levels) ? payload.p_levels : [];
+      const current = this.tables.codex_archetype_levels ?? [];
+      this.tables.codex_archetype_levels = current.filter(
+        (row) => String(row.archetype_id ?? '') !== archetypeId,
+      );
+      for (const row of incoming) {
+        this.tables.codex_archetype_levels.push({
+          id: row.id ?? `auto_${this.tables.codex_archetype_levels.length + 1}`,
+          archetype_id: archetypeId,
+          ...row,
+        });
+      }
+      return { data: incoming.length, error: null };
+    }
     return this.rpcResult;
   }
 }
@@ -144,6 +167,11 @@ class FakeQuery implements PromiseLike<QueryResult> {
 
     if (this.op === 'update') {
       this.db.updateCalls.push(this.table);
+      if (this.db.nextWriteError) {
+        const error = this.db.nextWriteError;
+        this.db.nextWriteError = null;
+        return { data: null, error };
+      }
       const updated: Row[] = [];
       rows.forEach((row, index) => {
         if (!this.matches(row)) return;
@@ -153,6 +181,11 @@ class FakeQuery implements PromiseLike<QueryResult> {
       return { data: updated, error: null };
     }
 
+    if (this.db.nextWriteError) {
+      const error = this.db.nextWriteError;
+      this.db.nextWriteError = null;
+      return { data: null, error };
+    }
     const removed = rows.filter((row) => this.matches(row));
     this.db.tables[this.table] = rows.filter((row) => !this.matches(row));
     return { data: removed, error: null };

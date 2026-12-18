@@ -719,6 +719,83 @@ describe('POST /api/official/[type]', () => {
     );
   });
 
+  it('returns 409 with the locked message when POST update hits the publish guard', async () => {
+    mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
+
+    const existingId = '22222222-2222-2222-2222-222222222222';
+    mockCreateServiceRoleClient.mockReturnValue({
+      from: vi.fn(() => ({
+        select: vi.fn(() => ({
+          eq: vi.fn().mockReturnThis(),
+          neq: vi.fn().mockReturnThis(),
+          ilike: vi.fn().mockReturnThis(),
+          limit: vi.fn().mockReturnThis(),
+          maybeSingle: vi.fn(async () => ({ data: { name: 'Original Bolt' }, error: null })),
+        })),
+        update: vi.fn(() => ({
+          eq: vi.fn().mockReturnThis(),
+          select: vi.fn().mockReturnThis(),
+          then(
+            onFulfilled?: (value: {
+              data: null;
+              error: { message: string; code: string };
+            }) => unknown,
+            onRejected?: (reason: unknown) => unknown,
+          ) {
+            return Promise.resolve({
+              data: null,
+              error: {
+                message: 'RULES_PUBLISH_GUARD: official_powers UPDATE blocked',
+                code: 'PGR01',
+              },
+            }).then(onFulfilled, onRejected);
+          },
+        })),
+      })),
+    } as never);
+
+    const request = new NextRequest('http://localhost/api/official/powers', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'http://localhost' },
+      body: JSON.stringify({ id: existingId, name: 'Original Bolt', description: 'x' }),
+    });
+
+    const response = await POST(request, params('powers'));
+
+    expect(response.status).toBe(409);
+    await expect(readJson(response)).resolves.toEqual({
+      error:
+        'Number or rules changes are locked until players can accept or defer rules updates. Text and typo fixes can still be saved.',
+    });
+  });
+
+  it('returns 409 with the locked message when POST insert hits the publish guard', async () => {
+    mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
+    mockCreateServiceRoleClient.mockReturnValue({
+      from: vi.fn(() => ({
+        insert: vi.fn(() => ({
+          select: vi.fn(() => ({
+            single: vi.fn(async () => ({
+              data: null,
+              error: {
+                message: 'RULES_PUBLISH_GUARD: official_powers INSERT blocked',
+                code: 'PGR01',
+              },
+            })),
+          })),
+        })),
+      })),
+    } as never);
+
+    const response = await POST(makePostRequest('powers'), params('powers'));
+
+    expect(response.status).toBe(409);
+    await expect(readJson(response)).resolves.toEqual({
+      error:
+        'Number or rules changes are locked until players can accept or defer rules updates. Text and typo fixes can still be saved.',
+    });
+  });
+
   it('allows update when the name is unchanged even if another row shares that name', async () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
 
@@ -871,5 +948,44 @@ describe('DELETE /api/official/[type]', () => {
     );
     expect(supabase.from).toHaveBeenCalledWith('codex_species');
     expect(deleteChain.eq).toHaveBeenCalledWith('id', '7');
+  });
+
+  it('returns 409 with the locked message when DELETE hits the publish guard', async () => {
+    mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
+
+    const selectChain = {
+      eq: vi.fn(function eq() {
+        return selectChain;
+      }),
+      maybeSingle: vi.fn(async () => ({
+        data: { id: 'guard-power-1', name: 'Guard Bolt' },
+        error: null,
+      })),
+    };
+    const deleteChain = {
+      eq: vi.fn(function eq() {
+        return deleteChain;
+      }),
+      select: vi.fn(() =>
+        Promise.resolve({
+          data: null,
+          error: { message: 'RULES_PUBLISH_GUARD: official_powers DELETE blocked', code: 'PGR01' },
+        }),
+      ),
+    };
+    mockCreateServiceRoleClient.mockReturnValue({
+      from: vi.fn(() => ({
+        select: vi.fn(() => selectChain),
+        delete: vi.fn(() => deleteChain),
+      })),
+    } as never);
+
+    const response = await DELETE(makeDeleteRequest('powers', 'guard-power-1'), params('powers'));
+
+    expect(response.status).toBe(409);
+    await expect(readJson(response)).resolves.toEqual({
+      error:
+        'Number or rules changes are locked until players can accept or defer rules updates. Text and typo fixes can still be saved.',
+    });
   });
 });

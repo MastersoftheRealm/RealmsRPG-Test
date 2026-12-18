@@ -61,6 +61,10 @@ import {
   unknownPersistedLibraryKeys,
 } from '@/lib/library-persisted-contract';
 import { OFFICIAL_LIBRARY_COLUMNAR_TABLES } from '@/lib/library-columnar-keys';
+import {
+  isRulesPublishGuardError,
+  RULES_PUBLISH_GUARD_MESSAGE,
+} from '@/lib/rules-publish-guard-error';
 
 const SPECIES_TABLE = 'codex_species';
 
@@ -359,6 +363,9 @@ export async function POST(
           .eq('id', existingId)
           .select('*');
         if (updateError) {
+          if (isRulesPublishGuardError(updateError)) {
+            return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
+          }
           return apiErrorResponse(
             'Failed to update item',
             500,
@@ -413,6 +420,9 @@ export async function POST(
           }
         }
         if (insertError.code !== '23505') {
+          if (isRulesPublishGuardError(insertError)) {
+            return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
+          }
           return apiErrorResponse(
             'Failed to save item',
             500,
@@ -449,6 +459,9 @@ export async function POST(
         .eq('id', existingId)
         .select('*');
       if (updateError) {
+        if (isRulesPublishGuardError(updateError)) {
+          return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
+        }
         return apiErrorResponse(
           'Failed to update item',
           500,
@@ -489,6 +502,9 @@ export async function POST(
       .select('*')
       .single();
     if (insertError) {
+      if (isRulesPublishGuardError(insertError)) {
+        return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
+      }
       return apiErrorResponse(
         'Failed to save item',
         500,
@@ -556,6 +572,9 @@ export async function PATCH(
       .eq('id', validation.data.id)
       .select('*');
     if (updateError) {
+      if (isRulesPublishGuardError(updateError)) {
+        return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
+      }
       return apiErrorResponse(
         'Failed to update listing',
         500,
@@ -627,6 +646,9 @@ export async function DELETE(
         .eq('id', id)
         .select('id');
       if (deleteError) {
+        if (isRulesPublishGuardError(deleteError)) {
+          return NextResponse.json({ error: RULES_PUBLISH_GUARD_MESSAGE }, { status: 409 });
+        }
         return apiErrorResponse(
           'Failed to delete item',
           500,

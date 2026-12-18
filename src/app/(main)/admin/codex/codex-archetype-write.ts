@@ -114,10 +114,3 @@ export function buildArchetypeLevelRows(
       notes: entry.notes ?? null,
     }));
 }
-
-/** Level rows restored on rollback keep their original primary keys and timestamps. */
-export function restorableLevelRows(
-  snapshot: Record<string, unknown>[],
-): Record<string, unknown>[] {
-  return snapshot.map((row) => ({ ...row }));
-}
