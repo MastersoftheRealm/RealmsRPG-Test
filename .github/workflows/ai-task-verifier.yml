@@ -166,6 +166,9 @@ jobs:
       - name: Migration immutability (supabase/migrations)
         run: node scripts/check-migration-immutable.mjs
 
+      - name: No new json/jsonb gameplay columns (new migrations)
+        run: npm run tasks:check-jsonb-columns
+
       - name: Dependency audit — production deps (high+, blocking)
         run: npm run audit:production
 

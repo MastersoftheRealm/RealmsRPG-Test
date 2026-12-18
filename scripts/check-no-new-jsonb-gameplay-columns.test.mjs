@@ -1,0 +1,237 @@
+import { describe, expect, it } from 'vitest';
+import { checkMigrationSql } from './check-no-new-jsonb-gameplay-columns.mjs';
+
+function fails(sql) {
+  expect(checkMigrationSql(sql, 'test.sql').length).toBeGreaterThan(0);
+}
+
+function passes(sql) {
+  expect(checkMigrationSql(sql, 'test.sql')).toEqual([]);
+}
+
+describe('checkMigrationSql — CREATE TABLE json/jsonb', () => {
+  it('fails jsonb on gameplay table', () => {
+    fails(`CREATE TABLE public.characters (id uuid, extra jsonb);`);
+  });
+
+  it('fails json on gameplay table', () => {
+    fails(`CREATE TABLE characters (id uuid, meta json);`);
+  });
+
+  it('fails jsonb[] and pg_catalog.jsonb', () => {
+    fails(`CREATE TABLE public.items (tags jsonb[], blob pg_catalog.jsonb);`);
+  });
+
+  it('passes jsonb on user_profiles allowlist', () => {
+    passes(`CREATE TABLE public.user_profiles (prefs jsonb);`);
+  });
+
+  it('passes jsonb on admin_role_audit allowlist', () => {
+    passes(`CREATE TABLE admin_role_audit (detail jsonb);`);
+  });
+
+  it('fails jsonb on role_policies (not allowlisted)', () => {
+    fails(`CREATE TABLE public.role_policies (rules jsonb);`);
+  });
+
+  it('decodes quoted identifiers on gameplay tables', () => {
+    fails(`CREATE TABLE "public"."characters" (id uuid, "notes" jsonb);`);
+    fails(`CREATE TABLE "Characters" (id uuid, payload json);`);
+  });
+
+  it('passes clean relational columns and jsonb only in comments', () => {
+    passes(`
+      -- future: avoid jsonb in gameplay tables
+      CREATE TABLE public.encounters (
+        id uuid PRIMARY KEY,
+        title text NOT NULL,
+        round integer DEFAULT 0,
+        created_at timestamptz
+      );
+    `);
+  });
+});
+
+describe('checkMigrationSql — ALTER TABLE', () => {
+  it('fails ADD COLUMN jsonb', () => {
+    fails(`ALTER TABLE characters ADD COLUMN extra jsonb;`);
+  });
+
+  it('fails ALTER COLUMN TYPE jsonb', () => {
+    fails(`ALTER TABLE public.characters ALTER COLUMN notes TYPE jsonb USING notes::jsonb;`);
+  });
+});
+
+describe('checkMigrationSql — unverifiable DDL', () => {
+  it('fails CREATE TABLE AS', () => {
+    fails(`CREATE TABLE public.clone_characters AS SELECT * FROM characters;`);
+  });
+
+  it('fails SELECT INTO', () => {
+    fails(`SELECT id, name INTO public.staging_chars FROM characters;`);
+  });
+
+  it('fails CREATE TABLE LIKE', () => {
+    fails(`CREATE TABLE public.char_copy (LIKE characters INCLUDING ALL);`);
+  });
+
+  it('fails INHERITS', () => {
+    fails(`CREATE TABLE public.special_char () INHERITS (characters);`);
+  });
+
+  it('fails PARTITION OF', () => {
+    fails(`CREATE TABLE public.chars_p1 PARTITION OF characters FOR VALUES IN ('a');`);
+  });
+});
+
+describe('checkMigrationSql — dynamic SQL', () => {
+  it('fails EXECUTE in DO block', () => {
+    fails(`
+      DO $$ BEGIN
+        EXECUTE 'ALTER TABLE characters ADD COLUMN x jsonb';
+      END $$;
+    `);
+  });
+
+  it('fails EXECUTE in CREATE FUNCTION body', () => {
+    fails(`
+      CREATE OR REPLACE FUNCTION public.bad_migrate() RETURNS void
+      LANGUAGE plpgsql AS $$
+      BEGIN
+        EXECUTE 'ALTER TABLE characters ADD COLUMN x jsonb';
+      END;
+      $$;
+    `);
+  });
+});
+
+describe('checkMigrationSql — DOMAIN and TYPE', () => {
+  it('fails CREATE DOMAIN as jsonb', () => {
+    fails(`CREATE DOMAIN my_blob AS jsonb;`);
+  });
+
+  it('fails CREATE TYPE with jsonb field', () => {
+    fails(`CREATE TYPE my_rec AS (payload jsonb, id uuid);`);
+  });
+});
+
+describe('checkMigrationSql — Critic Postgres 17 bypass regressions', () => {
+  it('catches ALTER TABLE IF EXISTS ADD COLUMN jsonb', () => {
+    fails('ALTER TABLE IF EXISTS characters ADD COLUMN blob jsonb;');
+  });
+
+  it('catches CREATE TABLE (cols) AS SELECT with jsonb cast', () => {
+    fails(`CREATE TABLE public.foo (a, b) AS SELECT 1, '{}'::jsonb;`);
+  });
+
+  it('catches CREATE TABLE WITH (...) AS SELECT jsonb', () => {
+    fails(`CREATE TABLE public.foo WITH (fillfactor=70) AS SELECT '{}'::jsonb AS payload;`);
+  });
+
+  it('catches quoted json/jsonb type names and CREATE DOMAIN AS quoted jsonb', () => {
+    fails(`CREATE TABLE public.characters (id uuid, payload "jsonb");`);
+    fails(`CREATE TABLE public.characters (notes "pg_catalog"."jsonb");`);
+    fails(`CREATE TABLE public.items (meta "json");`);
+    fails(`CREATE DOMAIN escape_blob AS "jsonb";`);
+  });
+
+  it('catches CREATE TABLE when LIKE is not the first column element', () => {
+    fails(`CREATE TABLE public.foo (id uuid, LIKE characters INCLUDING ALL);`);
+  });
+
+  it('catches dynamic SQL in single-quoted DO body', () => {
+    fails(`DO 'BEGIN EXECUTE ''ALTER TABLE characters ADD COLUMN x jsonb''; END;';`);
+  });
+
+  it('catches dynamic SQL in single-quoted CREATE FUNCTION body', () => {
+    fails(`
+      CREATE FUNCTION public.bad() RETURNS void
+      LANGUAGE plpgsql AS 'BEGIN EXECUTE ''ALTER TABLE characters ADD COLUMN x jsonb''; END;';
+    `);
+  });
+
+  it('catches EXECUTE ... USING before semicolon', () => {
+    fails(`DO $$ BEGIN EXECUTE 'ALTER TABLE characters ADD COLUMN x jsonb' USING 1; END $$;`);
+  });
+
+  it('catches EXECUTE E-prefix escape-string syntax', () => {
+    fails(`DO $$ BEGIN EXECUTE E'ALTER TABLE characters ADD COLUMN x jsonb'; END $$;`);
+  });
+
+  it('does not false-positive ADD COLUMN json typed as text', () => {
+    passes('ALTER TABLE characters ADD COLUMN json text;');
+  });
+});
+
+describe('checkMigrationSql — Critic PL/pgSQL and multi-action regressions', () => {
+  it('catches static ALTER inside dollar DO body', () => {
+    fails(`DO $$ BEGIN ALTER TABLE public.characters ADD COLUMN b jsonb; END $$;`);
+  });
+
+  it('catches static ALTER inside DECLARE ... BEGIN DO body', () => {
+    fails(`
+      DO $$
+      DECLARE x int;
+      BEGIN
+        ALTER TABLE public.characters ADD COLUMN b jsonb;
+      END $$;
+    `);
+  });
+
+  it('catches static CREATE TABLE inside DO body', () => {
+    fails(`DO $$ BEGIN CREATE TABLE public.bad (payload jsonb); END $$;`);
+  });
+
+  it('catches static DDL inside CREATE PROCEDURE body', () => {
+    fails(`
+      CREATE PROCEDURE public.bad() LANGUAGE plpgsql AS $$
+      BEGIN
+        ALTER TABLE public.characters ADD COLUMN b jsonb;
+      END;
+      $$;
+    `);
+  });
+
+  it('catches multi-action ALTER TABLE with jsonb on later ADD COLUMN', () => {
+    fails(`ALTER TABLE public.characters ADD COLUMN a text, ADD COLUMN b jsonb;`);
+    fails(`ALTER TABLE public.characters DROP COLUMN a, ADD COLUMN b jsonb;`);
+    fails(
+      `ALTER TABLE public.characters ADD CONSTRAINT characters_pkey PRIMARY KEY (id), ADD COLUMN b jsonb;`,
+    );
+  });
+
+  it('catches quoted pg_catalog json types on ALTER COLUMN TYPE and CREATE DOMAIN', () => {
+    fails(`ALTER TABLE public.characters ALTER COLUMN c TYPE "pg_catalog"."jsonb";`);
+    fails(`CREATE DOMAIN d AS "pg_catalog"."jsonb";`);
+  });
+
+  it('catches EXECUTE format and concatenated EXECUTE strings', () => {
+    fails(
+      `DO $$ BEGIN EXECUTE format('ALTER TABLE characters ADD COLUMN x jsonb'); END $$;`,
+    );
+    fails(
+      `DO $$ BEGIN EXECUTE 'ALTER TABLE char' || 'acters ADD COLUMN x jsonb'; END $$;`,
+    );
+  });
+
+  it('catches EXECUTE format with %I and %s placeholders substituted', () => {
+    fails(
+      `DO $$ BEGIN EXECUTE format('ALTER TABLE %I ADD COLUMN x jsonb', 'characters'); END $$;`,
+    );
+    fails(
+      `DO $$ BEGIN EXECUTE format('ALTER TABLE %s ADD COLUMN x jsonb', 'characters'); END $$;`,
+    );
+    fails(
+      `DO $$ BEGIN EXECUTE format('ALTER TABLE %I.%I ADD COLUMN x jsonb', 'public', 'characters'); END $$;`,
+    );
+    fails(
+      `DO $$ BEGIN EXECUTE format('ALTER TABLE public.%I ADD COLUMN x jsonb', 'characters'); END $$;`,
+    );
+    fails(
+      `DO $$ BEGIN EXECUTE format('CREATE TABLE %I (payload jsonb)', 'characters'); END $$;`,
+    );
+    fails(
+      `DO $$ BEGIN EXECUTE format('ALTER TABLE %I ADD COLUMN x jsonb'); END $$;`,
+    );
+  });
+});
