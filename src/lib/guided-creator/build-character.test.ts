@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_ABILITIES } from '@/types';
-import { CHARACTER_STARTING_CURRENCY } from '@/lib/game/constants';
+import { CHARACTER_STARTING_CURRENCY } from '@/rules/constants';
 import { DEFAULT_DEFENSE_SKILLS } from '@/types';
 import type { GuidedDraft } from '@/stores/guided-creator-store';
 import {
@@ -8,7 +8,7 @@ import {
   computeGuidedRequiredTrainingSpent,
 } from '@/lib/guided-creator/build-character';
 import { PART_IDS } from '@/lib/id-constants';
-import { snapshotParts } from '@/lib/calculators/power-composition.fixture';
+import { snapshotParts } from '@/rules/__fixtures__/power-composition.fixture';
 import { CHARACTER_DEFAULT_NAME } from '@/lib/character/character-name-limit';
 import { cleanForSave } from '@/lib/data-enrichment';
 import {
@@ -17,8 +17,8 @@ import {
 } from '@/lib/guided-creator/equipment-catalog-rows';
 import { resolveCatalogRowUnitCost } from '@/lib/guided-creator/equipment-currency';
 import { inventoryRowCasSnapshot } from '@/lib/character/inventory-patch';
-import { calculateAllStats } from '@/lib/game/calculations';
-import { calculateProficiencyTP } from '@/lib/proficiencies';
+import { calculateAllStats } from '@/rules/calculations';
+import { calculateProficiencyTP } from '@/rules/proficiencies';
 import type { CoreRulesMap } from '@/types/core-rules';
 import type { Character } from '@/types';
 import type { Item } from '@/types/equipment';

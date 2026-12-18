@@ -1,6 +1,6 @@
 import type { Encounter } from '@/types/encounter';
 import { defaultSkillEncounterState } from '@/types/encounter';
-import { computeSkillRollResult } from '@/lib/game/encounter-utils';
+import { computeSkillRollResult } from '@/rules/encounter-utils';
 
 export function prepareSkillEncounter(encounter: Encounter): Encounter {
   if (!encounter.skillEncounter) {

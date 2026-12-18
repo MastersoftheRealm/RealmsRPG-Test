@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { AbilityName } from '@/types';
 import type { CoreRulesMap } from '@/types/core-rules';
-import { getArchetypeAbilityScore } from '@/lib/game/calculations';
-import { calculateArmamentProficiency, calculateTrainingPoints } from '@/lib/game/formulas';
-import { getTrainingPointLimit } from '@/lib/proficiencies';
+import { getArchetypeAbilityScore } from '@/rules/calculations';
+import { calculateArmamentProficiency, calculateTrainingPoints } from '@/rules/formulas';
+import { getTrainingPointLimit } from '@/rules/proficiencies';
 import { computeGuidedLoadoutTpSummary } from '@/lib/guided-creator/loadout-tp';
 
 const progressionRules = {

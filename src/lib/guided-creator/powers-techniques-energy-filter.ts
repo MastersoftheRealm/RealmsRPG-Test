@@ -7,8 +7,8 @@
  * track uses `mart_abil`. Callers must pass the ability for the active kind.
  */
 
-import { calculateMaxEnergy } from '@/lib/game/calculations';
-import { PLAYER_CONSTANTS } from '@/lib/game/constants';
+import { calculateMaxEnergy } from '@/rules/calculations';
+import { PLAYER_CONSTANTS } from '@/rules/constants';
 import type { Abilities, AbilityName } from '@/types';
 
 /** L1 HP/EN pool all-to-Energy for theoretical max (GAME_RULES). */

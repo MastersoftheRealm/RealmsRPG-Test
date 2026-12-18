@@ -1,11 +1,11 @@
 /**
  * Character Sheet - Utility Functions
- * Delegates to the centralized calculations in @/lib/game/calculations.
+ * Delegates to the centralized calculations in @/rules/calculations.
  */
 
 import type { Character } from '@/types';
 import type { CoreRulesMap } from '@/types/core-rules';
-import { calculateAllStats, type AllDerivedStats } from '@/lib/game/calculations';
+import { calculateAllStats, type AllDerivedStats } from '@/rules/calculations';
 
 export type CharacterSheetStats = AllDerivedStats;
 

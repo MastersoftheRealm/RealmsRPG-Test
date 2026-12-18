@@ -32,7 +32,7 @@ Each item says what to search and what a failure looks like. The reviewer report
 ## Architecture rules
 
 - **Lib layers.** `src/lib/game` and `src/lib/calculators` are neutral domain math and import nothing from `src/lib/library` or `src/lib/guided-creator`. UI and creator layers import downward (ADR-0010).
-- **Parsers** live in `src/lib/game/`. No admin-local forks.
+- **Parsers** live in `src/rules/`. No admin-local forks.
 - **Uploads.** Client multipart goes through `apiUpload` from `@/lib/api-client`, never raw `fetch` to `/api/upload/*` (eslint `realms/no-raw-upload-fetch`).
 - **SQL.** Lives in `sql/`; table narrative in `src/docs/SUPABASE_SCHEMA.md`; apply and baseline process in `sql/README.md`.
 

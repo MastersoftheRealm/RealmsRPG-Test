@@ -8,8 +8,8 @@ import {
   meetsAbilityRequirement,
   type AbilityRequirement,
   type WeaponPropertyRef,
-} from '@/lib/game/weapon-attack-ability';
-import { maxRarityForCharacterLevel, rarityAtOrBelowMax } from '@/lib/game/creator-constants';
+} from '@/rules/weapon-attack-ability';
+import { maxRarityForCharacterLevel, rarityAtOrBelowMax } from '@/rules/creator-constants';
 import type { ArmamentCharacterContext } from '@/lib/library/armament-character-context';
 
 export interface ArmamentFilterState {

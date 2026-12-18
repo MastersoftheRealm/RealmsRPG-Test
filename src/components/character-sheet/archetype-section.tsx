@@ -13,8 +13,8 @@ import {
   getArchetypeType,
   getArchetypeMilestoneLevels,
   unproficientBonus,
-} from '@/lib/game/formulas';
-import { calculateBonuses, calculateScoreFromBonus } from '@/lib/game/calculations';
+} from '@/rules/formulas';
+import { calculateBonuses, calculateScoreFromBonus } from '@/rules/calculations';
 import { useGameRules } from '@/hooks/use-game-rules';
 import { useRollsOptional } from '@/components/rolls';
 import {
@@ -40,7 +40,7 @@ import { Card, DescriptorChip } from '@/components/ui';
 import { profPointsDescriptorVariant } from '@/lib/chip/descriptor-chip-variants';
 import { getEffectiveAbilities } from '@/lib/character/temp-modifiers';
 import { normalizeArchetypeChoices } from '@/lib/character/schema-normalize';
-import { resolveShieldDamageDisplay, type ItemPropertyPayload } from '@/lib/calculators';
+import { resolveShieldDamageDisplay, type ItemPropertyPayload } from '@/rules';
 
 function toQuickArmamentItems(items: Array<EnrichedItem | Item>): QuickArmamentItem[] {
   return items.map((item) => {

@@ -10,7 +10,7 @@ import {
   mergeFeatsInFamilyOnAdd,
   type LeveledFeatLike,
 } from '@/lib/leveled-feats';
-import type { CharacterForFeatRequirement } from '@/lib/game/feat-requirements';
+import type { CharacterForFeatRequirement } from '@/rules/feat-requirements';
 import type { CreatureSkill, CreatureState } from './creature-creator-types';
 import {
   classifyStoredFeatCatalog,

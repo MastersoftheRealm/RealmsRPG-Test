@@ -6,7 +6,7 @@
  */
 
 import { ABILITY_ORDER } from '@/types';
-import { ABILITY_ABBR, ABILITY_DISPLAY_NAMES } from '@/lib/game/constants';
+import { ABILITY_ABBR, ABILITY_DISPLAY_NAMES } from '@/rules/constants';
 
 /** Ability options with abbreviations (for compact displays like tables) */
 export const ABILITY_OPTIONS = ABILITY_ORDER.map((value) => ({

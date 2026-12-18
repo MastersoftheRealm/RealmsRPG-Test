@@ -13,7 +13,7 @@ import { normalizeAttackMode, type AttackMode } from '@/lib/attack-mode';
 import { dedupeSavedParts } from './dedupe-saved-parts';
 import { formatCost } from './creator-constants';
 import { buildMechanicParts } from './mechanic-builder';
-import { buildRequiredProficiencies, calculateProficiencyTP } from '@/lib/proficiencies';
+import { buildRequiredProficiencies, calculateProficiencyTP } from './proficiencies';
 import {
   analyzePowerEnergy,
   buildPowerPartsPayloadForCost,

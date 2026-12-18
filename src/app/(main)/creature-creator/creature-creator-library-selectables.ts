@@ -14,7 +14,7 @@ import {
   collectCreatureInventoryItems,
   normalizeCreatureInventoryType,
   type CreatureInventoryKind,
-} from '@/lib/game/creature-inventory';
+} from '@/rules/creature-inventory';
 import {
   transformUserPowerToDisplayItem,
   transformUserTechniqueToDisplayItem,
@@ -65,9 +65,7 @@ type CreatureCodexEquipmentRow = {
   rarity?: string | undefined;
   currency?: number | undefined;
   gold_cost?: number | undefined;
-  properties?:
-    | Array<string | import('@/lib/calculators/item-calc').ItemPropertyPayload>
-    | undefined;
+  properties?: Array<string | import('@/rules/item-calc').ItemPropertyPayload> | undefined;
   image_id?: string | null | undefined;
   image_url?: string | null | undefined;
 };

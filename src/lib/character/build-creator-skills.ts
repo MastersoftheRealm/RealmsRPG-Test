@@ -5,8 +5,8 @@
  */
 
 import type { Abilities } from '@/types';
-import { codexSpecificBaseSkillId } from '@/lib/game/codex-base-skill';
-import { getHighestLinkedAbilityKey, getLinkedAbilityKeys } from '@/lib/game/formulas';
+import { codexSpecificBaseSkillId } from '@/rules/codex-base-skill';
+import { getHighestLinkedAbilityKey, getLinkedAbilityKeys } from '@/rules/formulas';
 
 interface CreatorSkillCodexEntry {
   id: string | number;

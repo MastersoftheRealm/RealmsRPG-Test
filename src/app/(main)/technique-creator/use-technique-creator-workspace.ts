@@ -32,7 +32,7 @@ import {
   techniqueNamedBadgeCost,
   TECHNIQUE_CALC_SECTION_BY_NAME,
   type TechniquePartPayload,
-} from '@/lib/calculators';
+} from '@/rules';
 import { attackModeColumnLabel, type AttackMode } from '@/lib/attack-mode';
 import {
   isManualTechniquePart,

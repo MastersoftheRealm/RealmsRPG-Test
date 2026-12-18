@@ -3,7 +3,7 @@
 import { Edit, Copy, BookPlus, AlertCircle } from 'lucide-react';
 import type { Dispatch, MouseEvent, PointerEvent, ReactNode, SetStateAction } from 'react';
 import { cn } from '@/lib/utils';
-import { formatCostDisplay } from '@/lib/game/creator-constants';
+import { formatCostDisplay } from '@/rules/creator-constants';
 import { Button, DescriptorChip } from '@/components/ui';
 import { GridListChip } from './grid-list-chip';
 import {

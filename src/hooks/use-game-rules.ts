@@ -28,7 +28,7 @@ import {
   ARCHETYPE_CONFIGS,
   COMBAT_DEFAULTS,
   ARMAMENT_PROFICIENCY_TABLE,
-} from '@/lib/game/constants';
+} from '@/rules/constants';
 import {
   CONDITIONS,
   CREATURE_SIZES,
@@ -36,15 +36,15 @@ import {
   ARMOR_EXCEPTION_TYPES,
   ALL_DAMAGE_TYPES,
   LEVELS_BY_RARITY,
-} from '@/lib/game/creator-constants';
-import { mergeCoreRules } from '@/lib/game/merge-core-rules';
+} from '@/rules/creator-constants';
+import { mergeCoreRules } from '@/rules/merge-core-rules';
 import {
   SKILL_VALUE_CAP,
   BASE_SKILL_PAST_CAP_COST,
   SUB_SKILL_PAST_CAP_COST,
   DEFENSE_INCREASE_COST,
   SPECIES_SKILL_COUNT,
-} from '@/lib/game/skill-allocation';
+} from '@/rules/skill-allocation';
 
 // =============================================================================
 // Hardcoded fallback (used when DB is empty or unavailable)

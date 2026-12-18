@@ -4,17 +4,11 @@
  */
 
 import type { PartData } from '@/components/patterns';
-import {
-  trainingPointsForItemPropertyRef,
-  type ItemPropertyTpRow,
-} from '@/lib/calculators/item-calc';
-import {
-  computePartTrainingPoints,
-  type PartTpVariant,
-} from '@/lib/calculators/part-training-points';
-import { dedupeSavedParts } from '@/lib/game/dedupe-saved-parts';
+import { trainingPointsForItemPropertyRef, type ItemPropertyTpRow } from '@/rules/item-calc';
+import { computePartTrainingPoints, type PartTpVariant } from '@/rules/part-training-points';
+import { dedupeSavedParts } from '@/rules/dedupe-saved-parts';
 import { findByIdOrName } from '@/lib/utils';
-import { appendCanTargetToDescription, defensesFromPart } from '@/lib/game/targeted-defenses';
+import { appendCanTargetToDescription, defensesFromPart } from '@/rules/targeted-defenses';
 import type { CodexPowerPart, CodexTechniquePart } from '@/types/codex';
 import type { CharacterPower, CharacterTechnique, Item } from '@/types';
 

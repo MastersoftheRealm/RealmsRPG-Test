@@ -39,8 +39,8 @@ import {
   type UserCreature,
 } from '@/hooks';
 import { useAuthStore } from '@/stores';
-import { calculateCreatureMaxHealth, calculateCreatureMaxEnergy } from '@/lib/game/encounter-utils';
-import { formatCreatureLevelShort } from '@/lib/game';
+import { calculateCreatureMaxHealth, calculateCreatureMaxEnergy } from '@/rules/encounter-utils';
+import { formatCreatureLevelShort } from '@/rules';
 import type { TrackedCombatant, CombatantType, SkillParticipant } from '@/types/encounter';
 import type { Campaign } from '@/types/campaign';
 

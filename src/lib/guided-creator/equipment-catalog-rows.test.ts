@@ -5,7 +5,7 @@ import {
   libraryRowForRef,
   weaponDamageLineForRef,
 } from '@/lib/guided-creator/equipment-catalog-rows';
-import { calculateCurrencyCostAndRarity } from '@/lib/calculators/item-calc';
+import { calculateCurrencyCostAndRarity } from '@/rules/item-calc';
 import type { LibraryItem } from '@/types/library';
 
 describe('equipment-catalog-rows currency', () => {

@@ -4,7 +4,7 @@ import { ChipSelect } from '@/components/patterns';
 import { Button, Input, IconButton } from '@/components/ui';
 import { Plus, X } from 'lucide-react';
 import { LAYER1_GOVERNANCE } from '@/lib/constants/creator-layer-governance';
-import { isCodexSubSkill } from '@/lib/game/codex-base-skill';
+import { isCodexSubSkill } from '@/rules/codex-base-skill';
 import { PATH_LEVEL1_MAX_BASE_SKILLS, dedupeStrings } from './admin-archetype-path-form';
 import { PathQuantityRow, SelectedFeatRows } from './admin-archetype-path-rows';
 import {

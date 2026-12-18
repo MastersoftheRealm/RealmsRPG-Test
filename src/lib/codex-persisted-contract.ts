@@ -8,7 +8,7 @@ import {
   codexWriteGuidanceGroupsError,
   codexWriteLevel1LoadoutsError,
   codexWriteRecommendedAbilitiesError,
-} from '@/lib/game/archetype-path';
+} from '@/rules/archetype-path';
 import { CATALOG_LISTINGS } from '@/lib/library/catalog-listing';
 import {
   CODEX_BOOLEAN_FIELD_KEYS,

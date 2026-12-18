@@ -18,8 +18,8 @@ import {
   getTotalSkillPoints,
   resolveSkillAllocationRules,
   speciesAnySkillBonusPoints,
-} from '@/lib/game/skill-allocation';
-import { isCodexSubSkill } from '@/lib/game/codex-base-skill';
+} from '@/rules/skill-allocation';
+import { isCodexSubSkill } from '@/rules/codex-base-skill';
 import { DEFAULT_DEFENSE_SKILLS, type DefenseSkills } from '@/types';
 import type { CoreRulesMap } from '@/types/core-rules';
 import type { GuidedSpeciesContext } from './guided-species-resolve';

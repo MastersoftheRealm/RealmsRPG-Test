@@ -8,7 +8,7 @@ import {
   findSizeTableRow,
   reconcileSizeWithAllowedOptions,
   sizeLabelForKey,
-} from '@/lib/game/size-table';
+} from '@/rules/size-table';
 import type { Species } from '@/hooks';
 import type { CharacterAncestry } from '@/types';
 

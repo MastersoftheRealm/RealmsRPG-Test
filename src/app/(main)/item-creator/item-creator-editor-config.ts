@@ -9,8 +9,8 @@ import type {
   ItemDamageConfig as DamageConfig,
 } from './item-creator-bootstrap';
 import type { ItemSectionCosts } from './item-creator-cost-derivation';
-import type { WeaponRangeType } from '@/lib/calculators';
-import type { WeaponAttackAbility } from '@/lib/game/weapon-attack-ability';
+import type { WeaponRangeType } from '@/rules';
+import type { WeaponAttackAbility } from '@/rules/weapon-attack-ability';
 export type ItemCreatorEditorProps = {
   isAdmin: boolean;
   name: string;

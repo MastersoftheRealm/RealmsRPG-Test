@@ -5,7 +5,7 @@
 
 import type { Trait, Skill, Species } from '@/hooks';
 import { defined } from '@/lib/utils';
-import { CACHE_EXPIRY_MS, CREATOR_CACHE_KEYS } from '@/lib/game/creator-constants';
+import { CACHE_EXPIRY_MS, CREATOR_CACHE_KEYS } from '@/rules/creator-constants';
 import { findLoadedLibraryItem } from '@/lib/library/catalog-listing';
 
 export const MAX_SPECIES_TRAITS = 3;

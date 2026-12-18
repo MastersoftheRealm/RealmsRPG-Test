@@ -24,7 +24,7 @@ import {
   applyLivePathFilter,
   pathFilterEmptyTitle,
   selectableItemPathIds,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 import type { GuidedDraft, GuidedEquipmentPhase } from '@/stores/guided-creator-store';
 import type { EligibleEquipmentRow } from '@/lib/guided-creator/equipment-eligibility';
 import {

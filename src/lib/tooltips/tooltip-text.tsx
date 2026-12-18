@@ -2,8 +2,8 @@ import { AbilityName } from '@/types';
 import { ABILITIES } from '@/types/abilities';
 import type { CoreRulesMap } from '@/types/core-rules';
 import type { DefenseSkills } from '@/types/skills';
-import { calculateAbilityPoints, calculateSkillPointsForEntity } from '@/lib/game/formulas';
-import { powerCompositionHelpText } from '@/lib/calculators';
+import { calculateAbilityPoints, calculateSkillPointsForEntity } from '@/rules/formulas';
+import { powerCompositionHelpText } from '@/rules';
 
 // Navbar
 export const navbarLibrary = `Realms Library contains official content.

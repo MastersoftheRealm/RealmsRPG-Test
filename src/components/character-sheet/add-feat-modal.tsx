@@ -7,7 +7,7 @@
 
 import { useState, useMemo, useCallback, useId } from 'react';
 import { useCodexFeats, useCodexSkills, usePathListFilter, type Feat } from '@/hooks';
-import { checkFeatRequirements } from '@/lib/game/feat-requirements';
+import { checkFeatRequirements } from '@/rules/feat-requirements';
 import {
   featFamilyIdsMatchingPath,
   featPathChipNames,
@@ -30,7 +30,7 @@ import {
   type SelectableItem,
 } from '@/components/patterns/select/unified-selection-modal';
 import { ArchetypePathFilter } from '@/components/patterns/filters';
-import { pathFilterEmptyTitle } from '@/lib/game/path-recommendation-index';
+import { pathFilterEmptyTitle } from '@/rules/path-recommendation-index';
 import type { Character } from '@/types';
 
 interface FeatModal extends Feat {

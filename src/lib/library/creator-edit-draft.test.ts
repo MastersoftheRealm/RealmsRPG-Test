@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CREATOR_CACHE_KEYS } from '@/lib/game/creator-constants';
+import { CREATOR_CACHE_KEYS } from '@/rules/creator-constants';
 import { bootstrapCreatureState } from '@/app/(main)/creature-creator/creature-creator-bootstrap';
 import { bootstrapEmpoweredTechniqueFormState } from '@/app/(main)/empowered-technique-creator/empowered-technique-bootstrap';
 import { bootstrapItemCreatorFormState } from '@/app/(main)/item-creator/item-creator-bootstrap';

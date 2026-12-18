@@ -7,7 +7,7 @@
 import { ValueStepper, SectionCostBadge } from '@/components/patterns';
 import { CollapsibleSection } from '@/components/creator';
 import { Checkbox } from '@/components/ui';
-import { DIE_SIZES } from '@/lib/game/creator-constants';
+import { DIE_SIZES } from '@/rules/creator-constants';
 import type { ItemSectionCosts } from './item-creator-cost-derivation';
 
 type ItemCreatorEditorShieldPanelsProps = {

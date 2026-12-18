@@ -13,11 +13,11 @@ import {
 import {
   appendCreatureInventoryItems,
   removeCreatureInventoryItem,
-} from '@/lib/game/creature-inventory';
+} from '@/rules/creature-inventory';
 import {
   removeCreaturePowerByRowKey,
   toggleCreaturePowerInnateByRowKey,
-} from '@/lib/game/creature-power-instances';
+} from '@/rules/creature-power-instances';
 import type { CreatureState } from './creature-creator-types';
 import { initialState as creatureCreatorInitialState } from './creature-creator-constants';
 import { rawRecordToCreatureState } from './creature-skill-utils';

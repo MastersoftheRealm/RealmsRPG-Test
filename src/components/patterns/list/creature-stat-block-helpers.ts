@@ -3,12 +3,9 @@ import {
   resolveItemPropertyCodexRow,
   trainingPointsForItemPropertyRef,
   type ItemPropertyTpRow,
-} from '@/lib/calculators/item-calc';
-import {
-  computePartTrainingPoints,
-  type PartTpVariant,
-} from '@/lib/calculators/part-training-points';
-import { DEFENSE_DISPLAY_NAMES } from '@/lib/game/constants';
+} from '@/rules/item-calc';
+import { computePartTrainingPoints, type PartTpVariant } from '@/rules/part-training-points';
+import { DEFENSE_DISPLAY_NAMES } from '@/rules/constants';
 import type { AbilityName } from '@/types';
 import type { CreatureAbilities, CreatureDefenses } from './creature-stat-block-types';
 import type { CodexPowerPart, CodexTechniquePart } from '@/types/codex';

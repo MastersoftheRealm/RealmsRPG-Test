@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildMechanicParts, calculatePowerCosts, finalizePowerEnergy } from '@/lib/calculators';
-import { loadRepoCodexParts } from '@/lib/calculators/power-composition.fixture';
+import { buildMechanicParts, calculatePowerCosts, finalizePowerEnergy } from '@/rules';
+import { loadRepoCodexParts } from '@/rules/__fixtures__/power-composition.fixture';
 import { emptyPowerCreatorFormState } from './power-creator-bootstrap';
 
 function emptyCreatorPayload(partsDb: ReturnType<typeof loadRepoCodexParts>) {

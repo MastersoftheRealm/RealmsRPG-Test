@@ -3,7 +3,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import type { CoreRulesMap } from '@/types/core-rules';
 import { getGameRulesFallback } from '@/hooks';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
-import { calculateMaxArchetypeFeats } from '@/lib/game/formulas';
+import { calculateMaxArchetypeFeats } from '@/rules/formulas';
 import type { GuidedDraft } from '@/stores/guided-creator-store';
 import { ArchetypeFeatsStep } from './archetype-feats-step';
 

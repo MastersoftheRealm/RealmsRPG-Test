@@ -21,18 +21,18 @@ import {
   SkillRow,
   TempModifierToggle,
 } from '@/components/patterns';
-import { ABILITY_ABBR } from '@/lib/game/constants';
+import { ABILITY_ABBR } from '@/rules/constants';
 import { Button, Card } from '@/components/ui';
 import {
   calculateSkillBonusWithProficiency,
   calculateSubSkillBonusWithProficiency,
-} from '@/lib/game/formulas';
+} from '@/rules/formulas';
 import {
   calculateCharacterSkillPointsSpent,
   getSkillValueIncreaseCost,
   resolveSkillAllocationRules,
   buildSpeciesSkillIdSet,
-} from '@/lib/game/skill-allocation';
+} from '@/rules/skill-allocation';
 import {
   applyTempModifier,
   getEffectiveAbilities,

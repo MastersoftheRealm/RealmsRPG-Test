@@ -16,7 +16,7 @@ import {
   trainingPointsForItemPropertyRef,
   type ItemPropertyPayload,
   type ItemPropertyTpRow,
-} from '@/lib/calculators/item-calc';
+} from '@/rules/item-calc';
 import {
   getWeaponAttackAbility,
   hasReachProperty,
@@ -25,10 +25,10 @@ import {
   weaponAttackAbilityLabel,
   type WeaponAttackAbility,
   type WeaponPropertyRef,
-} from '@/lib/game/weapon-attack-ability';
+} from '@/rules/weapon-attack-ability';
 import { formatActionTypeForDisplay } from '@/lib/utils/action-type';
 import { capitalize, formatDamageDisplay } from '@/lib/utils';
-import { formatTargetsFact } from '@/lib/game/targeted-defenses';
+import { formatTargetsFact } from '@/rules/targeted-defenses';
 
 /** Ability name + minimum level (weapon/armor/feat requirements). */
 export interface AbilityRequirementFact {

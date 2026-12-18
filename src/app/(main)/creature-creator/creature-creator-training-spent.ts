@@ -5,13 +5,13 @@ import {
   composedPowerProficiencyParts,
   plainPowerProficiencyParts,
   resolvePowerComposition,
-} from '@/lib/calculators';
+} from '@/rules';
 import { findByIdOrName } from '@/lib/utils';
 import {
   resolveCreatureInventoryBuckets,
   creatureInventoryQuantityMultiplier,
-} from '@/lib/game/creature-inventory';
-import { sumRequiredProficiencyTrainingPoints } from '@/lib/proficiencies';
+} from '@/rules/creature-inventory';
+import { sumRequiredProficiencyTrainingPoints } from '@/rules/proficiencies';
 import type { CreatureState } from './creature-creator-types';
 import type { CreatureArmament, CreaturePower, CreatureTechnique } from './transformers';
 

@@ -7,7 +7,7 @@
 
 import { useCallback, useMemo } from 'react';
 import { getFeatLevel, formatFeatName } from '@/lib/leveled-feats';
-import { isCodexBaseSkill, isCodexSubSkill } from '@/lib/game/codex-base-skill';
+import { isCodexBaseSkill, isCodexSubSkill } from '@/rules/codex-base-skill';
 import {
   armamentTypeOf,
   dedupeStrings,
@@ -17,11 +17,11 @@ import {
   type PathSelectionKey,
   type SelectionOption,
 } from './admin-archetype-path-form';
-import { validateLevel1Skills } from '@/lib/game/path-validation';
+import { validateLevel1Skills } from '@/rules/path-validation';
 import {
   resolvePathGuidanceAudience,
   unionFeatIdsFromGuidanceGroups,
-} from '@/lib/game/archetype-path';
+} from '@/rules/archetype-path';
 import type { CodexSkill } from '@/types/codex';
 import type { PathGuidanceGroup } from '@/types/archetype';
 

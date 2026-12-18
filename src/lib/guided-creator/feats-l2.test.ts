@@ -6,7 +6,7 @@ import {
   selectedIdsFromFeatL2Items,
 } from './feats-l2';
 import type { Feat } from '@/hooks';
-import type { CharacterForFeatRequirement } from '@/lib/game/feat-requirements';
+import type { CharacterForFeatRequirement } from '@/rules/feat-requirements';
 
 function feat(partial: Partial<Feat> & { id: string; name: string }): Feat {
   return {

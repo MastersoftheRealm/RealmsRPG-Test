@@ -33,11 +33,11 @@ import {
   type AreaConfig,
   type DurationConfig,
   type PowerDocument,
-} from '@/lib/calculators';
+} from '@/rules';
 import type { AttackMode } from '@/lib/attack-mode';
 import type { SelectedPart, AdvancedPart, DamageConfig, RangeConfig } from './power-creator-types';
-import { CREATOR_CACHE_KEYS } from '@/lib/game/creator-constants';
-import { POWER_AUTO_MECHANIC_PART_NAMES } from '@/lib/calculators/power-mechanic-constants';
+import { CREATOR_CACHE_KEYS } from '@/rules/creator-constants';
+import { POWER_AUTO_MECHANIC_PART_NAMES } from '@/rules/power-mechanic-constants';
 import {
   emptyPowerCreatorFormState,
   powerLibraryRecordToFormState,

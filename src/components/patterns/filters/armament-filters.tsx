@@ -12,7 +12,7 @@ import { useGameRules } from '@/hooks/use-game-rules';
 import { deriveArmamentCharacterContext } from '@/lib/library/armament-character-context';
 import type { ArmamentCharacterContext } from '@/lib/library/armament-character-context';
 import type { ArmamentFilterState } from '@/lib/library/armament-filters';
-import { maxRarityForCharacterLevel } from '@/lib/game/creator-constants';
+import { maxRarityForCharacterLevel } from '@/rules/creator-constants';
 import {
   readInitialLibraryCharacterFilterId,
   writePersistedLibraryCharacterFilterId,

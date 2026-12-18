@@ -19,14 +19,14 @@ import { GuidedStepLayout } from '../guided-step-layout';
 import { AddSkillModal, AddSubSkillModal, GuidedLayerNav } from '@/components/patterns';
 import { prefersDeepCatalogEntry } from '@/lib/guided-creator/creator-entry-mode';
 import { DEFAULT_ABILITIES, DEFAULT_DEFENSE_SKILLS } from '@/types';
-import { resolveSkillAllocationRules } from '@/lib/game/skill-allocation';
+import { resolveSkillAllocationRules } from '@/rules/skill-allocation';
 import {
   applyAddedBaseSkills,
   applyAddedSubSkills,
   buildCharacterSkillsForSubModal,
   buildExistingSkillIdSet,
   buildExistingSkillNames,
-} from '@/lib/game/skill-allocation-add';
+} from '@/rules/skill-allocation-add';
 import {
   buildGuidedSkillSuggestions,
   guidedSuggestionsToBadgeMap,

@@ -1,7 +1,7 @@
 /**
  * Admin archetype path form helpers (TASK-381 Phase 6a).
  * Pure mappers/serializers for AdminArchetypesTab — not shared domain parsers
- * (those stay in `@/lib/game/archetype-path`).
+ * (those stay in `@/rules/archetype-path`).
  */
 
 import {
@@ -10,9 +10,9 @@ import {
   serializeIdQuantityStrings,
   seedFeatGroupsFromFlatFeats,
   type Level1ArmorStep,
-} from '@/lib/game/archetype-path';
-import { isCodexSubSkill } from '@/lib/game/codex-base-skill';
-import { validateLevel1Skills } from '@/lib/game/path-validation';
+} from '@/rules/archetype-path';
+import { isCodexSubSkill } from '@/rules/codex-base-skill';
+import { validateLevel1Skills } from '@/rules/path-validation';
 import { LAYER1_GOVERNANCE } from '@/lib/constants/creator-layer-governance';
 import { ABILITY_ORDER, type AbilityName } from '@/types/abilities';
 import type { CodexSkill, CodexArchetype } from '@/types/codex';

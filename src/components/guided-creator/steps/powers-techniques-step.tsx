@@ -72,8 +72,8 @@ import {
   visiblePowersPhases,
 } from '@/lib/guided-creator/powers-phase-nav';
 import { landsOnFirstInnerScreen } from '@/lib/guided-creator/guided-substep-nav';
-import { calculateArchetypeProgression } from '@/lib/game/formulas';
-import { ARCHETYPE_CONFIGS } from '@/lib/game/constants';
+import { calculateArchetypeProgression } from '@/rules/formulas';
+import { ARCHETYPE_CONFIGS } from '@/rules/constants';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import { useGuidedDeepEntryOnArrival } from '@/lib/guided-creator/use-guided-deep-entry-on-arrival';
 import { prefersDeepCatalogEntry } from '@/lib/guided-creator/creator-entry-mode';
@@ -85,12 +85,12 @@ import {
   countActivePowerTechniqueFilters,
   type PowerTechniqueFilterState,
 } from '@/lib/library/power-technique-filters';
-import { listInnateThresholdFilterOptions } from '@/lib/game/innate-eligibility';
+import { listInnateThresholdFilterOptions } from '@/rules/innate-eligibility';
 import {
   applyLivePathFilter,
   pathFilterEmptyTitle,
   selectableItemPathIds,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 
 const ptCopy = GUIDED_CREATOR_COPY.steps.powersTechniques;
 

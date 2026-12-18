@@ -13,7 +13,7 @@ import {
   creatureWalkLevel,
   isLegacyWalkMovementName,
   walkMovementToken,
-} from '@/lib/game/calculations';
+} from '@/rules/calculations';
 import type { CreatureFeat as CodexCreatureFeat } from '@/hooks';
 import { codexCreatureFeatToCreatureFeat } from './creature-feat-utils';
 import type { CreatureState } from './creature-creator-types';

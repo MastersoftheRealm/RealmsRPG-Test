@@ -20,7 +20,7 @@ import { useSort } from '@/hooks/use-sort';
 import { CodexMyCodexEmpty } from './CodexMyCodexEmpty';
 import { useParts } from '@/hooks';
 import { descriptorChipData } from '@/lib/chip/chip-data-helpers';
-import { formatPercentageOptionEnergy } from '@/lib/calculators/power-energy-breakdown';
+import { formatPercentageOptionEnergy } from '@/rules/power-energy-breakdown';
 
 const PART_GRID_COLUMNS = '1.5fr 1fr 0.8fr 0.8fr';
 const PART_COLUMNS = [

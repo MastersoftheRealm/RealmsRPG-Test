@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { useCodexArchetypes } from '@/hooks';
-import { parseArchetypePathData } from '@/lib/game/archetype-path';
+import { parseArchetypePathData } from '@/rules/archetype-path';
 import type { Archetype, ArchetypePathData } from '@/types/archetype';
 import { useGuidedCreatorStore } from '@/stores/guided-creator-store';
 

@@ -3,7 +3,7 @@ import {
   ABILITY_DISPLAY_NAMES,
   ABILITY_LIMITS,
   DEFENSE_DISPLAY_NAMES,
-} from '@/lib/game/constants';
+} from '@/rules/constants';
 import { cn } from '@/lib/utils';
 import type { Abilities, AbilityName, DefenseSkills } from '@/types';
 

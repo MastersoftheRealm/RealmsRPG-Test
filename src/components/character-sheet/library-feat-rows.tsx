@@ -14,7 +14,7 @@ import { Button, Input, Textarea } from '@/components/ui';
 import type { FeatTraitCustomization } from '@/types/feats';
 import { descriptorChipData } from '@/lib/chip/chip-data-helpers';
 import { glrSurfaceDetailSections, metadataDetailSection } from '@/lib/chip/list-row-metadata';
-import { SHEET_UNMET_FEAT_REQUIREMENT_ROW_CLASS } from '@/lib/game/feat-requirements';
+import { SHEET_UNMET_FEAT_REQUIREMENT_ROW_CLASS } from '@/rules/feat-requirements';
 import { capitalize, formatAbilityList } from '@/lib/utils';
 
 /** Stable trait id for customization lookup (prefers codex id). */

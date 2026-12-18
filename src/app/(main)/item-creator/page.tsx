@@ -56,7 +56,7 @@ import {
   findLoadedLibraryItem,
   resolveCreatorSaveTargetFromItem,
 } from '@/lib/library/catalog-listing';
-import { formatCost } from '@/lib/game/creator-constants';
+import { formatCost } from '@/rules/creator-constants';
 import { rarityChipVariant } from '@/lib/chip/rarity-chip-variant';
 import { creatorMissingNameSaveDisabledReason } from '@/lib/creator/creator-missing-name-message';
 

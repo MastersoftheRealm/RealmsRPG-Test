@@ -16,7 +16,7 @@ Admin Codex saves (`createCodexDoc` / `updateCodexDoc`) and official library adm
 4. **`lib/codex-archetype-path-save-validation.ts`** — same persisted contract for admin **`saveArchetypeWithPath`** (path workspace save), including progression level rows, trusted numeric ids, and Layer-1 publish rules via **`validatePathDataForPublish`** on the normalized save payload.
 5. **Official/user library writes** stay on `library-persisted-contract.ts` + `validateUserLibraryWriteBody` — no duplicate Codex contract on those routes.
 
-Archetype JSON columns call strict write validators in `lib/game/archetype-path.ts` (`codexWriteLevel1LoadoutsError`, `codexWriteRecommendedAbilitiesError`, `codexWriteGuidanceGroupsError`). They enforce the same structural rules as the lenient read parsers (`parseLevel1LoadoutsField`, `parseRecommendedAbilities`, `parseGuidanceGroups`) but reject invalid nested elements instead of dropping them.
+Archetype JSON columns call strict write validators in `rules/archetype-path.ts` (`codexWriteLevel1LoadoutsError`, `codexWriteRecommendedAbilitiesError`, `codexWriteGuidanceGroupsError`). They enforce the same structural rules as the lenient read parsers (`parseLevel1LoadoutsField`, `parseRecommendedAbilities`, `parseGuidanceGroups`) but reject invalid nested elements instead of dropping them.
 
 ## Consequences
 

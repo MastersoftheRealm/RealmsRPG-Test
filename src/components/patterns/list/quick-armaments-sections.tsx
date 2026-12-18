@@ -11,11 +11,11 @@ import {
   resolveShieldDamageDisplay,
   formatWeaponRangeDisplayCompact,
   type ItemPropertyPayload,
-} from '@/lib/calculators/item-calc';
-import { calculateCriticalRange } from '@/lib/game/calculations';
+} from '@/rules/item-calc';
+import { calculateCriticalRange } from '@/rules/calculations';
 import type { CoreRulesMap } from '@/types/core-rules';
 import { deriveArmorItemCombatStats } from '@/components/character-sheet/library-list-helpers';
-import { getWeaponAttackBonusFromProperties } from '@/lib/game/weapon-attack-ability';
+import { getWeaponAttackBonusFromProperties } from '@/rules/weapon-attack-ability';
 import { useRollsOptional } from '@/components/rolls';
 import { quickShieldTableHasDamage } from '@/lib/character/quick-shield-table-display';
 

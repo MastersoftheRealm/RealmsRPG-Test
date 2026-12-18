@@ -8,7 +8,7 @@
 
 import { useState, useCallback, useMemo, type DragEvent } from 'react';
 import { useCodexSkills } from '@/hooks';
-import { computeSkillRollResult } from '@/lib/game/encounter-utils';
+import { computeSkillRollResult } from '@/rules/encounter-utils';
 import { filterDuplicateCampaignCharacterEntries } from '@/lib/encounter/unique-campaign-characters';
 import { useLinkedCampaignCharacters } from '../hooks/use-linked-campaign-characters';
 import { useReorderableListDrag } from '../hooks/use-reorderable-list-drag';

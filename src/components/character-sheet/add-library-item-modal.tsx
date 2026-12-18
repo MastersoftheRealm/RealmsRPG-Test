@@ -21,7 +21,7 @@ import { useGameRules } from '@/hooks/use-game-rules';
 import { useToast } from '@/components/ui';
 import { getErrorMessage } from '@/lib/api-client';
 import { usePathListFilter } from '@/hooks';
-import { listInnateThresholdFilterOptions } from '@/lib/game/innate-eligibility';
+import { listInnateThresholdFilterOptions } from '@/rules/innate-eligibility';
 import {
   applyPowerTechniqueFilters,
   countActivePowerTechniqueFilters,
@@ -38,7 +38,7 @@ import {
   POWER_LIST_PATH_KINDS,
   selectableItemPathIds,
   type PathRecommendationKindInput,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 import {
   AddLibraryItemHeaderExtra,
   AddLibraryItemScopeExtra,

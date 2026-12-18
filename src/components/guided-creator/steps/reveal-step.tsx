@@ -44,7 +44,7 @@ import {
   calculateAbilityPoints,
   calculateAbilityScoreCost,
   calculateHealthEnergyPool,
-} from '@/lib/game/formulas';
+} from '@/rules/formulas';
 import { averageMixedPhysical } from '@/lib/ancestry/ancestry-selection';
 import type { Character } from '@/types';
 import { useGuidedPathData } from '../use-guided-path-data';

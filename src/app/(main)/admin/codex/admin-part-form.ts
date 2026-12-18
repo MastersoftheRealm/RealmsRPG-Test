@@ -3,7 +3,7 @@
  */
 
 import type { Part } from '@/hooks';
-import { normalizeTargetedDefenses } from '@/lib/game/targeted-defenses';
+import { normalizeTargetedDefenses } from '@/rules/targeted-defenses';
 import { codexSourcesOrCore, DEFAULT_CODEX_SOURCES } from '@/lib/codex/sources';
 
 export type PartFormState = {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PowerPart, TechniquePart } from '@/hooks';
-import { calculateTechniqueCosts } from '@/lib/calculators/technique-calc';
+import { calculateTechniqueCosts } from '@/rules/technique-calc';
 import {
   techniqueLibraryRecordToFormState,
   techniquePartsForSave,

@@ -10,7 +10,7 @@ import type { CodexFeat, Skill, Trait } from '@/hooks/codex-types';
 import {
   checkFeatRequirements,
   characterToFeatRequirementCharacter,
-} from '@/lib/game/feat-requirements';
+} from '@/rules/feat-requirements';
 import {
   formatFeatName,
   getFeatFamilyId,

@@ -34,7 +34,7 @@ import {
   canOpenGuidedSubStep,
   isGuidedSubStepSatisfied,
 } from '@/lib/guided-creator/substep-satisfaction';
-import { CHARACTER_STARTING_CURRENCY } from '@/lib/game/constants';
+import { CHARACTER_STARTING_CURRENCY } from '@/rules/constants';
 import { isClientRequestId } from '@/lib/character-save';
 
 const chapterCopy = GUIDED_CREATOR_COPY.chapters;

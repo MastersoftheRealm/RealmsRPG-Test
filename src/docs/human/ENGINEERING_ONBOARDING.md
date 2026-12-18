@@ -110,7 +110,7 @@ Key idea: most UI reads/writes go through hooks -> API routes -> Supabase. Codex
   - Supabase client helpers (`lib/supabase/*`).
   - Data shaping (`library-columnar.ts`, `data-enrichment.ts`).
   - API utilities/validation/rate limiting.
-  - Game calculations and formula helpers (`lib/game/*`, `lib/calculators/*`).
+  - Game calculations and formula helpers (`rules/*`, `rules/*`).
 - If a field appears in both JSON payload and scalar columns, conversion and precedence logic usually lives here.
 
 ### `src/types`
@@ -228,7 +228,7 @@ graph LR
 
 ### Additional local persistence helpers
 
-- **Item/power/technique/creature/species creators:** `src/lib/game/creator-cache.ts` (`readCreatorCache`, `readNewCreatorDraftCache`, `persistCreatorDraft`, `persistCreatorSessionDraft`, `createCreatorDraftDiscard`) with keys from `src/lib/game/creator-constants.ts` (`CREATOR_CACHE_KEYS`; entries expire after `CACHE_EXPIRY_MS`).
+- **Item/power/technique/creature/species creators:** `src/rules/creator-cache.ts` (`readCreatorCache`, `readNewCreatorDraftCache`, `persistCreatorDraft`, `persistCreatorSessionDraft`, `createCreatorDraftDiscard`) with keys from `src/rules/creator-constants.ts` (`CREATOR_CACHE_KEYS`; entries expire after `CACHE_EXPIRY_MS`).
 - **`useAutoSave`:** debounced persistence and unload warning for dirty state on applicable surfaces.
 
 ---

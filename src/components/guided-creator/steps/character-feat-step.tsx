@@ -33,9 +33,9 @@ import { GUIDED_CHOICE_COMPACT_GRID_CLASS } from '../guided-choice-styles';
 import { GuidedStepLayout } from '../guided-step-layout';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import { useGuidedDeepEntryOnArrival } from '@/lib/guided-creator/use-guided-deep-entry-on-arrival';
-import { filterFeatGuidanceGroups } from '@/lib/game/archetype-path';
+import { filterFeatGuidanceGroups } from '@/rules/archetype-path';
 import { EMPTY_GUIDANCE_GROUPS, EMPTY_STRING_ARRAY } from '@/lib/empty';
-import { pathFilterEmptyTitle } from '@/lib/game/path-recommendation-index';
+import { pathFilterEmptyTitle } from '@/rules/path-recommendation-index';
 
 const stepCopy = GUIDED_CREATOR_COPY.steps.characterFeat;
 const l2Copy = GUIDED_CREATOR_COPY.steps.featsL2;

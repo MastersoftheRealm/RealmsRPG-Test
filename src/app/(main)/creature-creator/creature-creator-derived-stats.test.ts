@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SKILL_ALLOCATION_RULES } from '@/lib/game/skill-allocation';
+import { DEFAULT_SKILL_ALLOCATION_RULES } from '@/rules/skill-allocation';
 import {
   calculateCreatureCreatorStats,
   isCreatureOverBudget,

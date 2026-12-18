@@ -12,7 +12,7 @@ import {
   CODEX_PUBLIC_ISR_SECONDS,
   readCachedPublicDataWhenValid,
 } from '@/lib/supabase/cached-public-read';
-import { catalogFromCodexRows, type FeatRequirementCatalog } from '@/lib/game/character-legality';
+import { catalogFromCodexRows, type FeatRequirementCatalog } from '@/rules/character-legality';
 
 const FEAT_REQUIREMENT_COLUMNS =
   'id, name, lvl_req, ability_req, abil_req_val, skill_req, skill_req_val, mart_abil_req, speed_req, feat_lvl, base_feat_id';

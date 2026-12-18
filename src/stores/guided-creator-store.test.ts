@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_ABILITIES } from '@/types';
-import { CHARACTER_STARTING_CURRENCY } from '@/lib/game/constants';
+import { CHARACTER_STARTING_CURRENCY } from '@/rules/constants';
 import { useGuidedCreatorStore } from './guided-creator-store';
 import { buildPathSelectionDraftPatch } from '@/lib/guided-creator/path-selection-draft';
 

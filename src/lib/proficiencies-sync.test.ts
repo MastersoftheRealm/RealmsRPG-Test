@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CharacterProficiency } from '@/types';
-import { calculateProficiencyTP, syncProficienciesToLoadout } from './proficiencies';
+import { calculateProficiencyTP, syncProficienciesToLoadout } from '@/rules/proficiencies';
 
 function row(
   id: string,

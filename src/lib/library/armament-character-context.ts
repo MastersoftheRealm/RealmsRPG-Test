@@ -5,7 +5,7 @@
 
 import type { Abilities, Character } from '@/types';
 import type { CoreRulesMap } from '@/types/core-rules';
-import { calculateArmamentProficiency } from '@/lib/game/formulas';
+import { calculateArmamentProficiency } from '@/rules/formulas';
 
 export interface ArmamentCharacterContext {
   abilities: Abilities;

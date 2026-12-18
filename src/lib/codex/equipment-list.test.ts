@@ -8,14 +8,14 @@ import {
   filterCodexEquipment,
 } from './equipment-list';
 import { EMPTY_ARMAMENT_FILTERS } from '@/lib/library/armament-filters';
-import { parseArchetypePathData } from '@/lib/game/archetype-path';
+import { parseArchetypePathData } from '@/rules/archetype-path';
 import {
   buildPathRecommendationIndex,
   pathRecommendedEntityIds,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 import type { ArmamentCharacterContext } from '@/lib/library/armament-character-context';
 import type { CodexEquipmentItem } from '@/types/codex';
-import type { ItemPropertyTpRow } from '@/lib/calculators/item-calc';
+import type { ItemPropertyTpRow } from '@/rules/item-calc';
 
 const SHARP: ItemPropertyTpRow = {
   id: 1,

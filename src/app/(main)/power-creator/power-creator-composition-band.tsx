@@ -24,7 +24,7 @@ import {
   POWER_RANDOMIZE_DIE_SIDES,
   randomizeFacesNotOnDieWarning,
   type PowerCompositionStructure,
-} from '@/lib/calculators';
+} from '@/rules';
 import { clampCreatorText, CREATOR_NAME_MAX_LENGTH } from '@/lib/creator/creator-text-limits';
 import { PowerCreatorHelp } from './power-creator-help';
 import { REVERSE_TAB_ID, SHARED_TAB_ID } from './power-creator-composition';

@@ -887,7 +887,7 @@ Data dependencies:
 
 ## Appendix B — Current implementation index
 
-Verified against the codebase (June 2026; Legacy wizard files deleted TASK-912). Character creation lives in `src/components/guided-creator/` (`/characters/new/guided`). Path data and logic: [`src/types/archetype.ts`](../types/archetype.ts), [`src/lib/game/archetype-path.ts`](../lib/game/archetype-path.ts), and the `codex_archetypes` plus `codex_archetype_levels` tables (see [`SUPABASE_SCHEMA.md`](./SUPABASE_SCHEMA.md)). The creator applies level-1 recommendations only; higher levels feed level-up and sheet guidance.
+Verified against the codebase (June 2026; Legacy wizard files deleted TASK-912). Character creation lives in `src/components/guided-creator/` (`/characters/new/guided`). Path data and logic: [`src/types/archetype.ts`](../types/archetype.ts), [`src/rules/archetype-path.ts`](../rules/archetype-path.ts), and the `codex_archetypes` plus `codex_archetype_levels` tables (see [`SUPABASE_SCHEMA.md`](./SUPABASE_SCHEMA.md)). The creator applies level-1 recommendations only; higher levels feed level-up and sheet guidance.
 
 ### Sitewide surfaces — layer default today
 

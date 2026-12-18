@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Abilities, Character } from '@/types';
 import { DEFAULT_ABILITIES } from '@/types';
-import { computeMaxHealthEnergy } from '@/lib/game/calculations';
+import { computeMaxHealthEnergy } from '@/rules/calculations';
 import {
   applySheetAbilityChange,
   applySheetEnergyPointsChange,

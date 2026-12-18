@@ -27,8 +27,8 @@ import { Alert, LoadingState } from '@/components/ui';
 import { Skull } from 'lucide-react';
 import { RollLog, RollProvider } from '@/components/rolls';
 import { formatListCellLabel } from '@/lib/utils';
-import { formatCreatureLevel } from '@/lib/game';
-import { ABILITY_ABBR } from '@/lib/game/constants';
+import { formatCreatureLevel } from '@/rules';
+import { ABILITY_ABBR } from '@/rules/constants';
 import { ABILITY_ORDER } from '@/types';
 import {
   creatorPublishSaveAsCopyActions,
@@ -36,7 +36,7 @@ import {
 } from '@/lib/creator/creator-save-as-copy';
 import { CreatorSummaryPanel, CreatorPageShell } from '@/components/creator';
 import { isListedSavedCreatureSkill } from '@/components/patterns/list/creature-stat-block-helpers';
-import { getCreatureAbilityBounds } from '@/lib/game/creature-ability-bounds';
+import { getCreatureAbilityBounds } from '@/rules/creature-ability-bounds';
 import { formatCreatureAbilityPointsValue } from './creature-ability-points-display';
 import {
   creaturePickerMaxSelections,

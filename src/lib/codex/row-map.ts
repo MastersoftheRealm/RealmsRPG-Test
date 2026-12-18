@@ -8,10 +8,10 @@
 
 import { normalizeFeatAbilities } from '@/lib/codex/feat-ability';
 import { codexSourcesOrCore } from '@/lib/codex/sources';
-import { mapCodexBaseSkillToId } from '@/lib/game/character-legality';
+import { mapCodexBaseSkillToId } from '@/rules/character-legality';
 import { parseCatalogListing } from '@/lib/library/catalog-listing';
 import { normalizeArmamentKind } from '@/lib/library/official-item-list';
-import type { ItemPropertyPayload, ItemStoredCostSums } from '@/lib/calculators/item-calc';
+import type { ItemPropertyPayload, ItemStoredCostSums } from '@/rules/item-calc';
 import type {
   CodexCreatureFeat,
   CodexEquipmentItem,

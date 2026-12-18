@@ -14,7 +14,7 @@ import {
   deferProficiencyOverLimitToast,
 } from '@/components/character-sheet/use-sheet-auto-proficiencies';
 import { getErrorMessage } from '@/lib/api-client';
-import { buildRequiredProficiencies } from '@/lib/proficiencies';
+import { buildRequiredProficiencies } from '@/rules/proficiencies';
 import { useAdvanceCharacterAutosaveBaseline } from '@/lib/character/character-autosave-baseline-context';
 import { prepareInventoryPatchForAutosave } from '@/lib/character/inventory-patch';
 import { cleanForSave } from '@/lib/data-enrichment';

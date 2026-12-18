@@ -24,12 +24,12 @@ import {
   weaponRangeSpaceLadder,
   type ItemDamage,
   type WeaponRangeType,
-} from '@/lib/calculators';
+} from '@/rules';
 import {
   clampWeaponAbilityUtilized,
   defaultWeaponAbilityUtilized,
   type WeaponAttackAbility,
-} from '@/lib/game/weapon-attack-ability';
+} from '@/rules/weapon-attack-ability';
 import { selectedPropertiesForArmament } from './item-creator-property-options';
 import { itemCreatorFormAfterSave } from './item-creator-save-reset';
 import {

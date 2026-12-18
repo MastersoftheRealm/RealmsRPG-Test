@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_ABILITIES, DEFAULT_DEFENSE_SKILLS } from '@/types';
-import { CHARACTER_STARTING_CURRENCY } from '@/lib/game/constants';
+import { CHARACTER_STARTING_CURRENCY } from '@/rules/constants';
 import { GUIDED_CHAPTERS, type GuidedDraft } from '@/stores/guided-creator-store';
 import { listGuidedRevealBlockers } from '@/lib/guided-creator/reveal-blockers';
 

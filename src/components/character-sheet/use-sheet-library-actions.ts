@@ -10,8 +10,8 @@
 import { useCallback } from 'react';
 import { characterSupportsInnatePowers } from '@/lib/character/innate-power-capacity';
 import { energyAfterPowerUse } from '@/lib/character/power-energy-spend';
-import { toggleSheetArmorEquipped } from '@/lib/game/equipment-equipped';
-import { mergeEquipmentIntoInventory } from '@/lib/game/skill-allocation';
+import { toggleSheetArmorEquipped } from '@/rules/equipment-equipped';
+import { mergeEquipmentIntoInventory } from '@/rules/skill-allocation';
 import type { Character, CharacterPower, CharacterTechnique, Item } from '@/types';
 import type { CharacterSheetStats } from './use-character-sheet-derived';
 import type { AddModalType } from './character-sheet-context';

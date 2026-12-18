@@ -6,20 +6,17 @@ import type { ChipData } from '@/components/patterns';
 import type { ColumnValue } from '@/components/patterns/list/grid-list-row';
 import type { PowerPart } from '@/hooks/codex-types';
 import type { LibraryPower } from '@/types/library';
-import {
-  derivePowerDisplay,
-  formatPowerDamage,
-} from '@/lib/calculators/power-calc';
+import { derivePowerDisplay, formatPowerDamage } from '@/rules/power-calc';
 import {
   composedPowerCategoryDamage,
   composedPowerDamage,
   composedPowerSavedParts,
   type PowerCompositionResolution,
-} from '@/lib/calculators/power-composition';
+} from '@/rules/power-composition';
 import {
   snapshotOfficialPowerForInnate,
   type InnatePowerSnapshot,
-} from '@/lib/game/innate-eligibility';
+} from '@/rules/innate-eligibility';
 import { powerVariantsDetailSection, withPowerReverseNote } from '@/lib/power-variant-chips';
 import { libraryItemToPowerDocument } from '@/lib/library-selectable-builders';
 import { partChipsFromDisplay } from '@/lib/chip/part-chips-from-display';

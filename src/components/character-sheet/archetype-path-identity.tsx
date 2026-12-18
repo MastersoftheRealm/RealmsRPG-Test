@@ -2,9 +2,9 @@
 
 import { useMemo } from 'react';
 import { PathHelpCard, stripRedundantPathHelpLead } from '@/components/patterns';
-import { getPathRecommendationsForLevel } from '@/lib/game/archetype-path';
+import { getPathRecommendationsForLevel } from '@/rules/archetype-path';
 import { PathRemoveGuidance } from '@/components/character-sheet/path-level-guidance';
-import { resolveArchetypeDisplayName } from '@/lib/game/archetype-display';
+import { resolveArchetypeDisplayName } from '@/rules/archetype-display';
 import type { Character } from '@/types';
 
 export function isPathCharacter(character: Character): boolean {

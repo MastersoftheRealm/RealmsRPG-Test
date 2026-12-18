@@ -149,7 +149,7 @@ A path appears in the **character creator picker**, **public Realms Codex → Ar
 
 - `feats`, `skills`, `powers`, `techniques`, `armaments`, or `equipment`
 
-Level 1 rows with **only** `notes`, **remove_** lists, or `recommend_unarmed_prowess` (and no add lists) are saved in admin but **hidden** from those pickers. Admin save shows a warning when this happens. Implementation: `pathHasPlayerVisibleLevel1()` in `src/lib/game/archetype-path.ts`.
+Level 1 rows with **only** `notes`, **remove_** lists, or `recommend_unarmed_prowess` (and no add lists) are saved in admin but **hidden** from those pickers. Admin save shows a warning when this happens. Implementation: `pathHasPlayerVisibleLevel1()` in `src/rules/archetype-path.ts`.
 
 Saved characters store lean `archetype: { id, type }` plus `archetypePathId` and `creationMode`; display name, description, and `path_data` are hydrated from codex at runtime.
 
@@ -210,7 +210,7 @@ For `ability_req`, `ability`, and similar fields, use these 12 options:
 **6 Abilities:** Strength, Vitality, Agility, Acuity, Intelligence, Charisma  
 **6 Defenses:** Might, Fortitude, Reflexes, Discernment, Mental Fortitude, Resolve
 
-Source: `src/lib/game/constants.ts` — `ABILITIES_AND_DEFENSES`
+Source: `src/rules/constants.ts` — `ABILITIES_AND_DEFENSES`
 
 ---
 

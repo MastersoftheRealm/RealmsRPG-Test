@@ -11,7 +11,7 @@ import { DecrementButton, IncrementButton } from '@/components/patterns/select/v
 import { WordHelpTip } from '@/components/patterns/help/info-tippy';
 import { getAbilityHelp } from '@/lib/tooltips/tooltip-text';
 import { ABILITY_ORDER, type Abilities, type AbilityName } from '@/types';
-import { ABILITY_DISPLAY_NAMES } from '@/lib/game/constants';
+import { ABILITY_DISPLAY_NAMES } from '@/rules/constants';
 
 interface AbilityScoreGridProps {
   abilities: Abilities;

@@ -5,8 +5,8 @@
 import {
   calculateSkillBonusWithProficiency,
   calculateSubSkillBonusWithProficiency,
-} from '@/lib/game/formulas';
-import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/lib/game/codex-base-skill';
+} from '@/rules/formulas';
+import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/rules/codex-base-skill';
 import type { Skill } from '@/hooks';
 import type { CreatureSkill } from './creature-creator-types';
 import type { CreatureState } from './creature-creator-types';

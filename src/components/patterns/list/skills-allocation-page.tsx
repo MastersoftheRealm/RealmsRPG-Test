@@ -24,8 +24,8 @@ import {
   getLinkedAbilityKeys,
   getHighestLinkedAbilityKey,
   subSkillAllocationAbility,
-} from '@/lib/game/formulas';
-import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/lib/game/codex-base-skill';
+} from '@/rules/formulas';
+import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/rules/codex-base-skill';
 import {
   getTotalSkillPoints,
   skillAllocationIncreaseCost,
@@ -35,7 +35,7 @@ import {
   resolveSkillAllocationRules,
   isSkillAllocationProficient,
   skillAllocationShownValue,
-} from '@/lib/game/skill-allocation';
+} from '@/rules/skill-allocation';
 import {
   applyAddedBaseSkills,
   applyAddedSubSkills,
@@ -43,7 +43,7 @@ import {
   buildExistingSkillIdSet,
   buildExistingSkillNames,
   removeAllocatedSkill,
-} from '@/lib/game/skill-allocation-add';
+} from '@/rules/skill-allocation-add';
 import { useGameRules } from '@/hooks';
 import { SkillRow } from './skill-row';
 import { PointStatus } from '../chrome/point-status';

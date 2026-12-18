@@ -7,7 +7,7 @@ import {
 } from '@/lib/library/armament-filters';
 import type { ArmamentCharacterContext } from '@/lib/library/armament-character-context';
 import { deriveArmamentCharacterContext } from '@/lib/library/armament-character-context';
-import { ARMAMENT_PROFICIENCY_TABLE } from '@/lib/game/constants';
+import { ARMAMENT_PROFICIENCY_TABLE } from '@/rules/constants';
 
 const ctx: ArmamentCharacterContext = {
   abilities: {

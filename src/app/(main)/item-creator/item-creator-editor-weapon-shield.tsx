@@ -6,12 +6,12 @@
 
 import { SegmentedControl, ValueStepper, SectionCostBadge } from '@/components/patterns';
 import { CollapsibleSection } from '@/components/creator';
-import { WEAPON_DAMAGE_TYPES, DIE_SIZES, WEAPON_RANGE_TYPES } from '@/lib/game/creator-constants';
-import { weaponRangeSpaceLadder, type WeaponRangeType } from '@/lib/calculators';
+import { WEAPON_DAMAGE_TYPES, DIE_SIZES, WEAPON_RANGE_TYPES } from '@/rules/creator-constants';
+import { weaponRangeSpaceLadder, type WeaponRangeType } from '@/rules';
 import {
   weaponAbilityUtilizedOptions,
   type WeaponAttackAbility,
-} from '@/lib/game/weapon-attack-ability';
+} from '@/rules/weapon-attack-ability';
 import type { ArmamentType, ItemDamageConfig as DamageConfig } from './item-creator-bootstrap';
 import type { ItemSectionCosts } from './item-creator-cost-derivation';
 

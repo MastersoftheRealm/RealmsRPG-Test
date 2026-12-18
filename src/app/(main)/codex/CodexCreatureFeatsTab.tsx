@@ -18,7 +18,7 @@ import {
   countActiveCodexRulesSourceFilters,
   rowMatchesCodexRulesSourceFilter,
 } from '@/lib/codex/list-rules-source-filter';
-import { formatCreatureLevel } from '@/lib/game';
+import { formatCreatureLevel } from '@/rules';
 import { buildFeatLevelChips, formatFeatName, groupFeatFamilies } from '@/lib/leveled-feats';
 import { useCreatureFeats, type CreatureFeat } from '@/hooks';
 import { useSort } from '@/hooks/use-sort';

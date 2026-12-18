@@ -3,7 +3,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ItemPropertyTpRow } from '@/lib/calculators/item-calc';
+import type { ItemPropertyTpRow } from '@/rules/item-calc';
 import {
   computeGuidedLoadoutTpSummary,
   resolveItemTrainingPoints,
@@ -165,10 +165,8 @@ vi.mock('next/image', () => ({
 }));
 
 vi.mock('@/hooks/use-guided-equipment-catalog', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('@/hooks/use-guided-equipment-catalog')>();
-  const { buildEquipmentCatalogRows } =
-    await import('@/lib/guided-creator/equipment-catalog-rows');
+  const actual = await importOriginal<typeof import('@/hooks/use-guided-equipment-catalog')>();
+  const { buildEquipmentCatalogRows } = await import('@/lib/guided-creator/equipment-catalog-rows');
   const { computeGuidedLoadoutTpSummary } = await import('@/lib/guided-creator/loadout-tp');
   return {
     ...actual,

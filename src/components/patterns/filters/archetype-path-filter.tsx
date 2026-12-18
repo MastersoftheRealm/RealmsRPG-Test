@@ -16,13 +16,13 @@
 
 import { useMemo } from 'react';
 import { InfoTippy } from '@/components/patterns/help/info-tippy';
-import { PATH_CATEGORY_GROUPS, pathCategoryGroupLabel } from '@/lib/game/archetype-edit';
+import { PATH_CATEGORY_GROUPS, pathCategoryGroupLabel } from '@/rules/archetype-edit';
 import {
   addPathFilterSelection,
   PATH_FILTER_ALIAS_CHIP_OPTIONS,
   removePathFilterSelection,
   type PathFilterOption,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 import { cn } from '@/lib/utils';
 import { ChipSelect, type ChipSelectOption } from './chip-select';
 import { dedupeSelectOptions } from './filter-utils';

@@ -28,7 +28,7 @@ import {
   codexSpecificBaseSkillId,
   isCodexBaseSkill,
   isCodexSubSkill,
-} from '@/lib/game/codex-base-skill';
+} from '@/rules/codex-base-skill';
 import { getSkillExtraDescriptionDetailSections } from '@/lib/skill-extra-descriptions';
 import type { ChipData } from '@/components/patterns/list/grid-list-row';
 

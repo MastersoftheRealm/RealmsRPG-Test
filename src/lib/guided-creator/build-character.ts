@@ -24,7 +24,7 @@ import {
 } from '@/lib/guided-creator/resolve-loadout-items';
 import type { AbilityName, Character, CharacterPower, CharacterTechnique, Item } from '@/types';
 import { DEFAULT_DEFENSE_SKILLS } from '@/types';
-import { calculateMaxHealth, calculateMaxEnergyForArchetype } from '@/lib/game/calculations';
+import { calculateMaxHealth, calculateMaxEnergyForArchetype } from '@/rules/calculations';
 import type { GuidedDraft } from '@/stores/guided-creator-store';
 import type { Archetype, ArchetypePathData } from '@/types/archetype';
 import type { Species } from '@/hooks';
@@ -32,26 +32,26 @@ import { averageMixedPhysical } from '@/lib/ancestry/ancestry-selection';
 import { resolveCharacterSaveName } from '@/lib/character/character-name-limit';
 import { clampSavedCurrency } from '@/lib/character-save';
 import { computeStartingCurrency } from '@/lib/guided-creator/equipment-currency';
-import { resolveArchetypeProficiencyStart } from '@/lib/game/formulas';
-import { buildSuggestedAbilityArray } from '@/lib/game/suggested-abilities';
+import { resolveArchetypeProficiencyStart } from '@/rules/formulas';
+import { buildSuggestedAbilityArray } from '@/rules/suggested-abilities';
 import { buildCreatorSkillSaveRows } from '@/lib/character/build-creator-skills';
 import {
   buildRequiredProficiencies,
   sumRequiredProficiencyTrainingPoints,
   type BuildRequiredProficienciesInput,
-} from '@/lib/proficiencies';
+} from '@/rules/proficiencies';
 import type { PowerPart } from '@/hooks/codex-types';
 import {
   composedPowerProficiencyParts,
   plainPowerProficiencyParts,
   resolvePowerComposition,
-} from '@/lib/calculators';
+} from '@/rules';
 import { libraryItemToPowerDocument } from '@/lib/library-selectable-builders';
 import { defaultLibraryTabVisibilityForArchetype } from '@/lib/character-library-tab-visibility';
-import { applyStarterEquippedFlags } from '@/lib/game/equipment-equipped';
-import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
+import { applyStarterEquippedFlags } from '@/rules/equipment-equipped';
+import { resolveArmorDamageReduction } from '@/rules/resolve-armor-damage-reduction';
 import { findByNormalizedId, normalizeId } from '@/lib/utils';
-import { dedupeEntityRefs } from '@/lib/game/dedupe-saved-parts';
+import { dedupeEntityRefs } from '@/rules/dedupe-saved-parts';
 
 export interface BuildGuidedCharacterContext {
   archetype?: Archetype | undefined;

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { PowerPart } from '@/hooks/codex-types';
 import type { UserPower } from '@/hooks/use-user-library';
-import { snapshotParts } from '@/lib/calculators/power-composition.fixture';
+import { snapshotParts } from '@/rules/__fixtures__/power-composition.fixture';
 import { PART_IDS } from '@/lib/id-constants';
-import { buildRequiredProficiencies } from '@/lib/proficiencies';
+import { buildRequiredProficiencies } from '@/rules/proficiencies';
 import type { CharacterPower, CharacterProficiency } from '@/types';
 import { enrichPowers } from './enrich-powers';
 

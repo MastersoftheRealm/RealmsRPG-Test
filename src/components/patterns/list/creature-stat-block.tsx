@@ -17,23 +17,23 @@ import {
   useGameRules,
   useCreatureFeats,
 } from '@/hooks';
-import { calculateCreatureMaxHealth, calculateCreatureMaxEnergy } from '@/lib/game/encounter-utils';
+import { calculateCreatureMaxHealth, calculateCreatureMaxEnergy } from '@/rules/encounter-utils';
 import {
   builtInSenseSummaryLines,
   isCreatureCreatorHiddenFeat,
 } from '@/app/(main)/creature-creator/creature-movement';
 import type { CreatureFeat as CodexCreatureFeat } from '@/hooks';
-import { calculateCreatureSpeed, calculateEvasion } from '@/lib/game/calculations';
+import { calculateCreatureSpeed, calculateEvasion } from '@/rules/calculations';
 import { CREATURE_STAT_BLOCK_GRID } from '@/lib/library/official-creature-list';
-import { formatCreatureLevel, formatCreatureLevelLabel } from '@/lib/game';
+import { formatCreatureLevel, formatCreatureLevelLabel } from '@/rules';
 import { formatListCellLabel } from '@/lib/utils';
 import {
   creatureSizeDisplayLabel,
   uniqueCreatureLanguages,
 } from '@/app/(main)/creature-creator/creature-trait-labels';
 import { ABILITY_ORDER, type Abilities } from '@/types';
-import { resolveCreatureInventoryBuckets } from '@/lib/game/creature-inventory';
-import { creatureArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
+import { resolveCreatureInventoryBuckets } from '@/rules/creature-inventory';
+import { creatureArmorDamageReduction } from '@/rules/resolve-armor-damage-reduction';
 
 export type { CreatureData, CreatureStatBlockProps } from './creature-stat-block-types';
 

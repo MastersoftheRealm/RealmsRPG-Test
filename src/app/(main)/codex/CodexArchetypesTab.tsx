@@ -26,7 +26,7 @@ import {
   useEquipment,
   useOfficialLibrary,
 } from '@/hooks';
-import { parseArchetypePathData, pathHasPlayerVisibleLevel1 } from '@/lib/game/archetype-path';
+import { parseArchetypePathData, pathHasPlayerVisibleLevel1 } from '@/rules/archetype-path';
 import {
   formatListCellLabel,
   capitalize,

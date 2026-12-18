@@ -7,7 +7,7 @@ import {
   readNewCreatorDraftCache,
   scopedCreatorCacheKey,
 } from './creator-cache';
-import { CREATOR_CACHE_KEYS } from './creator-constants';
+import { CREATOR_CACHE_KEYS } from '@/rules/creator-constants';
 
 const BASE = CREATOR_CACHE_KEYS.POWER;
 

@@ -16,7 +16,7 @@ import {
 } from '@/hooks/use-creator-unsaved-guard';
 import { persistCreatorDraft } from '@/lib/game/creator-cache';
 import { creatorEditMissMessage } from '@/lib/library/catalog-listing';
-import { isCodexBaseSkill } from '@/lib/game/codex-base-skill';
+import { isCodexBaseSkill } from '@/rules/codex-base-skill';
 import { findByNormalizedId } from '@/lib/utils';
 import {
   SPECIES_CREATOR_CACHE_KEY,

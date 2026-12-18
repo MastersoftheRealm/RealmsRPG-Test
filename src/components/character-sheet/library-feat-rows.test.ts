@@ -6,7 +6,7 @@ import {
   traitRowId,
   type FeatRowContext,
 } from './library-feat-rows';
-import { SHEET_UNMET_FEAT_REQUIREMENT_ROW_CLASS } from '@/lib/game/feat-requirements';
+import { SHEET_UNMET_FEAT_REQUIREMENT_ROW_CLASS } from '@/rules/feat-requirements';
 import { defined } from '@/lib/utils';
 
 const ctx: FeatRowContext = {

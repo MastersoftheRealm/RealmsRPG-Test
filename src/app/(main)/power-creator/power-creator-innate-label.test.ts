@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { innatePowerCreatorSummaryLabel } from './power-creator-innate-label';
-import type { InnatePowerSnapshot } from '@/lib/game/innate-eligibility';
+import type { InnatePowerSnapshot } from '@/rules/innate-eligibility';
 
 function snap(partial: Partial<InnatePowerSnapshot> & { id: string }): InnatePowerSnapshot {
   return {

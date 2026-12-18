@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LibraryPower } from '@/types/library';
-import { derivePowerDisplay } from '@/lib/calculators/power-calc';
-import { loadRepoCodexParts } from '@/lib/calculators/power-composition.fixture';
+import { derivePowerDisplay } from '@/rules/power-calc';
+import { loadRepoCodexParts } from '@/rules/__fixtures__/power-composition.fixture';
 import { libraryItemToPowerDocument } from '@/lib/library-selectable-builders';
 import type { CreatureData } from './creature-stat-block-types';
 import { isListedSavedCreatureSkill } from './creature-stat-block-helpers';

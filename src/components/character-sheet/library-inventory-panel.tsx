@@ -16,7 +16,7 @@ import {
   type SortState,
 } from '@/components/patterns';
 import { armamentProficiencyHelp } from '@/lib/tooltips/tooltip-text';
-import { calculateArmamentProficiency } from '@/lib/game/formulas';
+import { calculateArmamentProficiency } from '@/rules/formulas';
 import type { CoreRulesMap } from '@/types/core-rules';
 import { formatGroupedInteger } from '@/lib/utils/number';
 import { currencyDraftOnBlur, currencyDraftOnEnter } from './currency-field-commit';

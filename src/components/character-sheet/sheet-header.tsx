@@ -16,8 +16,8 @@ import { useMemo } from 'react';
 import { Card } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { useGameRules } from '@/hooks';
-import { calculateHealthEnergyPool } from '@/lib/game/formulas';
-import { calculateCriticalRange } from '@/lib/game/calculations';
+import { calculateHealthEnergyPool } from '@/rules/formulas';
+import { calculateCriticalRange } from '@/rules/calculations';
 import {
   applyTempModifier,
   getScalarTempModifier,

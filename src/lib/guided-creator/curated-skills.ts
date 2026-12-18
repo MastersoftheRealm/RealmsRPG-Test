@@ -5,7 +5,7 @@
  */
 
 import type { Skill } from '@/hooks';
-import { getHighestLinkedAbilityKey, getLinkedAbilityKeys } from '@/lib/game/formulas';
+import { getHighestLinkedAbilityKey, getLinkedAbilityKeys } from '@/rules/formulas';
 import { formatAbilityLabel } from '@/lib/constants/ability-effect-blurbs';
 import {
   ABILITY_ORDER,

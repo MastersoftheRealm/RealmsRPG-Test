@@ -5,15 +5,15 @@
 
 import type { Character } from '@/types';
 import type { CoreRulesMap } from '@/types/core-rules';
-import { calculateAllStats, getArchetypeAbilityScore } from '@/lib/game/calculations';
-import { calculateArchetypeProgression } from '@/lib/game/formulas';
-import { computeUnarmedProwessTpCost } from '@/lib/game/unarmed-prowess';
+import { calculateAllStats, getArchetypeAbilityScore } from '@/rules/calculations';
+import { calculateArchetypeProgression } from '@/rules/formulas';
+import { computeUnarmedProwessTpCost } from '@/rules/unarmed-prowess';
 import {
   calculateProficiencyTP,
   dedupeHighestProficiencies,
   filterZeroCostProficiencies,
   getTrainingPointLimit,
-} from '@/lib/proficiencies';
+} from '@/rules/proficiencies';
 
 export interface PowerTechniqueCharacterContext {
   maxEnergy: number;

@@ -20,7 +20,7 @@
  */
 
 import { capitalizeWords } from './string';
-import { DURATION_TYPES } from '@/lib/game/creator-constants';
+import { DURATION_TYPES } from '@/rules/creator-constants';
 
 const DURATION_TYPE_RANK: Record<string, number> = Object.fromEntries(
   DURATION_TYPES.map((t, index) => [t.value, index]),

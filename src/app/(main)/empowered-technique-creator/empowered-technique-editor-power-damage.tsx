@@ -4,8 +4,8 @@ import { Plus } from 'lucide-react';
 import { ValueStepper, SectionCostBadge } from '@/components/patterns';
 import { CollapsibleSection } from '@/components/creator';
 import { Button, Checkbox } from '@/components/ui';
-import { DIE_SIZES, POWER_DAMAGE_TYPES } from '@/lib/game/creator-constants';
-import { formatDamageTypeCanTargetHint } from '@/lib/game/targeted-defenses';
+import { DIE_SIZES, POWER_DAMAGE_TYPES } from '@/rules/creator-constants';
+import { formatDamageTypeCanTargetHint } from '@/rules/targeted-defenses';
 import type { EmpoweredTechniqueCreatorEditorProps } from './empowered-technique-editor-config';
 import type { PowerPart, TechniquePart } from '@/hooks';
 

@@ -24,7 +24,7 @@ import {
   type OfficialCreatureRow,
 } from '@/lib/library/official-creature-list';
 import { resolveListRowThumbnail } from '@/lib/list-row-image';
-import { formatCreatureLevel } from '@/lib/game';
+import { formatCreatureLevel } from '@/rules';
 import type { CatalogListing } from '@/lib/library/catalog-listing';
 
 export type { OfficialCreatureRow };

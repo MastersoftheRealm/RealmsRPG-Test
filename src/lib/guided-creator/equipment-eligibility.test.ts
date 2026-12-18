@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { meetsAbilityRequirement } from '@/lib/game/weapon-attack-ability';
+import { meetsAbilityRequirement } from '@/rules/weapon-attack-ability';
 import {
   filterEligibleEquipment,
   isCommonRarity,
@@ -12,7 +12,7 @@ import {
   type EquipmentEligibilityContext,
 } from '@/lib/guided-creator/equipment-eligibility';
 import { PROPERTY_IDS } from '@/lib/id-constants';
-import { ARMAMENT_PROFICIENCY_TABLE } from '@/lib/game/constants';
+import { ARMAMENT_PROFICIENCY_TABLE } from '@/rules/constants';
 import type { CoreRulesMap } from '@/types/core-rules';
 
 const baseAbilities = {
