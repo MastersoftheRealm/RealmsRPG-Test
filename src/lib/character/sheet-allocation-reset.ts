@@ -4,7 +4,7 @@
  */
 
 import { withCurrentFollowingMaxDrop } from '@/lib/character/current-follows-max';
-import { buildSpeciesSkillIdSet } from '@/lib/game/skill-allocation';
+import { buildSpeciesSkillIdSet } from '@/rules/skill-allocation';
 import {
   DEFAULT_ABILITIES,
   DEFAULT_DEFENSE_SKILLS,

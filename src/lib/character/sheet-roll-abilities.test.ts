@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getEffectiveAbilities } from '@/lib/character/temp-modifiers';
-import { calculateBonuses } from '@/lib/game/calculations';
-import { getWeaponAttackBonusFromProperties } from '@/lib/game/weapon-attack-ability';
+import { calculateBonuses } from '@/rules/calculations';
+import { getWeaponAttackBonusFromProperties } from '@/rules/weapon-attack-ability';
 import type { Abilities } from '@/types';
 
 const baseAbilities: Abilities = {

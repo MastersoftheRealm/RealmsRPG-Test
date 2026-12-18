@@ -3,8 +3,8 @@
  * UI: `PowerTechniqueFilters` in `@/components/patterns/filters`.
  */
 
-import { ACTION_OPTIONS } from '@/lib/game/creator-constants';
-import { isPowerInnateEligible, type InnatePowerSnapshot } from '@/lib/game/innate-eligibility';
+import { ACTION_OPTIONS } from '@/rules/creator-constants';
+import { isPowerInnateEligible, type InnatePowerSnapshot } from '@/rules/innate-eligibility';
 import type { PowerTechniqueCharacterContext } from '@/lib/library/power-technique-character-context';
 
 export type PowerTechniqueFilterKind = 'power' | 'technique';

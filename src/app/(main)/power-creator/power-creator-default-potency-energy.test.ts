@@ -5,8 +5,8 @@ import {
   calculatePowerCosts,
   derivePowerDisplay,
   finalizePowerEnergy,
-} from '@/lib/calculators';
-import { loadRepoCodexParts } from '@/lib/calculators/power-composition.fixture';
+} from '@/rules';
+import { loadRepoCodexParts } from '@/rules/__fixtures__/power-composition.fixture';
 import { emptyPowerCreatorFormState } from './power-creator-bootstrap';
 import { tabFormToSpec } from './power-creator-composition';
 

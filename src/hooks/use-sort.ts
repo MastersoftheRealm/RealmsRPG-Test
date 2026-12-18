@@ -10,7 +10,7 @@
 
 import { useState, useCallback } from 'react';
 import type { SortState } from '@/components/patterns/list/list-header';
-import { parseCreatureLevelSortValue } from '@/lib/game/creature-level-display';
+import { parseCreatureLevelSortValue } from '@/rules/creature-level-display';
 import { compareDurationDisplayLabels } from '@/lib/utils/duration';
 
 /**

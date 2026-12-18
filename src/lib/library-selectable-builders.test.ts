@@ -9,7 +9,7 @@ import {
   getModalGridColumns,
   libraryItemToPowerDocument,
 } from '@/lib/library-selectable-builders';
-import { derivePowerDisplay } from '@/lib/calculators/power-calc';
+import { derivePowerDisplay } from '@/rules/power-calc';
 import { PART_IDS } from '@/lib/id-constants';
 import { buildOfficialPowerRows } from '@/lib/library/official-power-list';
 import { buildOfficialTechniqueRows } from '@/lib/library/official-technique-list';
@@ -57,12 +57,13 @@ describe('library-selectable-builders (DEV-V-016 parity)', () => {
       tp: 4,
       actionType: 'Action',
     };
-    const cols = getItemColumns(
-      { id: 't1', name: 'Strike' },
-      'technique',
-      techniqueDisplay,
-      { energy: 0, actionType: '-', duration: '-', damage: '-', area: '-' },
-    );
+    const cols = getItemColumns({ id: 't1', name: 'Strike' }, 'technique', techniqueDisplay, {
+      energy: 0,
+      actionType: '-',
+      duration: '-',
+      damage: '-',
+      area: '-',
+    });
     expect(cols.map((c) => c.key)).toEqual(['Action', 'Energy', 'Attack', 'Training Pts']);
     expect(cols.find((c) => c.key === 'Action')?.value).toBe('Action');
     expect(cols.find((c) => c.key === 'Energy')?.value).toBe('3');

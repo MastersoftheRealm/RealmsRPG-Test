@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Skill } from '@/hooks';
 import { buildSkillRows } from '@/components/patterns/list/creature-stat-block-display-data';
-import { UNPROFICIENT_SKILL_ALLOCATION } from '@/lib/game/skill-allocation';
+import { UNPROFICIENT_SKILL_ALLOCATION } from '@/rules/skill-allocation';
 import { buildSubSkillNames, getCreatureSkillBonus } from './creature-creator-skill-bonus';
 import {
   allocationsToCreatureSkills,

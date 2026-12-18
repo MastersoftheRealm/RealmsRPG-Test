@@ -15,8 +15,8 @@ import {
   getArchetypeCodexLookupId,
   applyLevelDownProficiencyUpdates,
   applyLevelUpProficiencyUpdates,
-} from '@/lib/game/archetype-display';
-import { archetypeChoicesAtOrBelowLevel, calculateProficiency } from '@/lib/game/formulas';
+} from '@/rules/archetype-display';
+import { archetypeChoicesAtOrBelowLevel, calculateProficiency } from '@/rules/formulas';
 import {
   applySheetAbilityChange,
   applySheetEnergyPointsChange,
@@ -34,7 +34,7 @@ import {
   resolvedFeatUses,
   traitUseResetValue,
 } from '@/lib/character/recovery-uses';
-import { ACTION_POINT_DEFAULTS } from '@/lib/game/constants';
+import { ACTION_POINT_DEFAULTS } from '@/rules/constants';
 import { DEFAULT_DEFENSE_SKILLS } from '@/types/skills';
 import {
   withSyncedResourceFields,

@@ -3,7 +3,7 @@
  * Stored keys stay as they are (miniscule). Displays use these labels.
  */
 
-import { findSizeTableRow } from '@/lib/game/size-table';
+import { findSizeTableRow } from '@/rules/size-table';
 import { formatListCellLabel } from '@/lib/utils';
 
 /** Hard cap on how many rows one creature picker confirm can add. */

@@ -3,8 +3,6 @@
  * Pure legality math lives in `@/rules/character-legality`; this file owns Supabase IO.
  */
 
-export * from '@/rules/character-legality';
-
 import type { CoreRulesMap } from '@/types/core-rules';
 import { fetchFeatRequirementCatalogCached } from '@/lib/codex/feat-requirement-catalog-server';
 import { fetchCoreRules } from '@/lib/core-rules-server';

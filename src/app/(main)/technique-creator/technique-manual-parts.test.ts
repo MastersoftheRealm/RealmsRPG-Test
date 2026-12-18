@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { TechniquePart } from '@/hooks';
-import { calculateTechniqueCosts } from '@/lib/calculators/technique-calc';
+import { calculateTechniqueCosts } from '@/rules/technique-calc';
 import {
   isManualTechniquePart,
   techniquePartsForSave,

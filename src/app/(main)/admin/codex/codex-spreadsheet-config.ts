@@ -4,7 +4,7 @@
 
 import type { CodexCollection } from '@/lib/codex/collections';
 import { codexCollectionToPayloadKey } from '@/lib/codex/collection-to-payload-key';
-import { parseArchetypePathData, serializeLevel1LoadoutsField } from '@/lib/game/archetype-path';
+import { parseArchetypePathData, serializeLevel1LoadoutsField } from '@/rules/archetype-path';
 
 export type CodexSpreadsheetTabId =
   | 'feats'

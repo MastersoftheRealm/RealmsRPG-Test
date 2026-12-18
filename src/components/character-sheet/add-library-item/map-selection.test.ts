@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { snapshotParts } from '@/lib/calculators/power-composition.fixture';
+import { snapshotParts } from '@/rules/__fixtures__/power-composition.fixture';
 import { defined } from '@/lib/utils';
 import { PART_IDS } from '@/lib/id-constants';
-import { buildRequiredProficiencies } from '@/lib/proficiencies';
+import { buildRequiredProficiencies } from '@/rules/proficiencies';
 import type { CharacterPower } from '@/types';
 import type { LibraryItem } from '@/types/library';
 import { LibraryArmamentCostMissingError, mapSelectedToCharacterItems } from './map-selection';

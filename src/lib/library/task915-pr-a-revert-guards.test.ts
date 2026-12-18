@@ -21,10 +21,10 @@ import {
   mapPowerRows,
   type LibraryEntityRowContext,
 } from '@/components/character-sheet/library-entity-rows';
-import { buildEmpoweredAdvancedCalculationGroups } from '@/lib/calculators/empowered-energy-breakdown';
-import { analyzePowerEnergy } from '@/lib/calculators/power-calc';
-import { analyzeTechniqueEnergy } from '@/lib/calculators/technique-energy-breakdown';
-import { calculateEmpoweredTechniqueCosts } from '@/lib/calculators/empowered-technique-calc';
+import { buildEmpoweredAdvancedCalculationGroups } from '@/rules/empowered-energy-breakdown';
+import { analyzePowerEnergy } from '@/rules/power-calc';
+import { analyzeTechniqueEnergy } from '@/rules/technique-energy-breakdown';
+import { calculateEmpoweredTechniqueCosts } from '@/rules/empowered-technique-calc';
 const noAttackPart: TechniquePart = {
   id: String(PART_IDS.NO_ATTACK),
   name: 'No Attack',

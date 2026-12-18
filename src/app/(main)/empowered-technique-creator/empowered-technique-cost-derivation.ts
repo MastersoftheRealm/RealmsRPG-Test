@@ -26,8 +26,8 @@ import {
   type TechniquePartPayload,
   type AreaConfig,
   type DurationConfig,
-} from '@/lib/calculators';
-import { buildEmpoweredTechniqueCostPayloads } from '@/lib/calculators/empowered-saved-record';
+} from '@/rules';
+import { buildEmpoweredTechniqueCostPayloads } from '@/rules/empowered-saved-record';
 import type { AttackMode } from '@/lib/attack-mode';
 import type {
   EmpoweredDamageConfig as DamageConfig,

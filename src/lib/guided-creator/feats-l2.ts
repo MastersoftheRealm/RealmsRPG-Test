@@ -19,16 +19,13 @@ import {
   FEAT_CREATOR_GRID_COLUMNS,
 } from '@/lib/codex/feat-list';
 import { buildSkillIdToName } from '@/lib/codex/skill-list';
-import {
-  checkFeatRequirements,
-  type CharacterForFeatRequirement,
-} from '@/lib/game/feat-requirements';
+import { checkFeatRequirements, type CharacterForFeatRequirement } from '@/rules/feat-requirements';
 import {
   pathChipLabelsForEntity,
   pathRecommendedEntityIds,
   rowMatchesPathRecommendedIds,
   type PathRecommendationIndex,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 import {
   formatFeatName,
   getFeatFamilyId,

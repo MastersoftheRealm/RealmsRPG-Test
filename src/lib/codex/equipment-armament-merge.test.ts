@@ -6,7 +6,7 @@ import {
   mergeOfficialArmamentIntoCodexEquipmentRow,
 } from '@/lib/codex/equipment-armament-merge';
 import { mapCodexEquipment } from '@/lib/codex/row-map';
-import type { ItemPropertyTpRow } from '@/lib/calculators/item-calc';
+import type { ItemPropertyTpRow } from '@/rules/item-calc';
 
 const SHARP: ItemPropertyTpRow = {
   id: 1,

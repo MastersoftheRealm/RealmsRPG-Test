@@ -2,8 +2,8 @@ import {
   isPowerInnateEligible,
   snapshotOfficialPowerForInnate,
   type InnatePowerSnapshot,
-} from '@/lib/game/innate-eligibility';
-import type { PowerDocument } from '@/lib/calculators';
+} from '@/rules/innate-eligibility';
+import type { PowerDocument } from '@/rules';
 import type { PowerPart } from '@/hooks';
 
 /** Summary row label for innate qualification in the power creator (86e3jzc58). */

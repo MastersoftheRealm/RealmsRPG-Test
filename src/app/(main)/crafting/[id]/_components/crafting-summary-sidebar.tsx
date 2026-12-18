@@ -8,7 +8,7 @@ import { Gauge, Coins, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui';
 import { CreatorSummaryPanel } from '@/components/creator';
-import type { CraftingRequirements } from '@/lib/game/crafting-utils';
+import type { CraftingRequirements } from '@/rules/crafting-utils';
 import type {
   CraftingSession as CraftingSessionType,
   CraftingPowerRef,

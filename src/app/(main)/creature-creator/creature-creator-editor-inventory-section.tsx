@@ -14,7 +14,7 @@ import {
 } from '@/components/patterns';
 import { CollapsibleSection } from '@/components/creator';
 import type { CreatureCreatorEditorProps } from './creature-creator-editor';
-import { collectCreatureInventoryItems } from '@/lib/game/creature-inventory';
+import { collectCreatureInventoryItems } from '@/rules/creature-inventory';
 import { mapCreatureSelectedInventoryRows } from './map-creature-inventory-rows';
 import { formatCreatureGroupedNumber } from './creature-trait-labels';
 import { creatureCreatorOptionalSectionRemoveConfirm } from './creature-creator-remove-section-confirm-placeholder';

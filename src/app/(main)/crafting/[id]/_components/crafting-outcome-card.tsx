@@ -7,8 +7,8 @@
 import { Button, Input, Card } from '@/components/ui';
 import { SectionHeader } from '@/components/patterns';
 import { useCreateEnhancedItem, useUpdateEnhancedItem } from '@/hooks';
-import { getEnhancedMarketPrice } from '@/lib/game/crafting-utils';
-import type { CraftingRequirements } from '@/lib/game/crafting-utils';
+import { getEnhancedMarketPrice } from '@/rules/crafting-utils';
+import type { CraftingRequirements } from '@/rules/crafting-utils';
 import type { CraftingRules } from '@/types/core-rules';
 import type { CraftingSession as CraftingSessionType, CraftingPowerRef } from '@/types/crafting';
 import type { RequirementsBreakdown } from './crafting-tool-helpers';

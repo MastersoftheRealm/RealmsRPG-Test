@@ -12,11 +12,11 @@ import { cn } from '@/lib/utils';
 import type { ItemProperty } from '@/hooks';
 import { ValueStepper } from '@/components/patterns';
 import { IconButton, Card, TableScroll, DescriptorChip } from '@/components/ui';
-import { isGeneralProperty, isMechanicProperty } from '@/lib/calculators';
+import { isGeneralProperty, isMechanicProperty } from '@/rules';
 import { PROPERTY_IDS } from '@/lib/id-constants';
-import { formatCost, WEAPON_RANGE_TYPES } from '@/lib/game/creator-constants';
-import { formatWeaponRangeConfig, type WeaponRangeType } from '@/lib/calculators';
-import { trainingPointsForItemPropertyRef } from '@/lib/calculators/item-calc';
+import { formatCost, WEAPON_RANGE_TYPES } from '@/rules/creator-constants';
+import { formatWeaponRangeConfig, type WeaponRangeType } from '@/rules';
+import { trainingPointsForItemPropertyRef } from '@/rules/item-calc';
 import { rarityChipVariant } from '@/lib/chip/rarity-chip-variant';
 import { statusPanel } from '@/lib/ui/status-surface-classes';
 import type {

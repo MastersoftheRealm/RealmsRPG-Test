@@ -13,8 +13,8 @@ import { cn } from '@/lib/utils';
 import { Modal, Button, Spinner, SelectionCard, DescriptorChip } from '@/components/ui';
 import { AbilityPickButton, ConfirmActionModal } from '@/components/patterns';
 import { useCodexArchetypes } from '@/hooks';
-import { calculateProficiency } from '@/lib/game/formulas';
-import { resolveArchetypeDisplayName } from '@/lib/game/archetype-display';
+import { calculateProficiency } from '@/rules/formulas';
+import { resolveArchetypeDisplayName } from '@/rules/archetype-display';
 import { formatAbilityLabel } from '@/lib/constants/ability-effect-blurbs';
 import { ARCHETYPE_CATEGORY_INFO } from '@/lib/constants/copy';
 import {
@@ -27,7 +27,7 @@ import {
   pathCategoryGroupLabel,
   redistributeProficiency,
   resolveLeanArchetypeIdForForgeSave,
-} from '@/lib/game/archetype-edit';
+} from '@/rules/archetype-edit';
 import { isPathCharacter } from '@/components/character-sheet/archetype-path-identity';
 import {
   ABILITY_ORDER,

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { PowerPart } from '@/hooks/codex-types';
 import { PART_IDS } from '@/lib/id-constants';
-import { resolvePowerComposition, type PowerDocument } from '@/lib/calculators';
+import { resolvePowerComposition, type PowerDocument } from '@/rules';
 import {
   buildPowerVariantChips,
   powerVariantsDetailSection,

@@ -1,4 +1,4 @@
-import { resolveShieldDamageDisplay, type ItemPropertyPayload } from '@/lib/calculators/item-calc';
+import { resolveShieldDamageDisplay, type ItemPropertyPayload } from '@/rules/item-calc';
 import { splitDamageDiceAndType } from '@/lib/utils';
 
 /** Whether the archetype quick shields table should show damage / attack (matches inventory). */

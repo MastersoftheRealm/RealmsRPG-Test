@@ -209,10 +209,10 @@ export interface LibrarySectionData {
     | ((featId: string, targetLevel: number, listType: 'archetype' | 'character') => void)
     | undefined;
   featRequirementCharacter?:
-    | import('@/lib/game/feat-requirements').CharacterForFeatRequirement
+    | import('@/rules/feat-requirements').CharacterForFeatRequirement
     | undefined;
   featRequirementEffectiveCharacter?:
-    | import('@/lib/game/feat-requirements').CharacterForFeatRequirement
+    | import('@/rules/feat-requirements').CharacterForFeatRequirement
     | undefined;
   onTraitUsesChange?: ((traitName: string, delta: number) => void) | undefined;
   onAddArchetypeFeat?: (() => void) | undefined;

@@ -8,7 +8,7 @@
 'use client';
 
 import { useCallback, useEffect } from 'react';
-import { getArchetypeAbilityScore } from '@/lib/game/calculations';
+import { getArchetypeAbilityScore } from '@/rules/calculations';
 import { withAbilitiesForResourceMaxima } from '@/lib/character/temp-modifiers';
 import {
   buildRequiredProficiencies,
@@ -17,7 +17,7 @@ import {
   calculateProficiencyTP,
   getTrainingPointLimit,
   getMissingRequiredProficiencies,
-} from '@/lib/proficiencies';
+} from '@/rules/proficiencies';
 import type { Character, Item } from '@/types';
 import type { CoreRulesMap } from '@/types/core-rules';
 import type { LibrarySectionData } from './library-section-props';

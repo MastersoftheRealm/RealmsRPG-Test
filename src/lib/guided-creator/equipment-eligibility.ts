@@ -2,7 +2,7 @@
  * Guided equipment Layer 2 — eligibility filters and weapon ranking.
  */
 
-import { calculateArmamentProficiency } from '@/lib/game/formulas';
+import { calculateArmamentProficiency } from '@/rules/formulas';
 import type { CoreRulesMap } from '@/types/core-rules';
 import {
   deriveAbilityRequirementFromProperties,
@@ -11,7 +11,7 @@ import {
   weaponMatchesArchetypeAbilities,
   type AbilityRequirement,
   type WeaponPropertyRef,
-} from '@/lib/game/weapon-attack-ability';
+} from '@/rules/weapon-attack-ability';
 import {
   GUIDED_GEAR_L2_MAX_UNIT_COST,
   resolveCatalogRowUnitCost,

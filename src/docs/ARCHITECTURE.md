@@ -90,8 +90,8 @@ Codex reference data comes from Supabase via `/api/codex`. Hooks like `useCodexP
 | Codex API | `src/app/api/codex/` |
 | Data enrichment | `src/lib/data-enrichment.ts` |
 | Character CRUD | `src/services/character-service.ts` |
-| Game formulas | `src/lib/game/formulas.ts`, `src/lib/game/calculations.ts`, `src/lib/game/skill-allocation.ts` |
-| Game constants | `src/lib/game/constants.ts` |
+| Game formulas | `src/rules/formulas.ts`, `src/rules/calculations.ts`, `src/rules/skill-allocation.ts` |
+| Game constants | `src/rules/constants.ts` |
 
 **Data handling (codex, library, caching):** See `DATA_HANDLING.md` for single-source codex fetch, query keys, cache headers, and prefetch pattern.
 
@@ -168,4 +168,4 @@ Success responses remain route-specific (`{ id }`, `{ images }`, arrays, etc.); 
 
 Proficiency-inferred archetype in `getArchetypeType()` uses `ProficiencyDerivedArchetype` (`ArchetypeCategory | 'none'`) — same vocabulary as stored `archetype.type`, not a separate `mixed` label.
 
-Armor item DR at display time: resolve via canonical **`resolveArmorDamageReduction`** (`lib/game/resolve-armor-damage-reduction.ts`, TASK-644) — prefers `damageReduction`, then `armorValue` / `armor` / `armor_value`, then a Damage Reduction property. `deriveArmorItemCombatStats` passes the first stored number (item, then libraryItem, including 0) and the item's properties to that helper; the sheet header, library armor rows, the archetype armor table and creature armor rows all use it.
+Armor item DR at display time: resolve via canonical **`resolveArmorDamageReduction`** (`rules/resolve-armor-damage-reduction.ts`, TASK-644) — prefers `damageReduction`, then `armorValue` / `armor` / `armor_value`, then a Damage Reduction property. `deriveArmorItemCombatStats` passes the first stored number (item, then libraryItem, including 0) and the item's properties to that helper; the sheet header, library armor rows, the archetype armor table and creature armor rows all use it.

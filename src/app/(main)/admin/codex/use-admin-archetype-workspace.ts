@@ -39,7 +39,7 @@ import { useAdminCodexEntity } from './use-admin-codex-entity';
 import type { PowerPart } from '@/hooks/codex-types';
 import type { LibraryItem, LibraryPower } from '@/types/library';
 import type { CodexSkill, CodexEquipmentItem } from '@/types/codex';
-import type { ItemPropertyTpRow } from '@/lib/calculators/item-calc';
+import type { ItemPropertyTpRow } from '@/rules/item-calc';
 
 export type { ArchetypeItem } from './admin-archetype-path-form';
 

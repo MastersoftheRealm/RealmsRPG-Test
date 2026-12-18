@@ -37,10 +37,7 @@ import {
   readInitialLibraryCharacterFilterId,
   writePersistedLibraryCharacterFilterId,
 } from '@/lib/library/character-filter-persistence';
-import {
-  pathChipLabelsForEntity,
-  pathFilterEmptyTitle,
-} from '@/lib/game/path-recommendation-index';
+import { pathChipLabelsForEntity, pathFilterEmptyTitle } from '@/rules/path-recommendation-index';
 
 const SKILL_CHARACTER_FILTER_HELP =
   'Filter this list by a character you own. Optionally keep only skills they know, skills they do not know, or sub-skills for a base skill they have.';

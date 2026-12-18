@@ -20,9 +20,9 @@
 | **User experience goals** | `src/docs/human/USER_EXPERIENCE_GOALS.md` — UX goals, terminology (Realms Codex/Library, My Library), what's implemented vs backlog, and AI checklist for onboarding/retention/copy. Read when changing landing, creator, library, or onboarding flows. |
 | Architecture | `src/docs/ARCHITECTURE.md` |
 | **Codex/library data** | `src/docs/DATA_HANDLING.md` — single codex fetch, query keys, cache headers, prefetch; read when adding or changing codex/library hooks or APIs |
-| **Character/creature math** | `src/lib/game/formulas.ts`, `src/lib/game/calculations.ts`, `src/lib/game/skill-allocation.ts` — all ability, defense, skill, and derived stats |
-| **Power/technique/item cost and display** | `src/lib/calculators/` — part costs, derive*Display helpers, filterSavedItemPropertiesForList; use for creator preview and library/codex display |
-| **Crafting requirements and outcome** | `src/lib/game/crafting-utils.ts` — getCraftingRequirements, getUpgradeRequirements, getEnhancedCraftingRequirements, calculateCraftingOutcome, optional modifiers; `src/types/crafting.ts` — session types, `UserEnhancedItem`, `OfficialEnhancedItem` / `OfficialEnhancedItemPayload`, create/patch inputs; hooks in `use-enhanced-items.ts` |
+| **Character/creature math** | `src/rules/formulas.ts`, `src/rules/calculations.ts`, `src/rules/skill-allocation.ts` — all ability, defense, skill, and derived stats |
+| **Power/technique/item cost and display** | `src/rules/` — part costs, derive*Display helpers, filterSavedItemPropertiesForList; use for creator preview and library/codex display |
+| **Crafting requirements and outcome** | `src/rules/crafting-utils.ts` — getCraftingRequirements, getUpgradeRequirements, getEnhancedCraftingRequirements, calculateCraftingOutcome, optional modifiers; `src/types/crafting.ts` — session types, `UserEnhancedItem`, `OfficialEnhancedItem` / `OfficialEnhancedItemPayload`, create/patch inputs; hooks in `use-enhanced-items.ts` |
 
 ## Hooks & Services
 

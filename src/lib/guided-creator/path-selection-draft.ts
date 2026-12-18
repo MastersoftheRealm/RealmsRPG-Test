@@ -3,8 +3,8 @@
  */
 
 import type { CreatorEntryMode } from '@/lib/guided-creator/creator-entry-mode';
-import { resolvePathAbilityLabels } from '@/lib/game/path-ability-labels';
-import { CHARACTER_STARTING_CURRENCY } from '@/lib/game/constants';
+import { resolvePathAbilityLabels } from '@/rules/path-ability-labels';
+import { CHARACTER_STARTING_CURRENCY } from '@/rules/constants';
 import type { GuidedDraft } from '@/stores/guided-creator-store';
 import {
   DEFAULT_ABILITIES,

@@ -20,8 +20,8 @@ import {
 import type { AbilityName } from '@/types';
 import { SegmentedControl } from '@/components/patterns';
 import { cn } from '@/lib/utils';
-import { calculateSkillPointsForEntity } from '@/lib/game/formulas';
-import { speciesAnySkillBonusPoints } from '@/lib/game/skill-allocation';
+import { calculateSkillPointsForEntity } from '@/rules/formulas';
+import { speciesAnySkillBonusPoints } from '@/rules/skill-allocation';
 import { AbilitiesSection } from './abilities-section';
 import { SkillsSection } from './skills-section';
 import { ArchetypeSection } from './archetype-section';

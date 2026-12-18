@@ -4,7 +4,7 @@
 
 import type { Dispatch, SetStateAction } from 'react';
 import { LAYER1_GOVERNANCE } from '@/lib/constants/creator-layer-governance';
-import { filterFeatGuidanceGroups, resolvePathGuidanceAudience } from '@/lib/game/archetype-path';
+import { filterFeatGuidanceGroups, resolvePathGuidanceAudience } from '@/rules/archetype-path';
 import type { PathGuidanceAudience, PathGuidanceGroup } from '@/types/archetype';
 import { newFeatGuidanceGroup, type AdminArchetypeFormState } from './admin-archetype-path-form';
 

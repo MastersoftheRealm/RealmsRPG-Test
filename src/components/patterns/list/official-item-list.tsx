@@ -36,7 +36,7 @@ import {
   libraryRowPathIds,
   pathChipLabelsForEntity,
   pathFilterEmptyTitle,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 
 export type { OfficialItemRow, ArmamentLibraryKind };
 

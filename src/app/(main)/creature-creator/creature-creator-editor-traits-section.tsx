@@ -6,7 +6,7 @@
 
 import { useState } from 'react';
 import { Button, Input, Card } from '@/components/ui';
-import { CONDITIONS } from '@/lib/game/creator-constants';
+import { CONDITIONS } from '@/rules/creator-constants';
 import { DAMAGE_TYPES } from './creature-creator-constants';
 import { takenDamageModifiers } from './creature-damage-modifiers';
 import { ChipList, AddItemDropdown } from './CreatureCreatorHelpers';

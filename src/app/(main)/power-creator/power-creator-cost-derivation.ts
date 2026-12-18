@@ -29,8 +29,8 @@ import {
   type AreaConfig,
   type DurationConfig,
   type MechanicPartResult,
-} from '@/lib/calculators';
-import { coerceSavedPartId } from '@/lib/game/saved-part-id';
+} from '@/rules';
+import { coerceSavedPartId } from '@/rules/saved-part-id';
 import { formatDurationFromTypeAndValue } from '@/lib/utils/duration';
 import { attackModeColumnLabel, type AttackMode } from '@/lib/attack-mode';
 import type { SelectedPart, AdvancedPart, DamageConfig, RangeConfig } from './power-creator-types';

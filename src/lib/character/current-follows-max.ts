@@ -7,7 +7,7 @@
 
 import type { AbilityName, Character } from '@/types';
 import type { CoreRulesMap } from '@/types/core-rules';
-import { computeMaxHealthEnergy } from '@/lib/game/calculations';
+import { computeMaxHealthEnergy } from '@/rules/calculations';
 import { withSyncedResourceFields } from '@/lib/encounter/character-resource-sync';
 
 type Rules = Partial<CoreRulesMap> | undefined;

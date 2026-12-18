@@ -1,8 +1,8 @@
 import type { Character } from '@/types';
 import type { CoreRulesMap } from '@/types/core-rules';
 import { normalizeAgeAppearanceForSave } from '@/lib/character/appearance-age';
-import { computeMaxHealthEnergy } from '@/lib/game/calculations';
-import { dedupeByNormalizedId, dedupeEntityRefs } from '@/lib/game/dedupe-saved-parts';
+import { computeMaxHealthEnergy } from '@/rules/calculations';
+import { dedupeByNormalizedId, dedupeEntityRefs } from '@/rules/dedupe-saved-parts';
 import { normalizeTempModifiers } from '@/lib/character/temp-modifiers';
 import { leanInventoryRowForCharacterSave } from '@/lib/character/inventory-row-clean';
 import { normalizeCharacterForSave } from '@/lib/character/schema-normalize';

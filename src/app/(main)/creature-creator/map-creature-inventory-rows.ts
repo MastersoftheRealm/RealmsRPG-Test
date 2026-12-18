@@ -16,7 +16,7 @@ import type {
   EntityShieldRow,
   EntityWeaponRow,
 } from '@/components/patterns/list/entity-library-sections';
-import { normalizeCreatureInventoryType } from '@/lib/game/creature-inventory';
+import { normalizeCreatureInventoryType } from '@/rules/creature-inventory';
 import type { Item } from '@/types';
 import type { CreatureArmamentRow } from './creature-creator-feat-armament-display';
 import type { CreatureState } from './creature-creator-types';

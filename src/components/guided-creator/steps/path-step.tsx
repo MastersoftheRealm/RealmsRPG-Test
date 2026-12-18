@@ -15,7 +15,7 @@ import {
   PATH_CATEGORY_GROUPS,
   groupPathsByCategory,
   listPlayerVisiblePaths,
-} from '@/lib/game/archetype-edit';
+} from '@/rules/archetype-edit';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import { buildPathAbilityChipLabels } from '@/lib/guided-creator/path-ability-labels';
 import {

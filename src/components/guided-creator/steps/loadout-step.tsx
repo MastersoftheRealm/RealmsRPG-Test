@@ -70,7 +70,7 @@ import {
   applyLivePathFilter,
   pathFilterEmptyTitle,
   selectableItemPathIds,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 
 const stepCopy = GUIDED_CREATOR_COPY.steps.loadout;
 const phaseCopy = stepCopy.phases;

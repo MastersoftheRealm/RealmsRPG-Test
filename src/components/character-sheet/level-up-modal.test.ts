@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { calculateMaxCharacterFeats } from '@/lib/game/formulas';
+import { calculateMaxCharacterFeats } from '@/rules/formulas';
 import { calculateLevelGains } from './level-up-modal';
 
 describe('level up Feats card shows archetype and character gains (86e3jv2j9)', () => {

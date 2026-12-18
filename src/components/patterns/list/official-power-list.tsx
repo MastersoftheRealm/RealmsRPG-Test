@@ -24,8 +24,8 @@ import {
   type OfficialPowerRow,
 } from '@/lib/library/official-power-list';
 import { useOfficialPowerTechniqueBrowseFilters } from '@/hooks/use-official-power-technique-browse-filters';
-import { listInnateThresholdFilterOptions } from '@/lib/game/innate-eligibility';
-import { libraryRowPathIds, pathChipLabelsForEntity } from '@/lib/game/path-recommendation-index';
+import { listInnateThresholdFilterOptions } from '@/rules/innate-eligibility';
+import { libraryRowPathIds, pathChipLabelsForEntity } from '@/rules/path-recommendation-index';
 import { resolveListRowThumbnail } from '@/lib/list-row-image';
 import type { CatalogListing } from '@/lib/library/catalog-listing';
 

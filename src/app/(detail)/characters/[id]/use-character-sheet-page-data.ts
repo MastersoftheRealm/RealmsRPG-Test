@@ -64,10 +64,7 @@ import {
 import { characterAutosaveDocumentsEqual } from '@/lib/character/character-autosave-equal';
 import { rememberCharacterLockToken } from '@/lib/character/save-lock';
 import { mergeSheetRealtimePayload } from '@/lib/character/realtime-merge';
-import {
-  getArchetypeCodexLookupId,
-  applyPathProficiencyForLevel,
-} from '@/lib/game/archetype-display';
+import { getArchetypeCodexLookupId, applyPathProficiencyForLevel } from '@/rules/archetype-display';
 import { useCharacterSheetDerived } from '@/components/character-sheet';
 import { useToast } from '@/components/ui';
 import { createClient } from '@/lib/supabase/client';
@@ -477,7 +474,10 @@ export function useCharacterSheetPageData(id: string) {
         return equipment === prev.equipment ? prev : { ...prev, equipment };
       });
       if (result.conflictRetried) {
-        showToast(formatInventoryConflictOverwriteToast(conflictOverwriteFieldsRef.current), 'info');
+        showToast(
+          formatInventoryConflictOverwriteToast(conflictOverwriteFieldsRef.current),
+          'info',
+        );
         conflictOverwriteFieldsRef.current = [];
         try {
           const fresh = await getCharacter(id);

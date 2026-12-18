@@ -1,4 +1,4 @@
-import { calculateAllStats } from '@/lib/game/calculations';
+import { calculateAllStats } from '@/rules/calculations';
 import {
   applyTempModifiersToDisplayStats,
   getEffectiveAbilities,

@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { MapPin } from 'lucide-react';
 import { useCodexFeats, useCodexSkills, useEquipment, useOfficialLibrary } from '@/hooks';
-import { getPathRecommendationsForLevel } from '@/lib/game/archetype-path';
+import { getPathRecommendationsForLevel } from '@/rules/archetype-path';
 import { indexDisplayNamesByNormalizedIds, resolveNormalizedRefList } from '@/lib/utils';
 import type { ArchetypePathRecommendations, CharacterArchetype } from '@/types/archetype';
 

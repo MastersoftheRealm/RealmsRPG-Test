@@ -2,7 +2,7 @@
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as formulas from '@/lib/game/formulas';
+import * as formulas from '@/rules/formulas';
 import {
   INNATE_ENERGY_TOTAL_WARNING,
   INNATE_THRESHOLD_WARNING,

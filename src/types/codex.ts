@@ -8,7 +8,7 @@
  * Do not declare a parallel part or property type.
  */
 
-import type { ItemPropertyPayload, ItemStoredCostSums } from '@/lib/calculators/item-calc';
+import type { ItemPropertyPayload, ItemStoredCostSums } from '@/rules/item-calc';
 import type { AllowUndefinedOptionals } from '@/lib/utils/exact-optional';
 import type { Archetype, PathGuidanceGroup } from './archetype';
 

@@ -12,13 +12,13 @@ import {
   type ItemPropertyPayload,
   type ItemPropertyTpRow,
   type ItemStoredCostSums,
-} from '@/lib/calculators/item-calc';
+} from '@/rules/item-calc';
 import { applyArmamentFilters, type ArmamentFilterState } from '@/lib/library/armament-filters';
 import { normalizeArmamentKind } from '@/lib/library/official-item-list';
 import type { ArmamentCharacterContext } from '@/lib/library/armament-character-context';
 import type { CodexEquipmentItem } from '@/types/codex';
 import { formatListCellLabel } from '@/lib/utils';
-import { rowMatchesPathRecommendedIds } from '@/lib/game/path-recommendation-index';
+import { rowMatchesPathRecommendedIds } from '@/rules/path-recommendation-index';
 import { glrListChrome } from '@/lib/glr';
 import { rowMatchesCodexRulesSourceFilter } from '@/lib/codex/list-rules-source-filter';
 

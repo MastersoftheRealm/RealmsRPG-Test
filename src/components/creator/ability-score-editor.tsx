@@ -27,8 +27,8 @@ import {
   WordHelpTip,
 } from '@/components/patterns';
 import { ABILITY_ORDER, type AbilityName, type Abilities } from '@/types';
-import { ABILITY_ABBR, ABILITY_DISPLAY_NAMES } from '@/lib/game/constants';
-import { calculateAbilityScoreCost, getAbilityIncreaseCost } from '@/lib/game/formulas';
+import { ABILITY_ABBR, ABILITY_DISPLAY_NAMES } from '@/rules/constants';
+import { calculateAbilityScoreCost, getAbilityIncreaseCost } from '@/rules/formulas';
 import { getAbilityHelp } from '@/lib/tooltips/tooltip-text';
 
 export interface AbilityScoreEditorProps {

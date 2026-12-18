@@ -4,7 +4,7 @@
 
 import type { CreatureData } from '@/components/patterns/list/creature-stat-block-types';
 import { formatListCellLabel } from '@/lib/utils';
-import { resolveCreatureInventoryBuckets } from '@/lib/game/creature-inventory';
+import { resolveCreatureInventoryBuckets } from '@/rules/creature-inventory';
 import type { LibraryCreature } from '@/types/library';
 import { parseCatalogListing } from '@/lib/library/catalog-listing';
 

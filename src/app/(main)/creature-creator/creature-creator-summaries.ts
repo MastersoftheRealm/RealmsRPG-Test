@@ -3,7 +3,7 @@
  */
 
 import type { CreatureState } from './creature-creator-types';
-import { collectCreatureInventoryItems } from '@/lib/game/creature-inventory';
+import { collectCreatureInventoryItems } from '@/rules/creature-inventory';
 import type { CreatureFeat as CodexCreatureFeat } from '@/hooks';
 import { isCreatureCreatorHiddenFeat } from './creature-movement';
 

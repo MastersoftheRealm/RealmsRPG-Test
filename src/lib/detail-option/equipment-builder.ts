@@ -3,7 +3,7 @@
  * Column facts become labeled expanded chips (Damage, Range, Damage Reduction, etc.).
  */
 
-import type { ItemPropertyTpRow } from '@/lib/calculators/item-calc';
+import type { ItemPropertyTpRow } from '@/rules/item-calc';
 import {
   armorStatsForRef,
   catalogRowForRef,
@@ -20,8 +20,8 @@ import type { PathItemRecommendation } from '@/types/archetype';
 import type { CodexEquipmentItem } from '@/types/codex';
 import type { LibraryItem } from '@/types/library';
 import type { ChipData } from '@/components/patterns/list/grid-list-row-types';
-import { deriveShieldAmountFromProperties } from '@/lib/calculators';
-import type { ItemPropertyPayload } from '@/lib/calculators/item-calc';
+import { deriveShieldAmountFromProperties } from '@/rules';
+import type { ItemPropertyPayload } from '@/rules/item-calc';
 import { factChip, type DetailOptionItemModel } from './builders';
 import { damageFactChip } from './compact-facts';
 

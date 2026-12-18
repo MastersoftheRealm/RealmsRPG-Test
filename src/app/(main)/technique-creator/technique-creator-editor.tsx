@@ -16,9 +16,9 @@ import {
   CreatorDescriptionField,
   CreatorNameField,
 } from '@/components/creator/creator-text-fields';
-import { ACTION_OPTIONS, DIE_SIZES } from '@/lib/game/creator-constants';
+import { ACTION_OPTIONS, DIE_SIZES } from '@/rules/creator-constants';
 import { ATTACK_MODE_SELECT_OPTIONS, type AttackMode } from '@/lib/attack-mode';
-import { formatAttackModeCanTargetHint } from '@/lib/game/targeted-defenses';
+import { formatAttackModeCanTargetHint } from '@/rules/targeted-defenses';
 import {
   isManualTechniquePart,
   type TechniqueSelectedPart as SelectedPart,

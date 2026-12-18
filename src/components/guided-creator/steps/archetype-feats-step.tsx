@@ -9,7 +9,7 @@ import { Alert, EmptyState, Spinner } from '@/components/ui';
 import { ErrorDisplay, GuidedInlineCatalogList, GuidedLayerNav } from '@/components/patterns';
 import { cn } from '@/lib/utils';
 import { useCodexFeats, useCodexSkills, useGameRules, usePathListFilter, type Feat } from '@/hooks';
-import { calculateMaxArchetypeFeats } from '@/lib/game/formulas';
+import { calculateMaxArchetypeFeats } from '@/rules/formulas';
 import {
   applyCappedIdSelection,
   guidedDraftToFeatRequirementCharacter,
@@ -37,9 +37,9 @@ import { GuidedSectionTitle } from '../guided-section-title';
 import { GuidedStepLayout } from '../guided-step-layout';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import { useGuidedDeepEntryOnArrival } from '@/lib/guided-creator/use-guided-deep-entry-on-arrival';
-import { filterFeatGuidanceGroups } from '@/lib/game/archetype-path';
+import { filterFeatGuidanceGroups } from '@/rules/archetype-path';
 import { EMPTY_GUIDANCE_GROUPS, EMPTY_STRING_ARRAY } from '@/lib/empty';
-import { pathFilterEmptyTitle } from '@/lib/game/path-recommendation-index';
+import { pathFilterEmptyTitle } from '@/rules/path-recommendation-index';
 import type { PathGuidanceGroup } from '@/types/archetype';
 const stepCopy = GUIDED_CREATOR_COPY.steps.archetypeFeats;
 const l2Copy = GUIDED_CREATOR_COPY.steps.featsL2;

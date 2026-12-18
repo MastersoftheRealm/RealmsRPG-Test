@@ -14,14 +14,14 @@ import {
   calculateProficiency,
   calculateSkillPointsForEntity,
   calculateXpToLevelUp,
-} from '@/lib/game/formulas';
+} from '@/rules/formulas';
 import {
   buildSpeciesSkillIdSet,
   calculateCharacterSkillPointsSpent,
-} from '@/lib/game/skill-allocation';
+} from '@/rules/skill-allocation';
 import type { CoreRulesMap } from '@/types/core-rules';
 import type { CodexSkill } from '@/types/codex';
-import { speciesAnySkillBonusPoints } from '@/lib/game/skill-allocation';
+import { speciesAnySkillBonusPoints } from '@/rules/skill-allocation';
 import {
   normalizeArchetypeCategoryValue,
   resolveDefenseVals,

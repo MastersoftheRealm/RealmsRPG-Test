@@ -16,14 +16,14 @@ import {
   type Trait,
   type CreatureFeat as CodexCreatureFeatRow,
 } from '@/hooks';
-import { checkFeatRequirements } from '@/lib/game/feat-requirements';
+import { checkFeatRequirements } from '@/rules/feat-requirements';
 import { buildFeatDetailSections, storedFeatCategoryLabel } from '@/lib/codex/feat-list';
 import { buildSkillIdToName } from '@/lib/codex/skill-list';
 import { normalizeFeatAbilities } from '@/lib/codex/feat-ability';
 import { descriptorChipData } from '@/lib/chip/chip-data-helpers';
 import { glrSurfaceDetailSections } from '@/lib/chip/list-row-metadata';
 import { formatAbilityList, formatListCellLabel } from '@/lib/utils';
-import { formatCreatureLevelLabel } from '@/lib/game';
+import { formatCreatureLevelLabel } from '@/rules';
 import { getFeatLevel, groupFeatFamilies, formatFeatName } from '@/lib/leveled-feats';
 import {
   creatureCodexFeatId,

@@ -8,14 +8,14 @@ import {
   resolveItemMarketPricing,
   type ItemPropertyPayload,
   type ItemPropertyTpRow,
-} from '@/lib/calculators/item-calc';
+} from '@/rules/item-calc';
 import type {
   EligibleEquipmentRow,
   EquipmentPhase,
 } from '@/lib/guided-creator/equipment-eligibility';
 import { resolveItemTrainingPoints } from '@/lib/guided-creator/loadout-tp';
 import { formatWeaponDamageLine } from '@/lib/guided-creator/equipment-phase-stats';
-import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
+import { resolveArmorDamageReduction } from '@/rules/resolve-armor-damage-reduction';
 import { findByNormalizedId, normalizeId } from '@/lib/utils';
 import {
   codexEquipmentDisplayCurrency,

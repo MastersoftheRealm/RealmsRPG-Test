@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseArchetypePathData } from '@/lib/game/archetype-path';
+import { parseArchetypePathData } from '@/rules/archetype-path';
 import { assertCodexAdminPayloadKeys, toColumnarPayload, toDbPayload } from './codex-column-map';
 import {
   spreadsheetPersistPayload,

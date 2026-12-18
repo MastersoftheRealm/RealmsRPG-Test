@@ -41,10 +41,10 @@ import {
   filterFeats,
   type FeatListFilters,
 } from '@/lib/codex/feat-list';
-import { pathFilterEmptyTitle } from '@/lib/game/path-recommendation-index';
+import { pathFilterEmptyTitle } from '@/rules/path-recommendation-index';
 import { STATE_FEAT_RESTRICTION_NOTICE } from '@/lib/codex/feat-restriction-notice';
 import { buildSkillIdToName } from '@/lib/codex/skill-list';
-import type { CodexSkillForFeat } from '@/lib/game/formulas';
+import type { CodexSkillForFeat } from '@/rules/formulas';
 import {
   readInitialLibraryCharacterFilterId,
   writePersistedLibraryCharacterFilterId,

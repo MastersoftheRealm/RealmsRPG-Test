@@ -14,7 +14,7 @@ import {
   type SelectableItem,
   type ColumnHeader,
 } from '@/components/patterns/select/unified-selection-modal';
-import { calculateProficiencyTP, generateProficiencyId } from '@/lib/proficiencies';
+import { calculateProficiencyTP, generateProficiencyId } from '@/rules/proficiencies';
 import type { CharacterProficiency } from '@/types';
 
 // Part-like: power or technique part from codex

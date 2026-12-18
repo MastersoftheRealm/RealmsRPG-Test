@@ -14,16 +14,13 @@ import {
   buildItemAdvancedCalculationGroups,
   type ItemPropertyPayload,
   type WeaponRangeType,
-} from '@/lib/calculators';
+} from '@/rules';
 import {
   formatAbilityRequirementFact,
   formatArmorCriticalRangeListValue,
 } from '@/lib/detail-option/compact-facts';
 import { PROPERTY_IDS } from '@/lib/id-constants';
-import {
-  weaponAttackAbilityLabel,
-  type WeaponAttackAbility,
-} from '@/lib/game/weapon-attack-ability';
+import { weaponAttackAbilityLabel, type WeaponAttackAbility } from '@/rules/weapon-attack-ability';
 import type {
   ArmamentType,
   ItemSelectedProperty as SelectedProperty,

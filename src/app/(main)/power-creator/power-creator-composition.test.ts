@@ -7,7 +7,7 @@ import {
   rangeIsOverride,
 } from './power-creator-from-shared';
 import { compositionInitFromSaved } from './use-power-creator-composition';
-import { normalizePowerComposition } from '@/lib/calculators';
+import { normalizePowerComposition } from '@/rules';
 import { powerLibraryRecordToFormState } from './power-creator-bootstrap';
 import {
   buildCompositionPayload,

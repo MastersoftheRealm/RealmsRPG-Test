@@ -4,10 +4,10 @@ import {
   resolveShieldBlockDisplay,
   resolveShieldDamageDisplay,
   type ItemPropertyPayload,
-} from '@/lib/calculators';
-import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
+} from '@/rules';
+import { resolveArmorDamageReduction } from '@/rules/resolve-armor-damage-reduction';
 import type { CodexEquipmentItem, EnrichedItem } from './types';
-import { deriveAbilityRequirementFromProperties } from '@/lib/game/weapon-attack-ability';
+import { deriveAbilityRequirementFromProperties } from '@/rules/weapon-attack-ability';
 import { findByIdOrName } from '@/lib/utils';
 import { enrichedRefId } from './enriched-id';
 import { equipmentCurrency } from '@/lib/codex/equipment-list';

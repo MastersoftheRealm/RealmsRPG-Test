@@ -5,11 +5,11 @@
  */
 
 import type { TechniquePart } from '@/hooks';
-import { CREATOR_CACHE_KEYS } from '@/lib/game/creator-constants';
+import { CREATOR_CACHE_KEYS } from '@/rules/creator-constants';
 import { readNewCreatorDraftCache } from '@/lib/game/creator-cache';
 import { deriveTechniqueAttackMode, normalizeAttackMode, type AttackMode } from '@/lib/attack-mode';
-import { normalizeTargetedDefenses } from '@/lib/game/targeted-defenses';
-import { coerceSavedPartId } from '@/lib/game/saved-part-id';
+import { normalizeTargetedDefenses } from '@/rules/targeted-defenses';
+import { coerceSavedPartId } from '@/rules/saved-part-id';
 import { findByIdOrName } from '@/lib/utils';
 
 export const TECHNIQUE_CREATOR_CACHE_KEY = CREATOR_CACHE_KEYS.TECHNIQUE;

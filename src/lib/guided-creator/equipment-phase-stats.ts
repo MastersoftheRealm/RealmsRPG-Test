@@ -26,12 +26,12 @@ import {
   resolveWeaponRangeDisplay,
   type ItemPropertyPayload,
   type ItemPropertyTpRow,
-} from '@/lib/calculators/item-calc';
+} from '@/rules/item-calc';
 import {
   deriveAbilityRequirementFromProperties,
   type AbilityRequirement,
   type WeaponPropertyRef,
-} from '@/lib/game/weapon-attack-ability';
+} from '@/rules/weapon-attack-ability';
 import type { LoadoutItemCategory } from '@/lib/guided-creator/resolve-loadout-items';
 import type { ChipData } from '@/components/patterns/list/grid-list-row-types';
 

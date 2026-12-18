@@ -15,15 +15,15 @@ import {
   serializeLevel1LoadoutsField,
   unionFeatIdsFromGuidanceGroups,
   resolvePathGuidanceAudience,
-} from '@/lib/game/archetype-path';
-import { validatePathDataForPublish } from '@/lib/game/path-validation';
-import { snapshotOfficialPowerForInnate } from '@/lib/game/innate-eligibility';
+} from '@/rules/archetype-path';
+import { validatePathDataForPublish } from '@/rules/path-validation';
+import { snapshotOfficialPowerForInnate } from '@/rules/innate-eligibility';
 import {
   createItemTpResolver,
   trainingPointLimitFromRecommendedAbilities,
 } from '@/lib/guided-creator/loadout-tp';
-import type { ItemPropertyTpRow } from '@/lib/calculators/item-calc';
-import { isCodexSubSkill } from '@/lib/game/codex-base-skill';
+import type { ItemPropertyTpRow } from '@/rules/item-calc';
+import { isCodexSubSkill } from '@/rules/codex-base-skill';
 import {
   buildLevelPayload,
   dedupeStrings,

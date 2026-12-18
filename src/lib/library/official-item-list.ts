@@ -18,17 +18,17 @@ import {
   resolveItemMarketPricing,
   resolveWeaponRangeDisplay,
   type ItemPropertyPayload,
-} from '@/lib/calculators/item-calc';
+} from '@/rules/item-calc';
 import {
   deriveAbilityRequirementFromProperties,
   type AbilityRequirement,
-} from '@/lib/game/weapon-attack-ability';
+} from '@/rules/weapon-attack-ability';
 import {
   formatAbilityRequirementFact,
   formatArmorCriticalRangeListValue,
   namedPropertyDescriptorChips,
 } from '@/lib/detail-option/compact-facts';
-import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
+import { resolveArmorDamageReduction } from '@/rules/resolve-armor-damage-reduction';
 import { formatDamageDisplay, formatListCellLabel } from '@/lib/utils';
 import type { ArmamentLibraryKind } from '@/lib/library/armament-library-labels';
 import { glrListChrome } from '@/lib/glr';

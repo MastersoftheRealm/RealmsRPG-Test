@@ -3,7 +3,7 @@ import type { ListColumn } from '@/components/patterns/list/list-header';
 import {
   formatCreatureEquipmentQuantity,
   formatInventoryKindLabel,
-} from '@/lib/game/creature-inventory';
+} from '@/rules/creature-inventory';
 import { glrListChrome, SHEET_GEAR_PLAY_LAYOUT_OVERRIDES } from '@/lib/glr';
 
 function toListColumns(chrome: ReturnType<typeof glrListChrome>): ListColumn[] {

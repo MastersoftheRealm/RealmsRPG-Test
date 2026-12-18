@@ -5,7 +5,7 @@ import { useRollsOptional } from '@/components/rolls';
 import { RollButton } from '../chrome/roll-button';
 import { DecrementButton, IncrementButton } from '../select/value-stepper';
 import { WordHelpTip } from '../help/info-tippy';
-import { DEFENSE_INCREASE_COST } from '@/lib/game/skill-allocation';
+import { DEFENSE_INCREASE_COST } from '@/rules/skill-allocation';
 import { defenseScoreHelp, getDefenseHelp } from '@/lib/tooltips/tooltip-text';
 import {
   getAbilityTempModifier,

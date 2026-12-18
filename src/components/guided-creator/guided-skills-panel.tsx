@@ -16,12 +16,9 @@ import {
   calculateSubSkillBonusWithProficiency,
   getHighestLinkedAbilityKey,
   getLinkedAbilityKeys,
-} from '@/lib/game/formulas';
-import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/lib/game/codex-base-skill';
-import {
-  getSkillValueIncreaseCost,
-  resolveSkillAllocationRules,
-} from '@/lib/game/skill-allocation';
+} from '@/rules/formulas';
+import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/rules/codex-base-skill';
+import { getSkillValueIncreaseCost, resolveSkillAllocationRules } from '@/rules/skill-allocation';
 import { formatAbilityLabel } from '@/lib/constants/ability-effect-blurbs';
 import { ABILITY_FILTER_OPTIONS } from '@/lib/constants/skills';
 import {

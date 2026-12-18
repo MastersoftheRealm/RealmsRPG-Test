@@ -7,14 +7,14 @@
 
 import { useState, useMemo, useId } from 'react';
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
-import { computePartTrainingPoints } from '@/lib/calculators/part-training-points';
+import { computePartTrainingPoints } from '@/rules/part-training-points';
 import {
   formatPercentageOptionEnergy,
   formatPercentagePartModifier,
-} from '@/lib/calculators/power-energy-breakdown';
-import { formatCost } from '@/lib/game/creator-constants';
+} from '@/rules/power-energy-breakdown';
+import { formatCost } from '@/rules/creator-constants';
 import { partChipVariant } from '@/lib/chip/part-chip-variant';
-import { defensesFromPart, formatCanTargetLine } from '@/lib/game/targeted-defenses';
+import { defensesFromPart, formatCanTargetLine } from '@/rules/targeted-defenses';
 import { IconButton, Checkbox, DescriptorChip } from '@/components/ui';
 import { ValueStepper } from '@/components/patterns';
 import type { PowerPart, TechniquePart } from '@/hooks';

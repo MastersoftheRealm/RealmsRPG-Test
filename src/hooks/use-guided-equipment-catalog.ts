@@ -16,7 +16,7 @@ import type {
   EquipmentPhase,
 } from '@/lib/guided-creator/equipment-eligibility';
 import { mergeLibraryBySource, type LibrarySourceScope } from '@/lib/library/source-scope';
-import { resolveArchetypeProficiencyStart } from '@/lib/game/formulas';
+import { resolveArchetypeProficiencyStart } from '@/rules/formulas';
 import type { CoreRulesMap } from '@/types/core-rules';
 
 export function useGuidedEquipmentCatalog(

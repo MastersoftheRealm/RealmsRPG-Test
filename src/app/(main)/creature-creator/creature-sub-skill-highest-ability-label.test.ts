@@ -1,10 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CREATURE_SUB_SKILL_HIGHEST_ABILITY_LABEL } from './creature-sub-skill-highest-ability-label';
-import {
-  calculateSubSkillBonusWithProficiency,
-  subSkillAllocationAbility,
-} from '@/lib/game/formulas';
+import { calculateSubSkillBonusWithProficiency, subSkillAllocationAbility } from '@/rules/formulas';
 
 const allocationPage = readFileSync(
   new URL('../../../components/patterns/list/skills-allocation-page.tsx', import.meta.url),

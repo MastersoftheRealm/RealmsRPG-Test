@@ -139,13 +139,7 @@ const eslintConfig = defineConfig([
   // B1a: test fixtures under src/rules/__fixtures__ are not production runtime imports.
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: [
-      'src/**/*.test.{ts,tsx}',
-      'src/**/*.spec.{ts,tsx}',
-      'src/rules/__fixtures__/**',
-      // Temporary B1a shim until PR B1-shims rewires test imports.
-      'src/lib/calculators/power-composition.fixture.ts',
-    ],
+    ignores: ['src/**/*.test.{ts,tsx}', 'src/**/*.spec.{ts,tsx}', 'src/rules/__fixtures__/**'],
     rules: {
       'no-restricted-imports': [
         'error',

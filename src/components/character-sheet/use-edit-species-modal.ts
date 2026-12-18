@@ -19,7 +19,7 @@ import { migrateSkillsAfterSpeciesChange } from '@/lib/species-skill-migration';
 import { getChoiceOptionIds } from '@/lib/choice-trait';
 import { getSpeciesSizeOptions } from '@/lib/ancestry/species-size-options';
 import { getCharacterAllowedSizes, patchAncestrySizeChoice } from '@/lib/character/character-size';
-import { reconcileSizeWithAllowedOptions } from '@/lib/game/size-table';
+import { reconcileSizeWithAllowedOptions } from '@/rules/size-table';
 import {
   averageMixedPhysical,
   buildMixedSpeciesAncestryDraft,

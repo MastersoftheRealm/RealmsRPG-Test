@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { LibraryPower } from '@/types/library';
 import type { GuidedDraft } from '@/stores/guided-creator-store';
 import { PART_IDS } from '@/lib/id-constants';
-import { snapshotParts } from '@/lib/calculators/power-composition.fixture';
+import { snapshotParts } from '@/rules/__fixtures__/power-composition.fixture';
 import {
   computeGuidedRequiredTrainingSpent,
   computeGuidedTrainingPointsBudgetSpent,

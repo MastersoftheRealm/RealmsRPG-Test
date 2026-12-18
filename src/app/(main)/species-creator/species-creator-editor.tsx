@@ -7,7 +7,7 @@
 import { useId, useMemo } from 'react';
 import { Plus } from 'lucide-react';
 import type { Trait } from '@/hooks';
-import { SPECIES_TYPES } from '@/lib/game/creator-constants';
+import { SPECIES_TYPES } from '@/rules/creator-constants';
 import { CollapsibleSection } from '@/components/creator';
 import {
   CreatorDescriptionField,

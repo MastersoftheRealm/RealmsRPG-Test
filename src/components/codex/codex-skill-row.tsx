@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { GridListRow } from '@/components/patterns';
 import type { Skill } from '@/hooks';
-import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/lib/game/codex-base-skill';
+import { codexSpecificBaseSkillId, isCodexSubSkill } from '@/rules/codex-base-skill';
 import { getSkillExtraDescriptionDetailSections } from '@/lib/skill-extra-descriptions';
 import { SKILL_GRID_COLUMNS, formatSkillAbilityList } from '@/lib/codex/skill-list';
 

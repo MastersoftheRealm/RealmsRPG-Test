@@ -5,7 +5,7 @@
  */
 
 import type { ItemProperty } from '@/hooks';
-import { CREATOR_CACHE_KEYS } from '@/lib/game/creator-constants';
+import { CREATOR_CACHE_KEYS } from '@/rules/creator-constants';
 import { readNewCreatorDraftCache } from '@/lib/game/creator-cache';
 import {
   itemCreatorTypeHref,
@@ -18,12 +18,12 @@ import {
   snapWeaponRangeSpaces,
   type ItemPropertyPayload,
   type WeaponRangeType,
-} from '@/lib/calculators';
+} from '@/rules';
 import {
   clampWeaponAbilityUtilized,
   deriveWeaponAbilityUtilized,
   type WeaponAttackAbility,
-} from '@/lib/game/weapon-attack-ability';
+} from '@/rules/weapon-attack-ability';
 
 export const ITEM_CREATOR_CACHE_KEY = CREATOR_CACHE_KEYS.ITEM;
 

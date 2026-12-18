@@ -13,7 +13,7 @@ import {
   resolveShieldDamageDisplay,
   resolveWeaponRangeDisplay,
   type ItemPropertyPayload,
-} from '@/lib/calculators';
+} from '@/rules';
 import {
   InnateToggle,
   RollButton,
@@ -68,12 +68,12 @@ import {
 } from '@/lib/chip/list-row-metadata';
 import type { ChipData } from '@/components/patterns';
 import { rangeFactChip, targetsFactChip } from '@/lib/detail-option/compact-facts';
-import { derivePowerDisplay, formatPowerDamage } from '@/lib/calculators/power-calc';
+import { derivePowerDisplay, formatPowerDamage } from '@/rules/power-calc';
 import {
   composedPowerCategoryDamage,
   composedPowerSavedParts,
   selectedResolvedVariant,
-} from '@/lib/calculators/power-composition';
+} from '@/rules/power-composition';
 import {
   composedPowerDamageLabel,
   powerVariantsDetailSection,
@@ -83,12 +83,12 @@ import { partChipsFromDisplay } from '@/lib/chip/part-chips-from-display';
 import { formatRandomizeRollTitle } from '@/lib/rolls/campaign-roll-limits';
 import { DIE_MAX, generateRollId, type DieType } from '@/lib/rolls/die';
 import type { LibraryPower } from '@/types/library';
-import { deriveTechniqueDisplay } from '@/lib/calculators/technique-calc';
+import { deriveTechniqueDisplay } from '@/rules/technique-calc';
 import {
   resolveItemMarketPricing,
   type ItemPropertyTpRow,
   type ItemStoredCostSums,
-} from '@/lib/calculators/item-calc';
+} from '@/rules/item-calc';
 import {
   buildEquipmentCatalogFactColumns,
   codexEquipmentDisplayCurrency,

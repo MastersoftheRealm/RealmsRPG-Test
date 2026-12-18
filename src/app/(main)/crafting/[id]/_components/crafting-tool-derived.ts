@@ -4,7 +4,7 @@
  * Pure derived/sync helpers for `use-crafting-tool-page` — keeps the hook under ~500 LOC.
  */
 
-import { computeSkillRollResult } from '@/lib/game/encounter-utils';
+import { computeSkillRollResult } from '@/rules/encounter-utils';
 import {
   getCraftingSessionLabels,
   getEnhancedCraftingRequirements,
@@ -12,7 +12,7 @@ import {
   getEnhancedMarketPrice,
   calculateCraftingOutcome,
   type CraftingRequirements,
-} from '@/lib/game/crafting-utils';
+} from '@/rules/crafting-utils';
 import type {
   CraftingSession as CraftingSessionType,
   CraftingRollSession,
@@ -20,7 +20,7 @@ import type {
   CraftingItemRef,
   CraftingCustomBaseItem,
 } from '@/types/crafting';
-import { derivePowerDisplay, finalizePowerEnergy, type PowerDocument } from '@/lib/calculators/power-calc';
+import { derivePowerDisplay, finalizePowerEnergy, type PowerDocument } from '@/rules/power-calc';
 import type { PowerPart } from '@/hooks/codex-types';
 import type { LibraryPower } from '@/types/library';
 import type { CraftingRules } from '@/types/core-rules';

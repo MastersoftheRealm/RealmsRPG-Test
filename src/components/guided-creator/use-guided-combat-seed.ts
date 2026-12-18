@@ -36,8 +36,8 @@ import { resolvePowersPhaseVisibility } from '@/lib/guided-creator/powers-phase-
 import { useGuidedProficiencyContext } from '@/lib/guided-creator/guided-proficiency-context';
 import { useGuidedEquipmentCatalog } from '@/hooks/use-guided-equipment-catalog';
 import { resolveItemTrainingPoints } from '@/lib/guided-creator/loadout-tp';
-import { calculateArchetypeProgression } from '@/lib/game/formulas';
-import { ARCHETYPE_CONFIGS } from '@/lib/game/constants';
+import { calculateArchetypeProgression } from '@/rules/formulas';
+import { ARCHETYPE_CONFIGS } from '@/rules/constants';
 import { normalizeId } from '@/lib/utils';
 
 const LOADOUT_SUBSTEP_INDEX = GUIDED_SUBSTEP_ORDER.indexOf('loadout');

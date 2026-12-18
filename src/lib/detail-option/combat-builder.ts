@@ -4,13 +4,13 @@
  */
 
 import { logClientError } from '@/lib/api-client';
-import { derivePowerDisplay, formatPowerDamage } from '@/lib/calculators/power-calc';
+import { derivePowerDisplay, formatPowerDamage } from '@/rules/power-calc';
 import {
   composedPowerCategoryDamage,
   composedPowerDamage,
   composedPowerSavedParts,
-} from '@/lib/calculators/power-composition';
-import { deriveTechniqueDisplay } from '@/lib/calculators/technique-calc';
+} from '@/rules/power-composition';
+import { deriveTechniqueDisplay } from '@/rules/technique-calc';
 import { glrSurfaceDetailSections } from '@/lib/chip/list-row-metadata';
 import type { ChipData } from '@/components/patterns/list/grid-list-row-types';
 import type { PowerPart, TechniquePart } from '@/hooks/codex-types';

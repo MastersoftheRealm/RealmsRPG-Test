@@ -6,8 +6,8 @@
 
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import type { PowerPart, TechniquePart } from '@/hooks';
-import { DURATION_VALUES } from '@/lib/game/creator-constants';
-import type { DurationConfig } from '@/lib/calculators';
+import { DURATION_VALUES } from '@/rules/creator-constants';
+import type { DurationConfig } from '@/rules';
 import type { SelectedPowerPart, SelectedTechniquePart } from './empowered-technique-bootstrap';
 
 type UseEmpoweredTechniquePartActionsArgs = {

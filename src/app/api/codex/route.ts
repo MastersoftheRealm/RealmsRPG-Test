@@ -19,7 +19,7 @@ import { createClient } from '@/lib/supabase/server';
 import { logApiError } from '@/lib/api-error';
 import { codexGetQuerySchema, validateQuery } from '@/lib/api-validation';
 import { getSession } from '@/lib/supabase/session';
-import { coerceJsonRecord, parseArchetypePathData } from '@/lib/game/archetype-path';
+import { coerceJsonRecord, parseArchetypePathData } from '@/rules/archetype-path';
 import { fetchCoreRules, fetchCoreRulesUncached } from '@/lib/core-rules-server';
 import { enrichRowsWithBankImageUrls } from '@/lib/entity-image-enrich-server';
 import { selectPowerParts, selectTechniqueParts } from '@/lib/codex/part-type';

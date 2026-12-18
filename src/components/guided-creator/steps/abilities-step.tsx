@@ -22,7 +22,7 @@ import { useGuidedPathData } from '../use-guided-path-data';
 import { GuidedStepLayout } from '../guided-step-layout';
 import { GuidedAbilitiesCustomizePanel } from '../guided-abilities-customize-panel';
 import { GuidedSectionTitle } from '../guided-section-title';
-import { calculateAbilityPoints, calculateAbilityScoreCost } from '@/lib/game/formulas';
+import { calculateAbilityPoints, calculateAbilityScoreCost } from '@/rules/formulas';
 import { resolveGuidedRecommendedAbilities } from '@/lib/guided-creator/build-character';
 import type { AbilityName } from '@/types';
 import { useGameRules } from '@/hooks';

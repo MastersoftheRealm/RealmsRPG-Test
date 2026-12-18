@@ -7,7 +7,7 @@ import type {
   ArchetypeLevelPayload,
   SaveArchetypeWithPathInput,
 } from '@/app/(main)/admin/codex/codex-archetype-write';
-import type { ItemPropertyTpRow } from '@/lib/calculators/item-calc';
+import type { ItemPropertyTpRow } from '@/rules/item-calc';
 import { CODEX_DESC_MAX_LENGTH } from '@/lib/codex-columnar-keys';
 import { selectPowerParts } from '@/lib/codex/part-type';
 import {
@@ -29,10 +29,10 @@ import {
   parseArchetypePathData,
   parseLevel1LoadoutsField,
   parseRecommendedAbilities,
-} from '@/lib/game/archetype-path';
-import { isCodexSubSkill } from '@/lib/game/codex-base-skill';
-import { snapshotOfficialPowerForInnate } from '@/lib/game/innate-eligibility';
-import { validatePathDataForPublish, type PathValidationContext } from '@/lib/game/path-validation';
+} from '@/rules/archetype-path';
+import { isCodexSubSkill } from '@/rules/codex-base-skill';
+import { snapshotOfficialPowerForInnate } from '@/rules/innate-eligibility';
+import { validatePathDataForPublish, type PathValidationContext } from '@/rules/path-validation';
 import {
   createItemTpResolver,
   trainingPointLimitFromRecommendedAbilities,

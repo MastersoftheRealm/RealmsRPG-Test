@@ -11,7 +11,7 @@ import type { CharacterAncestry } from './ancestry';
 import type { CharacterSkillRow, CharacterSkills, DefenseSkills } from './skills';
 import type { CharacterFeat, FeatTraitCustomization } from './feats';
 import type { CharacterEquipment } from './equipment';
-import type { PowerComposition } from '@/lib/calculators/power-composition';
+import type { PowerComposition } from '@/rules/power-composition';
 
 /**
  * Persisted Temp Modifier deltas (ADR-0006 / TASK-585).

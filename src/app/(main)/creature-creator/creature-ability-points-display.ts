@@ -1,4 +1,4 @@
-import { calculateAbilityScoreCost } from '@/lib/game/formulas';
+import { calculateAbilityScoreCost } from '@/rules/formulas';
 import type { Abilities } from '@/types';
 
 /** Sidebar-friendly ability points line (avoids "11/7" when negative abilities refund points). */

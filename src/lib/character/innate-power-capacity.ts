@@ -1,5 +1,5 @@
 import type { Character } from '@/types';
-import { calculateArchetypeProgression } from '@/lib/game/formulas';
+import { calculateArchetypeProgression } from '@/rules/formulas';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 
 const ptCopy = GUIDED_CREATOR_COPY.steps.powersTechniques;

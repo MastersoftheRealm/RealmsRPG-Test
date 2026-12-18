@@ -7,8 +7,8 @@
 'use client';
 
 import { Button } from '@/components/ui';
-import { formatAreaForDisplay } from '@/lib/calculators';
-import { ACTION_OPTIONS } from '@/lib/game/creator-constants';
+import { formatAreaForDisplay } from '@/rules';
+import { ACTION_OPTIONS } from '@/rules/creator-constants';
 import { attackModeColumnLabel } from '@/lib/attack-mode';
 import { formatDurationFromTypeAndValue } from '@/lib/utils/duration';
 import { emptyTabForm, type PowerTabForm } from './power-creator-composition';

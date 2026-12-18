@@ -27,8 +27,8 @@ import {
 } from '@/components/patterns';
 import { Card } from '@/components/ui';
 import { cn } from '@/lib/utils';
-import { resolveSkillAllocationRules } from '@/lib/game/skill-allocation';
-import { calculateAbilityScoreCost } from '@/lib/game/formulas';
+import { resolveSkillAllocationRules } from '@/rules/skill-allocation';
+import { calculateAbilityScoreCost } from '@/rules/formulas';
 import { useGameRules } from '@/hooks';
 import {
   getDefenseTempModifier,

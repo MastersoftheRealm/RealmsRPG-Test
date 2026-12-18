@@ -4,7 +4,7 @@ import { ChipSelect } from '@/components/patterns/filters';
 import { Button, Input, Textarea, IconButton } from '@/components/ui';
 import type { Feat, Skill } from '@/hooks';
 import { Plus, X } from 'lucide-react';
-import { ABILITIES_AND_DEFENSES } from '@/lib/game/constants';
+import { ABILITIES_AND_DEFENSES } from '@/rules/constants';
 import type { FeatFormState } from './admin-feat-form';
 import { AdminBaseFeatSelect, AdminStoredCategoryField } from './admin-codex-feat-level-fields';
 import { AdminCodexSourceField } from './admin-codex-source-field';

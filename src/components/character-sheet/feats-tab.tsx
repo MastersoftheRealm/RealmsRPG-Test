@@ -26,7 +26,7 @@ import {
   getMaxQualifiedFeatLevel,
   getSheetFeatRequirementWarning,
   type CharacterForFeatRequirement,
-} from '@/lib/game/feat-requirements';
+} from '@/rules/feat-requirements';
 import {
   mapTraitRows,
   mapFeatRows,
@@ -35,7 +35,7 @@ import {
 } from './library-feat-rows';
 import { collectSheetTraits } from '@/lib/character/collect-sheet-traits';
 import { traitIdPendingCatalogName } from '@/lib/character/sheet-trait-display';
-import { dedupeEntityRefs } from '@/lib/game/dedupe-saved-parts';
+import { dedupeEntityRefs } from '@/rules/dedupe-saved-parts';
 import type { FeatTraitCustomization } from '@/types/feats';
 import type { CharacterLibrarySectionId } from '@/types';
 import { librarySectionVisibleOutsideEdit } from '@/lib/character-library-section-visibility';

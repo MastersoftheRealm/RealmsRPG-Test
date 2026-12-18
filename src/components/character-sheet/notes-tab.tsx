@@ -39,10 +39,7 @@ import {
   type NotesTabSectionId,
 } from '@/lib/character/notes-tab-sections';
 import type { Abilities, CharacterVisibility } from '@/types';
-import {
-  CARRYING_CAPACITY_HALF_LOAD_RULE,
-  calculateCarryingCapacityKg,
-} from '@/lib/game/size-table';
+import { CARRYING_CAPACITY_HALF_LOAD_RULE, calculateCarryingCapacityKg } from '@/rules/size-table';
 import { useGameRules } from '@/hooks';
 import { NotesTabEditControls } from './notes-tab-edit-controls';
 

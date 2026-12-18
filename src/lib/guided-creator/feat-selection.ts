@@ -9,8 +9,8 @@ import {
   type CharacterForFeatRequirement,
   type FeatRequirementSkillAllocation,
   type FeatForRequirement,
-} from '@/lib/game/feat-requirements';
-import type { CodexSkillForFeat } from '@/lib/game/formulas';
+} from '@/rules/feat-requirements';
+import type { CodexSkillForFeat } from '@/rules/formulas';
 
 /**
  * Toggle / add / swap under a hard max. At capacity, selecting a new id replaces

@@ -6,11 +6,11 @@ import {
   filterFeats,
   type FeatListFilters,
 } from './feat-list';
-import { parseArchetypePathData } from '@/lib/game/archetype-path';
+import { parseArchetypePathData } from '@/rules/archetype-path';
 import {
   buildPathRecommendationIndex,
   pathRecommendedEntityIds,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 
 function minimalFeat(overrides: Partial<Feat> = {}): Feat {
   return {

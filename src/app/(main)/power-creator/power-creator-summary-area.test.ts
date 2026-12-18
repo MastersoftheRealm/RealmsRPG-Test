@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PART_IDS } from '@/lib/id-constants';
-import { deriveArea, formatAreaForDisplay } from '@/lib/calculators/power-calc';
+import { deriveArea, formatAreaForDisplay } from '@/rules/power-calc';
 import { powerCreatorSummaryArea } from '@/app/(main)/power-creator/power-creator-from-shared';
 
 describe('power creator area summary (86e3jwt6c)', () => {

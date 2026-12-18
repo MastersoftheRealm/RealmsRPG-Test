@@ -5,17 +5,17 @@
  */
 
 import type { PowerPart, TechniquePart } from '@/hooks';
-import type { AreaConfig, DurationConfig } from '@/lib/calculators';
-import { CREATOR_CACHE_KEYS } from '@/lib/game/creator-constants';
+import type { AreaConfig, DurationConfig } from '@/rules';
+import { CREATOR_CACHE_KEYS } from '@/rules/creator-constants';
 import { readNewCreatorDraftCache } from '@/lib/game/creator-cache';
 import { normalizeAttackMode, type AttackMode } from '@/lib/attack-mode';
-import { normalizeTargetedDefenses } from '@/lib/game/targeted-defenses';
+import { normalizeTargetedDefenses } from '@/rules/targeted-defenses';
 import {
   mapSavedEmpoweredPowerPartRows,
   mapSavedEmpoweredTechniquePartRows,
   resolveEmpoweredSavedRecord,
   type EmpoweredSavedWeapon,
-} from '@/lib/calculators/empowered-saved-record';
+} from '@/rules/empowered-saved-record';
 
 export const EMPOWERED_TECHNIQUE_CREATOR_CACHE_KEY = CREATOR_CACHE_KEYS.EMPOWERED_TECHNIQUE;
 

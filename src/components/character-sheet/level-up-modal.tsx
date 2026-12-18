@@ -19,8 +19,8 @@ import {
   calculateTrainingPoints,
   calculateMaxArchetypeFeats,
   calculateMaxCharacterFeats,
-} from '@/lib/game/formulas';
-import { getArchetypeAbilityScore } from '@/lib/game/calculations';
+} from '@/rules/formulas';
+import { getArchetypeAbilityScore } from '@/rules/calculations';
 import { useCodexSkills, useGameRules } from '@/hooks';
 import type { CoreRulesMap } from '@/types/core-rules';
 import type { Character, ArchetypeCategory } from '@/types';

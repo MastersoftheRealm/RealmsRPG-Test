@@ -11,7 +11,7 @@ import {
   deriveTechniqueAttackMode,
   type AttackMode,
 } from '@/lib/attack-mode';
-import { dedupeSavedParts } from '@/lib/game/dedupe-saved-parts';
+import { dedupeSavedParts } from '@/rules/dedupe-saved-parts';
 import { parseCatalogListing } from '@/lib/library/catalog-listing';
 import {
   isPersistedLibraryBodyKey,

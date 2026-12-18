@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { calculateAbilityScoreCost } from '@/lib/game/formulas';
-import { ABILITIES_AND_DEFENSES, DEFENSE_DISPLAY_NAMES } from '@/lib/game/constants';
+import { calculateAbilityScoreCost } from '@/rules/formulas';
+import { ABILITIES_AND_DEFENSES, DEFENSE_DISPLAY_NAMES } from '@/rules/constants';
 import { ABILITY_ORDER, type Abilities, type AbilityName } from '@/types';
 import {
   ABILITY_CONSTRAINTS,

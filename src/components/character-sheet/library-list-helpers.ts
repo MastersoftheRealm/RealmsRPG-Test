@@ -2,13 +2,10 @@
  * Shared enrichment + display helpers for character sheet library lists.
  */
 
-import { getWeaponAttackBonusFromProperties } from '@/lib/game/weapon-attack-ability';
-import {
-  deriveCriticalRangeIncreaseFromProperties,
-  type ItemPropertyPayload,
-} from '@/lib/calculators';
-import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
-import { calculateCriticalRange } from '@/lib/game/calculations';
+import { getWeaponAttackBonusFromProperties } from '@/rules/weapon-attack-ability';
+import { deriveCriticalRangeIncreaseFromProperties, type ItemPropertyPayload } from '@/rules';
+import { resolveArmorDamageReduction } from '@/rules/resolve-armor-damage-reduction';
+import { calculateCriticalRange } from '@/rules/calculations';
 import type { CoreRulesMap } from '@/types/core-rules';
 import type { CodexPowerPart, CodexTechniquePart } from '@/types/codex';
 import { characterPartsToPartData, itemPropertiesToPartData } from '@/lib/library/part-display';

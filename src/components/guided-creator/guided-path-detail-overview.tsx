@@ -11,7 +11,7 @@ import { useCodexSkills, useGameRules } from '@/hooks';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import { speciesSkillToSummaryChipItem } from '@/lib/chip/species-skill-chips';
 import { buildPathAbilityChipLabels } from '@/lib/guided-creator/path-ability-labels';
-import { getArmamentMax } from '@/lib/game/formulas';
+import { getArmamentMax } from '@/rules/formulas';
 import { cn } from '@/lib/utils';
 import { ABILITY_ORDER, DEFAULT_ABILITIES, type Abilities } from '@/types';
 import type { Archetype, ArchetypePathData } from '@/types/archetype';

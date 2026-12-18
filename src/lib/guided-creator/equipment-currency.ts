@@ -9,11 +9,11 @@ import {
   resolveItemMarketPricing,
   type ItemPropertyPayload,
   type ItemPropertyTpRow,
-} from '@/lib/calculators/item-calc';
-import { CHARACTER_STARTING_CURRENCY, CREATURE_CONSTANTS } from '@/lib/game/constants';
+} from '@/rules/item-calc';
+import { CHARACTER_STARTING_CURRENCY, CREATURE_CONSTANTS } from '@/rules/constants';
 import { codexEquipmentDisplayCurrency } from '@/lib/codex/equipment-list';
 import { normalizeArmamentKind } from '@/lib/library/official-item-list';
-import type { WeaponPropertyRef } from '@/lib/game/weapon-attack-ability';
+import type { WeaponPropertyRef } from '@/rules/weapon-attack-ability';
 
 /** Max unit cost for Equipment items in guided Layer 2 shop. */
 export const GUIDED_GEAR_L2_MAX_UNIT_COST = 50;

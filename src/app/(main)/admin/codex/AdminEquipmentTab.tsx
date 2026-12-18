@@ -43,7 +43,7 @@ import {
   EQUIPMENT_LIST_PATH_KINDS,
   pathChipLabelsForEntity,
   pathFilterEmptyTitle,
-} from '@/lib/game/path-recommendation-index';
+} from '@/rules/path-recommendation-index';
 
 export function AdminEquipmentTab() {
   const { data: equipment, isLoading, error, refetch } = useEquipment(ADMIN_CODEX_QUERY_OPTIONS);

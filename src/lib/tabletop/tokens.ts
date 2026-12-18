@@ -6,7 +6,7 @@ import {
   calculateCreatureMaxEnergy,
   calculateCreatureMaxHealth,
   getCreatureAbilityScore,
-} from '@/lib/game/encounter-utils';
+} from '@/rules/encounter-utils';
 import { snapPointToGrid } from './grid';
 
 const TOKEN_COLORS: Record<TrackedCombatant['combatantType'], string> = {

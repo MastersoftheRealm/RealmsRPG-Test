@@ -13,7 +13,7 @@ import {
   composedPowerProficiencyParts,
   plainPowerProficiencyParts,
   resolvePowerComposition,
-} from '@/lib/calculators';
+} from '@/rules';
 import { persistEquipmentCost } from '@/lib/codex/equipment-list';
 import { libraryItemToPowerDocument } from '@/lib/library-selectable-builders';
 

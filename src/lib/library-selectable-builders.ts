@@ -21,26 +21,26 @@ import {
   resolveWeaponRangeDisplay,
   resolveItemMarketPricing,
   type ItemPropertyPayload,
-} from '@/lib/calculators';
-import { deriveAbilityRequirementFromProperties } from '@/lib/game/weapon-attack-ability';
+} from '@/rules';
+import { deriveAbilityRequirementFromProperties } from '@/rules/weapon-attack-ability';
 import {
   derivePowerDisplay,
   deriveStructuredDuration,
   finalizePowerEnergy,
   formatPowerDamage,
-} from '@/lib/calculators/power-calc';
-import type { PowerDocument } from '@/lib/calculators/power-calc';
+} from '@/rules/power-calc';
+import type { PowerDocument } from '@/rules/power-calc';
 import {
   composedPowerCategoryDamage,
   composedPowerDamage,
   composedPowerSavedParts,
   resolvePowerComposition,
-} from '@/lib/calculators/power-composition';
+} from '@/rules/power-composition';
 import { powerVariantsDetailSection, withPowerReverseNote } from '@/lib/power-variant-chips';
-import { snapshotOfficialPowerForInnate } from '@/lib/game/innate-eligibility';
+import { snapshotOfficialPowerForInnate } from '@/rules/innate-eligibility';
 import { resolvePartCategoryList } from '@/lib/library/power-technique-categories';
-import { deriveTechniqueDisplay } from '@/lib/calculators/technique-calc';
-import type { TechniqueDocument } from '@/lib/calculators/technique-calc';
+import { deriveTechniqueDisplay } from '@/rules/technique-calc';
+import type { TechniqueDocument } from '@/rules/technique-calc';
 import type { AttackMode } from '@/lib/attack-mode';
 import { partChipsFromDisplay } from '@/lib/chip/part-chips-from-display';
 import {
@@ -58,7 +58,7 @@ import {
 } from '@/lib/detail-option/compact-facts';
 import { glrColumnKeyFor, glrListChrome, LOAD_POWER_MODAL_LAYOUT_OVERRIDES } from '@/lib/glr';
 import { equipmentCurrency } from '@/lib/codex/equipment-list';
-import { resolveArmorDamageReduction } from '@/lib/game/resolve-armor-damage-reduction';
+import { resolveArmorDamageReduction } from '@/rules/resolve-armor-damage-reduction';
 import {
   DAMAGE_CATEGORY,
   derivePartCategories,

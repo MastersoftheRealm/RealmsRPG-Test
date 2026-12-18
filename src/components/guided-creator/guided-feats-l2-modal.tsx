@@ -12,8 +12,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { UnifiedSelectionModal, type SelectableItem } from '@/components/patterns';
 import { usePathListFilter, useCodexSkills, type Feat } from '@/hooks';
-import type { CharacterForFeatRequirement } from '@/lib/game/feat-requirements';
-import { pathFilterEmptyTitle } from '@/lib/game/path-recommendation-index';
+import type { CharacterForFeatRequirement } from '@/rules/feat-requirements';
+import { pathFilterEmptyTitle } from '@/rules/path-recommendation-index';
 import {
   buildGuidedFeatsL2FilterOptions,
   buildGuidedFeatsL2Items,

@@ -6,7 +6,7 @@
  */
 
 import type { ItemProperty } from '@/hooks/codex-types';
-import { resolveItemMarketPricing, type ItemStoredCostSums } from '@/lib/calculators/item-calc';
+import { resolveItemMarketPricing, type ItemStoredCostSums } from '@/rules/item-calc';
 import { equipmentCurrency } from '@/lib/codex/equipment-list';
 
 /** Codex equipment row (from useEquipment) */

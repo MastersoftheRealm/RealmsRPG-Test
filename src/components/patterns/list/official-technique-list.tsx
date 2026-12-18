@@ -26,7 +26,7 @@ import { useOfficialPowerTechniqueBrowseFilters } from '@/hooks/use-official-pow
 import { empoweredTechniquePartsSection } from '@/lib/library/empowered-technique-display';
 import { resolveListRowThumbnail } from '@/lib/list-row-image';
 import type { CatalogListing } from '@/lib/library/catalog-listing';
-import { libraryRowPathIds, pathChipLabelsForEntity } from '@/lib/game/path-recommendation-index';
+import { libraryRowPathIds, pathChipLabelsForEntity } from '@/rules/path-recommendation-index';
 
 export type { OfficialTechniqueRow };
 
