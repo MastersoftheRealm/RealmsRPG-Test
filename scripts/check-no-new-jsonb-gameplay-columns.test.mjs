@@ -213,4 +213,25 @@ describe('checkMigrationSql — Critic PL/pgSQL and multi-action regressions', (
       `DO $$ BEGIN EXECUTE 'ALTER TABLE char' || 'acters ADD COLUMN x jsonb'; END $$;`,
     );
   });
+
+  it('catches EXECUTE format with %I and %s placeholders substituted', () => {
+    fails(
+      `DO $$ BEGIN EXECUTE format('ALTER TABLE %I ADD COLUMN x jsonb', 'characters'); END $$;`,
+    );
+    fails(
+      `DO $$ BEGIN EXECUTE format('ALTER TABLE %s ADD COLUMN x jsonb', 'characters'); END $$;`,
+    );
+    fails(
+      `DO $$ BEGIN EXECUTE format('ALTER TABLE %I.%I ADD COLUMN x jsonb', 'public', 'characters'); END $$;`,
+    );
+    fails(
+      `DO $$ BEGIN EXECUTE format('ALTER TABLE public.%I ADD COLUMN x jsonb', 'characters'); END $$;`,
+    );
+    fails(
+      `DO $$ BEGIN EXECUTE format('CREATE TABLE %I (payload jsonb)', 'characters'); END $$;`,
+    );
+    fails(
+      `DO $$ BEGIN EXECUTE format('ALTER TABLE %I ADD COLUMN x jsonb'); END $$;`,
+    );
+  });
 });

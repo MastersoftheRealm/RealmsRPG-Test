@@ -5,6 +5,8 @@ import { splitStatementTokenGroups, tokenize } from './sql-lexer.mjs';
 
 /** @typedef {{ reason: string, statement: string }} JsonbGameplayViolation */
 
+const UNRESOLVED_FORMAT_TABLE = '__unresolved_format_placeholder__';
+
 export const NON_GAMEPLAY_PUBLIC_TABLES = new Set([
   'admin_role_audit',
   'codex_change_logs',
@@ -43,6 +45,9 @@ function isPgCatalogToken(t) {
 
 /** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} i */
 function parseQualifiedName(toks, i) {
+  if (toks[i]?.text === '%' && toks[i + 1]?.kind === 'word' && (toks[i + 1].value === 'i' || toks[i + 1].value === 's')) {
+    return { schema: 'public', name: UNRESOLVED_FORMAT_TABLE, next: i + 2 };
+  }
   let schema = 'public';
   /** @type {string | null} */
   let name = null;
@@ -76,10 +81,7 @@ function isJsonTypeAt(toks, from) {
   if (t.kind === 'qident') base = t.value.toLowerCase();
   else if (t.kind === 'word') base = t.value ?? '';
   else return false;
-  if (base !== 'json' && base !== 'jsonb') return false;
-  if (toks[i + 1]?.text === '[' && toks[i + 2]?.text === ']') return true;
-  if (isKw(toks, i + 1, 'array')) return true;
-  return true;
+  return base === 'json' || base === 'jsonb';
 }
 
 /** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} start */
@@ -374,18 +376,63 @@ function scanRoutineBody(toks, from, out, stmt) {
   }
 }
 
-/** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} openIdx @param {string[]} sink */
-function collectStringsInParen(toks, openIdx, sink) {
+/** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} openIdx */
+function collectFormatCall(toks, openIdx) {
   let depth = 0;
+  /** @type {string | null} */
+  let template = null;
+  /** @type {string[]} */
+  const args = [];
   for (let j = openIdx; j < toks.length; j += 1) {
-    if (toks[j].text === '(') depth += 1;
-    else if (toks[j].text === ')') {
+    const t = toks[j];
+    if (t.text === '(') depth += 1;
+    else if (t.text === ')') {
       depth -= 1;
       if (depth === 0) break;
-    } else if (depth === 1 && (toks[j].kind === 'string' || toks[j].kind === 'dollar')) {
-      sink.push(toks[j].value ?? '');
+    } else if (depth === 1) {
+      if (t.text === ',') continue;
+      if (template === null && (t.kind === 'string' || t.kind === 'dollar')) {
+        template = t.value ?? '';
+      } else if (template !== null && (t.kind === 'string' || t.kind === 'dollar')) {
+        args.push(t.value ?? '');
+      } else if (template !== null && (t.kind === 'word' || t.kind === 'qident')) {
+        args.push(t.kind === 'qident' ? t.value : t.text);
+      }
     }
   }
+  return template == null ? null : { template, args };
+}
+
+/** @param {string} template @param {string[]} args */
+function substitutePgFormat(template, args) {
+  let out = '';
+  let argIdx = 0;
+  for (let c = 0; c < template.length; c += 1) {
+    if (template[c] !== '%' || c + 1 >= template.length) {
+      out += template[c];
+      continue;
+    }
+    const spec = template[c + 1];
+    if (spec === '%') {
+      out += '%';
+      c += 1;
+      continue;
+    }
+    if (spec === 'I' || spec === 's') {
+      const val = args[argIdx++];
+      if (val === undefined) {
+        out += UNRESOLVED_FORMAT_TABLE;
+      } else if (spec === 'I') {
+        out += /^[a-z_][a-z0-9_]*$/i.test(val) ? val : `"${val.replace(/"/g, '""')}"`;
+      } else {
+        out += val;
+      }
+      c += 1;
+      continue;
+    }
+    out += template[c];
+  }
+  return out;
 }
 
 /** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} execIdx */
@@ -397,7 +444,10 @@ function executeSqlFragments(toks, execIdx) {
 
   if (isKw(toks, i, 'format')) {
     i += 1;
-    if (toks[i]?.text === '(') collectStringsInParen(toks, i, frags);
+    if (toks[i]?.text === '(') {
+      const call = collectFormatCall(toks, i);
+      if (call) frags.push(substitutePgFormat(call.template, call.args));
+    }
     return frags;
   }
 
