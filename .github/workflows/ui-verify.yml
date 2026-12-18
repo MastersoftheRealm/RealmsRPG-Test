@@ -17,9 +17,8 @@ name: UI Verify (design system)
 # is post-merge and runs in parallel with the Vercel production build, so it cannot stop
 # that deploy. There is no local backstop: `.husky/pre-push` does nothing.
 #
-# One `next build` per PR: only the visual-a11y job builds, because Playwright has to serve
-# that build anyway. Collapsing it further (sharing `.next` with another job) would need
-# artifact upload/download between runners and is not done.
+# One `next build` per guest Playwright job (`visual-a11y`; `auth-e2e` when credentials exist).
+# Collapsing further (sharing `.next` between runners) would need artifact upload/download and is not done.
 
 on:
   pull_request:
@@ -34,6 +33,8 @@ jobs:
   static-gates:
     name: Lint, contrast & static gates
     runs-on: ubuntu-latest
+    outputs:
+      auth_e2e_configured: ${{ steps.auth-e2e-check.outputs.configured }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -45,6 +46,18 @@ jobs:
         run: npm run lint
       - name: Token contrast (WCAG AA)
         run: npm run verify:contrast
+      - name: Check authenticated E2E credentials (DEV-003)
+        id: auth-e2e-check
+        env:
+          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
+          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
+        run: |
+          if [ -n "$E2E_TEST_EMAIL" ] && [ -n "$E2E_TEST_PASSWORD" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Authenticated E2E not run::E2E_TEST_EMAIL/E2E_TEST_PASSWORD are not configured (DEV-003). The 'Authenticated visual & a11y (DEV-003)' job will be reported as skipped (not run), never green."
+          fi
 
   visual-a11y:
     name: Visual regression & accessibility
@@ -85,27 +98,6 @@ jobs:
         # against tests/visual/responsive-baseline.json. No auth. Reuses the job build.
         # Update locally: npm run verify:responsive:update
         run: npx playwright test --project=responsive
-      - name: Authenticated visual + a11y (DEV-003 secrets)
-        # Missing secrets used to `exit 0`, so an unrun gate reported green. Now the step
-        # either runs, or fails with instructions, or is an explicitly acknowledged skip:
-        # set repository variable E2E_OPTIONAL=1 (Settings → Variables) to accept the gap.
-        env:
-          E2E_OPTIONAL: ${{ vars.E2E_OPTIONAL }}
-          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
-          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
-          E2E_TEST_CHARACTER_ID: ${{ secrets.E2E_TEST_CHARACTER_ID }}
-          E2E_TEST_CAMPAIGN_ID: ${{ secrets.E2E_TEST_CAMPAIGN_ID }}
-        run: |
-          if [ -n "$E2E_TEST_EMAIL" ] && [ -n "$E2E_TEST_PASSWORD" ]; then
-            npx playwright test --project=auth-chromium
-            exit 0
-          fi
-          if [ "$E2E_OPTIONAL" = "1" ]; then
-            echo "::notice title=Authenticated E2E skipped::E2E_TEST_EMAIL/E2E_TEST_PASSWORD are not set and repository variable E2E_OPTIONAL=1 acknowledges the gap (DEV-003). Authenticated visual + a11y coverage did NOT run."
-            exit 0
-          fi
-          echo "::error title=Authenticated E2E not configured::Set repository secrets E2E_TEST_EMAIL and E2E_TEST_PASSWORD (DEV-003, provision with 'npm run e2e:provision'), or set repository variable E2E_OPTIONAL=1 to accept running without authenticated coverage."
-          exit 1
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -115,5 +107,42 @@ jobs:
             playwright-report/
             .shell-creators-audit/
             .responsive-layout/
+            test-results/**/*-actual.png
+          retention-days: 14
+
+  auth-e2e:
+    name: Authenticated visual & a11y (DEV-003)
+    needs: [static-gates]
+    if: needs.static-gates.outputs.auth_e2e_configured == 'true'
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY }}
+      E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
+      E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
+      E2E_TEST_CHARACTER_ID: ${{ secrets.E2E_TEST_CHARACTER_ID }}
+      E2E_TEST_CAMPAIGN_ID: ${{ secrets.E2E_TEST_CAMPAIGN_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - name: Install Playwright browser + OS deps
+        run: npx playwright install --with-deps chromium
+      - name: Build
+        env:
+          REALMS_DISABLE_PUBLIC_SUPABASE: '1'
+        run: npm run build
+      - name: Authenticated visual + a11y (Playwright)
+        run: npx playwright test --project=auth-chromium
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-auth-report
+          path: |
+            playwright-report/
             test-results/**/*-actual.png
           retention-days: 14
