@@ -37,7 +37,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="flex-1 text-center lg:text-left">
             <Link
               href="/"
-              className="mx-auto mb-6 inline-block w-full max-w-[300px] -translate-x-[4%] sm:max-w-[360px] sm:-translate-x-[5%] lg:mx-0 lg:max-w-[420px]"
+              className="mx-auto mb-6 inline-block w-full max-w-[300px] -translate-x-[4%] sm:max-w-[360px] sm:-translate-x-[5%] lg:mx-0 lg:max-w-[420px] lg:translate-x-0"
             >
               <Image
                 src="/images/LogoFull.png"

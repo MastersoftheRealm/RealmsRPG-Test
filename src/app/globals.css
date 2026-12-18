@@ -377,6 +377,7 @@
   --dock-fab-size: 3.5rem;
   --dock-bottom: var(--dock-gap);
   --sheet-mobile-dock-height: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  --creator-mobile-dock-height: calc(7.25rem + env(safe-area-inset-bottom, 0px));
   /* FAB overlap below md when the sheet has no action-dock strip (RM / view-only). */
   --sheet-mobile-fab-gutter: calc(var(--dock-fab-size) + var(--dock-gap));
   --dock-reserved-end: calc(var(--dock-fab-size) + var(--dock-gap) * 2);
@@ -901,8 +902,81 @@
     }
   }
 
+  /* Creator phone dock: same geometry family as the sheet dock, tokens only. */
+  .creator-mobile-dock {
+    position: fixed;
+    z-index: var(--z-index-overlay);
+    inset-inline: 0;
+    bottom: 0;
+    display: flex;
+    min-height: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    border-top: 1px solid var(--color-border-light);
+    background-color: var(--color-surface);
+    padding: 0.5rem 0.75rem;
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .creator-mobile-summary-sheet {
+    position: fixed;
+    z-index: var(--z-index-overlay);
+    inset-inline: 0;
+    bottom: var(--creator-mobile-dock-height);
+    max-height: min(70svh, calc(100svh - var(--creator-mobile-dock-height) - 5rem));
+    overflow-y: auto;
+    box-sizing: border-box;
+    border-top: 1px solid var(--color-border-light);
+    background-color: var(--color-surface);
+    padding: 0.75rem;
+  }
+
+  .creator-mobile-dock[data-keyboard-hidden='true'],
+  body:has(.creator-mobile-dock[data-keyboard-hidden='true']) .creator-mobile-summary-sheet {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  @media (max-width: 767px) {
+    [data-creator-page]:has(.creator-mobile-dock) {
+      padding-bottom: var(--creator-mobile-dock-height);
+    }
+
+    body:has(.creator-mobile-dock) footer {
+      padding-bottom: var(--creator-mobile-dock-height);
+    }
+
+    /* Sit the FAB fully above the creator dock so the two fixed boxes do not overlap. */
+    body:has(.creator-mobile-dock) {
+      --dock-bottom: calc(var(--creator-mobile-dock-height) + var(--dock-gap));
+    }
+
+    /* RollLog mounts beside CreatorPageShell, not inside [data-creator-page]. */
+    body:has(.floating-dock-bottom-right) .creator-mobile-dock {
+      padding-right: calc(var(--dock-fab-size) + var(--dock-gap) * 1.5);
+    }
+
+    body:has(.creator-mobile-dock):has(.floating-dock-bottom-right) [data-creator-page],
+    body:has(.creator-mobile-dock):has(.floating-dock-bottom-right) footer {
+      padding-bottom: calc(
+        var(--creator-mobile-dock-height) + var(--dock-fab-size) + var(--dock-gap)
+      );
+    }
+  }
+
+  @media (min-width: 768px) {
+    .creator-mobile-dock,
+    .creator-mobile-summary-sheet {
+      display: none;
+    }
+  }
+
   body:has([aria-modal='true']) .floating-dock-bottom-right,
-  body:has([aria-modal='true']) .sheet-mobile-action-dock {
+  body:has([aria-modal='true']) .sheet-mobile-action-dock,
+  body:has([aria-modal='true']) .creator-mobile-dock,
+  body:has([aria-modal='true']) .creator-mobile-summary-sheet {
     visibility: hidden;
     pointer-events: none;
     z-index: 0;

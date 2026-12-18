@@ -18,6 +18,7 @@ export type ResponsiveMetric =
   | 'horizontalPageScroll'
   | 'overflowRight'
   | 'textClippedNoEllipsis'
+  | 'placeholderClipped'
   | 'fixedOverlaps';
 
 export type ResponsiveCounts = Record<ResponsiveMetric, number>;

@@ -56,7 +56,7 @@ export function ListSearchToolbar({
       <FilterSection
         toolbarStart={searchField}
         toolbarEnd={trailing}
-        toolbarStartClassName="min-w-[200px]"
+        toolbarStartClassName="max-sm:w-full max-sm:basis-full max-sm:flex-none sm:basis-auto sm:min-w-[200px]"
         toolbarClassName="flex-wrap"
         activeCount={filterActiveCount}
         className={cn('mb-4', className)}
@@ -68,7 +68,7 @@ export function ListSearchToolbar({
 
   return (
     <div className={cn('mb-4 flex flex-wrap items-center gap-3', className)}>
-      <div className="min-w-[200px] flex-1">{searchField}</div>
+      <div className="min-w-0 flex-1 basis-full sm:min-w-[200px] sm:basis-auto">{searchField}</div>
       {trailing}
     </div>
   );

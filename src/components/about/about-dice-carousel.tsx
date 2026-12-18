@@ -7,7 +7,7 @@
 
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils/cn';
 
@@ -77,6 +77,8 @@ export function AboutDiceCarousel({
   const [wrapFadeDice, setWrapFadeDice] = useState<Set<number>>(() => new Set());
   const [reduceMotion, setReduceMotion] = useState(false);
   const [slotWidth, setSlotWidth] = useState(SLOT_WIDTH_MOBILE);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const [stripWidth, setStripWidth] = useState(0);
 
   useEffect(() => {
     const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -94,6 +96,16 @@ export function AboutDiceCarousel({
       motionMq.removeEventListener('change', update);
       widthMq.removeEventListener('change', update);
     };
+  }, []);
+
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const update = () => setStripWidth(strip.clientWidth);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(strip);
+    return () => observer.disconnect();
   }, []);
 
   const select = useCallback(
@@ -141,13 +153,20 @@ export function AboutDiceCarousel({
         />
       </button>
 
-      <div className="relative h-[4.25rem] w-full min-w-0 overflow-hidden sm:h-[4.5rem]">
+      <div
+        ref={stripRef}
+        className="relative h-[4.25rem] w-full min-w-0 overflow-hidden sm:h-[4.5rem]"
+      >
         {dice.map((die, diceIndex) => {
           const slot = getDisplaySlot(diceIndex, selectedIndex, total, centerSlot);
           const offset = slotToOffset(slot, centerSlot);
           const isWrapFading = wrapFadeDice.has(diceIndex);
           const { scale, opacity, zIndex } = slotMetrics(offset);
           const isCenter = offset === 0;
+          const dieHalf = 22;
+          const dieCenter = stripWidth / 2 + offset * slotWidth;
+          const fullyOffStrip =
+            stripWidth > 0 && (dieCenter + dieHalf <= 0 || dieCenter - dieHalf >= stripWidth);
 
           return (
             <button
@@ -162,6 +181,7 @@ export function AboutDiceCarousel({
               style={{
                 zIndex,
                 opacity: isWrapFading ? 0 : opacity,
+                visibility: fullyOffStrip ? 'hidden' : undefined,
                 transform: `translate(-50%, -50%) translateX(${offset * slotWidth}px)`,
               }}
               aria-label={`Go to ${die.label}`}

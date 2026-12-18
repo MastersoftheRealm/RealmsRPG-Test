@@ -22,6 +22,7 @@ import { useCreatorLeaveBlocker } from '@/hooks/use-creator-unsaved-guard';
 import { creatorToolbarLoadAction } from '@/lib/creator/creator-unsaved-guard';
 import type { CreatorSaveTarget } from '@/lib/library/catalog-listing';
 import { CreatorLayout } from './CreatorLayout';
+import { CreatorMobileDock } from './creator-mobile-dock';
 import { CreatorSaveToolbar } from './CreatorSaveToolbar';
 import { LoadFromLibraryModal, type LoadFromLibraryModalProps } from './LoadFromLibraryModal';
 
@@ -261,6 +262,7 @@ export function CreatorPageShell({
           resetHelp={toolbarHelp?.reset}
         />
       }
+      hasMobileDock
       sidebar={sidebarNode}
       modals={
         <>
@@ -327,6 +329,13 @@ export function CreatorPageShell({
       }
     >
       {body}
+      <CreatorMobileDock
+        sidebar={sidebarNode}
+        onSave={handleSave}
+        saving={saving}
+        saveDisabled={saveDisabled || !!loading?.isLoading}
+        saveDisabledReason={saveDisabledReason}
+      />
     </CreatorLayout>
   );
 }

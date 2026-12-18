@@ -14,6 +14,7 @@ import {
   TabContentPanel,
   useTabGroup,
   DescriptorChip,
+  TableScroll,
 } from '@/components/ui';
 import { ErrorDisplay } from '@/components/patterns';
 import { apiFetch } from '@/lib/api-client';
@@ -103,7 +104,7 @@ function ChangedFieldsTable({ changes }: { changes: CodexFieldChange[] }) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
+    <TableScroll className="rounded-lg border border-border">
       <table className="min-w-full table-fixed text-sm">
         <colgroup>
           <col className="w-[28%]" />
@@ -133,7 +134,7 @@ function ChangedFieldsTable({ changes }: { changes: CodexFieldChange[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }
 

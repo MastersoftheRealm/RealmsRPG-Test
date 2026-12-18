@@ -268,11 +268,6 @@
       "kind": "export"
     },
     {
-      "file": "src/components/creator/CreatorSaveToolbar.tsx",
-      "name": "CREATOR_SAVE_DISABLED_CLASS",
-      "kind": "export"
-    },
-    {
       "file": "src/components/creator/LoadFromLibraryModal.tsx",
       "name": "LOAD_FROM_LIBRARY_MODAL_SIZE",
       "kind": "export"
