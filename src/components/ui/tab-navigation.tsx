@@ -89,24 +89,21 @@ interface TabContentPanelProps {
 }
 
 /** Single shared tabpanel for pages that swap conditional content (Library, Codex, etc.) */
-export function TabContentPanel({
-  tabGroupId,
-  activeTab,
-  id,
-  children,
-  className,
-}: TabContentPanelProps) {
-  return (
-    <div
-      id={id}
-      role="tabpanel"
-      aria-labelledby={tabButtonId(tabGroupId, activeTab)}
-      className={className}
-    >
-      {children}
-    </div>
-  );
-}
+export const TabContentPanel = React.forwardRef<HTMLDivElement, TabContentPanelProps>(
+  function TabContentPanel({ tabGroupId, activeTab, id, children, className }, ref) {
+    return (
+      <div
+        ref={ref}
+        id={id}
+        role="tabpanel"
+        aria-labelledby={tabButtonId(tabGroupId, activeTab)}
+        className={className}
+      >
+        {children}
+      </div>
+    );
+  },
+);
 
 interface TabNavigationProps {
   /** Array of tab definitions */

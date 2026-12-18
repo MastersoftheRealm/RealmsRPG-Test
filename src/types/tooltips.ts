@@ -1,4 +1,3 @@
-/** Shared placement/trigger types for `InfoTippy` and styleguide `Tooltip`. */
+/** Shared placement types for `InfoTippy` and `WordHelpTip`. */
 
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
-export type TooltipTrigger = 'auto' | 'hover' | 'focus' | 'click';

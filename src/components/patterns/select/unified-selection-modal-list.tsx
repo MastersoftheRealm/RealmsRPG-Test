@@ -1,5 +1,6 @@
 'use client';
 
+import type { Ref } from 'react';
 import { Alert } from '@/components/ui';
 import { GridListRow } from '../list/grid-list-row';
 import { ListHeader } from '../list/list-header';
@@ -33,6 +34,7 @@ interface UnifiedSelectionModalListProps {
         activeTab: string;
       }
     | undefined;
+  scrollContainerRef?: Ref<HTMLDivElement> | undefined;
 }
 
 export function UnifiedSelectionModalList({
@@ -48,6 +50,7 @@ export function UnifiedSelectionModalList({
   onToggleSelection,
   onQuantityChange,
   tabPanelA11y,
+  scrollContainerRef,
 }: UnifiedSelectionModalListProps) {
   const listBody = (
     <>
@@ -120,6 +123,7 @@ export function UnifiedSelectionModalList({
   if (tabPanelA11y) {
     return (
       <TabContentPanel
+        ref={scrollContainerRef}
         tabGroupId={tabPanelA11y.tabGroupId}
         id={tabPanelA11y.id}
         activeTab={tabPanelA11y.activeTab}
@@ -130,7 +134,11 @@ export function UnifiedSelectionModalList({
     );
   }
 
-  return <div className="min-h-0 flex-1 overflow-x-auto overflow-y-auto">{listBody}</div>;
+  return (
+    <div ref={scrollContainerRef} className="min-h-0 flex-1 overflow-x-auto overflow-y-auto">
+      {listBody}
+    </div>
+  );
 }
 
 export function UnifiedSelectionModalColumnHeaders({

@@ -12,7 +12,7 @@ Your Floating UI work **is in the repo** — it was extracted into shared primit
 
 | You remember… | Look here now |
 |---------------|---------------|
-| `tooltip.tsx` with inline `useFloating` | `floating-help.tsx` (panel/placement) + `tooltip.tsx` (thin wrapper) |
+| Old demo tooltip with inline `useFloating` | `floating-help.tsx` (panel/placement) + `InfoTippy` |
 | `ContextHelpTooltip` + `tooltipKey` | `InfoTippy` + `tooltip-text.tsx` (legacy DB keys documented in `lib/tooltips/README.md`) |
 | `HelpTooltip` | `InfoTippy` |
 | Skills help inside `skills-allocation-page.tsx` | Parent passes `headingAddon` / `addSubSkillAddon` (`skills-step.tsx`, creature creator) |
@@ -54,7 +54,7 @@ the exact same operational sentence. Do not duplicate it in `tooltip-text.tsx`.
 
 | User need | Use | Do **not** use |
 |-----------|-----|----------------|
-| Optional rules / step help beside a heading | **`InfoTippy`** + export in `tooltip-text.tsx` | Raw Floating UI on the page, `Tooltip` from `@/components/ui`, `title=` only |
+| Optional rules / step help beside a heading | **`InfoTippy`** + export in `tooltip-text.tsx` | Raw Floating UI on the page, `title=` only |
 | Help on a non-Info control (e.g. ability pick button) | **`InfoTippy`** with `children` + `label` / child `aria-label` | Separate tooltip library |
 | Definition tip on a label word (ability/defense/skill name or Score value; no icon) | **`WordHelpTip`** + `getAbilityHelp` / `getDefenseHelp` / `defenseScoreHelp` in `tooltip-text.tsx` (name tips say the name once — e.g. “Acuity reflects…”, not “Acuity. Acuity…”). Skill names pass Codex `description` and `compact` (TASK-803). | Info icon sibling, `title=` only |
 | Level-aware help copy (points at level N) | Helper in **`tooltip-text.tsx`** (e.g. `getAbilityPointsHelp`) → **`InfoTippy`** | Inline paragraph duplicating rules |
@@ -65,7 +65,7 @@ the exact same operational sentence. Do not duplicate it in `tooltip-text.tsx`.
 | Click-to-open panel (actions, compact picker) | **Future:** shared **`AnchoredPopover`** on Floating UI; until then, extend nearest existing pattern | InfoTippy, one-off `absolute top-full` without a plan to unify |
 | Post-activation sheet tour / highlight chain (TASK-388) | `SheetTour` + `sheet-tour-highlight.ts` (`ONBOARDING_FLOATING_CARD_CLASS`, `z-tour` above roll-log FAB) | InfoTippy chain for walkthroughs |
 | Primary step guidance (Path mode) | **`PathHelpCard`**, step description prose | InfoTippy alone as the only guidance |
-| Styleguide / demo only | **`Tooltip`** from `@/components/ui` | InfoTippy |
+| Styleguide / demo only | **`InfoTippy`** | A second tooltip primitive |
 
 **Rule of thumb:** If the user can **ignore it and still complete the task**, and copy is **static and reviewable**, use **`InfoTippy`**. If the UI **must be used to proceed** or is **navigation**, use the appropriate modal/menu/select pattern.
 
@@ -131,7 +131,7 @@ Use the dependency **inside `@/components/patterns` or `@/components/ui`**, not 
 | `placement` | `'top' \| 'bottom' \| 'left' \| 'right'` |
 | `children` | `InfoTippy`: optional custom trigger element. `WordHelpTip`: visible label text/spans |
 
-Implementation: `src/components/patterns/help/info-tippy.tsx` (`InfoTippy` + `WordHelpTip`) + shared Floating UI chrome in `src/lib/tooltips/floating-help.tsx` (arrow, transitions, placement — ported from Collin PR #14). Styleguide `Tooltip` in `@/components/ui` reuses the same primitive. Types: `InfoTippyProps` / `InfoTippyTone` / `WordHelpTipProps` exported from `@/components/patterns`.
+Implementation: `src/components/patterns/help/info-tippy.tsx` (`InfoTippy` + `WordHelpTip`) + shared Floating UI chrome in `src/lib/tooltips/floating-help.tsx` (arrow, transitions, placement — ported from Collin PR #14). Types: `InfoTippyProps` / `InfoTippyTone` / `WordHelpTipProps` exported from `@/components/patterns`.
 
 ## Do not use (removed / wrong tool)
 
@@ -141,7 +141,7 @@ Implementation: `src/components/patterns/help/info-tippy.tsx` (`InfoTippy` + `Wo
 | Admin `/admin/tooltips`, `/api/tooltips`, user show-tooltips toggle | Edit `tooltip-text.tsx`; deploy |
 | `ui_tooltips` table / `show_tooltips` column | Dropped 2026-06-30 (DEV-376) — (was `sql/drop-legacy-ui-tooltips-2026-06.sql`, deleted 2026-10-29) |
 | `@tippyjs/react`, `tippy.js` | Removed (TASK-392) |
-| `Tooltip` from `@/components/ui` for product help | `InfoTippy` only |
+| A second `@/components/ui` tooltip primitive for product help | `InfoTippy` only |
 
 ## Related patterns (not InfoTippy)
 

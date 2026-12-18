@@ -43,7 +43,6 @@ export {
 export { Modal } from './modal';
 export { ToastProvider, useToast } from './toast';
 export { Alert } from './alert';
-export { Tooltip } from './tooltip';
 // Note: alert-enhanced.tsx was removed - use Alert instead
 
 // Loading states

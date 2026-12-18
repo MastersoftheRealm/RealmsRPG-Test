@@ -2,7 +2,7 @@
 
 > **Do not edit by hand.** Run `npm run tasks:generate-index` after changing barrel exports.
 
-Generated: 2026-12-08
+Generated: 2026-12-18
 
 ## `src/components/patterns/index.ts`
 
@@ -134,7 +134,6 @@ Generated: 2026-12-08
 - TabNavOverflowScroller
 - Textarea
 - ToastProvider
-- Tooltip
 - type ChipProps
 - type ContainerSize
 - type DescriptorChipSize

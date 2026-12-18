@@ -47,7 +47,8 @@ describe('creature picker modal height (86e3jxbrf)', () => {
   it('does not spend a phone row on the selection count or a second footer inset', () => {
     expect(selectionFooter).toMatch(/max-sm:sr-only/);
     expect(selectionFooter).not.toMatch(/flex-col-reverse/);
-    expect(selectionFooter).not.toMatch(/pt-3 md:pt-4/);
+    expect(selectionFooter).toMatch(/pt-3 pb-3 md:px-6 md:pt-4 md:pb-4/);
+    expect(selectionModal).toMatch(/footerOwnsInset/);
     expect(selectionModal).toMatch(/gap-1 overflow-hidden px-4 pt-2 pb-0/);
     expect(modal).toMatch(/useFullScreenMobile \? 'mx-4 mt-2 mb-0 px-4 py-1\.5'/);
     expect(modal).toMatch(/h-full max-h-full min-h-0 flex-col/);

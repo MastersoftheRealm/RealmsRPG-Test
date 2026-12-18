@@ -128,7 +128,6 @@
     "src/components/ui/tab-navigation.tsx",
     "src/components/ui/table-scroll.tsx",
     "src/components/ui/textarea.tsx",
-    "src/components/ui/toast.tsx",
-    "src/components/ui/tooltip.tsx"
+    "src/components/ui/toast.tsx"
   ]
 }

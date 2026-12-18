@@ -19,6 +19,8 @@ interface UnifiedSelectionModalFooterProps {
   confirmLabel: string;
   primaryActions?: ReactNode | ((selectedItems: SelectableItem[]) => ReactNode) | undefined;
   wrapFooterActions?: boolean | undefined;
+  /** Hairline above the actions. Shown only when the list can scroll and is not at the bottom. */
+  showDivider?: boolean | undefined;
 }
 
 export function UnifiedSelectionModalFooter({
@@ -34,13 +36,20 @@ export function UnifiedSelectionModalFooter({
   confirmLabel,
   primaryActions,
   wrapFooterActions = false,
+  showDivider = false,
 }: UnifiedSelectionModalFooterProps) {
   const countLabel = `${selectedCount} ${itemLabel}${selectedCount !== 1 ? 's' : ''} selected${
     maxSelections !== undefined && maxSelections !== 1 ? ` (max ${maxSelections})` : ''
   }`;
 
   return (
-    <div className="flex flex-col gap-2 border-t border-border-light bg-surface">
+    <div
+      className={cn(
+        'flex flex-col gap-2 bg-surface px-4 pt-3 pb-3 md:px-6 md:pt-4 md:pb-4',
+        showDivider && 'border-t border-border-light',
+      )}
+      data-scroll-divider={showDivider ? 'visible' : 'hidden'}
+    >
       {footerExtra?.(selectedItems)}
       <div
         className={cn(
