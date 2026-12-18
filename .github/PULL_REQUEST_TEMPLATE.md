@@ -7,6 +7,8 @@
 
 ## Result: REAL FIX | PATCH
 
+Apply label `REAL FIX`, `PATCH`, or `root-cause-refactor`.
+
 ## Run notes
 
 ## Done when
