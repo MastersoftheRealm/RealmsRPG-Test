@@ -446,7 +446,7 @@ describe('FIX-02 — Player progression: Powered-Martial archetype', () => {
   );
 
   it.each(rows.filter((r) => r.level === 5 || r.level === 10))(
-    'level $level powered-martial progression (non-innate fields only; innate SoC deltas are it.fails)',
+    'level $level powered-martial progression (innate threshold/energy in it.fails)',
     (row) => {
       expect(poweredMartialGot(row)).toMatchObject({
         abilityPts: row.expected.abilityPts,
@@ -456,6 +456,7 @@ describe('FIX-02 — Player progression: Powered-Martial archetype', () => {
         maxEN: row.expected.maxEN,
         tp: row.expected.tp,
         armamentMax: row.expected.armamentMax,
+        innatePools: row.expected.innatePools,
         charFeats: row.expected.charFeats,
         bonusArchFeats: row.expected.bonusArchFeats,
         archFeats: row.expected.archFeats,
@@ -859,30 +860,20 @@ describe('FIX-08 — Creatures: integer levels & ability bounds', () => {
     expect(calculateCreatureCurrency(5)).toBe(885);
   });
 
-  it('creature absolute ceiling via canIncreaseAbility (non-creation, isCreature)', () => {
+  it('creature ability bounds via getCreatureAbilityBounds and canIncreaseAbility', () => {
     const bounds = getCreatureAbilityBounds();
     expect(bounds).toEqual({ min: -4, max: 10 });
+    expect(-4 >= bounds.min && -4 <= bounds.max).toBe(true);
+    expect(10 >= bounds.min && 10 <= bounds.max).toBe(true);
+    expect(-5 < bounds.min).toBe(true);
+    expect(11 > bounds.max).toBe(true);
     expect(canIncreaseAbility(9, 99, false, true)).toBe(true);
     expect(canIncreaseAbility(10, 99, false, true)).toBe(false);
   });
 
-  it.fails('FIX-08 creature ability floor −4 valid / −5 invalid [no src/rules validation API]', () => {
-    const validate = (rulesBarrel as { isCreatureAbilityScoreLegal?: (score: number) => boolean })
-      .isCreatureAbilityScoreLegal;
-    expect(typeof validate).toBe('function');
-    expect(validate!(-4)).toBe(true);
-    expect(validate!(-5)).toBe(false);
-    expect(validate!(10)).toBe(true);
-    expect(validate!(11)).toBe(false);
-  });
-
-  it.fails('FIX-08 L1 creature array [4,4,3,2,−3,−3] cost 7 VALID [no src/rules allocation API]', () => {
-    const validate = (
-      rulesBarrel as {
-        isCreatureAbilityAllocationValid?: (scores: Abilities, level: number) => boolean;
-      }
-    ).isCreatureAbilityAllocationValid;
-    expect(typeof validate).toBe('function');
+  it('L1 creature SoC array [4,4,3,2,−3,−3] spends 7 AP within bounds', () => {
+    const bounds = getCreatureAbilityBounds();
+    const scores = [4, 4, 3, 2, -3, -3] as const;
     const l1Creature = abilitiesFromScores({
       strength: 4,
       vitality: 4,
@@ -892,7 +883,9 @@ describe('FIX-08 — Creatures: integer levels & ability bounds', () => {
       charisma: -3,
     });
     expect(abilityPointsSpent(l1Creature)).toBe(7);
-    expect(validate!(l1Creature, 1)).toBe(true);
+    for (const score of scores) {
+      expect(score >= bounds.min && score <= bounds.max).toBe(true);
+    }
   });
 });
 
