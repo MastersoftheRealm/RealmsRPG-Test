@@ -4,6 +4,11 @@
 
 import type { Part } from '@/hooks';
 import { normalizeTargetedDefenses } from '@/rules/targeted-defenses';
+import {
+  baseEnToPercent as baseEnToPercentFromRules,
+  formatAdminPartEnergyCost,
+  formatDecimalPreserve as formatDecimalPreserveFromRules,
+} from '@/rules/part-percent-display';
 import { codexSourcesOrCore, DEFAULT_CODEX_SOURCES } from '@/lib/codex/sources';
 
 export type PartFormState = {
@@ -54,31 +59,9 @@ export const EMPTY_PART_FORM: PartFormState = {
 
 export type PartOption = { desc: string; en?: number | undefined; tp?: number | undefined };
 
-/** Format number preserving decimals (no rounding); strip trailing zeros. */
-export function formatDecimalPreserve(n: number, maxDecimals = 10): string {
-  if (n === 0) return '0';
-  const s = n.toFixed(maxDecimals);
-  return s.replace(/\.?0+$/, '') || '0';
-}
-
-export function formatEnergyCost(
-  en: number | undefined,
-  isPercentage: boolean | undefined,
-): string {
-  if (en === undefined || en === 0) return '-';
-  if (isPercentage) {
-    const percentChange = (en - 1) * 100;
-    const sign = percentChange >= 0 ? '+' : '';
-    return `${sign}${formatDecimalPreserve(percentChange)}%`;
-  }
-  return formatDecimalPreserve(en);
-}
-
-export function baseEnToPercent(backend: number | undefined): string {
-  if (backend == null) return '';
-  const p = (backend - 1) * 100;
-  return formatDecimalPreserve(p);
-}
+export const formatDecimalPreserve = formatDecimalPreserveFromRules;
+export const formatEnergyCost = formatAdminPartEnergyCost;
+export const baseEnToPercent = baseEnToPercentFromRules;
 
 export function percentToBaseEn(percentStr: string): number | undefined {
   if (percentStr === '') return undefined;

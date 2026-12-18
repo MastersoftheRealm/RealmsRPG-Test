@@ -6,6 +6,7 @@
 import type { Trait, Skill, Species } from '@/hooks';
 import { defined } from '@/lib/utils';
 import { CACHE_EXPIRY_MS, CREATOR_CACHE_KEYS } from '@/rules/creator-constants';
+import { COMBAT_DEFAULTS } from '@/rules/constants';
 import { findLoadedLibraryItem } from '@/lib/library/catalog-listing';
 
 export const MAX_SPECIES_TRAITS = 3;
@@ -183,7 +184,7 @@ interface SpeciesCreatorCache {
 }
 
 /** Default speed for species (not user-editable). */
-export const DEFAULT_SPECIES_SPEED = 6;
+export const DEFAULT_SPECIES_SPEED = COMBAT_DEFAULTS.BASE_SPEED;
 
 function isWholeNonNegative(value: number | ''): boolean {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0;

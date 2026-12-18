@@ -5,7 +5,12 @@
   },
   "vitest": {
     "config": ["vitest.config.ts"],
-    "entry": ["vitest.setup.ts", "src/**/*.{test,spec}.{ts,tsx}", "scripts/**/*.test.mjs"]
+    "entry": [
+      "vitest.setup.ts",
+      "src/**/*.{test,spec}.{ts,tsx}",
+      "scripts/**/*.test.mjs",
+      "eslint-rules/**/*.test.mjs"
+    ]
   },
   "playwright": {
     "config": ["playwright.config.ts"],

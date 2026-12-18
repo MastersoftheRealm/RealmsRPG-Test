@@ -364,7 +364,7 @@ export function calculatePowerAttackBonus(charData: Partial<Character>): number 
 /**
  * Calculate terminal threshold (1/4 max health, rounded up).
  */
-function calculateTerminal(maxHealth: number): number {
+export function calculateTerminal(maxHealth: number): number {
   return Math.ceil(maxHealth / 4);
 }
 

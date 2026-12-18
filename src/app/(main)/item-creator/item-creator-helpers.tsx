@@ -16,7 +16,7 @@ import { isGeneralProperty, isMechanicProperty } from '@/rules';
 import { PROPERTY_IDS } from '@/lib/id-constants';
 import { formatCost, WEAPON_RANGE_TYPES } from '@/rules/creator-constants';
 import { formatWeaponRangeConfig, type WeaponRangeType } from '@/rules';
-import { trainingPointsForItemPropertyRef } from '@/rules/item-calc';
+import { buildRarityReference, trainingPointsForItemPropertyRef } from '@/rules/item-calc';
 import { rarityChipVariant } from '@/lib/chip/rarity-chip-variant';
 import { statusPanel } from '@/lib/ui/status-surface-classes';
 import type {
@@ -69,15 +69,7 @@ export const ARMOR_ABILITY_REQUIREMENTS = [
  * Currency Range is the written band from GAME_RULES (Rarity & Currency).
  * IP Range stays the creator's existing display; those bands are not written there.
  */
-export const RARITY_REFERENCE = [
-  { name: 'Common', ipRange: '0 – 4', baseCost: 25, currencyRange: '0–99' },
-  { name: 'Uncommon', ipRange: '4 – 6', baseCost: 100, currencyRange: '100–499' },
-  { name: 'Rare', ipRange: '6 – 8', baseCost: 500, currencyRange: '500–1,499' },
-  { name: 'Epic', ipRange: '8 – 11', baseCost: 1500, currencyRange: '1,500–9,999' },
-  { name: 'Legendary', ipRange: '11 – 14', baseCost: 10000, currencyRange: '10,000–49,999' },
-  { name: 'Mythic', ipRange: '14 – 16', baseCost: 50000, currencyRange: '50,000–99,999' },
-  { name: 'Ascended', ipRange: '16+', baseCost: 100000, currencyRange: '100,000+' },
-];
+export const RARITY_REFERENCE = buildRarityReference();
 
 type PropertyCostKind = 'IP' | 'TP' | 'C';
 

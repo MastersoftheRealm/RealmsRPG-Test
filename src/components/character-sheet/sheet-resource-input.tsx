@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { ValueStepper } from '@/components/patterns';
 import { resourceCurrentValueClass } from '@/lib/character/resource-value-color';
 import { sheetFieldDismissReturnsFocus } from './sheet-field-focus';
+import { calculateTerminal } from '@/rules/calculations';
 
 /**
  * Get health color based on current health percentage
@@ -15,7 +16,7 @@ import { sheetFieldDismissReturnsFocus } from './sheet-field-focus';
 export function getHealthColor(current: number, max: number): 'green' | 'orange' | 'red' {
   if (max <= 0) return 'red';
   const halfThreshold = Math.ceil(max / 2);
-  const terminalThreshold = Math.ceil(max / 4);
+  const terminalThreshold = calculateTerminal(max);
 
   if (current <= terminalThreshold) return 'red';
   if (current <= halfThreshold) return 'orange';

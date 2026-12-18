@@ -12,6 +12,7 @@ import {
   getEnhancedMarketPrice,
   calculateCraftingOutcome,
   type CraftingRequirements,
+  CRAFTING_RULE_FALLBACKS,
 } from '@/rules/crafting-utils';
 import type {
   CraftingSession as CraftingSessionType,
@@ -230,7 +231,7 @@ export function buildRequirementsSyncPatch(args: {
     timeUnit: requirements.timeUnit,
     sessionCount: requirements.sessionCount,
     sessions: newSessions,
-    isBulk: quantity === (rulesData.bulkCraftCount ?? 4),
+    isBulk: quantity === (rulesData.bulkCraftCount ?? CRAFTING_RULE_FALLBACKS.bulkCraftCount),
   };
 }
 

@@ -15,7 +15,8 @@ import {
   validateQuery,
   validateRouteParams,
 } from '@/lib/api-validation';
-import { computeMaxHealthEnergy } from '@/rules/calculations';
+import { calculateEvasion, computeMaxHealthEnergy } from '@/rules/calculations';
+import { ACTION_POINT_DEFAULTS } from '@/rules/constants';
 import { fetchCoreRules } from '@/lib/core-rules-server';
 import { getOwnerLibraryAndEnrichmentForView } from '@/lib/character-view-enrichment-server';
 import { getCampaignRelationalCharacterDocument } from '@/lib/character-persistence-server';
@@ -97,7 +98,7 @@ export async function GET(
         (charData?.currentHealth as number) ?? health?.current ?? health?.max ?? maxHealth;
       const currentEn =
         (charData?.currentEnergy as number) ?? energy?.current ?? energy?.max ?? maxEnergy;
-      const actionPoints = (charData?.actionPoints as number) ?? 4;
+      const actionPoints = (charData?.actionPoints as number) ?? ACTION_POINT_DEFAULTS.PER_ROUND;
       const character = {
         name: charData?.name ?? 'Unknown',
         abilities,
@@ -112,7 +113,7 @@ export async function GET(
         currentHealth: currentHp,
         currentEnergy: currentEn,
         actionPoints,
-        evasion: (charData?.evasion as number) ?? 10 + abilities.agility,
+        evasion: (charData?.evasion as number) ?? calculateEvasion(abilities.agility),
       };
       return NextResponse.json(character);
     }

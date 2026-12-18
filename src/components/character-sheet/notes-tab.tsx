@@ -40,6 +40,14 @@ import {
 } from '@/lib/character/notes-tab-sections';
 import type { Abilities, CharacterVisibility } from '@/types';
 import { CARRYING_CAPACITY_HALF_LOAD_RULE, calculateCarryingCapacityKg } from '@/rules/size-table';
+import {
+  climbSpeedSpaces,
+  fallDamageDice,
+  fallWeightCategoryKg,
+  jumpHorizontalSpaces,
+  jumpVerticalSpaces,
+  swimSpeedSpaces,
+} from '@/rules/movement-reference';
 import { useGameRules } from '@/hooks';
 import { NotesTabEditControls } from './notes-tab-edit-controls';
 
@@ -378,13 +386,11 @@ export function NotesTab({
   const agility = abilities.agility || 0;
   const vitality = abilities.vitality || 0;
 
-  const upMin1 = (v: number) => Math.max(1, Math.ceil(v));
-
   // Calculate movement values (round up, minimum 1)
-  const jumpHorizontal = upMin1(Math.max(strength, agility));
-  const jumpVertical = upMin1(Math.max(strength, agility) / 2);
-  const climbSpeed = upMin1(strength / 2);
-  const swimSpeed = upMin1(Math.max(strength, vitality) / 2);
+  const jumpHorizontal = jumpHorizontalSpaces(strength, agility);
+  const jumpVertical = jumpVerticalSpaces(strength, agility);
+  const climbSpeed = climbSpeedSpaces(strength);
+  const swimSpeed = swimSpeedSpaces(strength, vitality);
 
   const { rules } = useGameRules();
   const carrying =
@@ -395,9 +401,8 @@ export function NotesTab({
   const showSizePicker = isEditMode && onCharacterSizeChange && sizeOptions.length > 1;
 
   // Calculate fall damage
-  const weightCategory = Math.max(200, Math.ceil(weight / 200) * 200);
-  const fallDiceCount = Math.min(Math.ceil(weight / 200) || 1, 4); // 1..4
-  const fallDice = `${fallDiceCount}d4`;
+  const weightCategory = fallWeightCategoryKg(weight);
+  const fallDice = fallDamageDice(weight);
 
   const handleRollFallDamage = useCallback(() => {
     if (rollContext) {

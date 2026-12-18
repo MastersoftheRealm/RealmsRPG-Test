@@ -33,6 +33,7 @@ import {
   getTrainingPointLimit,
   isCustomProficiency,
 } from '@/rules/proficiencies';
+import { computeUnarmedProwessTpCost } from '@/rules/unarmed-prowess';
 import type { CoreRulesMap } from '@/types/core-rules';
 
 interface ProficienciesTabProps {
@@ -64,8 +65,6 @@ function profChipLabel(p: CharacterProficiency): string {
 
 type ProficiencyCategory = 'power' | 'technique' | 'armor' | 'weapon' | 'builtin' | 'custom';
 
-const UNARMED_PROWESS_BASE_TP = 10;
-const UNARMED_PROWESS_UPGRADE_TP = 6;
 const BUILTIN_UNARMED_PROFICIENCY_ID = 'builtin_unarmed_prowess';
 
 function getUnarmedProwessLabel(level: number): string {
@@ -81,7 +80,7 @@ function toBuiltinUnarmedProficiency(level: number): CharacterProficiency | null
     kind: 'custom',
     custom: true,
     name: getUnarmedProwessLabel(level),
-    baseTP: UNARMED_PROWESS_BASE_TP + (Math.max(1, level) - 1) * UNARMED_PROWESS_UPGRADE_TP,
+    baseTP: computeUnarmedProwessTpCost(Math.max(1, level)),
     op1Level: 0,
     op2Level: 0,
     op3Level: 0,

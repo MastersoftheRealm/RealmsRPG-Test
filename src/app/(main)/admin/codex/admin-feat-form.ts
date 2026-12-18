@@ -9,6 +9,7 @@ import {
   maxFeatLevelInFamily,
   type LeveledFeatLike,
 } from '@/lib/leveled-feats';
+import { characterLevelRequiredForFeatLevel } from '@/rules/feat-requirements';
 import { codexSourcesOrCore, DEFAULT_CODEX_SOURCES } from '@/lib/codex/sources';
 
 export type FeatFormState = {
@@ -119,9 +120,9 @@ export function computeNextLevelFormState(
     sourceDbFeatId,
     existingFamilyMaxLevel: familyMax,
   });
-  const defaultReq = newLvl * 2;
+  const defaultReq = characterLevelRequiredForFeatLevel(newLvl);
   const prevReq = sourceForm.lvl_req;
-  const prevExpected = effectiveCur * 2;
+  const prevExpected = characterLevelRequiredForFeatLevel(effectiveCur);
   const lvl_req =
     prevReq != null && prevReq > prevExpected ? Math.max(defaultReq, prevReq) : defaultReq;
   return {

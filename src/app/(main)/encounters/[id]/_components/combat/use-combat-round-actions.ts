@@ -13,6 +13,7 @@ import {
   remapTurnIndexAfterReorder,
   sortCombatantsForTurnOrder,
 } from './combat-encounter-helpers';
+import { ACTION_POINT_DEFAULTS } from '@/rules/constants';
 
 type SetEncounter = React.Dispatch<React.SetStateAction<Encounter | null>>;
 
@@ -126,7 +127,7 @@ export function useCombatRoundActions({
               ...c,
               currentHealth: c.maxHealth,
               currentEnergy: c.maxEnergy,
-              ap: 4,
+              ap: ACTION_POINT_DEFAULTS.PER_ROUND,
               conditions: [],
               isSurprised: false,
             })),

@@ -1522,11 +1522,6 @@
       "kind": "export"
     },
     {
-      "file": "src/rules/mechanic-builder.ts",
-      "name": "calculateDamageOptionLevel",
-      "kind": "export"
-    },
-    {
       "file": "src/rules/path-recommendation-index.ts",
       "name": "PATH_FILTER_ALIAS",
       "kind": "export"

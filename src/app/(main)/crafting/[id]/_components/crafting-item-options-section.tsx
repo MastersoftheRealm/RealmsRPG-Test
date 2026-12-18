@@ -22,6 +22,7 @@ import {
   getEffectiveCraftingEnergy,
   getUsesCountOptions,
 } from './crafting-tool-helpers';
+import { CRAFTING_RULE_FALLBACKS } from '@/rules/crafting-utils';
 
 type Props = {
   session: CraftingSessionType;
@@ -283,8 +284,8 @@ export function CraftingItemOptionsSection({
                 incrementTitle="Increase quantity"
               />
               <p className="mt-1 max-w-[200px] text-xs text-text-muted">
-                {quantity === (rulesData?.bulkCraftCount ?? 4)
-                  ? `Bulk: pay for ${rulesData?.bulkCraftMaterialCount ?? 3}, receive ${rulesData?.bulkCraftCount ?? 4}.`
+                {quantity === (rulesData?.bulkCraftCount ?? CRAFTING_RULE_FALLBACKS.bulkCraftCount)
+                  ? `Bulk: pay for ${rulesData?.bulkCraftMaterialCount ?? CRAFTING_RULE_FALLBACKS.bulkCraftMaterialCount}, receive ${rulesData?.bulkCraftCount ?? CRAFTING_RULE_FALLBACKS.bulkCraftCount}.`
                   : `Crafting ${quantity} item${quantity !== 1 ? 's' : ''}.`}
               </p>
             </div>

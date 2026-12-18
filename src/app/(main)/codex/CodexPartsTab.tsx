@@ -21,6 +21,7 @@ import { CodexMyCodexEmpty } from './CodexMyCodexEmpty';
 import { useParts } from '@/hooks';
 import { descriptorChipData } from '@/lib/chip/chip-data-helpers';
 import { formatPercentageOptionEnergy } from '@/rules/power-energy-breakdown';
+import { formatCodexPartEnergyCost } from '@/rules/part-percent-display';
 
 const PART_GRID_COLUMNS = '1.5fr 1fr 0.8fr 0.8fr';
 const PART_COLUMNS = [
@@ -30,15 +31,7 @@ const PART_COLUMNS = [
   { key: 'tp', label: 'TP' },
 ];
 
-function formatEnergyCost(en: number | undefined, isPercentage: boolean | undefined): string {
-  if (en === undefined || en === 0) return '-';
-  if (isPercentage) {
-    const percentChange = (en - 1) * 100;
-    const sign = percentChange >= 0 ? '+' : '';
-    return `${sign}${percentChange.toFixed(percentChange % 1 === 0 ? 0 : 1)}%`;
-  }
-  return String(en);
-}
+const formatEnergyCost = formatCodexPartEnergyCost;
 
 function formatOptionEnergyCost(en: number | undefined, isPercentage: boolean | undefined): string {
   if (en === undefined || en === 0) return '-';

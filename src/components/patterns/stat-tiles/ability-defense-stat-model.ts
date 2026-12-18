@@ -83,9 +83,9 @@ export const DEFENSE_INFO: Record<keyof DefenseSkills, { name: string; shortName
 
 export const ABILITY_CONSTRAINTS = {
   /** Ability scores never go below −2. Temp modifiers are a separate control. */
-  MIN_ABILITY: -2,
+  MIN_ABILITY: ABILITY_LIMITS.MIN,
   /** Total of negative ability scores cannot go below −3. */
-  MAX_NEGATIVE_SUM: -3,
+  MAX_NEGATIVE_SUM: ABILITY_LIMITS.MAX_TOTAL_NEGATIVE,
   /**
    * Creator / admin level-1 mirror only (`getMaxAbility(1) === 3`).
    * The player sheet does not use this ladder (86e3k01q7).

@@ -16,6 +16,7 @@ import {
   applyReduceDifficultyByTime,
   applyReduceDifficultyByCost,
   type CraftingRequirements,
+  CRAFTING_RULE_FALLBACKS,
 } from '@/rules/crafting-utils';
 import type {
   CraftingSession as CraftingSessionType,
@@ -187,7 +188,7 @@ export function computeCraftingRequirements(args: {
       const baseItemMarketPrice = item?.marketPrice ?? customBaseItem?.marketPrice ?? 0;
       const baseItemReq = getCraftingRequirements(baseItemMarketPrice, false, rulesData);
       if (baseItemReq) {
-        const dayHours = rulesData.craftingDayHours ?? 8;
+        const dayHours = rulesData.craftingDayHours ?? CRAFTING_RULE_FALLBACKS.craftingDayHours;
         const toHours = (req: CraftingRequirements) =>
           req.timeUnit === 'days' ? req.timeValue * dayHours : req.timeValue;
         const combinedHours = toHours(baseItemReq) + toHours(enhancementReq);
@@ -220,8 +221,9 @@ export function computeCraftingRequirements(args: {
     base = req;
   }
 
-  const bulkItems = rulesData.bulkCraftCount ?? 4;
-  const bulkMaterialCount = rulesData.bulkCraftMaterialCount ?? 3;
+  const bulkItems = rulesData.bulkCraftCount ?? CRAFTING_RULE_FALLBACKS.bulkCraftCount;
+  const bulkMaterialCount =
+    rulesData.bulkCraftMaterialCount ?? CRAFTING_RULE_FALLBACKS.bulkCraftMaterialCount;
   const isBulkQuantity = quantity === bulkItems;
   const multiplier = isBulkQuantity ? bulkMaterialCount : quantity;
   if (multiplier > 1) {
