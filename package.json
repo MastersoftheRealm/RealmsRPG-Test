@@ -59,6 +59,7 @@
     "tasks:test-source-read-ratchet:update": "node scripts/check-test-source-read-ratchet.mjs --update-baseline",
     "tasks:knip-ratchet": "node scripts/check-knip-ratchet.mjs",
     "tasks:knip-ratchet:update": "node scripts/check-knip-ratchet.mjs --update-baseline",
+    "tasks:check-patch-count": "node scripts/check-patch-count-by-area.mjs",
     "tasks:validate": "npm run tasks:validate-docs && node scripts/generate-feature-index-barrels.js --check && npm run tasks:validate-shared-ui",
     "db:backup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/supabase-backup.ps1",
     "storage:backup": "node scripts/supabase-storage-backup.js",
