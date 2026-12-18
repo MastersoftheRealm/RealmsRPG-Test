@@ -240,6 +240,31 @@ describe('buildPowerAdvancedCalculationGroups', () => {
     expect(JSON.stringify(groups)).not.toMatch(/ceil|floor/i);
   });
 
+  it('keeps Duration extra percent on its own line with the phrase on the note (86e3jx9gj)', () => {
+    const damage = part({ id: '1', name: 'Magic Damage', base_en: 4 });
+    const minute = part({
+      id: String(PART_IDS.DURATION_MINUTE),
+      name: 'Duration (Minute)',
+      base_en: 0.75,
+      duration: true,
+    });
+    const groups = buildPowerAdvancedCalculationGroups(
+      analyzePowerEnergy(
+        [
+          { id: damage.id, name: damage.name, applyDuration: true },
+          { id: minute.id, name: minute.name },
+        ],
+        [damage, minute],
+      ),
+    );
+    const row = groups
+      .find((group) => group.title === 'Combined Energy')
+      ?.rows.find((item) => item.label === 'Duration extra');
+    expect(row?.value).toBe('+75%');
+    expect(row?.note).toBe('of duration-affected Energy');
+    expect(row?.value).not.toMatch(/duration/i);
+  });
+
   it('omits Also scales duration extra when only percentage parts have Apply duration', () => {
     const payload = [
       {

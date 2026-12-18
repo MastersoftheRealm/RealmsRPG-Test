@@ -1,12 +1,8 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import type { Redirect } from 'next/dist/lib/load-custom-routes';
 import { prepareDestination } from 'next/dist/shared/lib/router/utils/prepare-destination';
 import { getPathMatch } from 'next/dist/shared/lib/router/utils/path-match';
 import { describe, expect, it } from 'vitest';
 import nextConfig from '../../next.config';
-
-const nextConfigSource = readFileSync(path.join(process.cwd(), 'next.config.ts'), 'utf8');
 
 /** Mirrors Next.js config redirect handling (`appendParamsToQuery: false`). */
 function resolveConfigRedirect(
@@ -40,14 +36,13 @@ async function loadLegacyRedirects(): Promise<Redirect[]> {
   return redirects();
 }
 
-describe('website bugs batch 25 — Search Console redirect aliases (1dfe8wf24w1)', () => {
-  it('uses permanent redirects for legacy /browse and /signup aliases', () => {
-    expect(nextConfigSource).toMatch(
-      /source:\s*'\/browse',\s*destination:\s*'\/library',\s*permanent:\s*true/,
-    );
-    expect(nextConfigSource).toMatch(
-      /source:\s*'\/signup',\s*destination:\s*'\/register',\s*permanent:\s*true/,
-    );
+describe('legacy redirect aliases (1dfe8wf24w1 / batch 25)', () => {
+  it('uses permanent redirects for legacy /browse and /signup aliases', async () => {
+    const routes = await loadLegacyRedirects();
+    const browse = routes.find((route) => route.source === '/browse');
+    const signup = routes.find((route) => route.source === '/signup');
+    expect(browse?.permanent).toBe(true);
+    expect(signup?.permanent).toBe(true);
   });
 
   it('passes request query strings through /browse and /signup redirects', async () => {
