@@ -30,6 +30,18 @@ function isKw(toks, i, word) {
 }
 
 /** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} i */
+function isSqlConcat(toks, i) {
+  return toks[i]?.text === '|' && toks[i + 1]?.text === '|';
+}
+
+/** @param {import('./sql-lexer.mjs').SqlToken} t */
+function isPgCatalogToken(t) {
+  if (!t) return false;
+  if (t.kind === 'word' && t.value === 'pg_catalog') return true;
+  return t.kind === 'qident' && t.value.toLowerCase() === 'pg_catalog';
+}
+
+/** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} i */
 function parseQualifiedName(toks, i) {
   let schema = 'public';
   /** @type {string | null} */
@@ -57,7 +69,7 @@ function parseQualifiedName(toks, i) {
 /** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} from */
 function isJsonTypeAt(toks, from) {
   let i = from;
-  if (isKw(toks, i, 'pg_catalog') && toks[i + 1]?.text === '.') i += 2;
+  if (isPgCatalogToken(toks[i]) && toks[i + 1]?.text === '.') i += 2;
   const t = toks[i];
   if (!t || isEof(t)) return false;
   let base = '';
@@ -67,7 +79,7 @@ function isJsonTypeAt(toks, from) {
   if (base !== 'json' && base !== 'jsonb') return false;
   if (toks[i + 1]?.text === '[' && toks[i + 2]?.text === ']') return true;
   if (isKw(toks, i + 1, 'array')) return true;
-  return base === 'json' || base === 'jsonb';
+  return true;
 }
 
 /** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} start */
@@ -109,36 +121,44 @@ function parenInnerTokens(toks, openParen) {
   return null;
 }
 
-/** @param {import('./sql-lexer.mjs').SqlToken[]} inner @param {string} tableLabel @param {JsonbGameplayViolation[]} out @param {string} stmt @param {string} jsonReason */
-function scanColumnList(inner, tableLabel, out, stmt, jsonReason) {
-  let clauseStart = 0;
+/** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} start */
+function splitTopLevelCommaClauses(toks, start) {
+  /** @type {import('./sql-lexer.mjs').SqlToken[][]} */
+  const clauses = [];
+  let clauseStart = start;
   let depth = 0;
   const flush = (end) => {
-    const clause = inner.slice(clauseStart, end);
-    if (!clause.some((t) => !isEof(t))) return;
-    const firstWordIdx = clause.findIndex((t) => t.kind === 'word' || t.kind === 'qident');
-    if (firstWordIdx === -1) return;
-  if (clause[firstWordIdx].kind === 'word' && clause[firstWordIdx].value === 'like') {
-      out.push({
-        reason: `${tableLabel}: CREATE TABLE with LIKE cannot be verified for json/jsonb columns`,
-        statement: stmt,
-      });
-      return;
-    }
-    const colTypeAt = firstWordIdx + 1;
-    if (typeStartsAt(clause, colTypeAt)) {
-      out.push({ reason: jsonReason, statement: stmt });
-    }
+    const slice = toks.slice(clauseStart, end).filter((t) => !isEof(t));
+    if (slice.length) clauses.push(slice);
   };
-  for (let j = 0; j < inner.length; j += 1) {
-    if (inner[j].text === '(') depth += 1;
-    else if (inner[j].text === ')') depth = Math.max(0, depth - 1);
-    else if (inner[j].text === ',' && depth === 0) {
+  for (let j = start; j < toks.length; j += 1) {
+    if (toks[j].text === '(') depth += 1;
+    else if (toks[j].text === ')') depth = Math.max(0, depth - 1);
+    else if (toks[j].text === ',' && depth === 0) {
       flush(j);
       clauseStart = j + 1;
     }
   }
-  flush(inner.length);
+  flush(toks.length);
+  return clauses;
+}
+
+/** @param {import('./sql-lexer.mjs').SqlToken[]} inner @param {string} tableLabel @param {JsonbGameplayViolation[]} out @param {string} stmt @param {string} jsonReason */
+function scanColumnList(inner, tableLabel, out, stmt, jsonReason) {
+  for (const clause of splitTopLevelCommaClauses(inner, 0)) {
+    const firstWordIdx = clause.findIndex((t) => t.kind === 'word' || t.kind === 'qident');
+    if (firstWordIdx === -1) continue;
+    if (clause[firstWordIdx].kind === 'word' && clause[firstWordIdx].value === 'like') {
+      out.push({
+        reason: `${tableLabel}: CREATE TABLE with LIKE cannot be verified for json/jsonb columns`,
+        statement: stmt,
+      });
+      continue;
+    }
+    if (typeStartsAt(clause, firstWordIdx + 1)) {
+      out.push({ reason: jsonReason, statement: stmt });
+    }
+  }
 }
 
 /** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} i */
@@ -146,7 +166,6 @@ function skipCreateTailBeforeAs(toks, i) {
   while (i < toks.length && !isEof(toks[i])) {
     if (toks[i].text === '(') {
       let depth = 0;
-      const start = i;
       for (; i < toks.length; i += 1) {
         if (toks[i].text === '(') depth += 1;
         if (toks[i].text === ')') {
@@ -157,7 +176,6 @@ function skipCreateTailBeforeAs(toks, i) {
           }
         }
       }
-      if (depth !== 0) return start;
       continue;
     }
     if (isKw(toks, i, 'with') && toks[i + 1]?.text === '(') {
@@ -181,139 +199,153 @@ function skipCreateTailBeforeAs(toks, i) {
   return i;
 }
 
+/** @param {import('./sql-lexer.mjs').SqlToken[]} action @param {string} label @param {JsonbGameplayViolation[]} out @param {string} stmt */
+function scanAlterAction(action, label, out, stmt) {
+  let i = 0;
+  if (isKw(action, i, 'add')) {
+    i += 1;
+    if (isKw(action, i, 'column')) i += 1;
+    if (isKw(action, i, 'if') && isKw(action, i + 1, 'not') && isKw(action, i + 2, 'exists')) i += 3;
+    if (action[i] && (action[i].kind === 'word' || action[i].kind === 'qident')) i += 1;
+    if (typeStartsAt(action, i)) {
+      out.push({ reason: `${label}: ALTER TABLE ADD COLUMN json/jsonb`, statement: stmt });
+    }
+    return;
+  }
+  const alterIdx = action.findIndex((t) => t.kind === 'word' && t.value === 'alter');
+  if (alterIdx !== -1) {
+    const typeIdx = action.findIndex(
+      (t, idx) => idx > alterIdx && t.kind === 'word' && t.value === 'type',
+    );
+    if (typeIdx !== -1 && isJsonTypeAt(action, typeIdx + 1)) {
+      out.push({ reason: `${label}: ALTER COLUMN TYPE json/jsonb`, statement: stmt });
+    }
+  }
+}
+
+/** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} i @param {JsonbGameplayViolation[]} out @param {string} stmt */
+function walkAlterTableAt(toks, i, out, stmt) {
+  let j = i + 2;
+  if (isKw(toks, j, 'if') && isKw(toks, j + 1, 'exists')) j += 2;
+  if (isKw(toks, j, 'only')) j += 1;
+  const ref = parseQualifiedName(toks, j);
+  if (!ref || !isGameplayPublicTable(ref.schema, ref.name)) return;
+  const label = `${ref.schema}.${ref.name}`;
+  for (const action of splitTopLevelCommaClauses(toks, ref.next)) {
+    scanAlterAction(action, label, out, stmt);
+  }
+}
+
+/** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} i @param {JsonbGameplayViolation[]} out @param {string} stmt */
+function walkCreateAt(toks, i, out, stmt) {
+  let j = i + 1;
+  if (isKw(toks, j, 'or') && isKw(toks, j + 1, 'replace')) j += 2;
+  if (isKw(toks, j, 'temp') || isKw(toks, j, 'temporary') || isKw(toks, j, 'unlogged')) j += 1;
+
+  if (isKw(toks, j, 'table')) {
+    j += 1;
+    if (isKw(toks, j, 'if') && isKw(toks, j + 1, 'not') && isKw(toks, j + 2, 'exists')) j += 3;
+    const ref = parseQualifiedName(toks, j);
+    if (!ref || !isGameplayPublicTable(ref.schema, ref.name)) return;
+    const label = `${ref.schema}.${ref.name}`;
+    j = ref.next;
+    if (toks[j]?.text === '(') {
+      const inner = parenInnerTokens(toks, j);
+      if (inner) {
+        scanColumnList(inner, label, out, stmt, `${label}: CREATE TABLE defines json/jsonb column`);
+      }
+      let depth = 0;
+      for (; j < toks.length; j += 1) {
+        if (toks[j].text === '(') depth += 1;
+        if (toks[j].text === ')') {
+          depth -= 1;
+          if (depth === 0) {
+            j += 1;
+            break;
+          }
+        }
+      }
+    }
+    if (isKw(toks, skipCreateTailBeforeAs(toks, j), 'as')) {
+      out.push({
+        reason: `${label}: CREATE TABLE ... AS cannot be verified for json/jsonb columns`,
+        statement: stmt,
+      });
+    }
+    const joined = toks.map((t) => t.text).join(' ').toLowerCase();
+    if (joined.includes('inherits')) {
+      out.push({
+        reason: `${label}: CREATE TABLE ... INHERITS cannot be verified for json/jsonb columns`,
+        statement: stmt,
+      });
+    }
+    if (joined.includes(' partition of ')) {
+      out.push({
+        reason: `${label}: CREATE TABLE ... PARTITION OF cannot be verified for json/jsonb columns`,
+        statement: stmt,
+      });
+    }
+    return;
+  }
+  if (isKw(toks, j, 'domain')) {
+    const asIdx = toks.findIndex((t, idx) => idx > j && t.kind === 'word' && t.value === 'as');
+    if (asIdx !== -1 && isJsonTypeAt(toks, asIdx + 1)) {
+      out.push({
+        reason: 'CREATE DOMAIN based on json/jsonb is not allowed for gameplay migrations',
+        statement: stmt,
+      });
+    }
+    return;
+  }
+  if (isKw(toks, j, 'type')) {
+    const asIdx = toks.findIndex((t, idx) => idx > j && t.kind === 'word' && t.value === 'as');
+    if (asIdx !== -1 && toks[asIdx + 1]?.text === '(') {
+      const inner = parenInnerTokens(toks, asIdx + 1);
+      if (inner) {
+        scanColumnList(
+          inner,
+          'composite',
+          out,
+          stmt,
+          'CREATE TYPE composite field json/jsonb is not allowed for gameplay migrations',
+        );
+      }
+    }
+    return;
+  }
+  if (isKw(toks, j, 'function') || isKw(toks, j, 'procedure')) {
+    scanRoutineBody(toks, j, out, stmt);
+  }
+}
+
+/** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} i @param {JsonbGameplayViolation[]} out @param {string} stmt */
+function walkSelectIntoAt(toks, i, out, stmt) {
+  const intoIdx = toks.findIndex((t, idx) => idx >= i && t.kind === 'word' && t.value === 'into');
+  if (intoIdx === -1) return;
+  let j = intoIdx + 1;
+  if (isKw(toks, j, 'temp') || isKw(toks, j, 'temporary') || isKw(toks, j, 'only')) j += 1;
+  const ref = parseQualifiedName(toks, j);
+  if (ref && isGameplayPublicTable(ref.schema, ref.name)) {
+    out.push({
+      reason: `${ref.schema}.${ref.name}: SELECT ... INTO cannot be verified for json/jsonb columns`,
+      statement: stmt,
+    });
+  }
+}
+
+/** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {JsonbGameplayViolation[]} out @param {string} stmt */
+function scanTokensForDdl(toks, out, stmt) {
+  for (let i = 0; i < toks.length; i += 1) {
+    if (isKw(toks, i, 'alter') && isKw(toks, i + 1, 'table')) walkAlterTableAt(toks, i, out, stmt);
+    if (isKw(toks, i, 'create')) walkCreateAt(toks, i, out, stmt);
+    if (isKw(toks, i, 'select')) walkSelectIntoAt(toks, i, out, stmt);
+  }
+}
+
 /** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {JsonbGameplayViolation[]} out @param {string} stmt */
 function walkStatement(toks, out, stmt) {
-  let i = 0;
-  while (i < toks.length && isEof(toks[i])) i += 1;
-
-  if (isKw(toks, i, 'create')) {
-    let j = i + 1;
-    if (isKw(toks, j, 'or') && isKw(toks, j + 1, 'replace')) j += 2;
-    if (isKw(toks, j, 'temp') || isKw(toks, j, 'temporary') || isKw(toks, j, 'unlogged')) j += 1;
-
-    if (isKw(toks, j, 'table')) {
-      j += 1;
-      if (isKw(toks, j, 'if') && isKw(toks, j + 1, 'not') && isKw(toks, j + 2, 'exists')) j += 3;
-      const ref = parseQualifiedName(toks, j);
-      if (ref && isGameplayPublicTable(ref.schema, ref.name)) {
-        const label = `${ref.schema}.${ref.name}`;
-        j = ref.next;
-        if (toks[j]?.text === '(') {
-          const inner = parenInnerTokens(toks, j);
-          if (inner) {
-            scanColumnList(
-              inner,
-              label,
-              out,
-              stmt,
-              `${label}: CREATE TABLE defines json/jsonb column`,
-            );
-          }
-          let depth = 0;
-          for (; j < toks.length; j += 1) {
-            if (toks[j].text === '(') depth += 1;
-            if (toks[j].text === ')') {
-              depth -= 1;
-              if (depth === 0) {
-                j += 1;
-                break;
-              }
-            }
-          }
-        }
-        if (isKw(toks, skipCreateTailBeforeAs(toks, j), 'as')) {
-          out.push({
-            reason: `${label}: CREATE TABLE ... AS cannot be verified for json/jsonb columns`,
-            statement: stmt,
-          });
-        }
-        const joined = toks.map((t) => t.text).join(' ').toLowerCase();
-        if (joined.includes('inherits')) {
-          out.push({
-            reason: `${label}: CREATE TABLE ... INHERITS cannot be verified for json/jsonb columns`,
-            statement: stmt,
-          });
-        }
-        if (joined.includes(' partition of ')) {
-          out.push({
-            reason: `${label}: CREATE TABLE ... PARTITION OF cannot be verified for json/jsonb columns`,
-            statement: stmt,
-          });
-        }
-      }
-    } else if (isKw(toks, j, 'domain')) {
-      const asIdx = toks.findIndex((t, idx) => idx > j && t.kind === 'word' && t.value === 'as');
-      if (asIdx !== -1 && isJsonTypeAt(toks, asIdx + 1)) {
-        out.push({
-          reason: 'CREATE DOMAIN based on json/jsonb is not allowed for gameplay migrations',
-          statement: stmt,
-        });
-      }
-    } else if (isKw(toks, j, 'type')) {
-      const asIdx = toks.findIndex((t, idx) => idx > j && t.kind === 'word' && t.value === 'as');
-      if (asIdx !== -1 && toks[asIdx + 1]?.text === '(') {
-        const inner = parenInnerTokens(toks, asIdx + 1);
-        if (inner) {
-          scanColumnList(
-            inner,
-            'composite',
-            out,
-            stmt,
-            'CREATE TYPE composite field json/jsonb is not allowed for gameplay migrations',
-          );
-        }
-      }
-    } else if (isKw(toks, j, 'function') || isKw(toks, j, 'procedure')) {
-      scanRoutineBody(toks, j, out, stmt);
-    }
-  }
-
-  if (isKw(toks, i, 'alter') && isKw(toks, i + 1, 'table')) {
-    let j = i + 2;
-    if (isKw(toks, j, 'if') && isKw(toks, j + 1, 'exists')) j += 2;
-    if (isKw(toks, j, 'only')) j += 1;
-    const ref = parseQualifiedName(toks, j);
-    if (ref && isGameplayPublicTable(ref.schema, ref.name)) {
-      const label = `${ref.schema}.${ref.name}`;
-      if (isKw(toks, ref.next, 'add')) {
-        let k = ref.next + 1;
-        if (isKw(toks, k, 'column')) k += 1;
-        if (isKw(toks, k, 'if')) k += 3;
-        k += 1;
-        if (typeStartsAt(toks, k)) {
-          out.push({ reason: `${label}: ALTER TABLE ADD COLUMN json/jsonb`, statement: stmt });
-        }
-      }
-      const alterCol = toks.findIndex(
-        (t, idx) => idx >= ref.next && t.kind === 'word' && t.value === 'alter',
-      );
-      if (alterCol !== -1) {
-        const typeIdx = toks.findIndex(
-          (t, idx) => idx > alterCol && t.kind === 'word' && t.value === 'type',
-        );
-        if (typeIdx !== -1 && isJsonTypeAt(toks, typeIdx + 1)) {
-          out.push({ reason: `${label}: ALTER COLUMN TYPE json/jsonb`, statement: stmt });
-        }
-      }
-    }
-  }
-
-  if (isKw(toks, i, 'select')) {
-    const intoIdx = toks.findIndex((t, idx) => idx > i && t.kind === 'word' && t.value === 'into');
-    if (intoIdx !== -1) {
-      let j = intoIdx + 1;
-      if (isKw(toks, j, 'temp') || isKw(toks, j, 'temporary') || isKw(toks, j, 'only')) j += 1;
-      const ref = parseQualifiedName(toks, j);
-      if (ref && isGameplayPublicTable(ref.schema, ref.name)) {
-        out.push({
-          reason: `${ref.schema}.${ref.name}: SELECT ... INTO cannot be verified for json/jsonb columns`,
-          statement: stmt,
-        });
-      }
-    }
-  }
-
-  if (isKw(toks, i, 'do')) scanDoBody(toks, i + 1, out, stmt);
+  scanTokensForDdl(toks, out, stmt);
+  if (isKw(toks, 0, 'do')) scanDoBody(toks, 1, out, stmt);
   scanExecuteLiterals(toks, out, stmt);
 }
 
@@ -342,21 +374,67 @@ function scanRoutineBody(toks, from, out, stmt) {
   }
 }
 
+/** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} openIdx @param {string[]} sink */
+function collectStringsInParen(toks, openIdx, sink) {
+  let depth = 0;
+  for (let j = openIdx; j < toks.length; j += 1) {
+    if (toks[j].text === '(') depth += 1;
+    else if (toks[j].text === ')') {
+      depth -= 1;
+      if (depth === 0) break;
+    } else if (depth === 1 && (toks[j].kind === 'string' || toks[j].kind === 'dollar')) {
+      sink.push(toks[j].value ?? '');
+    }
+  }
+}
+
+/** @param {import('./sql-lexer.mjs').SqlToken[]} toks @param {number} execIdx */
+function executeSqlFragments(toks, execIdx) {
+  /** @type {string[]} */
+  const frags = [];
+  let i = execIdx + 1;
+  if (i >= toks.length) return frags;
+
+  if (isKw(toks, i, 'format')) {
+    i += 1;
+    if (toks[i]?.text === '(') collectStringsInParen(toks, i, frags);
+    return frags;
+  }
+
+  while (i < toks.length && !isEof(toks[i])) {
+    if (toks[i].kind === 'string' || toks[i].kind === 'dollar') {
+      frags.push(toks[i].value ?? '');
+      i += 1;
+      if (isSqlConcat(toks, i)) {
+        i += 2;
+        continue;
+      }
+      if (isKw(toks, i, 'using') || isKw(toks, i, 'into')) break;
+      if (toks[i]?.text === ';') break;
+      continue;
+    }
+    if (isKw(toks, i, 'using') || isKw(toks, i, 'into')) break;
+    if (toks[i]?.text === ';') break;
+    i += 1;
+  }
+  return frags;
+}
+
 /** @param {import('./sql-lexer.mjs').SqlToken[]} toks */
 function scanExecuteLiterals(toks, out, stmt) {
   for (let i = 0; i < toks.length; i += 1) {
     if (!isKw(toks, i, 'execute')) continue;
-    const lit = toks[i + 1];
-    if (lit?.kind !== 'string' && lit?.kind !== 'dollar') continue;
-    const inner = lit.value ?? '';
-    scanEmbeddedSql(inner, out, stmt);
+    const frags = executeSqlFragments(toks, i);
+    if (frags.length === 0) continue;
+    scanEmbeddedSql(frags.join(''), out, stmt);
   }
 }
 
 /** @param {string} sql @param {JsonbGameplayViolation[]} out @param {string} stmt */
 function scanEmbeddedSql(sql, out, stmt) {
-  const groups = splitStatementTokenGroups(tokenize(sql));
-  for (const group of groups) walkStatement(group, out, stmt || sql);
+  const toks = tokenize(sql);
+  scanTokensForDdl(toks, out, stmt || sql);
+  scanExecuteLiterals(toks, out, stmt || sql);
 }
 
 /**

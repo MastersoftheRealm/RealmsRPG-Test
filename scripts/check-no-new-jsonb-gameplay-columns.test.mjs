@@ -162,3 +162,55 @@ describe('checkMigrationSql — Critic Postgres 17 bypass regressions', () => {
     passes('ALTER TABLE characters ADD COLUMN json text;');
   });
 });
+
+describe('checkMigrationSql — Critic PL/pgSQL and multi-action regressions', () => {
+  it('catches static ALTER inside dollar DO body', () => {
+    fails(`DO $$ BEGIN ALTER TABLE public.characters ADD COLUMN b jsonb; END $$;`);
+  });
+
+  it('catches static ALTER inside DECLARE ... BEGIN DO body', () => {
+    fails(`
+      DO $$
+      DECLARE x int;
+      BEGIN
+        ALTER TABLE public.characters ADD COLUMN b jsonb;
+      END $$;
+    `);
+  });
+
+  it('catches static CREATE TABLE inside DO body', () => {
+    fails(`DO $$ BEGIN CREATE TABLE public.bad (payload jsonb); END $$;`);
+  });
+
+  it('catches static DDL inside CREATE PROCEDURE body', () => {
+    fails(`
+      CREATE PROCEDURE public.bad() LANGUAGE plpgsql AS $$
+      BEGIN
+        ALTER TABLE public.characters ADD COLUMN b jsonb;
+      END;
+      $$;
+    `);
+  });
+
+  it('catches multi-action ALTER TABLE with jsonb on later ADD COLUMN', () => {
+    fails(`ALTER TABLE public.characters ADD COLUMN a text, ADD COLUMN b jsonb;`);
+    fails(`ALTER TABLE public.characters DROP COLUMN a, ADD COLUMN b jsonb;`);
+    fails(
+      `ALTER TABLE public.characters ADD CONSTRAINT characters_pkey PRIMARY KEY (id), ADD COLUMN b jsonb;`,
+    );
+  });
+
+  it('catches quoted pg_catalog json types on ALTER COLUMN TYPE and CREATE DOMAIN', () => {
+    fails(`ALTER TABLE public.characters ALTER COLUMN c TYPE "pg_catalog"."jsonb";`);
+    fails(`CREATE DOMAIN d AS "pg_catalog"."jsonb";`);
+  });
+
+  it('catches EXECUTE format and concatenated EXECUTE strings', () => {
+    fails(
+      `DO $$ BEGIN EXECUTE format('ALTER TABLE characters ADD COLUMN x jsonb'); END $$;`,
+    );
+    fails(
+      `DO $$ BEGIN EXECUTE 'ALTER TABLE char' || 'acters ADD COLUMN x jsonb'; END $$;`,
+    );
+  });
+});
