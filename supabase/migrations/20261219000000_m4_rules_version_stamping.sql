@@ -213,8 +213,9 @@ BEGIN
   IF jsonb_typeof(p_document) IS DISTINCT FROM 'object' THEN
     RAISE EXCEPTION 'Character document must be an object' USING ERRCODE = '22023';
   END IF;
-  SELECT key INTO v_bad FROM jsonb_object_keys(p_document) key
-  WHERE key <> ALL (ARRAY[
+  v_bad := (
+    SELECT key FROM jsonb_object_keys(p_document) key
+    WHERE key <> ALL (ARRAY[
     'id','userId','name','level','status','visibility','createdAt','updatedAt',
     'lastPlayedAt','portrait','portraitUrl','portrait_url','gender','xp',
     'experience','description','notes','namedNotes','backstory','appearance',
@@ -233,8 +234,9 @@ BEGIN
     'ancestry','species','conditions','health_energy_points','creationMode',
     'allTraits','_displayFeats','speciesTraits','defenses','defenseBonuses',
     'speed','evasion','armor','rulesVersion'
-  ]) LIMIT 1;
-  IF FOUND THEN
+    ]) LIMIT 1
+  );
+  IF v_bad IS NOT NULL THEN
     RAISE EXCEPTION 'Unmapped character key: %', v_bad USING ERRCODE = '22023';
   END IF;
 
@@ -267,11 +269,13 @@ BEGIN
       RAISE EXCEPTION 'Character % must be an object', v_shape.collection
         USING ERRCODE = '22023';
     END IF;
-    SELECT e.key INTO v_bad FROM jsonb_each(
-      CASE WHEN jsonb_typeof(p_document->v_shape.collection) = 'object'
-        THEN p_document->v_shape.collection ELSE '{}'::jsonb END
-    ) e WHERE NOT e.key = ANY(v_shape.allowed_keys) LIMIT 1;
-    IF FOUND THEN
+    v_bad := (
+      SELECT e.key FROM jsonb_each(
+        CASE WHEN jsonb_typeof(p_document->v_shape.collection) = 'object'
+          THEN p_document->v_shape.collection ELSE '{}'::jsonb END
+      ) e WHERE NOT e.key = ANY(v_shape.allowed_keys) LIMIT 1
+    );
+    IF v_bad IS NOT NULL THEN
       RAISE EXCEPTION 'Unmapped character %.%', v_shape.collection, v_bad
         USING ERRCODE = '22023';
     END IF;
@@ -290,40 +294,48 @@ BEGIN
     ('proficiencies', ARRAY['kind','id','refId','name','damageType',
       'op1Level','op2Level','op3Level','baseTP','op1TP','op2TP','op3TP','custom']::text[])
   ) s(collection, allowed_keys) LOOP
-    SELECT e.key INTO v_bad
-    FROM jsonb_array_elements(
-      CASE WHEN jsonb_typeof(p_document->v_shape.collection) = 'array'
-        THEN p_document->v_shape.collection ELSE '[]'::jsonb END
-    ) item
-    CROSS JOIN LATERAL jsonb_each(
-      CASE WHEN jsonb_typeof(item.value) = 'object'
-        THEN item.value ELSE '{}'::jsonb END
-    ) e WHERE NOT e.key = ANY(v_shape.allowed_keys) LIMIT 1;
-    IF FOUND THEN
+    v_bad := (
+      SELECT e.key
+      FROM jsonb_array_elements(
+        CASE WHEN jsonb_typeof(p_document->v_shape.collection) = 'array'
+          THEN p_document->v_shape.collection ELSE '[]'::jsonb END
+      ) item
+      CROSS JOIN LATERAL jsonb_each(
+        CASE WHEN jsonb_typeof(item.value) = 'object'
+          THEN item.value ELSE '{}'::jsonb END
+      ) e WHERE NOT e.key = ANY(v_shape.allowed_keys) LIMIT 1
+    );
+    IF v_bad IS NOT NULL THEN
       RAISE EXCEPTION 'Unmapped character % entry key %', v_shape.collection, v_bad
         USING ERRCODE = '22023';
     END IF;
   END LOOP;
 
-  SELECT e.key INTO v_bad FROM jsonb_each(
-    CASE WHEN jsonb_typeof(p_document#>'{ancestry,mixedPhysical}') = 'object'
-      THEN p_document#>'{ancestry,mixedPhysical}' ELSE '{}'::jsonb END
-  ) e WHERE e.key <> ALL (ARRAY['aveHeight','aveWeight','adulthood','maxAge']) LIMIT 1;
-  IF FOUND THEN RAISE EXCEPTION 'Unmapped mixedPhysical key %', v_bad
+  v_bad := (
+    SELECT e.key FROM jsonb_each(
+      CASE WHEN jsonb_typeof(p_document#>'{ancestry,mixedPhysical}') = 'object'
+        THEN p_document#>'{ancestry,mixedPhysical}' ELSE '{}'::jsonb END
+    ) e WHERE e.key <> ALL (ARRAY['aveHeight','aveWeight','adulthood','maxAge']) LIMIT 1
+  );
+  IF v_bad IS NOT NULL THEN RAISE EXCEPTION 'Unmapped mixedPhysical key %', v_bad
     USING ERRCODE = '22023'; END IF;
-  SELECT e.key INTO v_bad FROM jsonb_each(
-    CASE WHEN jsonb_typeof(p_document#>'{tempModifiers,abilities}') = 'object'
-      THEN p_document#>'{tempModifiers,abilities}' ELSE '{}'::jsonb END
-  ) e WHERE e.key <> ALL (ARRAY['strength','vitality','agility','acuity',
-      'intelligence','charisma']) LIMIT 1;
-  IF FOUND THEN RAISE EXCEPTION 'Unmapped temp ability %', v_bad
+  v_bad := (
+    SELECT e.key FROM jsonb_each(
+      CASE WHEN jsonb_typeof(p_document#>'{tempModifiers,abilities}') = 'object'
+        THEN p_document#>'{tempModifiers,abilities}' ELSE '{}'::jsonb END
+    ) e WHERE e.key <> ALL (ARRAY['strength','vitality','agility','acuity',
+        'intelligence','charisma']) LIMIT 1
+  );
+  IF v_bad IS NOT NULL THEN RAISE EXCEPTION 'Unmapped temp ability %', v_bad
     USING ERRCODE = '22023'; END IF;
-  SELECT e.key INTO v_bad FROM jsonb_each(
-    CASE WHEN jsonb_typeof(p_document#>'{tempModifiers,defenses}') = 'object'
-      THEN p_document#>'{tempModifiers,defenses}' ELSE '{}'::jsonb END
-  ) e WHERE e.key <> ALL (ARRAY['might','fortitude','reflex','discernment',
-      'mentalFortitude','resolve']) LIMIT 1;
-  IF FOUND THEN RAISE EXCEPTION 'Unmapped temp defense %', v_bad
+  v_bad := (
+    SELECT e.key FROM jsonb_each(
+      CASE WHEN jsonb_typeof(p_document#>'{tempModifiers,defenses}') = 'object'
+        THEN p_document#>'{tempModifiers,defenses}' ELSE '{}'::jsonb END
+    ) e WHERE e.key <> ALL (ARRAY['might','fortitude','reflex','discernment',
+        'mentalFortitude','resolve']) LIMIT 1
+  );
+  IF v_bad IS NOT NULL THEN RAISE EXCEPTION 'Unmapped temp defense %', v_bad
     USING ERRCODE = '22023'; END IF;
 
   IF p_document ? 'notesSectionOrder'
@@ -332,18 +344,32 @@ BEGIN
     RAISE EXCEPTION 'Character notesSectionOrder must be an array'
       USING ERRCODE = '22023';
   END IF;
-  SELECT value #>> '{}' INTO v_bad
-  FROM jsonb_array_elements(
-    CASE WHEN jsonb_typeof(p_document->'notesSectionOrder') = 'array'
-      THEN p_document->'notesSectionOrder' ELSE '[]'::jsonb END
-  ) entry(value)
-  WHERE jsonb_typeof(value) <> 'string'
-     OR value #>> '{}' <> ALL (ARRAY[
-       'physical','appearance','backstory','archetypeDesc','generalNotes','customNotes'
-     ])
-  LIMIT 1;
-  IF FOUND THEN RAISE EXCEPTION 'Unmapped notes section order entry %', v_bad
-    USING ERRCODE = '22023'; END IF;
+  IF EXISTS (
+    SELECT 1
+    FROM jsonb_array_elements(
+      CASE WHEN jsonb_typeof(p_document->'notesSectionOrder') = 'array'
+        THEN p_document->'notesSectionOrder' ELSE '[]'::jsonb END
+    ) entry(value)
+    WHERE jsonb_typeof(value) <> 'string'
+       OR value #>> '{}' <> ALL (ARRAY[
+         'physical','appearance','backstory','archetypeDesc','generalNotes','customNotes'
+       ])
+  ) THEN
+    v_bad := (
+      SELECT value #>> '{}'
+      FROM jsonb_array_elements(
+        CASE WHEN jsonb_typeof(p_document->'notesSectionOrder') = 'array'
+          THEN p_document->'notesSectionOrder' ELSE '[]'::jsonb END
+      ) entry(value)
+      WHERE jsonb_typeof(value) <> 'string'
+         OR value #>> '{}' <> ALL (ARRAY[
+           'physical','appearance','backstory','archetypeDesc','generalNotes','customNotes'
+         ])
+      LIMIT 1
+    );
+    RAISE EXCEPTION 'Unmapped notes section order entry %', v_bad
+      USING ERRCODE = '22023';
+  END IF;
 END;
 $$;
 
@@ -652,12 +678,17 @@ BEGIN
     RAISE EXCEPTION 'Character patch must be an object' USING ERRCODE = '22023';
   END IF;
 
-  SELECT * INTO v_row FROM public.characters
+  PERFORM 1 FROM public.characters
   WHERE id = p_character_id AND user_id = v_owner_id
   FOR UPDATE;
   IF NOT FOUND THEN
     RETURN jsonb_build_object('status','not_found');
   END IF;
+  v_row := (
+    SELECT c
+    FROM public.characters AS c
+    WHERE c.id = p_character_id AND c.user_id = v_owner_id
+  );
 
   IF p_expected_updated_at IS NOT NULL
      AND v_row.updated_at IS DISTINCT FROM
