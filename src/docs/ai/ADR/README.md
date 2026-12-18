@@ -53,3 +53,4 @@ Lightweight process for **Architect**-role changes. Keep each ADR short.
 | 0029 | Power composition (built-in variants) | Accepted (TASK-929) |
 | 0030 | Codex admin persisted write contract | Accepted (B7 / #493) |
 | 0031 | Relational character persistence | Accepted (compatibility + contract/drop applied on RealmsRPG-Test 2026-11-30) |
+| 0032 | Plain domain tables (rules_releases, action_receipts) | Accepted (1dfe8wf68eg) |

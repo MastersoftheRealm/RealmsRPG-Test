@@ -354,6 +354,16 @@
       "type": "text"
     },
     {
+      "default_expr": "'draft'::text",
+      "generated": "",
+      "identity": "",
+      "name": "status",
+      "not_null": true,
+      "schema": "public",
+      "table": "rules_releases",
+      "type": "text"
+    },
+    {
       "default_expr": "'enemy'::text",
       "generated": "",
       "identity": "",
@@ -502,6 +512,16 @@
       "schema": "public",
       "table": "campaigns",
       "type": "text"
+    },
+    {
+      "default_expr": "0",
+      "generated": "",
+      "identity": "",
+      "name": "numeric_diff_count",
+      "not_null": true,
+      "schema": "public",
+      "table": "rules_releases",
+      "type": "integer"
     },
     {
       "default_expr": "0",
@@ -657,6 +677,16 @@
       "default_expr": "false",
       "generated": "",
       "identity": "",
+      "name": "accept_or_defer_enabled",
+      "not_null": true,
+      "schema": "public",
+      "table": "rules_releases",
+      "type": "boolean"
+    },
+    {
+      "default_expr": "false",
+      "generated": "",
+      "identity": "",
       "name": "custom",
       "not_null": true,
       "schema": "public",
@@ -790,6 +820,16 @@
       "name": "id",
       "not_null": true,
       "schema": "public",
+      "table": "action_receipts",
+      "type": "uuid"
+    },
+    {
+      "default_expr": "gen_random_uuid()",
+      "generated": "",
+      "identity": "",
+      "name": "id",
+      "not_null": true,
+      "schema": "public",
       "table": "admin_role_audit",
       "type": "uuid"
     },
@@ -900,6 +940,16 @@
       "name": "created_at",
       "not_null": true,
       "schema": "public",
+      "table": "action_receipts",
+      "type": "timestamp with time zone"
+    },
+    {
+      "default_expr": "now()",
+      "generated": "",
+      "identity": "",
+      "name": "created_at",
+      "not_null": true,
+      "schema": "public",
       "table": "admin_role_audit",
       "type": "timestamp with time zone"
     },
@@ -931,6 +981,16 @@
       "not_null": true,
       "schema": "public",
       "table": "realms_images",
+      "type": "timestamp with time zone"
+    },
+    {
+      "default_expr": "now()",
+      "generated": "",
+      "identity": "",
+      "name": "created_at",
+      "not_null": true,
+      "schema": "public",
+      "table": "rules_releases",
       "type": "timestamp with time zone"
     },
     {
@@ -1381,6 +1441,16 @@
       "not_null": false,
       "schema": "public",
       "table": "codex_skills",
+      "type": "text"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "action_kind",
+      "not_null": true,
+      "schema": "public",
+      "table": "action_receipts",
       "type": "text"
     },
     {
@@ -2691,6 +2761,16 @@
       "not_null": false,
       "schema": "public",
       "table": "realms_images",
+      "type": "uuid"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "created_by",
+      "not_null": false,
+      "schema": "public",
+      "table": "rules_releases",
       "type": "uuid"
     },
     {
@@ -4037,6 +4117,16 @@
       "default_expr": null,
       "generated": "",
       "identity": "",
+      "name": "idempotency_key",
+      "not_null": true,
+      "schema": "public",
+      "table": "action_receipts",
+      "type": "text"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
       "name": "image_id",
       "not_null": false,
       "schema": "public",
@@ -5327,6 +5417,16 @@
       "default_expr": null,
       "generated": "",
       "identity": "",
+      "name": "notes",
+      "not_null": false,
+      "schema": "public",
+      "table": "rules_releases",
+      "type": "text"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
       "name": "official_empowered_id",
       "not_null": false,
       "schema": "public",
@@ -5621,6 +5721,16 @@
       "not_null": false,
       "schema": "public",
       "table": "campaigns",
+      "type": "text"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "parent_version",
+      "not_null": false,
+      "schema": "public",
+      "table": "rules_releases",
       "type": "text"
     },
     {
@@ -6067,6 +6177,16 @@
       "default_expr": null,
       "generated": "",
       "identity": "",
+      "name": "released_at",
+      "not_null": false,
+      "schema": "public",
+      "table": "rules_releases",
+      "type": "timestamp with time zone"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
       "name": "remove_armaments",
       "not_null": false,
       "schema": "public",
@@ -6132,6 +6252,16 @@
       "schema": "public",
       "table": "role_policies",
       "type": "\"UserRole\""
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "rules_checksum",
+      "not_null": false,
+      "schema": "public",
+      "table": "rules_releases",
+      "type": "text"
     },
     {
       "default_expr": null,
@@ -6788,6 +6918,16 @@
       "generated": "",
       "identity": "",
       "name": "target_id",
+      "not_null": false,
+      "schema": "public",
+      "table": "action_receipts",
+      "type": "text"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "target_id",
       "not_null": true,
       "schema": "public",
       "table": "admin_role_audit",
@@ -7200,6 +7340,16 @@
       "name": "user_id",
       "not_null": true,
       "schema": "public",
+      "table": "action_receipts",
+      "type": "uuid"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "user_id",
+      "not_null": true,
+      "schema": "public",
       "table": "campaign_members",
       "type": "text"
     },
@@ -7431,6 +7581,16 @@
       "not_null": true,
       "schema": "public",
       "table": "official_enhanced_items",
+      "type": "text"
+    },
+    {
+      "default_expr": null,
+      "generated": "",
+      "identity": "",
+      "name": "version",
+      "not_null": true,
+      "schema": "public",
+      "table": "rules_releases",
       "type": "text"
     },
     {
@@ -7815,6 +7975,15 @@
     },
     {
       "deferrable": false,
+      "definition": "CHECK (numeric_diff_count >= 0)",
+      "name": "rules_releases_numeric_diff_count_check",
+      "object": "rules_releases",
+      "schema": "public",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "deferrable": false,
       "definition": "CHECK (operation = ANY (ARRAY['create'::text, 'update'::text, 'delete'::text]))",
       "name": "codex_change_logs_operation_check",
       "object": "codex_change_logs",
@@ -7899,6 +8068,24 @@
       "definition": "CHECK (species_position IS NULL OR (species_position = ANY (ARRAY[1, 2])))",
       "name": "character_traits_species_position_check",
       "object": "character_traits",
+      "schema": "public",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "deferrable": false,
+      "definition": "CHECK (status <> 'released'::text OR released_at IS NOT NULL)",
+      "name": "rules_releases_released_at_required",
+      "object": "rules_releases",
+      "schema": "public",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "deferrable": false,
+      "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'released'::text, 'withdrawn'::text]))",
+      "name": "rules_releases_status_check",
+      "object": "rules_releases",
       "schema": "public",
       "type": "c",
       "validated": true
@@ -8166,6 +8353,15 @@
     },
     {
       "deferrable": false,
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "name": "rules_releases_created_by_fkey",
+      "object": "rules_releases",
+      "schema": "public",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "deferrable": false,
       "definition": "FOREIGN KEY (encounter_id) REFERENCES encounters(id) ON DELETE SET NULL",
       "name": "vtt_scenes_encounter_id_fkey",
       "object": "vtt_scenes",
@@ -8355,6 +8551,15 @@
     },
     {
       "deferrable": false,
+      "definition": "FOREIGN KEY (parent_version) REFERENCES rules_releases(version)",
+      "name": "rules_releases_parent_version_fkey",
+      "object": "rules_releases",
+      "schema": "public",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "deferrable": false,
       "definition": "FOREIGN KEY (part_id) REFERENCES codex_parts(id) ON DELETE RESTRICT",
       "name": "character_proficiencies_part_id_fkey",
       "object": "character_proficiencies",
@@ -8439,6 +8644,15 @@
       "definition": "FOREIGN KEY (user_empowered_id) REFERENCES user_empowered_techniques(id) ON DELETE SET NULL",
       "name": "character_techniques_user_empowered_id_fkey",
       "object": "character_techniques",
+      "schema": "public",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "deferrable": false,
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+      "name": "action_receipts_user_id_fkey",
+      "object": "action_receipts",
       "schema": "public",
       "type": "f",
       "validated": true
@@ -8727,6 +8941,15 @@
       "definition": "PRIMARY KEY (entity_type, id)",
       "name": "codex_retired_ids_pkey",
       "object": "codex_retired_ids",
+      "schema": "public",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "deferrable": false,
+      "definition": "PRIMARY KEY (id)",
+      "name": "action_receipts_pkey",
+      "object": "action_receipts",
       "schema": "public",
       "type": "p",
       "validated": true
@@ -9084,6 +9307,15 @@
     },
     {
       "deferrable": false,
+      "definition": "PRIMARY KEY (version)",
+      "name": "rules_releases_pkey",
+      "object": "rules_releases",
+      "schema": "public",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "deferrable": false,
       "definition": "UNIQUE (archetype_id, level)",
       "name": "codex_archetype_levels_archetype_id_level_key",
       "object": "codex_archetype_levels",
@@ -9096,6 +9328,15 @@
       "definition": "UNIQUE (storage_path)",
       "name": "realms_images_storage_path_key",
       "object": "realms_images",
+      "schema": "public",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "deferrable": false,
+      "definition": "UNIQUE (user_id, action_kind, idempotency_key)",
+      "name": "action_receipts_user_id_action_kind_idempotency_key_key",
+      "object": "action_receipts",
       "schema": "public",
       "type": "u",
       "validated": true
@@ -10155,6 +10396,18 @@
       "table": "vtt_tokens"
     },
     {
+      "definition": "CREATE UNIQUE INDEX action_receipts_pkey ON public.action_receipts USING btree (id)",
+      "name": "action_receipts_pkey",
+      "schema": "public",
+      "table": "action_receipts"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX action_receipts_user_id_action_kind_idempotency_key_key ON public.action_receipts USING btree (user_id, action_kind, idempotency_key)",
+      "name": "action_receipts_user_id_action_kind_idempotency_key_key",
+      "schema": "public",
+      "table": "action_receipts"
+    },
+    {
       "definition": "CREATE UNIQUE INDEX admin_role_audit_pkey ON public.admin_role_audit USING btree (id)",
       "name": "admin_role_audit_pkey",
       "schema": "public",
@@ -10485,6 +10738,12 @@
       "table": "role_policies"
     },
     {
+      "definition": "CREATE UNIQUE INDEX rules_releases_pkey ON public.rules_releases USING btree (version)",
+      "name": "rules_releases_pkey",
+      "schema": "public",
+      "table": "rules_releases"
+    },
+    {
       "definition": "CREATE UNIQUE INDEX user_creatures_pkey ON public.user_creatures USING btree (id)",
       "name": "user_creatures_pkey",
       "schema": "public",
@@ -10799,6 +11058,16 @@
       "roles": "{authenticated}",
       "schema": "public",
       "table": "official_techniques"
+    },
+    {
+      "check_hash": "3a807491e0a912fbfbee0ffa087b82f6",
+      "cmd": "INSERT",
+      "name": "Users can insert own action receipts",
+      "permissive": "PERMISSIVE",
+      "qual_hash": null,
+      "roles": "{authenticated}",
+      "schema": "public",
+      "table": "action_receipts"
     },
     {
       "check_hash": "6a0e2db3a0a952cf0dbfd11fc96dc8da",
@@ -11443,6 +11712,16 @@
     {
       "check_hash": null,
       "cmd": "SELECT",
+      "name": "Anyone can read released rules releases",
+      "permissive": "PERMISSIVE",
+      "qual_hash": "a361a5c246db2cc8ceeddc53780e0b78",
+      "roles": "{anon,authenticated}",
+      "schema": "public",
+      "table": "rules_releases"
+    },
+    {
+      "check_hash": null,
+      "cmd": "SELECT",
       "name": "Campaign participants can read rolls",
       "permissive": "PERMISSIVE",
       "qual_hash": "08b639b2ddfd496f52fcfc288f3f486f",
@@ -11689,6 +11968,16 @@
       "roles": "{public}",
       "schema": "public",
       "table": "user_enhanced_items"
+    },
+    {
+      "check_hash": null,
+      "cmd": "SELECT",
+      "name": "Users can read own action receipts",
+      "permissive": "PERMISSIVE",
+      "qual_hash": "3a807491e0a912fbfbee0ffa087b82f6",
+      "roles": "{authenticated}",
+      "schema": "public",
+      "table": "action_receipts"
     },
     {
       "check_hash": null,
@@ -13096,6 +13385,14 @@
     {
       "grantable": false,
       "grantee": "anon",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "SELECT",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "anon",
       "kind": "S",
       "name": "codex_archetype_levels_id_seq",
       "privilege": "SELECT",
@@ -13121,6 +13418,22 @@
       "grantable": false,
       "grantee": "authenticated",
       "kind": "r",
+      "name": "action_receipts",
+      "privilege": "INSERT",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "authenticated",
+      "kind": "r",
+      "name": "action_receipts",
+      "privilege": "SELECT",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "authenticated",
+      "kind": "r",
       "name": "admin_role_audit",
       "privilege": "DELETE",
       "schema": "public"
@@ -15395,6 +15708,14 @@
       "kind": "r",
       "name": "role_policies",
       "privilege": "UPDATE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "authenticated",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "SELECT",
       "schema": "public"
     },
     {
@@ -16121,6 +16442,70 @@
       "grantable": false,
       "grantee": "postgres",
       "kind": "r",
+      "name": "action_receipts",
+      "privilege": "DELETE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "action_receipts",
+      "privilege": "INSERT",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "action_receipts",
+      "privilege": "MAINTAIN",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "action_receipts",
+      "privilege": "REFERENCES",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "action_receipts",
+      "privilege": "SELECT",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "action_receipts",
+      "privilege": "TRIGGER",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "action_receipts",
+      "privilege": "TRUNCATE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "action_receipts",
+      "privilege": "UPDATE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
       "name": "admin_role_audit",
       "privilege": "DELETE",
       "schema": "public"
@@ -18994,6 +19379,70 @@
       "grantee": "postgres",
       "kind": "r",
       "name": "role_policies",
+      "privilege": "UPDATE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "DELETE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "INSERT",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "MAINTAIN",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "REFERENCES",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "SELECT",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "TRIGGER",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "TRUNCATE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "postgres",
+      "kind": "r",
+      "name": "rules_releases",
       "privilege": "UPDATE",
       "schema": "public"
     },
@@ -19793,6 +20242,70 @@
       "grantable": false,
       "grantee": "service_role",
       "kind": "r",
+      "name": "action_receipts",
+      "privilege": "DELETE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
+      "name": "action_receipts",
+      "privilege": "INSERT",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
+      "name": "action_receipts",
+      "privilege": "MAINTAIN",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
+      "name": "action_receipts",
+      "privilege": "REFERENCES",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
+      "name": "action_receipts",
+      "privilege": "SELECT",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
+      "name": "action_receipts",
+      "privilege": "TRIGGER",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
+      "name": "action_receipts",
+      "privilege": "TRUNCATE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
+      "name": "action_receipts",
+      "privilege": "UPDATE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
       "name": "admin_role_audit",
       "privilege": "DELETE",
       "schema": "public"
@@ -22666,6 +23179,70 @@
       "grantee": "service_role",
       "kind": "r",
       "name": "role_policies",
+      "privilege": "UPDATE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "DELETE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "INSERT",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "MAINTAIN",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "REFERENCES",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "SELECT",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "TRIGGER",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
+      "name": "rules_releases",
+      "privilege": "TRUNCATE",
+      "schema": "public"
+    },
+    {
+      "grantable": false,
+      "grantee": "service_role",
+      "kind": "r",
+      "name": "rules_releases",
       "privilege": "UPDATE",
       "schema": "public"
     },
@@ -23465,6 +24042,16 @@
   "relations": [
     {
       "kind": "r",
+      "name": "action_receipts",
+      "owner": "postgres",
+      "reloptions": null,
+      "rls_enabled": true,
+      "rls_forced": false,
+      "schema": "public",
+      "view_hash": null
+    },
+    {
+      "kind": "r",
       "name": "admin_role_audit",
       "owner": "postgres",
       "reloptions": null,
@@ -23906,6 +24493,16 @@
     {
       "kind": "r",
       "name": "role_policies",
+      "owner": "postgres",
+      "reloptions": null,
+      "rls_enabled": true,
+      "rls_forced": false,
+      "schema": "public",
+      "view_hash": null
+    },
+    {
+      "kind": "r",
+      "name": "rules_releases",
       "owner": "postgres",
       "reloptions": null,
       "rls_enabled": true,
