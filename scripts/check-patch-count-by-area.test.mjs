@@ -246,6 +246,23 @@ describe('evaluatePatchGate', () => {
     });
     expect(result.ok).toBe(true);
   });
+
+  it('PATCH plus REAL FIX or root-cause-refactor still counts as PATCH (count 2 and 3 fail)', () => {
+    const files = ['src/lib/game/next.ts'];
+    const twoPatches = threePatchesInRules().slice(0, 2);
+    const threePatches = threePatchesInRules();
+
+    for (const mergedPrs of [twoPatches, threePatches]) {
+      for (const labels of [
+        ['PATCH', 'REAL FIX'],
+        ['PATCH', 'root-cause-refactor'],
+      ]) {
+        expect(
+          evaluatePatchGate({ currentPr: { labels, files }, mergedPrs, since }).ok,
+        ).toBe(false);
+      }
+    }
+  });
 });
 
 describe('prHasLabel', () => {
