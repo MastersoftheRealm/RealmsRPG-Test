@@ -16,6 +16,7 @@ import {
   type VttTokenRow,
 } from '@/lib/tabletop/server';
 import type { Encounter, TrackedCombatant } from '@/types/encounter';
+import { reportServerError } from '@/lib/observability';
 
 export async function POST(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -118,7 +119,7 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
 
     return NextResponse.json({ sceneId, campaignId });
   } catch (err) {
-    console.error('[API Error] POST /api/encounters/[encounterId]/tabletop:', err);
+    reportServerError('POST /api/encounters/[encounterId]/tabletop', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to open tabletop' }, { status: 500 });
   }
 }

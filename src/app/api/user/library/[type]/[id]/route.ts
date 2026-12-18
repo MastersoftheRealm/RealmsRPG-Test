@@ -31,6 +31,7 @@ import { validateUserLibraryWriteBody } from '@/lib/library-mutation-validation'
 import { stripClientRulesVersion } from '@/rules/rules-version';
 import { isAdmin } from '@/lib/admin';
 import { USER_LIBRARY_COLUMNAR_TABLES } from '@/lib/library-columnar-keys';
+import { reportServerError } from '@/lib/observability';
 
 const isColumnar = (t: string): t is ColumnarLibraryType =>
   COLUMNAR_LIBRARY_TYPES.includes(t as ColumnarLibraryType);
@@ -77,7 +78,7 @@ export async function GET(
     await enrichRowsWithBankImageUrls(supabase, [r]);
     return NextResponse.json(rowToItemSpecies(r));
   } catch (err) {
-    console.error('[API Error] GET /api/user/library/[type]/[id]:', err);
+    reportServerError('GET /api/user/library/[type]/[id]', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to load library item' }, { status: 500 });
   }
 }
@@ -180,7 +181,7 @@ export async function PATCH(
     if (updateErr) throw updateErr;
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error('[API Error] PATCH /api/user/library/[type]/[id]:', err);
+    reportServerError('PATCH /api/user/library/[type]/[id]', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to update library item' }, { status: 500 });
   }
 }
@@ -252,7 +253,7 @@ export async function DELETE(
     if (delErr) throw delErr;
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error('[API Error] DELETE /api/user/library/[type]/[id]:', err);
+    reportServerError('DELETE /api/user/library/[type]/[id]', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to delete library item' }, { status: 500 });
   }
 }

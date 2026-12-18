@@ -10,6 +10,7 @@ import { getSession } from '@/lib/supabase/session';
 import { normalizeInviteCodeInput, isValidInviteCodeFormat } from '@/lib/campaign-invite';
 import { buildRateLimitKey, inviteCodeLimiter, resolveClientIp } from '@/lib/rate-limit';
 import { inviteCodeRouteParamsSchema, validateRouteParams } from '@/lib/api-validation';
+import { reportServerError } from '@/lib/observability';
 
 export async function GET(_request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
@@ -59,7 +60,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
 
     return NextResponse.json({ id: row.id, name: row.name || 'Campaign' });
   } catch (err) {
-    console.error('[API Error] GET /api/campaigns/invite/[code]:', err);
+    reportServerError('GET /api/campaigns/invite/[code]', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to look up invite code' }, { status: 500 });
   }
 }

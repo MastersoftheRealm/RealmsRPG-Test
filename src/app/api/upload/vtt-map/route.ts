@@ -5,6 +5,7 @@ import { verifyMutationRequest } from '@/lib/api-validation';
 import { readAcceptedImageFile } from '@/lib/validate-image';
 import { buildRateLimitKey, resolveClientIp, uploadLimiter } from '@/lib/rate-limit';
 import { getSceneAccess, getTabletopState, VTT_MAPS_BUCKET } from '@/lib/tabletop/server';
+import { reportServerError } from '@/lib/observability';
 
 const MAX_SIZE = 12 * 1024 * 1024;
 
@@ -85,7 +86,7 @@ export async function POST(request: NextRequest) {
     const state = await getTabletopState(supabase, sceneId, user.uid);
     return NextResponse.json(state);
   } catch (err) {
-    console.error('[API Error] POST /api/upload/vtt-map:', err);
+    reportServerError('POST /api/upload/vtt-map', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to upload tabletop map' }, { status: 500 });
   }
 }

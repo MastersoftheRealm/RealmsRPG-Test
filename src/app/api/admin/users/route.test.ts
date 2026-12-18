@@ -3,6 +3,14 @@ import { NextRequest } from 'next/server';
 import { rolesMatchingAdminUserSearchQuery } from '@/lib/admin-users-search';
 import type { UserRole } from '@/lib/role-limits';
 
+const { captureException } = vi.hoisted(() => ({
+  captureException: vi.fn(),
+}));
+
+vi.mock('@sentry/nextjs', () => ({
+  captureException,
+}));
+
 vi.mock('@/lib/admin', () => ({
   requireAdminSession: vi.fn(),
 }));
@@ -503,6 +511,8 @@ describe('GET /api/admin/users', () => {
 
   it('logs only the database error code when the profile query fails', async () => {
     mockRequireAdminSession.mockResolvedValue({ ok: true, userId: ADMIN_ID });
+    captureException.mockReset();
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://example.ingest.sentry.io/1');
     const secretSearch = 'secret-search-term@example.com';
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockCreateServiceRoleClient.mockReturnValue(
@@ -522,11 +532,17 @@ describe('GET /api/admin/users', () => {
     );
 
     expect(response.status).toBe(500);
-    expect(consoleError).toHaveBeenCalledWith(
-      '[API Error] GET /api/admin/users query failed:',
-      'PGRST301',
-    );
+    expect(consoleError).toHaveBeenCalledTimes(1);
     expect(consoleError.mock.calls[0]?.join(' ')).not.toContain(secretSearch);
+    await vi.waitFor(() => {
+      expect(captureException).toHaveBeenCalledTimes(1);
+    });
+    const captured = captureException.mock.calls[0]?.[0] as Error;
+    expect(captured.message).toBe('GET /api/admin/users query failed [PGRST301]');
+    expect(
+      `${captured.name} ${captured.message} ${captured.stack ?? ''} ${JSON.stringify(captureException.mock.calls[0]?.[1])}`,
+    ).not.toContain(secretSearch);
     consoleError.mockRestore();
+    vi.unstubAllEnvs();
   });
 });

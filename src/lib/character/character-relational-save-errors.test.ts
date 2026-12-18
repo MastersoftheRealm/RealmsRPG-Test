@@ -1,8 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CHARACTER_SAVE_FAILED_MESSAGE,
+  characterRelationalValidationResponse,
   parseCharacterRelationalValidationError,
 } from './character-relational-save-errors';
+
+const { captureException } = vi.hoisted(() => ({
+  captureException: vi.fn(),
+}));
+
+vi.mock('@sentry/nextjs', () => ({
+  captureException,
+}));
 
 describe('parseCharacterRelationalValidationError', () => {
   it('maps a top-level unmapped document key on SQLSTATE 22023', () => {
@@ -80,5 +89,31 @@ describe('parseCharacterRelationalValidationError', () => {
         message: 'Authentication required',
       }),
     ).toBeNull();
+  });
+});
+
+describe('characterRelationalValidationResponse', () => {
+  beforeEach(() => {
+    captureException.mockReset();
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://example.ingest.sentry.io/1');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it('returns 400 for save validation without reporting to Sentry', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const response = characterRelationalValidationResponse('POST /api/characters', {
+      code: '22023',
+      message: 'Unmapped character key: ancestryTraits',
+    });
+
+    expect(response?.status).toBe(400);
+    expect(consoleError).toHaveBeenCalled();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(captureException).not.toHaveBeenCalled();
   });
 });

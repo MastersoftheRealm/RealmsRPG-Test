@@ -21,7 +21,6 @@ import {
   fetchRulesReleaseAdminRows,
   isRulesReleaseTable,
 } from '@/lib/rules-release';
-import { logApiError } from '@/lib/api-error';
 import { codexGetQuerySchema, validateQuery } from '@/lib/api-validation';
 import { getSession } from '@/lib/supabase/session';
 import { coerceJsonRecord, parseArchetypePathData } from '@/rules/archetype-path';
@@ -60,6 +59,7 @@ import {
   readCachedPublicDataWhenValid,
 } from '@/lib/supabase/cached-public-read';
 import type { ArchetypeCategory } from '@/types/archetype';
+import { reportServerError } from '@/lib/observability';
 
 /** Codex tables behind the payload keys — `?collection=` only queries what it returns. */
 const CODEX_TABLES = CODEX_DATA_TABLES;
@@ -549,8 +549,7 @@ export async function GET(request: NextRequest | Request) {
       err && typeof err === 'object' && 'code' in err
         ? String((err as { code?: string | undefined }).code)
         : undefined;
-    const stack = err instanceof Error ? err.stack : undefined;
-    logApiError('GET /api/codex', { message, code, stack, err });
+    reportServerError('GET /api/codex', err, { status: 500 });
     const showDebug = await canExposeCodexDebug(debug);
     const hint =
       showDebug || process.env.NODE_ENV === 'development'

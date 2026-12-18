@@ -1,5 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+const { captureException } = vi.hoisted(() => ({
+  captureException: vi.fn(),
+}));
+
+vi.mock('@sentry/nextjs', () => ({
+  captureException,
+}));
+
 vi.mock('@/lib/supabase/cached-public-read', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/supabase/cached-public-read')>();
   return {
@@ -447,6 +455,41 @@ describe('GET /api/codex', () => {
       expect(response.headers.get('Cache-Control')).toBe(PRIVATE_NO_STORE_CACHE_CONTROL);
       await expect(response.json()).resolves.toEqual({ error: 'Failed to load codex' });
     } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('reports GET /api/codex 500 with the inner error, not the wrapper object', async () => {
+    captureException.mockReset();
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://example.ingest.sentry.io/1');
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockGetSession.mockResolvedValue({ user: null, error: 'No session' });
+    mockCreateClient.mockRejectedValue({
+      name: 'PostgrestError',
+      code: 'PGRST116',
+      message: 'secret connection string',
+      details: 'Key (email)=(alice@example.com) already exists.',
+      hint: 'secret hint',
+      stack: 'fake stack with secret',
+    });
+
+    try {
+      const response = await GET(new Request('http://localhost/api/codex'));
+      expect(response.status).toBe(500);
+      expect(consoleError).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => {
+        expect(captureException).toHaveBeenCalledTimes(1);
+      });
+      const captured = captureException.mock.calls[0]?.[0] as Error;
+      expect(captured.name).toBe('PostgrestError');
+      expect(captured.message).toBe('GET /api/codex [PGRST116]');
+      const dumped = `${captured.name} ${captured.message} ${captured.stack ?? ''} ${JSON.stringify(captureException.mock.calls[0]?.[1])}`;
+      expect(dumped).not.toContain('alice@example.com');
+      expect(dumped).not.toContain('secret hint');
+      expect(dumped).not.toContain('secret connection string');
+      expect(dumped).not.toContain('fake stack');
+    } finally {
+      consoleError.mockRestore();
       vi.unstubAllEnvs();
     }
   });

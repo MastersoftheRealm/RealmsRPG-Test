@@ -8,6 +8,7 @@ import {
   validateRouteParams,
 } from '@/lib/api-validation';
 import { actionFromRow, getSceneAccess, type VttActionRow } from '@/lib/tabletop/server';
+import { reportServerError } from '@/lib/observability';
 
 const actionCreateSchema = z
   .object({
@@ -68,7 +69,7 @@ export async function POST(
     if (insertErr) throw insertErr;
     return NextResponse.json(actionFromRow(data as VttActionRow));
   } catch (err) {
-    console.error('[API Error] POST /api/tabletop/scenes/[sceneId]/actions:', err);
+    reportServerError('POST /api/tabletop/scenes/[sceneId]/actions', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to create tabletop action' }, { status: 500 });
   }
 }

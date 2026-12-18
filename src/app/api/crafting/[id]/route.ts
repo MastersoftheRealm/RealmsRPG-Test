@@ -15,11 +15,12 @@ import {
   resourceIdParamSchema,
   validateRouteParams,
 } from '@/lib/api-validation';
-import { apiErrorResponse, logApiError } from '@/lib/api-error';
+import { apiErrorResponse } from '@/lib/api-error';
 import { buildRateLimitKey, resolveClientIp, standardLimiter } from '@/lib/rate-limit';
 import { projectCraftingSessionPatch } from '@/lib/crafting/crafting-session-persist';
 import { resolveRulesVersion, stripClientRulesVersion } from '@/rules/rules-version';
 import type { CraftingSession, CraftingSessionData } from '@/types/crafting';
+import { reportServerError } from '@/lib/observability';
 
 function toSession(row: {
   id: string;
@@ -72,7 +73,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const session = toSession(row);
     return NextResponse.json(session);
   } catch (err) {
-    logApiError('GET /api/crafting/[id]', err);
+    reportServerError('GET /api/crafting/[id]', err, { status: 500 });
     return apiErrorResponse('Failed to load crafting session', 500);
   }
 }
@@ -164,7 +165,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     return new NextResponse(null, { status: 204 });
   } catch (err) {
-    logApiError('PATCH /api/crafting/[id]', err);
+    reportServerError('PATCH /api/crafting/[id]', err, { status: 500 });
     return apiErrorResponse('Failed to update crafting session', 500);
   }
 }
@@ -232,7 +233,7 @@ export async function DELETE(
 
     return new NextResponse(null, { status: 204 });
   } catch (err) {
-    logApiError('DELETE /api/crafting/[id]', err);
+    reportServerError('DELETE /api/crafting/[id]', err, { status: 500 });
     return apiErrorResponse('Failed to delete crafting session', 500);
   }
 }

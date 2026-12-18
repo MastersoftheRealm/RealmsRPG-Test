@@ -44,6 +44,7 @@ import { apiErrorResponse } from '@/lib/api-error';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
 import { resolveRulesVersion, stripClientRulesVersion } from '@/rules/rules-version';
 import type { Character, CharacterSummary } from '@/types';
+import { reportServerError } from '@/lib/observability';
 
 /** The character this user already created with this idempotency key, if any. */
 async function characterQuotaBlockedResponse(
@@ -138,7 +139,7 @@ export async function GET() {
       .order('updated_at', { ascending: false });
 
     if (dbError) {
-      console.error('[API Error] GET /api/characters:', dbError);
+      reportServerError('GET /api/characters', dbError, { status: 500, userId: user.uid });
       return NextResponse.json({ error: 'Failed to load characters' }, { status: 500 });
     }
 
@@ -172,7 +173,7 @@ export async function GET() {
 
     return NextResponse.json(characters);
   } catch (err) {
-    console.error('[API Error] GET /api/characters:', err);
+    reportServerError('GET /api/characters', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to load characters' }, { status: 500 });
   }
 }

@@ -15,6 +15,7 @@ import {
 } from '@/lib/rate-limit';
 import { adminRolePolicyPatchSchema, validateJson } from '@/lib/api-validation';
 import { asDbJson } from '@/lib/supabase/database';
+import { reportServerError } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +42,7 @@ export async function GET() {
 
     return NextResponse.json(data ?? []);
   } catch (err) {
-    console.error('[API Error] GET /api/admin/role-policies:', err);
+    reportServerError('GET /api/admin/role-policies', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to load role policies' }, { status: 500 });
   }
 }
@@ -114,7 +115,7 @@ export async function PATCH(request: NextRequest) {
 
     return NextResponse.json(data);
   } catch (err) {
-    console.error('[API Error] PATCH /api/admin/role-policies:', err);
+    reportServerError('PATCH /api/admin/role-policies', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to update role policy' }, { status: 500 });
   }
 }

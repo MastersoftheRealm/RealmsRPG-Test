@@ -8,6 +8,7 @@ import {
   validateRouteParams,
 } from '@/lib/api-validation';
 import { actionFromRow, getSceneAccess, type VttActionRow } from '@/lib/tabletop/server';
+import { reportServerError } from '@/lib/observability';
 
 const actionPatchSchema = z
   .object({
@@ -67,7 +68,7 @@ export async function PATCH(
     if (updateErr) throw updateErr;
     return NextResponse.json(actionFromRow(data as VttActionRow));
   } catch (err) {
-    console.error('[API Error] PATCH /api/tabletop/actions/[actionId]:', err);
+    reportServerError('PATCH /api/tabletop/actions/[actionId]', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to resolve tabletop action' }, { status: 500 });
   }
 }

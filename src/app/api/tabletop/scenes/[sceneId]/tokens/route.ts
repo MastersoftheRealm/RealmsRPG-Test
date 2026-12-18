@@ -18,6 +18,7 @@ import {
 } from '@/lib/tabletop/server';
 import type { Encounter, TrackedCombatant } from '@/types/encounter';
 import type { LibraryCreature } from '@/types/library';
+import { reportServerError } from '@/lib/observability';
 
 const tokenPostSchema = z.discriminatedUnion('action', [
   z
@@ -198,7 +199,7 @@ export async function POST(
 
     return NextResponse.json((insertedRows ?? []).map((row) => tokenFromRow(row as VttTokenRow)));
   } catch (err) {
-    console.error('[API Error] POST /api/tabletop/scenes/[sceneId]/tokens:', err);
+    reportServerError('POST /api/tabletop/scenes/[sceneId]/tokens', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to add tabletop tokens' }, { status: 500 });
   }
 }
@@ -249,7 +250,7 @@ export async function PATCH(
     if (updateErr) throw updateErr;
     return NextResponse.json(tokenFromRow(data as VttTokenRow));
   } catch (err) {
-    console.error('[API Error] PATCH /api/tabletop/scenes/[sceneId]/tokens:', err);
+    reportServerError('PATCH /api/tabletop/scenes/[sceneId]/tokens', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to update tabletop token' }, { status: 500 });
   }
 }
@@ -299,7 +300,7 @@ export async function DELETE(
 
     return new NextResponse(null, { status: 204 });
   } catch (err) {
-    console.error('[API Error] DELETE /api/tabletop/scenes/[sceneId]/tokens:', err);
+    reportServerError('DELETE /api/tabletop/scenes/[sceneId]/tokens', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to delete tabletop token' }, { status: 500 });
   }
 }

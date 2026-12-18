@@ -13,7 +13,7 @@ import {
   readAcceptedImageFile,
 } from '@/lib/validate-image';
 import { buildRateLimitKey, resolveClientIp, uploadLimiter } from '@/lib/rate-limit';
-import { apiErrorResponse, logApiError } from '@/lib/api-error';
+import { apiErrorResponse } from '@/lib/api-error';
 import {
   readFormDataWithLimit,
   resourceIdParamSchema,
@@ -28,6 +28,7 @@ import {
   mapRealmsImageRow,
   type RealmsImageRow,
 } from '@/lib/realms-images-server';
+import { reportServerError } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -150,7 +151,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
     return NextResponse.json(mapRealmsImageRow(row as RealmsImageRow));
   } catch (err) {
-    logApiError('POST /api/images/[id]/replace', err);
+    reportServerError('POST /api/images/[id]/replace', err, { status: 500 });
     return apiErrorResponse('Replace failed', 500);
   }
 }

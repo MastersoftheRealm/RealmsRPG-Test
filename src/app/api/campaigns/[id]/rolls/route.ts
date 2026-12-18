@@ -22,6 +22,7 @@ import {
   resolveRollOutcomeKind,
 } from '@/lib/rolls/die';
 import type { CampaignRollEntry } from '@/types/campaign-roll';
+import { reportServerError } from '@/lib/observability';
 
 type RollRow = {
   id: string;
@@ -80,7 +81,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       .eq('id', campaignId)
       .maybeSingle();
     if (campaignError) {
-      console.error('[API Error] GET /api/campaigns/[id]/rolls campaigns:', campaignError);
+      reportServerError('GET /api/campaigns/[id]/rolls campaigns', campaignError, {
+        status: 500,
+        campaignId,
+      });
       return NextResponse.json({ error: 'Failed to load campaign' }, { status: 500 });
     }
     if (!campaign) {
@@ -97,7 +101,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         .eq('user_id', user.uid)
         .maybeSingle();
       if (memberError) {
-        console.error('[API Error] GET /api/campaigns/[id]/rolls campaign_members:', memberError);
+        reportServerError('GET /api/campaigns/[id]/rolls campaign_members', memberError, {
+          status: 500,
+          campaignId,
+        });
         return NextResponse.json({ error: 'Failed to verify campaign access' }, { status: 500 });
       }
       isMember = !!memberRow;
@@ -119,7 +126,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       .limit(MAX_CAMPAIGN_ROLLS);
 
     if (rollsError) {
-      console.error('[API Error] GET /api/campaigns/[id]/rolls campaign_rolls:', rollsError);
+      reportServerError('GET /api/campaigns/[id]/rolls campaign_rolls', rollsError, {
+        status: 500,
+        campaignId,
+      });
       return NextResponse.json({ error: 'Failed to load rolls' }, { status: 500 });
     }
 
@@ -157,7 +167,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       }));
     return NextResponse.json(rolls);
   } catch (err) {
-    console.error('[API Error] GET /api/campaigns/[id]/rolls:', err);
+    reportServerError('GET /api/campaigns/[id]/rolls', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to load rolls' }, { status: 500 });
   }
 }
@@ -195,7 +205,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       .eq('id', campaignId)
       .maybeSingle();
     if (campaignError) {
-      console.error('[API Error] POST /api/campaigns/[id]/rolls campaigns:', campaignError);
+      reportServerError('POST /api/campaigns/[id]/rolls campaigns', campaignError, {
+        status: 500,
+        campaignId,
+      });
       return NextResponse.json({ error: 'Failed to load campaign' }, { status: 500 });
     }
     if (!campaign) {
@@ -212,7 +225,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         .eq('user_id', user.uid)
         .maybeSingle();
       if (memberError) {
-        console.error('[API Error] POST /api/campaigns/[id]/rolls campaign_members:', memberError);
+        reportServerError('POST /api/campaigns/[id]/rolls campaign_members', memberError, {
+          status: 500,
+          campaignId,
+        });
         return NextResponse.json({ error: 'Failed to verify campaign access' }, { status: 500 });
       }
       isMember = !!memberRow;
@@ -287,7 +303,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     });
 
     if (insertError) {
-      console.error('[API Error] POST /api/campaigns/[id]/rolls insert:', insertError);
+      reportServerError('POST /api/campaigns/[id]/rolls insert', insertError, {
+        status: 500,
+        campaignId,
+      });
       return NextResponse.json({ error: 'Failed to save roll' }, { status: 500 });
     }
 
@@ -338,7 +357,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     return NextResponse.json({ success: true });
   } catch (err) {
-    console.error('[API Error] POST /api/campaigns/[id]/rolls:', err);
+    reportServerError('POST /api/campaigns/[id]/rolls', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to save roll' }, { status: 500 });
   }
 }
