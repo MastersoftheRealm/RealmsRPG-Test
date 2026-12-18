@@ -23,13 +23,13 @@ const sectionCosts: EmpoweredSectionCosts = {
   techniqueDamage: { energyRaw: 0, totalTP: 0 },
 };
 
-function expectActionsOnOwnRow(container: HTMLElement): void {
+function expectActionsOnOwnRow(container: HTMLElement, expectedCount: number): void {
   const slots = container.querySelectorAll('[class*="max-lg:order-last"]');
-  expect(slots.length).toBeGreaterThan(0);
+  expect(slots.length).toBe(expectedCount);
 }
 
 describe('empowered technique section header layout (86e3jxfcb)', () => {
-  it('places rightSlot actions on their own row below lg', () => {
+  it('places rightSlot actions on their own row below lg (action-profile: 1)', () => {
     expectActionsOnOwnRow(
       render(
         <EmpoweredTechniqueEditorActionProfile
@@ -43,8 +43,11 @@ describe('empowered technique section header layout (86e3jxfcb)', () => {
           sectionCosts={sectionCosts}
         />,
       ).container,
+      1,
     );
+  });
 
+  it('places rightSlot actions on their own row below lg (power-damage: 1)', () => {
     expectActionsOnOwnRow(
       render(
         <EmpoweredTechniqueEditorPowerDamage
@@ -55,8 +58,11 @@ describe('empowered technique section header layout (86e3jxfcb)', () => {
           partsDb={[]}
         />,
       ).container,
+      1,
     );
+  });
 
+  it('places rightSlot actions on their own row below lg (power-parts: 2)', () => {
     expectActionsOnOwnRow(
       render(
         <EmpoweredTechniqueEditorPowerParts
@@ -73,8 +79,11 @@ describe('empowered technique section header layout (86e3jxfcb)', () => {
           sectionCosts={sectionCosts}
         />,
       ).container,
+      2,
     );
+  });
 
+  it('places rightSlot actions on their own row below lg (technique-parts: 2)', () => {
     expectActionsOnOwnRow(
       render(
         <EmpoweredTechniqueEditorTechniqueParts
@@ -90,6 +99,7 @@ describe('empowered technique section header layout (86e3jxfcb)', () => {
           attackMode="weapon"
         />,
       ).container,
+      2,
     );
   });
 });
