@@ -72,11 +72,11 @@ All **columnar** (scalars + `payload` JSONB). Legacy `public_*` JSONB tables (`p
 
 | Table | Shape | Key columns |
 |-------|--------|-------------|
-| `official_powers` | Columnar | id (PK), name, description, action_type, is_reaction, innate, range/duration/area/damage columns, **image_id (UUID, nullable FK → realms_images)**, **image_url (TEXT, nullable)** cache, payload (JSONB), **catalog_listing (TEXT NOT NULL DEFAULT `listed`; `listed`\|`unlisted`)**, created_at, updated_at |
-| `official_techniques` | Columnar | id (PK), name, description, action_type, promoted columns, **image_id**, **image_url** cache, payload (JSONB; `attackMode` + parts; Attack label derived in app — **dropped** `weapon_name` 2026-07-20), **catalog_listing**, created_at, updated_at |
-| `official_empowered_techniques` | Columnar | Same shape as official_techniques + **image_id** (picker uses power\|technique tags — no separate category), **image_url** cache, **catalog_listing** |
-| `official_items` | Columnar | id (PK), name, description, type, rarity, armor_value, damage_reduction, promoted columns, **image_id (UUID, nullable FK → realms_images)**, **image_url (TEXT, nullable)** — armament/equipment art cache, payload (JSONB), **catalog_listing**, created_at, updated_at |
-| `official_creatures` | Columnar | id (PK), name, description, level, type, size, hit_points, energy_points, **image_id**, **image_url** cache, payload (JSONB), **catalog_listing**, created_at, updated_at |
+| `official_powers` | Columnar | id (PK), name, description, action_type, is_reaction, innate, range/duration/area/damage columns, **image_id (UUID, nullable FK → realms_images)**, **image_url (TEXT, nullable)** cache, payload (JSONB), **catalog_listing (TEXT NOT NULL DEFAULT `listed`; `listed`\|`unlisted`)**, created_at, updated_at, rules_version |
+| `official_techniques` | Columnar | id (PK), name, description, action_type, promoted columns, **image_id**, **image_url** cache, payload (JSONB; `attackMode` + parts; Attack label derived in app — **dropped** `weapon_name` 2026-07-20), **catalog_listing**, created_at, updated_at, rules_version |
+| `official_empowered_techniques` | Columnar | Same shape as official_techniques + **image_id** (picker uses power\|technique tags — no separate category), **image_url** cache, **catalog_listing**, rules_version |
+| `official_items` | Columnar | id (PK), name, description, type, rarity, armor_value, damage_reduction, promoted columns, **image_id (UUID, nullable FK → realms_images)**, **image_url (TEXT, nullable)** — armament/equipment art cache, payload (JSONB), **catalog_listing**, created_at, updated_at, rules_version |
+| `official_creatures` | Columnar | id (PK), name, description, level, type, size, hit_points, energy_points, **image_id**, **image_url** cache, payload (JSONB), **catalog_listing**, created_at, updated_at, rules_version |
 
 **API:** `GET /api/official/[type]` defaults to `catalog_listing = listed` (player Public library). `?includeUnlisted=1` is honored only for an admin session (Admin library + editor). `POST`/`PATCH`/`DELETE` require admin and write to `official_*` / `codex_species`. Unlisted rows stay publicly **readable** by id (RLS `Anyone can read official_*`); they are omitted from list/count APIs. Legacy `public_*` JSONB tables were dropped; do not reference them in app code.
 
@@ -94,12 +94,12 @@ All **columnar** (scalars + `payload` JSONB). Species matches codex_species colu
 
 | Table | Shape | Key columns |
 |-------|--------|-------------|
-| `user_powers` | Columnar | id (PK), user_id (FK), name, description, action_type, is_reaction, innate, **image_id (UUID, nullable FK → realms_images)**, **image_url (TEXT, nullable)** cache, created_at, updated_at, payload (JSONB) |
-| `user_techniques` | Columnar | id (PK), user_id (FK), name, description, action_type, **image_id**, **image_url** cache, created_at, updated_at, payload (JSONB; `attackMode` + parts; Attack label derived in app — **dropped** `weapon_name` 2026-07-20) |
-| `user_empowered_techniques` | Columnar | id (PK), user_id (FK), name, description, action_type, **image_id** (picker uses power\|technique tags), **image_url** cache, created_at, updated_at, payload (JSONB; same attack-mode model as techniques) |
-| `user_items` | Columnar | id (PK), user_id (FK), name, description, type, rarity, armor_value, damage_reduction, **image_id (UUID, nullable FK → realms_images)**, **image_url (TEXT, nullable)** — same semantics as `official_items`, created_at, updated_at, payload (JSONB) |
-| `user_creatures` | Columnar | id (PK), user_id (FK), name, description, level, type, size, hit_points, energy_points, **image_id**, **image_url** cache, created_at, updated_at, payload (JSONB) |
-| `user_species` | Columnar | id (PK), user_id (FK), name, description, type, sizes, skills, species_traits, ancestry_traits, flaws, characteristics, ave_hgt_cm, ave_wgt_kg, adulthood_lifespan, languages, **image_id**, **image_url** cache, created_at, updated_at, payload (JSONB) — same semantics as `codex_species`. App JSON uses `ave_height` / `ave_weight`; columns store `ave_hgt_cm` / `ave_wgt_kg`. |
+| `user_powers` | Columnar | id (PK), user_id (FK), name, description, action_type, is_reaction, innate, **image_id (UUID, nullable FK → realms_images)**, **image_url (TEXT, nullable)** cache, created_at, updated_at, payload (JSONB), rules_version |
+| `user_techniques` | Columnar | id (PK), user_id (FK), name, description, action_type, **image_id**, **image_url** cache, created_at, updated_at, payload (JSONB; `attackMode` + parts; Attack label derived in app — **dropped** `weapon_name` 2026-07-20), rules_version |
+| `user_empowered_techniques` | Columnar | id (PK), user_id (FK), name, description, action_type, **image_id** (picker uses power\|technique tags), **image_url** cache, created_at, updated_at, payload (JSONB; same attack-mode model as techniques), rules_version |
+| `user_items` | Columnar | id (PK), user_id (FK), name, description, type, rarity, armor_value, damage_reduction, **image_id (UUID, nullable FK → realms_images)**, **image_url (TEXT, nullable)** — same semantics as `official_items`, created_at, updated_at, payload (JSONB), rules_version |
+| `user_creatures` | Columnar | id (PK), user_id (FK), name, description, level, type, size, hit_points, energy_points, **image_id**, **image_url** cache, created_at, updated_at, payload (JSONB), rules_version |
+| `user_species` | Columnar | id (PK), user_id (FK), name, description, type, sizes, skills, species_traits, ancestry_traits, flaws, characteristics, ave_hgt_cm, ave_wgt_kg, adulthood_lifespan, languages, **image_id**, **image_url** cache, created_at, updated_at, payload (JSONB), rules_version — same semantics as `codex_species`. App JSON uses `ave_height` / `ave_weight`; columns store `ave_hgt_cm` / `ave_wgt_kg`. |
 
 **Power variants (ADR-0029, TASK-929):** `official_powers.payload` / `user_powers.payload` may carry `composition` `{ structure: none|choice|alternate|modify|randomize, variants[], reverse?, die? }` — JSONB only, no new columns. Composed Choice rows keep the shared chassis in the columns and leave `damage` empty (variants own damage). Character `powers[]` entries persist `selectedVariantId` beside `innate`.
 
@@ -144,7 +144,7 @@ If Supabase logs show **`permission denied for table user_species`**, the `authe
 
 | Table | Shape | Key columns |
 |-------|--------|-------------|
-| `characters` | Relational | id (PK), user_id (FK → user_profiles), scalar identity/resources/abilities/defenses/preferences, nullable archetype path FK + lossless unresolved snapshot, created_at, updated_at, client_request_id |
+| `characters` | Relational | id (PK), user_id (FK → user_profiles), scalar identity/resources/abilities/defenses/preferences, nullable archetype path FK + lossless unresolved snapshot, created_at, updated_at, client_request_id, rules_version (FK → rules_releases, stamped on insert) |
 | `character_*` (16 tables) | Relational children | ordered species, feats, skills, traits, powers, techniques, inventory, conditions, named notes, library/notes section preferences, archetype choices, proficiencies, temp modifiers, affiliations, ability components. `character_inventory` includes stable `inventory_row_id` (uuid, unique) after `characters-inventory-row-id.sql`. |
 
 **ADR-0031:** The target schema is fully relational. The staged rollout first adds
@@ -213,7 +213,7 @@ If logs show **`permission denied for table campaign_members`**, confirm explici
 
 | Table | Shape | Key columns |
 |-------|--------|-------------|
-| `encounters` | Hybrid | id (PK), user_id, data (JSONB), created_at, updated_at; list columns: name, type, status |
+| `encounters` | Hybrid | id (PK), user_id, data (JSONB), created_at, updated_at, rules_version; list columns: name, type, status |
 
 ### 2.8.1 Virtual Tabletop
 
@@ -231,7 +231,7 @@ VTT maps use private Storage bucket `vtt-maps`; server APIs return signed URLs t
 
 | Table | Shape | Key columns |
 |-------|--------|-------------|
-| `crafting_sessions` | Hybrid | id (PK), user_id (**UUID** → auth.users), data (JSONB), created_at, updated_at; list columns: status, item_name, currency_cost |
+| `crafting_sessions` | Hybrid | id (PK), user_id (**UUID** → auth.users), data (JSONB), created_at, updated_at, rules_version; list columns: status, item_name, currency_cost |
 
 **Migration (run in owner-approved database apply (see 07-database-operations.md)):**
 
@@ -264,7 +264,7 @@ CREATE POLICY crafting_sessions_delete ON public.crafting_sessions FOR DELETE US
 
 | Table | Shape | Key columns |
 |-------|--------|-------------|
-| `user_enhanced_items` | Hybrid | id (PK), user_id (**UUID** → auth.users), data (JSONB), name, created_at, updated_at |
+| `user_enhanced_items` | Hybrid | id (PK), user_id (**UUID** → auth.users), data (JSONB), name, created_at, updated_at, rules_version |
 
 Stores enhanced equipment (base item + imbued power) saved from crafting. List columns: name for list display.
 
@@ -295,7 +295,7 @@ CREATE POLICY user_enhanced_items_delete ON public.user_enhanced_items FOR DELET
 
 | Table | Shape | Key columns |
 |-------|--------|-------------|
-| `official_enhanced_items` | Columnar + payload | id (PK), name, description, currency_cost, rarity, base_item_source, base_item_id, base_item_name, base_item_description, power_source, power_id, power_name, uses_type, uses_count, **catalog_listing**, payload (JSONB), created_at, updated_at |
+| `official_enhanced_items` | Columnar + payload | id (PK), name, description, currency_cost, rarity, base_item_source, base_item_id, base_item_name, base_item_description, power_source, power_id, power_name, uses_type, uses_count, **catalog_listing**, payload (JSONB), created_at, updated_at, rules_version |
 
 Stores **official** enhanced equipment for the Realms library (base item + imbued power). Unlike `user_enhanced_items`, `currency_cost` and `rarity` are derived from the **ideal enhanced crafting rules** (assuming proper successes) rather than a specific crafting outcome.
 
@@ -404,6 +404,10 @@ Records admin role changes from `PATCH /api/admin/users/update-role`. RLS: admin
 `action_receipts`: append-only for `authenticated` (`SELECT` + `INSERT` on own rows only; no `anon` grant). Idempotency for future mutation RPCs.
 
 **Migration:** `supabase/migrations/20261218000000_m4_plain_domain_tables.sql` (ADR-0032).
+
+**Rules-version stamp (M4):** `characters` (parent only; not the 16 `character_*` child tables), the seven user library tables, `encounters`, `crafting_sessions`, and the six official library tables each have `rules_version text NOT NULL DEFAULT 'soc-v1'` referencing `rules_releases(version)`. `public.active_rules_version()` returns the latest `released` row (`released_at DESC NULLS LAST`, then `version DESC`), or `soc-v1` if none. `public.enforce_rules_version_stamp()` runs `BEFORE INSERT OR UPDATE` on those 16 tables: insert writes the active version; update keeps `OLD.rules_version`. Postgres is the write source of truth. Character documents emit `rulesVersion` from `get_character_relational_document`; patch ignores client `rulesVersion` / `rules_version`.
+
+**Migration:** `supabase/migrations/20261219000000_m4_rules_version_stamping.sql`.
 
 ---
 

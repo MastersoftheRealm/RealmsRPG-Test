@@ -10,6 +10,7 @@ import { getSession } from '@/lib/supabase/session';
 import { validateJson, enhancedItemCreateSchema } from '@/lib/api-validation';
 import { apiErrorResponse } from '@/lib/api-error';
 import { buildRateLimitKey, resolveClientIp, standardLimiter } from '@/lib/rate-limit';
+import { resolveRulesVersion, stripClientRulesVersion } from '@/rules/rules-version';
 import type { UserEnhancedItem } from '@/types/crafting';
 
 export async function GET() {
@@ -22,7 +23,7 @@ export async function GET() {
     const supabase = await createClient();
     const { data: rows, error: dbError } = await supabase
       .from('user_enhanced_items')
-      .select('id, data, name, created_at, updated_at')
+      .select('id, data, name, created_at, updated_at, rules_version')
       .eq('user_id', user.uid)
       .order('updated_at', { ascending: false });
     if (dbError) throw dbError;
@@ -42,6 +43,7 @@ export async function GET() {
         potency: d.potency as number | undefined,
         createdAt: (r as { created_at?: string | undefined }).created_at ?? undefined,
         updatedAt: (r as { updated_at?: string | undefined }).updated_at ?? undefined,
+        rulesVersion: resolveRulesVersion((r as { rules_version?: unknown }).rules_version),
       };
     });
 
@@ -78,7 +80,7 @@ export async function POST(request: NextRequest) {
 
     const validation = await validateJson(request, enhancedItemCreateSchema);
     if (!validation.success) return validation.error;
-    const body = validation.data as Record<string, unknown>;
+    const body = stripClientRulesVersion(validation.data as Record<string, unknown>);
 
     const name = body.name as string;
     const data = {

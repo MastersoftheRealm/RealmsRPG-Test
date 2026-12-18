@@ -239,13 +239,24 @@ const SESSION_INSERT = new Set(['id', 'display_name', 'created_at', 'updated_at'
 
 type ProfileWrite = { action: 'insert' | 'upsert' | 'update'; payload: Record<string, unknown> };
 
-function createCreateClient(options: { profileExists: boolean }) {
+function createCreateClient(options: {
+  profileExists: boolean;
+  existingPower?: Record<string, unknown>;
+}) {
   const profileWrites: ProfileWrite[] = [];
   let profileExists = options.profileExists;
   const libraryRpcKinds: string[] = [];
   const libraryRpcRows: Record<string, unknown>[] = [];
 
   const from = vi.fn((table: string) => {
+    if (table === 'user_powers' && options.existingPower) {
+      return {
+        select: vi.fn(() => ({
+          eq: vi.fn().mockReturnThis(),
+          maybeSingle: vi.fn(async () => ({ data: options.existingPower, error: null })),
+        })),
+      };
+    }
     if (table === 'user_profiles') {
       return {
         select: vi.fn(() => ({
@@ -412,6 +423,62 @@ describe('POST /api/user/library/[type]', () => {
     expect(client.libraryRpcRows[0]).toBeDefined();
     expect(client.libraryRpcRows[0]?.image_id).toBe('11111111-1111-4111-8111-111111111111');
     expect(client.libraryRpcRows[0]?.image_url).toBeUndefined();
+  });
+
+  it('strips a spoofed rulesVersion before the library insert RPC', async () => {
+    const client = createCreateClient({ profileExists: true });
+    mockCreateClient.mockResolvedValue(client as never);
+
+    const response = await POST(
+      makeCreateRequest('powers', {
+        ...POWER_CREATE_BODY,
+        rulesVersion: 'bogus-v99',
+        rules_version: 'bogus-v99',
+      }),
+      { params: Promise.resolve({ type: 'powers' }) },
+    );
+
+    expect(response.status).toBe(200);
+    const row = client.libraryRpcRows[0];
+    expect(row).toBeDefined();
+    expect(row?.rules_version).toBeUndefined();
+    expect(row?.rulesVersion).toBeUndefined();
+    const payload = row?.payload as Record<string, unknown> | undefined;
+    expect(payload?.rulesVersion).toBeUndefined();
+    expect(payload?.rules_version).toBeUndefined();
+  });
+
+  it('strips rulesVersion when duplicating a stamped library power', async () => {
+    const sourceId = '11111111-1111-4111-8111-111111111111';
+    const client = createCreateClient({
+      profileExists: true,
+      existingPower: {
+        id: sourceId,
+        user_id: 'user-1',
+        name: 'Mind Lance',
+        rules_version: 'soc-v1',
+        payload: {
+          parts: [],
+          damage: [],
+          composition: { enabled: true },
+          rulesVersion: 'stale-payload',
+        },
+      },
+    });
+    mockCreateClient.mockResolvedValue(client as never);
+
+    const response = await POST(makeCreateRequest('powers', { duplicateOf: sourceId }), {
+      params: Promise.resolve({ type: 'powers' }),
+    });
+
+    expect(response.status).toBe(200);
+    const row = client.libraryRpcRows[0];
+    expect(row).toBeDefined();
+    expect(row?.rules_version).toBeUndefined();
+    expect(row?.rulesVersion).toBeUndefined();
+    const payload = row?.payload as Record<string, unknown> | undefined;
+    expect(payload?.rulesVersion).toBeUndefined();
+    expect(payload?.rules_version).toBeUndefined();
   });
 
   it('PAGES4-018: admin POST may persist image_id', async () => {

@@ -27,6 +27,8 @@ const META_KEYS = [
   'catalog_listing',
   /** Set by `withSyncMeta` / Library Sync and creature creator saves (`library-sync.ts`). */
   'syncMeta',
+  'rulesVersion',
+  'rules_version',
 ] as const;
 
 const IMAGE_KEYS = ['imageId', 'imageUrl', 'image_id', 'image_url'] as const;

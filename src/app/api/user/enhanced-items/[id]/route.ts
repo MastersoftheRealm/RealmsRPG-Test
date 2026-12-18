@@ -16,6 +16,7 @@ import {
 } from '@/lib/api-validation';
 import { apiErrorResponse } from '@/lib/api-error';
 import { buildRateLimitKey, resolveClientIp, standardLimiter } from '@/lib/rate-limit';
+import { stripClientRulesVersion } from '@/rules/rules-version';
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -39,7 +40,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     const validation = await validateJson(request, enhancedItemPatchSchema);
     if (!validation.success) return validation.error;
-    const body = validation.data as { potency?: number | undefined; name?: string | undefined };
+    const body = stripClientRulesVersion(validation.data as Record<string, unknown>) as {
+      potency?: number | undefined;
+      name?: string | undefined;
+    };
 
     const paramResult = await validateRouteParams(params, resourceIdParamSchema);
     if (!paramResult.success) return paramResult.error;

@@ -192,6 +192,22 @@ describe('PATCH /api/user/enhanced-items/[id]', () => {
     ]);
   });
 
+  it('accepts a round-tripped rulesVersion without writing the stamp column', async () => {
+    const row = makeEnhancedRow('enh-owned', OWNER.uid);
+    mockGetSession.mockResolvedValue({ user: OWNER, error: null });
+    const supabase = createMockSupabase(row);
+    mockCreateClient.mockResolvedValue(supabase as never);
+
+    const response = await PATCH(
+      makePatchRequest('enh-owned', { potency: 2, rulesVersion: 'bogus-v99' }),
+      { params: Promise.resolve({ id: 'enh-owned' }) },
+    );
+
+    expect(response.status).toBe(204);
+    expect(supabase.lastUpdate()?.rules_version).toBeUndefined();
+    expect((supabase.lastUpdate()?.data as { potency?: number })?.potency).toBe(2);
+  });
+
   it('returns 403 for a cross-origin patch', async () => {
     const row = makeEnhancedRow('enh-owned', OWNER.uid);
     mockGetSession.mockResolvedValue({ user: OWNER, error: null });

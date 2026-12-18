@@ -12,6 +12,7 @@ import {
   type AttackMode,
 } from '@/lib/attack-mode';
 import { dedupeSavedParts } from '@/rules/dedupe-saved-parts';
+import { FALLBACK_RULES_VERSION, resolveRulesVersion } from '@/rules/rules-version';
 import { parseCatalogListing } from '@/lib/library/catalog-listing';
 import {
   isPersistedLibraryBodyKey,
@@ -75,6 +76,7 @@ const CAMEL_TO_SNAKE: Record<string, string> = {
   createdAt: 'created_at',
   updatedAt: 'updated_at',
   userId: 'user_id',
+  rulesVersion: 'rules_version',
 };
 
 /**
@@ -85,7 +87,9 @@ export function columnarViewSelect(type: ColumnarLibraryType): string {
   const scalarColumns = LIBRARY_SCALAR_KEYS[type].map(
     (key) => Object.keys(toDbRow({ [key]: null }))[0],
   );
-  return ['id', 'created_at', 'updated_at', 'payload', ...scalarColumns].join(', ');
+  return ['id', 'created_at', 'updated_at', 'rules_version', 'payload', ...scalarColumns].join(
+    ', ',
+  );
 }
 
 /** Convert camelCase object to snake_case for Supabase columnar insert/update. */
@@ -294,6 +298,10 @@ export function rowToItem(
   }
   assignIfPresent('createdAt', v(row, 'createdAt', 'created_at'));
   assignIfPresent('updatedAt', v(row, 'updatedAt', 'updated_at'));
+  // DB column wins over any stale stamp left in payload JSONB.
+  base.rulesVersion = resolveRulesVersion(
+    row.rules_version ?? row.rulesVersion ?? FALLBACK_RULES_VERSION,
+  );
   // Payload first, then explicit columns override overlapping keys.
   return { ...payload, ...base };
 }
@@ -386,6 +394,9 @@ export function bodyToColumnar(
     // Official catalog class is a real column (ADR-0027); never payload. User_* have no column.
     'catalogListing',
     'catalog_listing',
+    // Stamp lives on the rules_version column; never persist client or payload copies.
+    'rulesVersion',
+    'rules_version',
     ...(type === 'powers' ? ['range', 'duration', 'area', 'damage'] : []),
     ...(type === 'techniques' || type === 'empowered-techniques'
       ? [
@@ -554,6 +565,10 @@ export function rowToItemSpecies(row: Record<string, unknown>): Record<string, u
   if (typeof imageUrl === 'string' && imageUrl.trim()) base.image_url = imageUrl.trim();
 
   const merged = Object.keys(payload).length > 0 ? { ...base, ...payload } : base;
+  // Payload is merged last, so the DB column must be reapplied after that spread.
+  merged.rulesVersion = resolveRulesVersion(
+    row.rules_version ?? row.rulesVersion ?? FALLBACK_RULES_VERSION,
+  );
   const colHgt = row.ave_hgt_cm != null ? Number(row.ave_hgt_cm) : undefined;
   const colWgt = row.ave_wgt_kg != null ? Number(row.ave_wgt_kg) : undefined;
   if (colHgt != null && !Number.isNaN(colHgt)) {
@@ -600,6 +615,7 @@ export function bodyToColumnarSpecies(body: Record<string, unknown>): {
     // Image refs are columnar only (camel or snake) — never duplicate into payload JSONB.
     if (k === 'imageId' || k === 'imageUrl' || k === 'image_id' || k === 'image_url') continue;
     if (k === 'catalogListing' || k === 'catalog_listing') continue;
+    if (k === 'rulesVersion' || k === 'rules_version') continue;
     if (k === 'ave_height' || k === 'ave_weight' || k === 'ave_hgt_cm' || k === 'ave_wgt_kg') {
       continue;
     }

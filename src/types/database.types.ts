@@ -522,14 +522,14 @@ isOneToOne: false
                   ]
                 },"characters": {
                   Row: {
-                    "ability_acuity": number | null,"ability_agility": number | null,"ability_charisma": number | null,"ability_intelligence": number | null,"ability_strength": number | null,"ability_vitality": number | null,"action_points": number | null,"age": string | null,"ancestry_flaw_species_source_id": string | null,"ancestry_id_snapshot": string | null,"ancestry_mixed": boolean | null,"ancestry_mixed_adulthood": number | null,"ancestry_mixed_height": number | null,"ancestry_mixed_max_age": number | null,"ancestry_mixed_weight": number | null,"ancestry_name": string | null,"ancestry_name_snapshot": string | null,"ancestry_selected_size": string | null,"ancestry_size": string | null,"ancestry_speed": number | null,"appearance": string | null,"archetype_category": string | null,"archetype_desc": string | null,"archetype_id": string | null,"archetype_name": string | null,"archetype_path_id": string | null,"archetype_path_id_snapshot": string | null,"archetype_source_id": string | null,"backstory": string | null,"client_request_id": string | null,"created_at": string | null,"currency": number | null,"current_energy": number | null,"current_health": number | null,"defense_discernment": number | null,"defense_fortitude": number | null,"defense_mental_fortitude": number | null,"defense_might": number | null,"defense_reflex": number | null,"defense_resolve": number | null,"description": string | null,"energy_points": number | null,"evasion_base": number | null,"experience": number | null,"gender": string | null,"health_points": number | null,"height": number | null,"id": string,"innate_energy": number | null,"last_played_at": string | null,"level": number | null,"library_feats_visible": boolean | null,"library_inventory_visible": boolean | null,"library_notes_visible": boolean | null,"library_powers_visible": boolean | null,"library_proficiencies_visible": boolean | null,"library_techniques_visible": boolean | null,"mart_abil": string | null,"mart_prof": number | null,"name": string | null,"notes": string | null,"portrait": string | null,"pow_abil": string | null,"pow_prof": number | null,"speed_base": number | null,"speed_display_unit": string | null,"state_uses_current": number | null,"status": string | null,"training_points_spent": number | null,"unarmed_prowess": number | null,"updated_at": string | null,"user_id": string,"visibility": string,"weight": number | null
+                    "ability_acuity": number | null,"ability_agility": number | null,"ability_charisma": number | null,"ability_intelligence": number | null,"ability_strength": number | null,"ability_vitality": number | null,"action_points": number | null,"age": string | null,"ancestry_flaw_species_source_id": string | null,"ancestry_id_snapshot": string | null,"ancestry_mixed": boolean | null,"ancestry_mixed_adulthood": number | null,"ancestry_mixed_height": number | null,"ancestry_mixed_max_age": number | null,"ancestry_mixed_weight": number | null,"ancestry_name": string | null,"ancestry_name_snapshot": string | null,"ancestry_selected_size": string | null,"ancestry_size": string | null,"ancestry_speed": number | null,"appearance": string | null,"archetype_category": string | null,"archetype_desc": string | null,"archetype_id": string | null,"archetype_name": string | null,"archetype_path_id": string | null,"archetype_path_id_snapshot": string | null,"archetype_source_id": string | null,"backstory": string | null,"client_request_id": string | null,"created_at": string | null,"currency": number | null,"current_energy": number | null,"current_health": number | null,"defense_discernment": number | null,"defense_fortitude": number | null,"defense_mental_fortitude": number | null,"defense_might": number | null,"defense_reflex": number | null,"defense_resolve": number | null,"description": string | null,"energy_points": number | null,"evasion_base": number | null,"experience": number | null,"gender": string | null,"health_points": number | null,"height": number | null,"id": string,"innate_energy": number | null,"last_played_at": string | null,"level": number | null,"library_feats_visible": boolean | null,"library_inventory_visible": boolean | null,"library_notes_visible": boolean | null,"library_powers_visible": boolean | null,"library_proficiencies_visible": boolean | null,"library_techniques_visible": boolean | null,"mart_abil": string | null,"mart_prof": number | null,"name": string | null,"notes": string | null,"portrait": string | null,"pow_abil": string | null,"pow_prof": number | null,"rules_version": string,"speed_base": number | null,"speed_display_unit": string | null,"state_uses_current": number | null,"status": string | null,"training_points_spent": number | null,"unarmed_prowess": number | null,"updated_at": string | null,"user_id": string,"visibility": string,"weight": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ability_acuity"?: number | null,"ability_agility"?: number | null,"ability_charisma"?: number | null,"ability_intelligence"?: number | null,"ability_strength"?: number | null,"ability_vitality"?: number | null,"action_points"?: number | null,"age"?: string | null,"ancestry_flaw_species_source_id"?: string | null,"ancestry_id_snapshot"?: string | null,"ancestry_mixed"?: boolean | null,"ancestry_mixed_adulthood"?: number | null,"ancestry_mixed_height"?: number | null,"ancestry_mixed_max_age"?: number | null,"ancestry_mixed_weight"?: number | null,"ancestry_name"?: string | null,"ancestry_name_snapshot"?: string | null,"ancestry_selected_size"?: string | null,"ancestry_size"?: string | null,"ancestry_speed"?: number | null,"appearance"?: string | null,"archetype_category"?: string | null,"archetype_desc"?: string | null,"archetype_id"?: string | null,"archetype_name"?: string | null,"archetype_path_id"?: string | null,"archetype_path_id_snapshot"?: string | null,"archetype_source_id"?: string | null,"backstory"?: string | null,"client_request_id"?: string | null,"created_at"?: string | null,"currency"?: number | null,"current_energy"?: number | null,"current_health"?: number | null,"defense_discernment"?: number | null,"defense_fortitude"?: number | null,"defense_mental_fortitude"?: number | null,"defense_might"?: number | null,"defense_reflex"?: number | null,"defense_resolve"?: number | null,"description"?: string | null,"energy_points"?: number | null,"evasion_base"?: number | null,"experience"?: number | null,"gender"?: string | null,"health_points"?: number | null,"height"?: number | null,"id": string,"innate_energy"?: number | null,"last_played_at"?: string | null,"level"?: number | null,"library_feats_visible"?: boolean | null,"library_inventory_visible"?: boolean | null,"library_notes_visible"?: boolean | null,"library_powers_visible"?: boolean | null,"library_proficiencies_visible"?: boolean | null,"library_techniques_visible"?: boolean | null,"mart_abil"?: string | null,"mart_prof"?: number | null,"name"?: string | null,"notes"?: string | null,"portrait"?: string | null,"pow_abil"?: string | null,"pow_prof"?: number | null,"speed_base"?: number | null,"speed_display_unit"?: string | null,"state_uses_current"?: number | null,"status"?: string | null,"training_points_spent"?: number | null,"unarmed_prowess"?: number | null,"updated_at"?: string | null,"user_id": string,"visibility"?: string,"weight"?: number | null
+                    "ability_acuity"?: number | null,"ability_agility"?: number | null,"ability_charisma"?: number | null,"ability_intelligence"?: number | null,"ability_strength"?: number | null,"ability_vitality"?: number | null,"action_points"?: number | null,"age"?: string | null,"ancestry_flaw_species_source_id"?: string | null,"ancestry_id_snapshot"?: string | null,"ancestry_mixed"?: boolean | null,"ancestry_mixed_adulthood"?: number | null,"ancestry_mixed_height"?: number | null,"ancestry_mixed_max_age"?: number | null,"ancestry_mixed_weight"?: number | null,"ancestry_name"?: string | null,"ancestry_name_snapshot"?: string | null,"ancestry_selected_size"?: string | null,"ancestry_size"?: string | null,"ancestry_speed"?: number | null,"appearance"?: string | null,"archetype_category"?: string | null,"archetype_desc"?: string | null,"archetype_id"?: string | null,"archetype_name"?: string | null,"archetype_path_id"?: string | null,"archetype_path_id_snapshot"?: string | null,"archetype_source_id"?: string | null,"backstory"?: string | null,"client_request_id"?: string | null,"created_at"?: string | null,"currency"?: number | null,"current_energy"?: number | null,"current_health"?: number | null,"defense_discernment"?: number | null,"defense_fortitude"?: number | null,"defense_mental_fortitude"?: number | null,"defense_might"?: number | null,"defense_reflex"?: number | null,"defense_resolve"?: number | null,"description"?: string | null,"energy_points"?: number | null,"evasion_base"?: number | null,"experience"?: number | null,"gender"?: string | null,"health_points"?: number | null,"height"?: number | null,"id": string,"innate_energy"?: number | null,"last_played_at"?: string | null,"level"?: number | null,"library_feats_visible"?: boolean | null,"library_inventory_visible"?: boolean | null,"library_notes_visible"?: boolean | null,"library_powers_visible"?: boolean | null,"library_proficiencies_visible"?: boolean | null,"library_techniques_visible"?: boolean | null,"mart_abil"?: string | null,"mart_prof"?: number | null,"name"?: string | null,"notes"?: string | null,"portrait"?: string | null,"pow_abil"?: string | null,"pow_prof"?: number | null,"rules_version"?: string,"speed_base"?: number | null,"speed_display_unit"?: string | null,"state_uses_current"?: number | null,"status"?: string | null,"training_points_spent"?: number | null,"unarmed_prowess"?: number | null,"updated_at"?: string | null,"user_id": string,"visibility"?: string,"weight"?: number | null
                   }
                   Update: {
-                    "ability_acuity"?: number | null,"ability_agility"?: number | null,"ability_charisma"?: number | null,"ability_intelligence"?: number | null,"ability_strength"?: number | null,"ability_vitality"?: number | null,"action_points"?: number | null,"age"?: string | null,"ancestry_flaw_species_source_id"?: string | null,"ancestry_id_snapshot"?: string | null,"ancestry_mixed"?: boolean | null,"ancestry_mixed_adulthood"?: number | null,"ancestry_mixed_height"?: number | null,"ancestry_mixed_max_age"?: number | null,"ancestry_mixed_weight"?: number | null,"ancestry_name"?: string | null,"ancestry_name_snapshot"?: string | null,"ancestry_selected_size"?: string | null,"ancestry_size"?: string | null,"ancestry_speed"?: number | null,"appearance"?: string | null,"archetype_category"?: string | null,"archetype_desc"?: string | null,"archetype_id"?: string | null,"archetype_name"?: string | null,"archetype_path_id"?: string | null,"archetype_path_id_snapshot"?: string | null,"archetype_source_id"?: string | null,"backstory"?: string | null,"client_request_id"?: string | null,"created_at"?: string | null,"currency"?: number | null,"current_energy"?: number | null,"current_health"?: number | null,"defense_discernment"?: number | null,"defense_fortitude"?: number | null,"defense_mental_fortitude"?: number | null,"defense_might"?: number | null,"defense_reflex"?: number | null,"defense_resolve"?: number | null,"description"?: string | null,"energy_points"?: number | null,"evasion_base"?: number | null,"experience"?: number | null,"gender"?: string | null,"health_points"?: number | null,"height"?: number | null,"id"?: string,"innate_energy"?: number | null,"last_played_at"?: string | null,"level"?: number | null,"library_feats_visible"?: boolean | null,"library_inventory_visible"?: boolean | null,"library_notes_visible"?: boolean | null,"library_powers_visible"?: boolean | null,"library_proficiencies_visible"?: boolean | null,"library_techniques_visible"?: boolean | null,"mart_abil"?: string | null,"mart_prof"?: number | null,"name"?: string | null,"notes"?: string | null,"portrait"?: string | null,"pow_abil"?: string | null,"pow_prof"?: number | null,"speed_base"?: number | null,"speed_display_unit"?: string | null,"state_uses_current"?: number | null,"status"?: string | null,"training_points_spent"?: number | null,"unarmed_prowess"?: number | null,"updated_at"?: string | null,"user_id"?: string,"visibility"?: string,"weight"?: number | null
+                    "ability_acuity"?: number | null,"ability_agility"?: number | null,"ability_charisma"?: number | null,"ability_intelligence"?: number | null,"ability_strength"?: number | null,"ability_vitality"?: number | null,"action_points"?: number | null,"age"?: string | null,"ancestry_flaw_species_source_id"?: string | null,"ancestry_id_snapshot"?: string | null,"ancestry_mixed"?: boolean | null,"ancestry_mixed_adulthood"?: number | null,"ancestry_mixed_height"?: number | null,"ancestry_mixed_max_age"?: number | null,"ancestry_mixed_weight"?: number | null,"ancestry_name"?: string | null,"ancestry_name_snapshot"?: string | null,"ancestry_selected_size"?: string | null,"ancestry_size"?: string | null,"ancestry_speed"?: number | null,"appearance"?: string | null,"archetype_category"?: string | null,"archetype_desc"?: string | null,"archetype_id"?: string | null,"archetype_name"?: string | null,"archetype_path_id"?: string | null,"archetype_path_id_snapshot"?: string | null,"archetype_source_id"?: string | null,"backstory"?: string | null,"client_request_id"?: string | null,"created_at"?: string | null,"currency"?: number | null,"current_energy"?: number | null,"current_health"?: number | null,"defense_discernment"?: number | null,"defense_fortitude"?: number | null,"defense_mental_fortitude"?: number | null,"defense_might"?: number | null,"defense_reflex"?: number | null,"defense_resolve"?: number | null,"description"?: string | null,"energy_points"?: number | null,"evasion_base"?: number | null,"experience"?: number | null,"gender"?: string | null,"health_points"?: number | null,"height"?: number | null,"id"?: string,"innate_energy"?: number | null,"last_played_at"?: string | null,"level"?: number | null,"library_feats_visible"?: boolean | null,"library_inventory_visible"?: boolean | null,"library_notes_visible"?: boolean | null,"library_powers_visible"?: boolean | null,"library_proficiencies_visible"?: boolean | null,"library_techniques_visible"?: boolean | null,"mart_abil"?: string | null,"mart_prof"?: number | null,"name"?: string | null,"notes"?: string | null,"portrait"?: string | null,"pow_abil"?: string | null,"pow_prof"?: number | null,"rules_version"?: string,"speed_base"?: number | null,"speed_display_unit"?: string | null,"state_uses_current"?: number | null,"status"?: string | null,"training_points_spent"?: number | null,"unarmed_prowess"?: number | null,"updated_at"?: string | null,"user_id"?: string,"visibility"?: string,"weight"?: number | null
                   }
                   Relationships: [
                     {
@@ -544,6 +544,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "codex_archetypes"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "characters_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
     },{
       foreignKeyName: "characters_user_id_fkey"
       columns: ["user_id"]
@@ -754,17 +760,23 @@ isOneToOne: false
                   ]
                 },"crafting_sessions": {
                   Row: {
-                    "created_at": string | null,"currency_cost": number | null,"data": NonNullable<Json>,"id": string,"item_name": string | null,"status": string,"updated_at": string | null,"user_id": string
+                    "created_at": string | null,"currency_cost": number | null,"data": NonNullable<Json>,"id": string,"item_name": string | null,"rules_version": string,"status": string,"updated_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string | null,"currency_cost"?: number | null,"data"?: NonNullable<Json>,"id"?: string,"item_name"?: string | null,"status"?: string,"updated_at"?: string | null,"user_id": string
+                    "created_at"?: string | null,"currency_cost"?: number | null,"data"?: NonNullable<Json>,"id"?: string,"item_name"?: string | null,"rules_version"?: string,"status"?: string,"updated_at"?: string | null,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string | null,"currency_cost"?: number | null,"data"?: NonNullable<Json>,"id"?: string,"item_name"?: string | null,"status"?: string,"updated_at"?: string | null,"user_id"?: string
+                    "created_at"?: string | null,"currency_cost"?: number | null,"data"?: NonNullable<Json>,"id"?: string,"item_name"?: string | null,"rules_version"?: string,"status"?: string,"updated_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "crafting_sessions_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
+    },{
       foreignKeyName: "crafting_sessions_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
@@ -774,28 +786,34 @@ isOneToOne: false
                   ]
                 },"encounters": {
                   Row: {
-                    "created_at": string | null,"data": NonNullable<Json>,"id": string,"name": string | null,"status": string | null,"type": string | null,"updated_at": string | null,"user_id": string
+                    "created_at": string | null,"data": NonNullable<Json>,"id": string,"name": string | null,"rules_version": string,"status": string | null,"type": string | null,"updated_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string | null,"data": NonNullable<Json>,"id": string,"name"?: string | null,"status"?: string | null,"type"?: string | null,"updated_at"?: string | null,"user_id": string
+                    "created_at"?: string | null,"data": NonNullable<Json>,"id": string,"name"?: string | null,"rules_version"?: string,"status"?: string | null,"type"?: string | null,"updated_at"?: string | null,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string | null,"data"?: NonNullable<Json>,"id"?: string,"name"?: string | null,"status"?: string | null,"type"?: string | null,"updated_at"?: string | null,"user_id"?: string
+                    "created_at"?: string | null,"data"?: NonNullable<Json>,"id"?: string,"name"?: string | null,"rules_version"?: string,"status"?: string | null,"type"?: string | null,"updated_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "encounters_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
+    }
                   ]
                 },"official_creatures": {
                   Row: {
-                    "catalog_listing": string,"created_at": string | null,"description": string | null,"energy_points": number | null,"hit_points": number | null,"id": string,"image_id": string | null,"image_url": string | null,"level": number | null,"name": string | null,"payload": Json | null,"size": string | null,"type": string | null,"updated_at": string | null
+                    "catalog_listing": string,"created_at": string | null,"description": string | null,"energy_points": number | null,"hit_points": number | null,"id": string,"image_id": string | null,"image_url": string | null,"level": number | null,"name": string | null,"payload": Json | null,"rules_version": string,"size": string | null,"type": string | null,"updated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "catalog_listing"?: string,"created_at"?: string | null,"description"?: string | null,"energy_points"?: number | null,"hit_points"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"level"?: number | null,"name"?: string | null,"payload"?: Json | null,"size"?: string | null,"type"?: string | null,"updated_at"?: string | null
+                    "catalog_listing"?: string,"created_at"?: string | null,"description"?: string | null,"energy_points"?: number | null,"hit_points"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"level"?: number | null,"name"?: string | null,"payload"?: Json | null,"rules_version"?: string,"size"?: string | null,"type"?: string | null,"updated_at"?: string | null
                   }
                   Update: {
-                    "catalog_listing"?: string,"created_at"?: string | null,"description"?: string | null,"energy_points"?: number | null,"hit_points"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"level"?: number | null,"name"?: string | null,"payload"?: Json | null,"size"?: string | null,"type"?: string | null,"updated_at"?: string | null
+                    "catalog_listing"?: string,"created_at"?: string | null,"description"?: string | null,"energy_points"?: number | null,"hit_points"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"level"?: number | null,"name"?: string | null,"payload"?: Json | null,"rules_version"?: string,"size"?: string | null,"type"?: string | null,"updated_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -804,18 +822,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "realms_images"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "official_creatures_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
     }
                   ]
                 },"official_empowered_techniques": {
                   Row: {
-                    "action_type": string | null,"catalog_listing": string,"created_at": string | null,"damage": NonNullable<Json>,"description": string | null,"duration_type": string | null,"duration_value": number | null,"id": string,"image_id": string | null,"image_url": string | null,"name": string | null,"payload": NonNullable<Json>,"range_steps": number | null,"updated_at": string | null
+                    "action_type": string | null,"catalog_listing": string,"created_at": string | null,"damage": NonNullable<Json>,"description": string | null,"duration_type": string | null,"duration_value": number | null,"id": string,"image_id": string | null,"image_url": string | null,"name": string | null,"payload": NonNullable<Json>,"range_steps": number | null,"rules_version": string,"updated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "action_type"?: string | null,"catalog_listing"?: string,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: NonNullable<Json>,"range_steps"?: number | null,"updated_at"?: string | null
+                    "action_type"?: string | null,"catalog_listing"?: string,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: NonNullable<Json>,"range_steps"?: number | null,"rules_version"?: string,"updated_at"?: string | null
                   }
                   Update: {
-                    "action_type"?: string | null,"catalog_listing"?: string,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: NonNullable<Json>,"range_steps"?: number | null,"updated_at"?: string | null
+                    "action_type"?: string | null,"catalog_listing"?: string,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: NonNullable<Json>,"range_steps"?: number | null,"rules_version"?: string,"updated_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -824,32 +848,44 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "realms_images"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "official_empowered_techniques_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
     }
                   ]
                 },"official_enhanced_items": {
                   Row: {
-                    "base_item_description": string | null,"base_item_id": string | null,"base_item_name": string,"base_item_source": string,"catalog_listing": string,"created_at": string,"currency_cost": number,"description": string | null,"id": string,"name": string,"payload": NonNullable<Json>,"power_id": string,"power_name": string,"power_source": string,"rarity": string,"updated_at": string,"uses_count": number | null,"uses_type": string
+                    "base_item_description": string | null,"base_item_id": string | null,"base_item_name": string,"base_item_source": string,"catalog_listing": string,"created_at": string,"currency_cost": number,"description": string | null,"id": string,"name": string,"payload": NonNullable<Json>,"power_id": string,"power_name": string,"power_source": string,"rarity": string,"rules_version": string,"updated_at": string,"uses_count": number | null,"uses_type": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "base_item_description"?: string | null,"base_item_id"?: string | null,"base_item_name": string,"base_item_source": string,"catalog_listing"?: string,"created_at"?: string,"currency_cost": number,"description"?: string | null,"id"?: string,"name": string,"payload"?: NonNullable<Json>,"power_id": string,"power_name": string,"power_source": string,"rarity": string,"updated_at"?: string,"uses_count"?: number | null,"uses_type": string
+                    "base_item_description"?: string | null,"base_item_id"?: string | null,"base_item_name": string,"base_item_source": string,"catalog_listing"?: string,"created_at"?: string,"currency_cost": number,"description"?: string | null,"id"?: string,"name": string,"payload"?: NonNullable<Json>,"power_id": string,"power_name": string,"power_source": string,"rarity": string,"rules_version"?: string,"updated_at"?: string,"uses_count"?: number | null,"uses_type": string
                   }
                   Update: {
-                    "base_item_description"?: string | null,"base_item_id"?: string | null,"base_item_name"?: string,"base_item_source"?: string,"catalog_listing"?: string,"created_at"?: string,"currency_cost"?: number,"description"?: string | null,"id"?: string,"name"?: string,"payload"?: NonNullable<Json>,"power_id"?: string,"power_name"?: string,"power_source"?: string,"rarity"?: string,"updated_at"?: string,"uses_count"?: number | null,"uses_type"?: string
+                    "base_item_description"?: string | null,"base_item_id"?: string | null,"base_item_name"?: string,"base_item_source"?: string,"catalog_listing"?: string,"created_at"?: string,"currency_cost"?: number,"description"?: string | null,"id"?: string,"name"?: string,"payload"?: NonNullable<Json>,"power_id"?: string,"power_name"?: string,"power_source"?: string,"rarity"?: string,"rules_version"?: string,"updated_at"?: string,"uses_count"?: number | null,"uses_type"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "official_enhanced_items_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
+    }
                   ]
                 },"official_items": {
                   Row: {
-                    "ability_requirement": Json | null,"agility_reduction": number | null,"armor_value": number | null,"catalog_listing": string,"costs": Json | null,"created_at": string | null,"critical_range_increase": number | null,"damage": NonNullable<Json>,"damage_reduction": number | null,"description": string | null,"id": string,"image_id": string | null,"image_url": string | null,"is_two_handed": boolean | null,"name": string | null,"payload": Json | null,"properties": NonNullable<Json>,"range_steps": number | null,"rarity": string | null,"shield_damage": Json | null,"shield_dr": Json | null,"type": string | null,"updated_at": string | null
+                    "ability_requirement": Json | null,"agility_reduction": number | null,"armor_value": number | null,"catalog_listing": string,"costs": Json | null,"created_at": string | null,"critical_range_increase": number | null,"damage": NonNullable<Json>,"damage_reduction": number | null,"description": string | null,"id": string,"image_id": string | null,"image_url": string | null,"is_two_handed": boolean | null,"name": string | null,"payload": Json | null,"properties": NonNullable<Json>,"range_steps": number | null,"rarity": string | null,"rules_version": string,"shield_damage": Json | null,"shield_dr": Json | null,"type": string | null,"updated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ability_requirement"?: Json | null,"agility_reduction"?: number | null,"armor_value"?: number | null,"catalog_listing"?: string,"costs"?: Json | null,"created_at"?: string | null,"critical_range_increase"?: number | null,"damage"?: NonNullable<Json>,"damage_reduction"?: number | null,"description"?: string | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"is_two_handed"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"properties"?: NonNullable<Json>,"range_steps"?: number | null,"rarity"?: string | null,"shield_damage"?: Json | null,"shield_dr"?: Json | null,"type"?: string | null,"updated_at"?: string | null
+                    "ability_requirement"?: Json | null,"agility_reduction"?: number | null,"armor_value"?: number | null,"catalog_listing"?: string,"costs"?: Json | null,"created_at"?: string | null,"critical_range_increase"?: number | null,"damage"?: NonNullable<Json>,"damage_reduction"?: number | null,"description"?: string | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"is_two_handed"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"properties"?: NonNullable<Json>,"range_steps"?: number | null,"rarity"?: string | null,"rules_version"?: string,"shield_damage"?: Json | null,"shield_dr"?: Json | null,"type"?: string | null,"updated_at"?: string | null
                   }
                   Update: {
-                    "ability_requirement"?: Json | null,"agility_reduction"?: number | null,"armor_value"?: number | null,"catalog_listing"?: string,"costs"?: Json | null,"created_at"?: string | null,"critical_range_increase"?: number | null,"damage"?: NonNullable<Json>,"damage_reduction"?: number | null,"description"?: string | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"is_two_handed"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"properties"?: NonNullable<Json>,"range_steps"?: number | null,"rarity"?: string | null,"shield_damage"?: Json | null,"shield_dr"?: Json | null,"type"?: string | null,"updated_at"?: string | null
+                    "ability_requirement"?: Json | null,"agility_reduction"?: number | null,"armor_value"?: number | null,"catalog_listing"?: string,"costs"?: Json | null,"created_at"?: string | null,"critical_range_increase"?: number | null,"damage"?: NonNullable<Json>,"damage_reduction"?: number | null,"description"?: string | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"is_two_handed"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"properties"?: NonNullable<Json>,"range_steps"?: number | null,"rarity"?: string | null,"rules_version"?: string,"shield_damage"?: Json | null,"shield_dr"?: Json | null,"type"?: string | null,"updated_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -858,18 +894,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "realms_images"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "official_items_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
     }
                   ]
                 },"official_powers": {
                   Row: {
-                    "action_type": string | null,"area_level": number | null,"area_type": string | null,"catalog_listing": string,"created_at": string | null,"damage": Json | null,"description": string | null,"duration_type": string | null,"duration_value": number | null,"id": string,"image_id": string | null,"image_url": string | null,"innate": boolean | null,"is_reaction": boolean | null,"name": string | null,"payload": Json | null,"range_steps": number | null,"updated_at": string | null
+                    "action_type": string | null,"area_level": number | null,"area_type": string | null,"catalog_listing": string,"created_at": string | null,"damage": Json | null,"description": string | null,"duration_type": string | null,"duration_value": number | null,"id": string,"image_id": string | null,"image_url": string | null,"innate": boolean | null,"is_reaction": boolean | null,"name": string | null,"payload": Json | null,"range_steps": number | null,"rules_version": string,"updated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "action_type"?: string | null,"area_level"?: number | null,"area_type"?: string | null,"catalog_listing"?: string,"created_at"?: string | null,"damage"?: Json | null,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"innate"?: boolean | null,"is_reaction"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"updated_at"?: string | null
+                    "action_type"?: string | null,"area_level"?: number | null,"area_type"?: string | null,"catalog_listing"?: string,"created_at"?: string | null,"damage"?: Json | null,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"innate"?: boolean | null,"is_reaction"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"rules_version"?: string,"updated_at"?: string | null
                   }
                   Update: {
-                    "action_type"?: string | null,"area_level"?: number | null,"area_type"?: string | null,"catalog_listing"?: string,"created_at"?: string | null,"damage"?: Json | null,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"innate"?: boolean | null,"is_reaction"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"updated_at"?: string | null
+                    "action_type"?: string | null,"area_level"?: number | null,"area_type"?: string | null,"catalog_listing"?: string,"created_at"?: string | null,"damage"?: Json | null,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"innate"?: boolean | null,"is_reaction"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"rules_version"?: string,"updated_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -878,18 +920,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "realms_images"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "official_powers_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
     }
                   ]
                 },"official_techniques": {
                   Row: {
-                    "action_type": string | null,"catalog_listing": string,"created_at": string | null,"damage": NonNullable<Json>,"description": string | null,"duration_type": string | null,"duration_value": number | null,"id": string,"image_id": string | null,"image_url": string | null,"name": string | null,"payload": Json | null,"range_steps": number | null,"updated_at": string | null
+                    "action_type": string | null,"catalog_listing": string,"created_at": string | null,"damage": NonNullable<Json>,"description": string | null,"duration_type": string | null,"duration_value": number | null,"id": string,"image_id": string | null,"image_url": string | null,"name": string | null,"payload": Json | null,"range_steps": number | null,"rules_version": string,"updated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "action_type"?: string | null,"catalog_listing"?: string,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"updated_at"?: string | null
+                    "action_type"?: string | null,"catalog_listing"?: string,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"rules_version"?: string,"updated_at"?: string | null
                   }
                   Update: {
-                    "action_type"?: string | null,"catalog_listing"?: string,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"updated_at"?: string | null
+                    "action_type"?: string | null,"catalog_listing"?: string,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"rules_version"?: string,"updated_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -898,6 +946,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "realms_images"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "official_techniques_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
     }
                   ]
                 },"realms_image_categories": {
@@ -970,14 +1024,14 @@ isOneToOne: false
                   ]
                 },"user_creatures": {
                   Row: {
-                    "created_at": string | null,"description": string | null,"energy_points": number | null,"hit_points": number | null,"id": string,"image_id": string | null,"image_url": string | null,"level": number | null,"name": string | null,"payload": Json | null,"size": string | null,"type": string | null,"updated_at": string | null,"user_id": string
+                    "created_at": string | null,"description": string | null,"energy_points": number | null,"hit_points": number | null,"id": string,"image_id": string | null,"image_url": string | null,"level": number | null,"name": string | null,"payload": Json | null,"rules_version": string,"size": string | null,"type": string | null,"updated_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string | null,"description"?: string | null,"energy_points"?: number | null,"hit_points"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"level"?: number | null,"name"?: string | null,"payload"?: Json | null,"size"?: string | null,"type"?: string | null,"updated_at"?: string | null,"user_id": string
+                    "created_at"?: string | null,"description"?: string | null,"energy_points"?: number | null,"hit_points"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"level"?: number | null,"name"?: string | null,"payload"?: Json | null,"rules_version"?: string,"size"?: string | null,"type"?: string | null,"updated_at"?: string | null,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string | null,"description"?: string | null,"energy_points"?: number | null,"hit_points"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"level"?: number | null,"name"?: string | null,"payload"?: Json | null,"size"?: string | null,"type"?: string | null,"updated_at"?: string | null,"user_id"?: string
+                    "created_at"?: string | null,"description"?: string | null,"energy_points"?: number | null,"hit_points"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"level"?: number | null,"name"?: string | null,"payload"?: Json | null,"rules_version"?: string,"size"?: string | null,"type"?: string | null,"updated_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -986,6 +1040,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "realms_images"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_creatures_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
     },{
       foreignKeyName: "user_creatures_user_id_fkey"
       columns: ["user_id"]
@@ -996,14 +1056,14 @@ isOneToOne: false
                   ]
                 },"user_empowered_techniques": {
                   Row: {
-                    "action_type": string | null,"created_at": string | null,"damage": NonNullable<Json>,"description": string | null,"duration_type": string | null,"duration_value": number | null,"id": string,"image_id": string | null,"image_url": string | null,"name": string | null,"payload": NonNullable<Json>,"range_steps": number | null,"updated_at": string | null,"user_id": string
+                    "action_type": string | null,"created_at": string | null,"damage": NonNullable<Json>,"description": string | null,"duration_type": string | null,"duration_value": number | null,"id": string,"image_id": string | null,"image_url": string | null,"name": string | null,"payload": NonNullable<Json>,"range_steps": number | null,"rules_version": string,"updated_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "action_type"?: string | null,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: NonNullable<Json>,"range_steps"?: number | null,"updated_at"?: string | null,"user_id": string
+                    "action_type"?: string | null,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: NonNullable<Json>,"range_steps"?: number | null,"rules_version"?: string,"updated_at"?: string | null,"user_id": string
                   }
                   Update: {
-                    "action_type"?: string | null,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: NonNullable<Json>,"range_steps"?: number | null,"updated_at"?: string | null,"user_id"?: string
+                    "action_type"?: string | null,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: NonNullable<Json>,"range_steps"?: number | null,"rules_version"?: string,"updated_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1012,6 +1072,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "realms_images"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_empowered_techniques_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
     },{
       foreignKeyName: "user_empowered_techniques_user_id_fkey"
       columns: ["user_id"]
@@ -1022,17 +1088,23 @@ isOneToOne: false
                   ]
                 },"user_enhanced_items": {
                   Row: {
-                    "created_at": string | null,"data": NonNullable<Json>,"id": string,"name": string | null,"updated_at": string | null,"user_id": string
+                    "created_at": string | null,"data": NonNullable<Json>,"id": string,"name": string | null,"rules_version": string,"updated_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string | null,"data"?: NonNullable<Json>,"id"?: string,"name"?: string | null,"updated_at"?: string | null,"user_id": string
+                    "created_at"?: string | null,"data"?: NonNullable<Json>,"id"?: string,"name"?: string | null,"rules_version"?: string,"updated_at"?: string | null,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string | null,"data"?: NonNullable<Json>,"id"?: string,"name"?: string | null,"updated_at"?: string | null,"user_id"?: string
+                    "created_at"?: string | null,"data"?: NonNullable<Json>,"id"?: string,"name"?: string | null,"rules_version"?: string,"updated_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "user_enhanced_items_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
+    },{
       foreignKeyName: "user_enhanced_items_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
@@ -1042,14 +1114,14 @@ isOneToOne: false
                   ]
                 },"user_items": {
                   Row: {
-                    "ability_requirement": Json | null,"agility_reduction": number | null,"armor_value": number | null,"costs": Json | null,"created_at": string | null,"critical_range_increase": number | null,"damage": NonNullable<Json>,"damage_reduction": number | null,"description": string | null,"id": string,"image_id": string | null,"image_url": string | null,"is_two_handed": boolean | null,"name": string | null,"payload": Json | null,"properties": NonNullable<Json>,"range_steps": number | null,"rarity": string | null,"shield_damage": Json | null,"shield_dr": Json | null,"type": string | null,"updated_at": string | null,"user_id": string
+                    "ability_requirement": Json | null,"agility_reduction": number | null,"armor_value": number | null,"costs": Json | null,"created_at": string | null,"critical_range_increase": number | null,"damage": NonNullable<Json>,"damage_reduction": number | null,"description": string | null,"id": string,"image_id": string | null,"image_url": string | null,"is_two_handed": boolean | null,"name": string | null,"payload": Json | null,"properties": NonNullable<Json>,"range_steps": number | null,"rarity": string | null,"rules_version": string,"shield_damage": Json | null,"shield_dr": Json | null,"type": string | null,"updated_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ability_requirement"?: Json | null,"agility_reduction"?: number | null,"armor_value"?: number | null,"costs"?: Json | null,"created_at"?: string | null,"critical_range_increase"?: number | null,"damage"?: NonNullable<Json>,"damage_reduction"?: number | null,"description"?: string | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"is_two_handed"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"properties"?: NonNullable<Json>,"range_steps"?: number | null,"rarity"?: string | null,"shield_damage"?: Json | null,"shield_dr"?: Json | null,"type"?: string | null,"updated_at"?: string | null,"user_id": string
+                    "ability_requirement"?: Json | null,"agility_reduction"?: number | null,"armor_value"?: number | null,"costs"?: Json | null,"created_at"?: string | null,"critical_range_increase"?: number | null,"damage"?: NonNullable<Json>,"damage_reduction"?: number | null,"description"?: string | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"is_two_handed"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"properties"?: NonNullable<Json>,"range_steps"?: number | null,"rarity"?: string | null,"rules_version"?: string,"shield_damage"?: Json | null,"shield_dr"?: Json | null,"type"?: string | null,"updated_at"?: string | null,"user_id": string
                   }
                   Update: {
-                    "ability_requirement"?: Json | null,"agility_reduction"?: number | null,"armor_value"?: number | null,"costs"?: Json | null,"created_at"?: string | null,"critical_range_increase"?: number | null,"damage"?: NonNullable<Json>,"damage_reduction"?: number | null,"description"?: string | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"is_two_handed"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"properties"?: NonNullable<Json>,"range_steps"?: number | null,"rarity"?: string | null,"shield_damage"?: Json | null,"shield_dr"?: Json | null,"type"?: string | null,"updated_at"?: string | null,"user_id"?: string
+                    "ability_requirement"?: Json | null,"agility_reduction"?: number | null,"armor_value"?: number | null,"costs"?: Json | null,"created_at"?: string | null,"critical_range_increase"?: number | null,"damage"?: NonNullable<Json>,"damage_reduction"?: number | null,"description"?: string | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"is_two_handed"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"properties"?: NonNullable<Json>,"range_steps"?: number | null,"rarity"?: string | null,"rules_version"?: string,"shield_damage"?: Json | null,"shield_dr"?: Json | null,"type"?: string | null,"updated_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1058,6 +1130,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "realms_images"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_items_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
     },{
       foreignKeyName: "user_items_user_id_fkey"
       columns: ["user_id"]
@@ -1068,14 +1146,14 @@ isOneToOne: false
                   ]
                 },"user_powers": {
                   Row: {
-                    "action_type": string | null,"area_level": number | null,"area_type": string | null,"created_at": string | null,"damage": NonNullable<Json>,"description": string | null,"duration_type": string | null,"duration_value": number | null,"id": string,"image_id": string | null,"image_url": string | null,"innate": boolean | null,"is_reaction": boolean | null,"name": string | null,"payload": Json | null,"range_steps": number | null,"updated_at": string | null,"user_id": string
+                    "action_type": string | null,"area_level": number | null,"area_type": string | null,"created_at": string | null,"damage": NonNullable<Json>,"description": string | null,"duration_type": string | null,"duration_value": number | null,"id": string,"image_id": string | null,"image_url": string | null,"innate": boolean | null,"is_reaction": boolean | null,"name": string | null,"payload": Json | null,"range_steps": number | null,"rules_version": string,"updated_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "action_type"?: string | null,"area_level"?: number | null,"area_type"?: string | null,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"innate"?: boolean | null,"is_reaction"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"updated_at"?: string | null,"user_id": string
+                    "action_type"?: string | null,"area_level"?: number | null,"area_type"?: string | null,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"innate"?: boolean | null,"is_reaction"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"rules_version"?: string,"updated_at"?: string | null,"user_id": string
                   }
                   Update: {
-                    "action_type"?: string | null,"area_level"?: number | null,"area_type"?: string | null,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"innate"?: boolean | null,"is_reaction"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"updated_at"?: string | null,"user_id"?: string
+                    "action_type"?: string | null,"area_level"?: number | null,"area_type"?: string | null,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"innate"?: boolean | null,"is_reaction"?: boolean | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"rules_version"?: string,"updated_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1084,6 +1162,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "realms_images"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_powers_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
     },{
       foreignKeyName: "user_powers_user_id_fkey"
       columns: ["user_id"]
@@ -1108,14 +1192,14 @@ isOneToOne: false
                   ]
                 },"user_species": {
                   Row: {
-                    "adulthood_lifespan": string | null,"ancestry_traits": string | null,"ave_hgt_cm": number | null,"ave_wgt_kg": number | null,"characteristics": string | null,"created_at": string | null,"description": string | null,"flaws": string | null,"id": string,"image_id": string | null,"image_url": string | null,"languages": string | null,"name": string | null,"payload": Json | null,"sizes": string | null,"skills": string | null,"species_traits": string | null,"type": string | null,"updated_at": string | null,"user_id": string
+                    "adulthood_lifespan": string | null,"ancestry_traits": string | null,"ave_hgt_cm": number | null,"ave_wgt_kg": number | null,"characteristics": string | null,"created_at": string | null,"description": string | null,"flaws": string | null,"id": string,"image_id": string | null,"image_url": string | null,"languages": string | null,"name": string | null,"payload": Json | null,"rules_version": string,"sizes": string | null,"skills": string | null,"species_traits": string | null,"type": string | null,"updated_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "adulthood_lifespan"?: string | null,"ancestry_traits"?: string | null,"ave_hgt_cm"?: number | null,"ave_wgt_kg"?: number | null,"characteristics"?: string | null,"created_at"?: string | null,"description"?: string | null,"flaws"?: string | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"languages"?: string | null,"name"?: string | null,"payload"?: Json | null,"sizes"?: string | null,"skills"?: string | null,"species_traits"?: string | null,"type"?: string | null,"updated_at"?: string | null,"user_id": string
+                    "adulthood_lifespan"?: string | null,"ancestry_traits"?: string | null,"ave_hgt_cm"?: number | null,"ave_wgt_kg"?: number | null,"characteristics"?: string | null,"created_at"?: string | null,"description"?: string | null,"flaws"?: string | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"languages"?: string | null,"name"?: string | null,"payload"?: Json | null,"rules_version"?: string,"sizes"?: string | null,"skills"?: string | null,"species_traits"?: string | null,"type"?: string | null,"updated_at"?: string | null,"user_id": string
                   }
                   Update: {
-                    "adulthood_lifespan"?: string | null,"ancestry_traits"?: string | null,"ave_hgt_cm"?: number | null,"ave_wgt_kg"?: number | null,"characteristics"?: string | null,"created_at"?: string | null,"description"?: string | null,"flaws"?: string | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"languages"?: string | null,"name"?: string | null,"payload"?: Json | null,"sizes"?: string | null,"skills"?: string | null,"species_traits"?: string | null,"type"?: string | null,"updated_at"?: string | null,"user_id"?: string
+                    "adulthood_lifespan"?: string | null,"ancestry_traits"?: string | null,"ave_hgt_cm"?: number | null,"ave_wgt_kg"?: number | null,"characteristics"?: string | null,"created_at"?: string | null,"description"?: string | null,"flaws"?: string | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"languages"?: string | null,"name"?: string | null,"payload"?: Json | null,"rules_version"?: string,"sizes"?: string | null,"skills"?: string | null,"species_traits"?: string | null,"type"?: string | null,"updated_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1124,6 +1208,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "realms_images"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_species_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
     },{
       foreignKeyName: "user_species_user_id_fkey"
       columns: ["user_id"]
@@ -1134,14 +1224,14 @@ isOneToOne: false
                   ]
                 },"user_techniques": {
                   Row: {
-                    "action_type": string | null,"created_at": string | null,"damage": NonNullable<Json>,"description": string | null,"duration_type": string | null,"duration_value": number | null,"id": string,"image_id": string | null,"image_url": string | null,"name": string | null,"payload": Json | null,"range_steps": number | null,"updated_at": string | null,"user_id": string
+                    "action_type": string | null,"created_at": string | null,"damage": NonNullable<Json>,"description": string | null,"duration_type": string | null,"duration_value": number | null,"id": string,"image_id": string | null,"image_url": string | null,"name": string | null,"payload": Json | null,"range_steps": number | null,"rules_version": string,"updated_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "action_type"?: string | null,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"updated_at"?: string | null,"user_id": string
+                    "action_type"?: string | null,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id": string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"rules_version"?: string,"updated_at"?: string | null,"user_id": string
                   }
                   Update: {
-                    "action_type"?: string | null,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"updated_at"?: string | null,"user_id"?: string
+                    "action_type"?: string | null,"created_at"?: string | null,"damage"?: NonNullable<Json>,"description"?: string | null,"duration_type"?: string | null,"duration_value"?: number | null,"id"?: string,"image_id"?: string | null,"image_url"?: string | null,"name"?: string | null,"payload"?: Json | null,"range_steps"?: number | null,"rules_version"?: string,"updated_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1150,6 +1240,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "realms_images"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_techniques_rules_version_fkey"
+      columns: ["rules_version"]
+isOneToOne: false
+      referencedRelation: "rules_releases"
+      referencedColumns: ["version"]
     },{
       foreignKeyName: "user_techniques_user_id_fkey"
       columns: ["user_id"]
@@ -1258,6 +1354,9 @@ isOneToOne: false
           Functions: {
             "_official_power_rebuilt_mechanic_part_names":
 { Args: { "p_action_type": string,"p_area_type": string,"p_damage": Json,"p_duration_type": string,"p_is_reaction": boolean,"p_payload_duration": Json,"p_range_steps": number }; Returns: (string)[]
+                           },
+"active_rules_version":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "add_campaign_character_relational":
 { Args: { "p_actor_id": string,"p_campaign_id": string,"p_character_id": string,"p_expected_updated_at": string,"p_max_campaign_characters": number,"p_owner_max_characters": number,"p_roster_entry": Json }; Returns: Json

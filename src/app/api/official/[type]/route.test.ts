@@ -413,6 +413,47 @@ describe('POST /api/official/[type]', () => {
     );
   });
 
+  it('strips a spoofed rulesVersion before the official insert', async () => {
+    mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
+    const insertSingle = vi.fn(async () => ({
+      data: { id: 'power-new-id', name: 'Firebolt', payload: {} },
+      error: null,
+    }));
+    const insertedRows: Record<string, unknown>[] = [];
+    const insert = vi.fn((row: Record<string, unknown>) => {
+      insertedRows.push(row);
+      return {
+        select: vi.fn(() => ({ single: insertSingle })),
+      };
+    });
+    mockCreateServiceRoleClient.mockReturnValue({
+      from: vi.fn(() => ({
+        select: vi.fn(() => ({
+          ilike: vi.fn().mockReturnThis(),
+          neq: vi.fn().mockReturnThis(),
+          limit: vi.fn().mockReturnThis(),
+          maybeSingle: vi.fn(async () => ({ data: null, error: null })),
+        })),
+        insert,
+      })),
+    } as never);
+    vi.spyOn(nextCache, 'revalidateTag').mockImplementation(() => {});
+
+    const request = new NextRequest('http://localhost/api/official/powers', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'http://localhost' },
+      body: JSON.stringify({ name: 'Firebolt', rulesVersion: 'bogus-v99' }),
+    });
+    const response = await POST(request, params('powers'));
+
+    expect(response.status).toBe(200);
+    const inserted = insertedRows[0];
+    expect(inserted?.rules_version).toBeUndefined();
+    expect(inserted?.rulesVersion).toBeUndefined();
+    const payload = inserted?.payload as Record<string, unknown> | undefined;
+    expect(payload?.rulesVersion).toBeUndefined();
+  });
+
   it('returns success when changelog rejects with an Error (no raw message in logs)', async () => {
     mockRequireLiveAdminSession.mockResolvedValue({ ok: true, userId: USER.uid });
     const canary = 'PRIVATE_CANARY_ERROR_7f3a';

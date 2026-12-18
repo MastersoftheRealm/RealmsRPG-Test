@@ -39,6 +39,7 @@ type CraftingRow = {
   data: Record<string, unknown>;
   created_at: string;
   updated_at: string;
+  rules_version?: string | undefined;
 };
 
 function makeCraftingRow(id: string, userId: string): CraftingRow {
@@ -176,6 +177,27 @@ describe('GET /api/crafting/[id]', () => {
     const body = await readJson<{ id: string }>(response);
     expect(body.id).toBe('craft-owned');
   });
+
+  it('exposes rulesVersion and falls back for a legacy crafting row', async () => {
+    const stamped = { ...makeCraftingRow('craft-owned', OWNER.uid), rules_version: 'soc-v2' };
+    mockGetSession.mockResolvedValue({ user: OWNER, error: null });
+    mockCreateClient.mockResolvedValue(createMockSupabase(stamped) as never);
+
+    const stampedResponse = await GET(makeGetRequest('craft-owned'), {
+      params: Promise.resolve({ id: 'craft-owned' }),
+    });
+    const stampedBody = await readJson<{ rulesVersion: string }>(stampedResponse);
+    expect(stampedBody.rulesVersion).toBe('soc-v2');
+
+    mockCreateClient.mockResolvedValue(
+      createMockSupabase(makeCraftingRow('craft-owned', OWNER.uid)) as never,
+    );
+    const legacyResponse = await GET(makeGetRequest('craft-owned'), {
+      params: Promise.resolve({ id: 'craft-owned' }),
+    });
+    const legacyBody = await readJson<{ rulesVersion: string }>(legacyResponse);
+    expect(legacyBody.rulesVersion).toBe('soc-v1');
+  });
 });
 
 describe('PATCH /api/crafting/[id]', () => {
@@ -228,6 +250,25 @@ describe('PATCH /api/crafting/[id]', () => {
       ['id', 'craft-owned'],
       ['user_id', OWNER.uid],
     ]);
+  });
+
+  it('accepts a round-tripped rulesVersion and strips it from stored data', async () => {
+    const row = makeCraftingRow('craft-owned', OWNER.uid);
+    mockGetSession.mockResolvedValue({ user: OWNER, error: null });
+    const supabase = createMockSupabase(row);
+    mockCreateClient.mockResolvedValue(supabase as never);
+
+    const response = await PATCH(
+      makePatchRequest('craft-owned', { status: 'in_progress', rulesVersion: 'bogus-v99' }),
+      { params: Promise.resolve({ id: 'craft-owned' }) },
+    );
+
+    expect(response.status).toBe(204);
+    const data = supabase.lastUpdate()?.data as Record<string, unknown> | undefined;
+    expect(data?.status).toBe('in_progress');
+    expect(data?.rulesVersion).toBeUndefined();
+    expect(data?.rules_version).toBeUndefined();
+    expect(supabase.lastUpdate()?.rules_version).toBeUndefined();
   });
 
   it('autosaves bootstrap usesType and usesCount from the client session', async () => {

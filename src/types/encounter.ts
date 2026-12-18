@@ -149,6 +149,7 @@ export interface Encounter {
   // Metadata
   createdAt?: Date | string | undefined;
   updatedAt?: Date | string | undefined;
+  rulesVersion?: string | undefined;
 }
 
 /** Summary for list views */
@@ -163,6 +164,7 @@ export interface EncounterSummary {
   round: number;
   updatedAt?: Date | string | undefined;
   createdAt?: Date | string | undefined;
+  rulesVersion?: string | undefined;
 }
 
 /** Fresh skill-encounter state (shared by encounter creation and route bootstrap defaults). */

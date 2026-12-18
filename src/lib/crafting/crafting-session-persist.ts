@@ -97,6 +97,9 @@ const craftingSessionPersistShape = {
   updatedAt: z.string().optional(),
   /** Accepted on PATCH/autosave but stripped before persistence (see projectCraftingSessionPatch). */
   isEditingCustomBaseItem: z.boolean().optional(),
+  /** Client round-trip of the DB stamp; stripped before persistence. */
+  rulesVersion: z.string().optional(),
+  rules_version: z.string().optional(),
 } as const;
 
 const craftingSessionPersistSchema = z.object(craftingSessionPersistShape).strict();

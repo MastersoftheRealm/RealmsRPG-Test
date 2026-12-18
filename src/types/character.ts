@@ -320,6 +320,8 @@ interface CharacterFields {
   createdAt?: Date | string | undefined;
   updatedAt?: Date | string | undefined;
   lastPlayedAt?: Date | string | undefined;
+  /** Rules release stamped on save (`characters.rules_version`). */
+  rulesVersion?: string | undefined;
 
   /** Who can view this character: private (owner only), campaign (owner + campaign members), public */
   visibility?: CharacterVisibility | undefined;
@@ -374,6 +376,7 @@ interface CharacterSummaryFields {
   status?: CharacterStatus | undefined;
   visibility?: CharacterVisibility | undefined;
   updatedAt?: Date | string | undefined;
+  rulesVersion?: string | undefined;
 }
 
 export type CharacterSummary = AllowUndefinedOptionals<CharacterSummaryFields>;

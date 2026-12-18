@@ -39,6 +39,7 @@ type EncounterRow = {
   data: Record<string, unknown>;
   created_at: string;
   updated_at: string;
+  rules_version?: string | undefined;
 };
 
 function makeEncounterRow(id: string, userId: string): EncounterRow {
@@ -177,6 +178,27 @@ describe('GET /api/encounters/[id]', () => {
     expect(body.id).toBe('enc-owned');
     expect(body.name).toBe('Boss fight');
   });
+
+  it('exposes rulesVersion and falls back for a legacy encounter row', async () => {
+    const stamped = { ...makeEncounterRow('enc-owned', OWNER.uid), rules_version: 'soc-v2' };
+    mockGetSession.mockResolvedValue({ user: OWNER, error: null });
+    mockCreateClient.mockResolvedValue(createMockSupabase(stamped) as never);
+
+    const stampedResponse = await GET(makeGetRequest('enc-owned'), {
+      params: Promise.resolve({ id: 'enc-owned' }),
+    });
+    const stampedBody = await readJson<{ rulesVersion: string }>(stampedResponse);
+    expect(stampedBody.rulesVersion).toBe('soc-v2');
+
+    mockCreateClient.mockResolvedValue(
+      createMockSupabase(makeEncounterRow('enc-owned', OWNER.uid)) as never,
+    );
+    const legacyResponse = await GET(makeGetRequest('enc-owned'), {
+      params: Promise.resolve({ id: 'enc-owned' }),
+    });
+    const legacyBody = await readJson<{ rulesVersion: string }>(legacyResponse);
+    expect(legacyBody.rulesVersion).toBe('soc-v1');
+  });
 });
 
 describe('PATCH /api/encounters/[id]', () => {
@@ -229,6 +251,25 @@ describe('PATCH /api/encounters/[id]', () => {
       ['id', 'enc-owned'],
       ['user_id', OWNER.uid],
     ]);
+  });
+
+  it('accepts a round-tripped rulesVersion and strips it from stored data', async () => {
+    const row = makeEncounterRow('enc-owned', OWNER.uid);
+    mockGetSession.mockResolvedValue({ user: OWNER, error: null });
+    const supabase = createMockSupabase(row);
+    mockCreateClient.mockResolvedValue(supabase as never);
+
+    const response = await PATCH(
+      makePatchRequest('enc-owned', { name: 'Updated fight', rulesVersion: 'bogus-v99' }),
+      { params: Promise.resolve({ id: 'enc-owned' }) },
+    );
+
+    expect(response.status).toBe(204);
+    const data = supabase.lastUpdate()?.data as Record<string, unknown> | undefined;
+    expect(data?.name).toBe('Updated fight');
+    expect(data?.rulesVersion).toBeUndefined();
+    expect(data?.rules_version).toBeUndefined();
+    expect(supabase.lastUpdate()?.rules_version).toBeUndefined();
   });
 
   it('returns 403 for a cross-origin patch', async () => {

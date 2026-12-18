@@ -127,6 +127,7 @@ export interface CraftingSession {
   data: CraftingSessionData;
   createdAt?: string | undefined;
   updatedAt?: string | undefined;
+  rulesVersion?: string | undefined;
 }
 
 export interface CraftingSessionSummary {
@@ -136,6 +137,7 @@ export interface CraftingSessionSummary {
   currencyCost: number;
   updatedAt?: string | undefined;
   createdAt?: string | undefined;
+  rulesVersion?: string | undefined;
 }
 
 /** Enhanced equipment saved to library (base item + power) */
@@ -157,6 +159,7 @@ export interface UserEnhancedItem {
   potency?: number | undefined;
   createdAt?: string | undefined;
   updatedAt?: string | undefined;
+  rulesVersion?: string | undefined;
 }
 
 /** Recovery / uses mode for official + admin enhanced items */

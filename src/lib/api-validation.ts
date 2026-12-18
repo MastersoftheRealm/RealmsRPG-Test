@@ -446,6 +446,8 @@ export const encounterCreateSchema = z
     applySurprise: z.boolean().optional(),
     skillEncounter: skillEncounterCreateSchema.optional().nullable(),
     campaignId: z.string().uuid().optional().nullable(),
+    rulesVersion: z.string().optional(),
+    rules_version: z.string().optional(),
   })
   .strict();
 
@@ -463,6 +465,8 @@ export const encounterUpdateSchema = z
     applySurprise: z.boolean().optional(),
     skillEncounter: z.record(z.string(), z.unknown()).optional().nullable(),
     updatedAt: z.string().optional(),
+    rulesVersion: z.string().optional(),
+    rules_version: z.string().optional(),
   })
   .strict()
   .refine(isSafeMutationPayload, { message: 'Payload has too many fields or invalid keys' });
@@ -515,6 +519,8 @@ export const enhancedItemCreateSchema = z
     usesType: z.string().max(50).optional(),
     usesCount: z.number().int().min(0).optional(),
     potency: z.number().min(0).optional(),
+    rulesVersion: z.string().optional(),
+    rules_version: z.string().optional(),
   })
   .strict();
 
@@ -522,6 +528,8 @@ export const enhancedItemPatchSchema = z
   .object({
     potency: z.number().min(0).optional(),
     name: z.string().min(1).max(200).optional(),
+    rulesVersion: z.string().optional(),
+    rules_version: z.string().optional(),
   })
   .strict();
 
@@ -861,6 +869,8 @@ export const officialEnhancedItemCreateSchema = z
     usesCount: z.number().int().min(0).optional(),
     payload: z.record(z.string(), z.unknown()).optional(),
     catalogListing: z.enum(['listed', 'unlisted']).optional(),
+    rulesVersion: z.string().optional(),
+    rules_version: z.string().optional(),
   })
   .strict();
 
@@ -880,6 +890,8 @@ export const officialEnhancedItemPatchSchema = z
     usesCount: z.number().int().min(0).nullable().optional(),
     payload: z.record(z.string(), z.unknown()).optional(),
     catalogListing: z.enum(['listed', 'unlisted']).optional(),
+    rulesVersion: z.string().optional(),
+    rules_version: z.string().optional(),
   })
   .strict()
   .refine((v) => Object.keys(v).length > 0, { message: 'No fields to update' });
