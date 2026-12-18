@@ -12,10 +12,10 @@ import {
 
 /**
  * Authenticated visual baselines (TASK-385).
- * Requires storageState from auth.setup.ts (playwright.auth.config.ts).
+ * Requires storageState from auth.setup.ts (`playwright.config.ts` project `auth-chromium`).
  */
 test.describe('authenticated surfaces · visual', () => {
-  test.beforeEach((_, testInfo) => {
+  test.beforeEach(({}, testInfo) => {
     if (!hasAuthCredentials()) {
       testInfo.skip(true, 'Set E2E_TEST_EMAIL and E2E_TEST_PASSWORD (DEV-003)');
     }
