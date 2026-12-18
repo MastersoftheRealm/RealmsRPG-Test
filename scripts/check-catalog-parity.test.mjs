@@ -22,8 +22,8 @@ describe('catalog parity', () => {
   it('accepts the expected state compared with itself', () => {
     const res = run(['--expected', fixture, '--actual', fixture]);
     expect(res.status, res.stderr).toBe(0);
-    expect(res.stdout).toContain('public tables 57');
-    expect(res.stdout).toContain('relation acl 1444');
+    expect(res.stdout).toContain('public tables 59');
+    expect(res.stdout).toContain('relation acl 1480');
     expect(res.stdout).toContain('in-scope differences: 0');
     expect(fs.statSync(fixture).size).toBeLessThan(1_000_000);
   });
