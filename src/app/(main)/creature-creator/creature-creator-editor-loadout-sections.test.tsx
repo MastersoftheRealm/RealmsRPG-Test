@@ -53,10 +53,13 @@ const stats: CreatureCreatorEditorProps['stats'] = {
 
 const noop = () => {};
 
-function loadoutProps(creature: CreatureState) {
+function loadoutProps(
+  creature: CreatureState,
+  statsOverride: Partial<CreatureCreatorEditorProps['stats']> = {},
+) {
   return {
     creature,
-    stats,
+    stats: { ...stats, ...statsOverride },
     featsSummary: '',
     powersSummary: '1 power',
     techniquesSummary: '1 technique',
@@ -272,5 +275,31 @@ describe('CreatureCreatorEditorLoadoutSections grid columns', () => {
     render(<CreatureCreatorEditorLoadoutSections {...loadoutProps(creature)} />);
     expandSection('Techniques');
     expect(factValueInRow(rowByItemName('Disarm'), 'Training Pts')).toBe('2');
+  });
+
+  it('renders Feats PointStatus remaining/total in the header rightSlot', () => {
+    render(
+      <CreatureCreatorEditorLoadoutSections
+        {...loadoutProps(initialState, { featPoints: 5, featRemaining: 2, featSpent: 3 })}
+      />,
+    );
+
+    const featsHeading = screen.getByRole('heading', { name: 'Feats' });
+    const header = featsHeading.closest('.relative');
+    expect(header).toBeTruthy();
+    expect(within(header as HTMLElement).getByText('2 / 5')).toBeTruthy();
+    expect(screen.getByText('Special abilities and traits')).toBeTruthy();
+  });
+
+  it('shows Feats PointStatus overspend styling when featRemaining is negative', () => {
+    render(
+      <CreatureCreatorEditorLoadoutSections
+        {...loadoutProps(initialState, { featPoints: 5, featRemaining: -1, featSpent: 6 })}
+      />,
+    );
+
+    const pill = screen.getByText('-1 / 5');
+    expect(pill.className).toContain('bg-danger-light');
+    expect(pill.className).toContain('text-danger-fg');
   });
 });

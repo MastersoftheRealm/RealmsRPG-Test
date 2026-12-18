@@ -16,7 +16,13 @@ import {
   isInnatePowerOverThreshold,
 } from '@/lib/character/innate-power-capacity';
 import { formatListCellLabel } from '@/lib/utils';
-import { GridListRow, ListHeader, InnateToggle, ValueStepper } from '@/components/patterns';
+import {
+  GridListRow,
+  ListHeader,
+  InnateToggle,
+  PointStatus,
+  ValueStepper,
+} from '@/components/patterns';
 import { resolveListRowThumbnail } from '@/lib/list-row-image';
 import { Button, IconButton } from '@/components/ui';
 import { X } from 'lucide-react';
@@ -119,7 +125,13 @@ export function CreatureCreatorEditorLoadoutSections({
         collapsedSummary={featsSummary}
         icon="⭐"
         itemCount={creature.feats.length}
-        points={{ spent: stats.featRemaining, total: stats.featPoints }}
+        rightSlot={
+          <PointStatus
+            total={stats.featPoints}
+            spent={stats.featPoints - stats.featRemaining}
+            variant="compact"
+          />
+        }
       >
         {creature.feats.length === 0 ? (
           <p className="mb-4 text-sm text-text-muted italic">No feats added</p>

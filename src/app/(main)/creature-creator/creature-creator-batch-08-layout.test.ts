@@ -23,7 +23,9 @@ describe('creature creator batch 8 layout (86e3jzdvr / 86e3jzdvd / 86e3jzdv0 / 8
   });
 
   it('feat section badge uses remaining points like the summary (86e3jzdvd)', () => {
-    expect(loadout).toContain('spent: stats.featRemaining, total: stats.featPoints');
+    expect(loadout).toContain('total={stats.featPoints}');
+    expect(loadout).toContain('spent={stats.featPoints - stats.featRemaining}');
+    expect(loadout).toContain('variant="compact"');
   });
 
   it('Add Power modal uses shared GLR grid and headers (86e3jzdv0)', () => {
@@ -69,7 +71,8 @@ describe('creature creator batch 8 layout (86e3jzdvr / 86e3jzdvd / 86e3jzdv0 / 8
   });
 
   it('feat badge danger colour treats negative remaining as over budget', () => {
-    expect(section).toContain('points.spent < 0 || points.spent > points.total');
-    expect(loadout).toContain('spent: stats.featRemaining, total: stats.featPoints');
+    expect(section).not.toContain('pointsOverBudget');
+    expect(loadout).toContain('<PointStatus');
+    expect(loadout).toContain('spent={stats.featPoints - stats.featRemaining}');
   });
 });

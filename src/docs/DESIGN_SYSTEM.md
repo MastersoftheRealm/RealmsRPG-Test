@@ -250,6 +250,7 @@ import { Button } from '@/components/ui';
 - **Chrome:** `.btn-stepper` — soft `bg-surface-alt`, no invasive border, `rounded-lg`, bold ± glyphs in `text-text-primary`; disabled = `text-text-muted` **on the same plate** (not `text-border-light`, not `disabled:bg-transparent`). GLR enabled steppers stay plate-less (TASK-710); disabled GLR steppers restore the plate (TASK-910). Matches guided skills bonus steppers.
 - **Allowed props:** `size`, layout `variant` (`default` | `inline` | `compact`), `enableHoldRepeat` (HP/EN pools only), and **value** coloring (`colorVariant` / `colorValue` for the number only). Buttons stay neutral everywhere.
 - **Do not:** hand-roll ± buttons; tint stepper buttons green/red/blue; reintroduce `.btn-stepper-danger` / `.btn-stepper-success`.
+- **Creator player-read value:** creator steppers wrap the value the player reads (skill bonus, movement speed). Stored rank/level is a quiet caption when it differs. Character Sheet `SkillRow` `editControlsPlacement="inline"` stays the compact exception (`DESIGN_INTENT.md`).
 
 Touch targets follow the Primary / Standard / Dense tiers in `MOBILE_UX.md` (ADR-0023). Height under `@media (pointer: coarse)`, not a blanket `md:` 44px.
 
@@ -626,6 +627,38 @@ import { PageContainer, PageHeader } from '@/components/ui';
 ```
 
 ---
+
+## UI organization contracts
+
+Canonical one-component-per-job inventory for shared chrome. Exceptions live in [`ai/DESIGN_INTENT.md`](./ai/DESIGN_INTENT.md).
+
+| UI job | Canonical owner | Contract |
+|--------|-----------------|----------|
+| Contextual help | `InfoTippy` / `FloatingHelpPanel` | One help surface. Help renders above open modals on an opaque plate. |
+| Creator / editor sections | `CollapsibleSection` | `subtitle` stays the description. Expanded: show `subtitle` only. Collapsed: show `subtitle` when present, and `collapsedSummary` on its own line below it when present. If only one is given, show that one. Meta lines wrap (`break-words`). Cost/count chrome sits in `rightSlot`. |
+| Non-collapsible sub-lists | `SectionHeader` | Section card is the only frame. |
+| Budget remaining / total / overspent | `PointStatus` | Explicit `remaining` vs `spent`. Compact remaining mode uses overspent styling when remaining is negative. |
+| Section EN / TP / IP / Currency contribution | `SectionCostBadge` | Header cost badge; do not invent a second counter. |
+| Creator ± steppers | `ValueStepper` (`QuantitySelector` for quantities) | Buttons surround the player-read value. Stored rank/level is a quiet caption when different. |
+| Dialogs | `Modal` + `UnifiedSelectionModalFooter` | Close sits in the title row. `UnifiedSelectionModal` owns footer padding and the scroll-edge hairline (`useScrollContainerEdges`). Other modals keep the default footer inset. |
+
+### Allocation-tile contract (docs only)
+
+One unified tile will cover ability, defense, and creature speed allocation. The card is short and centered, sized to the real column width (not a square). The stepper wraps the player-read value; stored level/rank is a quiet caption when different.
+
+PR A2 documents this contract only. The first M5 creator PR that uses allocation tiles builds the tile, migrates then-current callers, and deletes replaced local markup in the same PR. `sheet-large-stat-block.tsx` stays for the Character Sheet header glance job.
+
+### UI acceptance checklist (Architecture Discovery §11A)
+
+Every UI PR that touches shared components or creators must pass:
+
+1. **One component per repeated job** — no new local variant, card, or counter.
+2. **Show the value the player reads** — steppers wrap the effective value; stored rank/level is a quiet caption; derived from one rules helper.
+3. **Bound each iteration** — state the task, real column width, short/long names, edge states, and stop condition before coding.
+4. **Assign overlay and spacing ownership** — help tested over card, sticky header, and open modal; modal footer tested on short, long, and filtered lists.
+5. **Give each visual element a job** — single frame, single counter, single toggle; no untouched-draft error noise.
+6. **Change the pattern across consumers** — grep callers and imitations; classify each as shared, a justified `DESIGN_INTENT.md` exception, or a duplicate to retire.
+7. **Verify before owner review** — exercise the primary flow and at least one neighboring consumer with behavioral tests and real-width checks.
 
 ## Additional Shared Components
 

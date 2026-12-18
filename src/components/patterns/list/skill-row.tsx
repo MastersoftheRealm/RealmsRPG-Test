@@ -205,19 +205,42 @@ export const SkillRow = memo(function SkillRow({
   const bonusTintClass =
     bonusClassName ||
     (bonus > 0 ? 'text-success-fg' : bonus < 0 ? 'text-danger-fg' : 'text-text-secondary');
-  const valueStepper = onValueChange ? (
-    <ValueStepper
-      value={value}
-      onChange={(newValue) => onValueChange(newValue - value)}
-      min={maxValue !== undefined ? minValue : proficient ? -Infinity : minValue}
-      max={maxValue !== undefined ? maxValue : canIncrease ? undefined : value}
-      size="sm"
-      variant="compact"
-      decrementTitle={`Decrease ${name}`}
-      incrementTitle={`Increase ${name}`}
-      className="inline-flex justify-center"
-    />
-  ) : null;
+  const stepperMin = maxValue !== undefined ? minValue : proficient ? -Infinity : minValue;
+  const stepperMax = maxValue !== undefined ? maxValue : canIncrease ? undefined : value;
+  const handleStepperChange = onValueChange
+    ? (newValue: number) => onValueChange(newValue - value)
+    : undefined;
+  // DESIGN_INTENT: Character Sheet inline placement keeps the compact stored-rank
+  // stepper in the Bonus cell. Creator column placement wraps the player-read bonus.
+  const valueStepper =
+    onValueChange && handleStepperChange ? (
+      <ValueStepper
+        value={value}
+        onChange={handleStepperChange}
+        min={stepperMin}
+        max={stepperMax}
+        size="sm"
+        variant="compact"
+        decrementTitle={`Decrease ${name}`}
+        incrementTitle={`Increase ${name}`}
+        className="inline-flex justify-center"
+      />
+    ) : null;
+  const playerReadStepper =
+    onValueChange && handleStepperChange ? (
+      <ValueStepper
+        value={value}
+        onChange={handleStepperChange}
+        min={stepperMin}
+        max={stepperMax}
+        size="sm"
+        variant="compact"
+        formatValue={() => formatBonus(bonus)}
+        decrementTitle={`Decrease ${name}`}
+        incrementTitle={`Increase ${name}`}
+        className="inline-flex justify-center"
+      />
+    ) : null;
 
   // Dense 16px paint + 44px hit (TASK-836). Coarse py-4 keeps an 8px gap between
   // stacked ::after overlays so they do not swallow the next row or the name cell.
@@ -348,6 +371,8 @@ export const SkillRow = memo(function SkillRow({
               {formatBonus(bonus)}
             </span>
           </div>
+        ) : isEditing && editControlsPlacement === 'column' && playerReadStepper ? (
+          playerReadStepper
         ) : isEditing || !showRollButton ? (
           <span className={cn('inline-block min-w-[40px] font-bold', bonusTintClass)}>
             {formatBonus(bonus)}
@@ -358,8 +383,10 @@ export const SkillRow = memo(function SkillRow({
       </td>
 
       {/* DESIGN_INTENT: creator/allocation keep a Value column; sheet uses inline (TASK-800) */}
-      {isEditing && editControlsPlacement === 'column' && valueStepper && (
-        <td className={cn('px-1 text-center whitespace-nowrap', tableCellY)}>{valueStepper}</td>
+      {isEditing && editControlsPlacement === 'column' && playerReadStepper && (
+        <td className={cn('px-1 text-center whitespace-nowrap', tableCellY)}>
+          <span className="text-xs text-text-muted tabular-nums">{value}</span>
+        </td>
       )}
 
       {/* Remove button (edit mode) — omit column when onRemove unset (sheet uses − path, TASK-584) */}
