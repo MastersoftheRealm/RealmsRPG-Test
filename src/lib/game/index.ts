@@ -6,7 +6,7 @@
 
 export * from '@/rules';
 
-export * from './archetype-display';
-export * from './character-legality';
+// Deep-import only (barrel re-export pulls `server-only` into client bundles):
+// `@/lib/game/character-legality`, `@/lib/game/archetype-display` (Supabase fetch).
 export * from './creator-cache';
 export * from './mixed-encounter-view-tab';
