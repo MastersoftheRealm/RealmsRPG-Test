@@ -26187,20 +26187,6 @@
       "volatility": "i"
     },
     {
-      "body_hash": "53e798d81b9977f1c04e91a41a3731ea",
-      "config": ["search_path=public"],
-      "extension": null,
-      "identity_args": "p_document jsonb",
-      "kind": "f",
-      "language": "plpgsql",
-      "name": "assert_character_document_mapped",
-      "owner": "postgres",
-      "returns": "void",
-      "schema": "public",
-      "security_definer": false,
-      "volatility": "v"
-    },
-    {
       "body_hash": "546ccd5aa5910f650eb963fd1063be90",
       "config": ["search_path=public"],
       "extension": null,
@@ -26453,6 +26439,20 @@
       "volatility": "v"
     },
     {
+      "body_hash": "a0eb852a3481fb56a93b9072aca87f60",
+      "config": ["search_path=pg_catalog, public, auth"],
+      "extension": null,
+      "identity_args": "p_character_id text, p_patch jsonb, p_expected_updated_at text",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "patch_character_relational",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
       "body_hash": "a4d34504624353e0072e359d52254947",
       "config": ["search_path=public"],
       "extension": null,
@@ -26621,20 +26621,6 @@
       "volatility": "v"
     },
     {
-      "body_hash": "dac19d0bed484896baf816ac385219fb",
-      "config": ["search_path=pg_catalog, public, auth"],
-      "extension": null,
-      "identity_args": "p_character_id text, p_patch jsonb, p_expected_updated_at text",
-      "kind": "f",
-      "language": "plpgsql",
-      "name": "patch_character_relational",
-      "owner": "postgres",
-      "returns": "jsonb",
-      "schema": "public",
-      "security_definer": true,
-      "volatility": "v"
-    },
-    {
       "body_hash": "e10fbf41071787223544c28965d89321",
       "config": ["search_path=public"],
       "extension": null,
@@ -26689,6 +26675,20 @@
       "schema": "private",
       "security_definer": true,
       "volatility": "s"
+    },
+    {
+      "body_hash": "f68d29a94fd9c36fe3d4c3bea2af6e20",
+      "config": ["search_path=public"],
+      "extension": null,
+      "identity_args": "p_document jsonb",
+      "kind": "f",
+      "language": "plpgsql",
+      "name": "assert_character_document_mapped",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "security_definer": false,
+      "volatility": "v"
     },
     {
       "body_hash": "fbe769a5a2aec38efb832f3e7e106a23",
