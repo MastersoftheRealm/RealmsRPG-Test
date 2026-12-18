@@ -35,7 +35,8 @@ const usmToolbar = readFileSync(
 describe('creator batch 10 (86e3jyweu / 86e3jywdp / 86e3jywe4 / 86e3jyh5h)', () => {
   it('aligns collapse chevrons and optional Remove at md (86e3jyweu)', () => {
     expect(section).toContain('items-start');
-    expect(section).toContain('min-w-[5.75rem] justify-end');
+    expect(section).toContain('justify-end sm:min-w-[5.75rem]');
+    expect(section).not.toContain("'min-w-[5.75rem] justify-end'");
     expect(section).toContain('whitespace-nowrap text-danger-fg');
   });
 

@@ -38,7 +38,8 @@ describe('optional section chevron column (86e3jyweu)', () => {
     expect(header).toContain('max-lg:order-last');
     expect(header).toContain('basis-full');
     expect(header).toContain('max-lg:w-full');
-    expect(header).toContain('min-w-[5.75rem] justify-end');
+    expect(header).toContain('justify-end sm:min-w-[5.75rem]');
+    expect(header).not.toContain("'min-w-[5.75rem] justify-end'");
     expect(header).not.toContain("'ml-auto flex flex-shrink-0 items-center self-start pt-0.5'");
   });
 });
