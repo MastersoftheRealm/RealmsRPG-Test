@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getSession } from '@/lib/supabase/session';
 import { tabletopCampaignRouteParamsSchema, validateRouteParams } from '@/lib/api-validation';
 import { getCampaignForAccess, getTabletopState } from '@/lib/tabletop/server';
+import { reportServerError } from '@/lib/observability';
 
 export async function GET(
   _request: Request,
@@ -41,7 +42,9 @@ export async function GET(
     }
     return NextResponse.json(state);
   } catch (err) {
-    console.error('[API Error] GET /api/tabletop/campaigns/[campaignId]/active-scene:', err);
+    reportServerError('GET /api/tabletop/campaigns/[campaignId]/active-scene', err, {
+      status: 500,
+    });
     return NextResponse.json({ error: 'Failed to load tabletop' }, { status: 500 });
   }
 }

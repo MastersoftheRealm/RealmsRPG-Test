@@ -22,7 +22,7 @@ import {
   realmsImageStoragePath,
   type RealmsImageCategory,
 } from '@/lib/realms-images';
-import { apiErrorResponse, logApiError } from '@/lib/api-error';
+import { apiErrorResponse } from '@/lib/api-error';
 import {
   imagesListQuerySchema,
   readFormDataWithLimit,
@@ -40,6 +40,7 @@ import {
   replaceImageCategories,
   type RealmsImageRow,
 } from '@/lib/realms-images-server';
+import { reportServerError } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -108,7 +109,7 @@ export async function GET(request: NextRequest) {
     const nextCursor = hasMore ? encodeRealmsImagesListCursor(offset + pageSize) : null;
     return NextResponse.json({ images, hasMore, nextCursor });
   } catch (err) {
-    logApiError('GET /api/images', err);
+    reportServerError('GET /api/images', err, { status: 500 });
     return apiErrorResponse('Failed to list images', 500);
   }
 }
@@ -216,7 +217,7 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (err) {
-    logApiError('POST /api/images', err);
+    reportServerError('POST /api/images', err, { status: 500 });
     return apiErrorResponse('Upload failed', 500);
   }
 }

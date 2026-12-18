@@ -42,6 +42,7 @@ import {
 } from '@/lib/portrait-storage';
 import { resolveRulesVersion } from '@/rules/rules-version';
 import type { Character } from '@/types';
+import { reportServerError } from '@/lib/observability';
 
 type CharRow = {
   id: string;
@@ -149,7 +150,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
 
     return NextResponse.json(null, { status: 404 });
   } catch (err) {
-    console.error('[API Error] GET /api/characters/[id]:', err);
+    reportServerError('GET /api/characters/[id]', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to load character' }, { status: 500 });
   }
 }
@@ -277,7 +278,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       ),
     );
   } catch (err) {
-    console.error('[API Error] PATCH /api/characters/[id]:', err);
+    reportServerError('PATCH /api/characters/[id]', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to update character' }, { status: 500 });
   }
 }
@@ -343,7 +344,7 @@ export async function DELETE(
 
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error('[API Error] DELETE /api/characters/[id]:', err);
+    reportServerError('DELETE /api/characters/[id]', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to delete character' }, { status: 500 });
   }
 }

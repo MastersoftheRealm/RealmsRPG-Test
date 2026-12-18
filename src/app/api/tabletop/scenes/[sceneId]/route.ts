@@ -9,6 +9,7 @@ import {
 } from '@/lib/api-validation';
 import { getSceneAccess, getTabletopState } from '@/lib/tabletop/server';
 import { normalizeGridConfig } from '@/lib/tabletop/grid';
+import { reportServerError } from '@/lib/observability';
 
 const fogRegionSchema = z.object({
   id: z.string().min(1).max(120),
@@ -62,7 +63,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ sce
     if (!state) return NextResponse.json({ error: 'Scene not found' }, { status: 404 });
     return NextResponse.json(state);
   } catch (err) {
-    console.error('[API Error] GET /api/tabletop/scenes/[sceneId]:', err);
+    reportServerError('GET /api/tabletop/scenes/[sceneId]', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to load tabletop scene' }, { status: 500 });
   }
 }
@@ -110,7 +111,7 @@ export async function PATCH(
     const state = await getTabletopState(supabase, sceneId, user.uid);
     return NextResponse.json(state);
   } catch (err) {
-    console.error('[API Error] PATCH /api/tabletop/scenes/[sceneId]:', err);
+    reportServerError('PATCH /api/tabletop/scenes/[sceneId]', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to update tabletop scene' }, { status: 500 });
   }
 }

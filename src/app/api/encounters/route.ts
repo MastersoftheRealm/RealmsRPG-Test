@@ -9,7 +9,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getSession } from '@/lib/supabase/session';
 import { removeUndefined } from '@/lib/utils/object';
 import { validateJson, encounterCreateSchema } from '@/lib/api-validation';
-import { apiErrorResponse, logApiError } from '@/lib/api-error';
+import { apiErrorResponse } from '@/lib/api-error';
 import { buildRateLimitKey, resolveClientIp, standardLimiter } from '@/lib/rate-limit';
 import {
   formatDuplicateCampaignCharacterMessage,
@@ -17,6 +17,7 @@ import {
 } from '@/lib/encounter/unique-campaign-characters';
 import { resolveRulesVersion, stripClientRulesVersion } from '@/rules/rules-version';
 import type { EncounterSummary } from '@/types/encounter';
+import { reportServerError } from '@/lib/observability';
 
 type Row = {
   id: string;
@@ -74,7 +75,7 @@ export async function GET() {
     const summaries: EncounterSummary[] = (rows ?? []).map((r) => toSummary(r as Row));
     return NextResponse.json(summaries);
   } catch (err) {
-    logApiError('GET /api/encounters', err);
+    reportServerError('GET /api/encounters', err, { status: 500 });
     return apiErrorResponse('Failed to load encounters', 500);
   }
 }
@@ -139,7 +140,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ id });
   } catch (err) {
-    logApiError('POST /api/encounters', err);
+    reportServerError('POST /api/encounters', err, { status: 500 });
     return apiErrorResponse('Failed to create encounter', 500);
   }
 }

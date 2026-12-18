@@ -14,6 +14,7 @@ import {
   resolveClientIp,
   retryAfterSecondsFromReset,
 } from '@/lib/rate-limit';
+import { reportServerError } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,7 +53,9 @@ export async function PATCH(request: NextRequest) {
         // Usernames are stored canonically lowercased.
         await profileQuery.eq('username', (username ?? '').toLowerCase()).maybeSingle();
     if (profileError) {
-      console.error('[API Error] update-role profile lookup:', profileError);
+      reportServerError('PATCH /api/admin/users/update-role profile lookup', profileError, {
+        status: 500,
+      });
       return NextResponse.json({ error: 'Failed to look up user' }, { status: 500 });
     }
     if (!profile) {
@@ -75,7 +78,10 @@ export async function PATCH(request: NextRequest) {
         .select('id', { count: 'exact', head: true })
         .eq('role', 'admin');
       if (countError) {
-        console.error('[API Error] update-role admin count:', countError);
+        reportServerError('PATCH /api/admin/users/update-role admin count', countError, {
+          status: 500,
+          userId: targetId,
+        });
         return NextResponse.json({ error: 'Failed to verify admin count' }, { status: 500 });
       }
       if ((count ?? 0) <= 1) {
@@ -91,7 +97,10 @@ export async function PATCH(request: NextRequest) {
       .update({ role: role as 'new_player' | 'playtester' | 'developer' | 'admin' })
       .eq('id', targetId);
     if (updateError) {
-      console.error('[API Error] update-role update:', updateError);
+      reportServerError('PATCH /api/admin/users/update-role update', updateError, {
+        status: 500,
+        userId: targetId,
+      });
       return NextResponse.json({ error: 'Failed to update role' }, { status: 500 });
     }
 
@@ -108,7 +117,7 @@ export async function PATCH(request: NextRequest) {
 
     return NextResponse.json({ success: true, userId: targetId, role });
   } catch (err) {
-    console.error('[API Error] PATCH /api/admin/users/update-role:', err);
+    reportServerError('PATCH /api/admin/users/update-role', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to update role' }, { status: 500 });
   }
 }

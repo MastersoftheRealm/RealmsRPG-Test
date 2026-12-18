@@ -20,6 +20,7 @@ import { ACTION_POINT_DEFAULTS } from '@/rules/constants';
 import { fetchCoreRules } from '@/lib/core-rules-server';
 import { getOwnerLibraryAndEnrichmentForView } from '@/lib/character-view-enrichment-server';
 import { getCampaignRelationalCharacterDocument } from '@/lib/character-persistence-server';
+import { reportServerError } from '@/lib/observability';
 
 export async function GET(
   request: NextRequest,
@@ -127,7 +128,9 @@ export async function GET(
     );
     return NextResponse.json({ ...character, libraryForView, enrichment });
   } catch (error) {
-    console.error('Campaign character view error:', error);
+    reportServerError('GET /api/campaigns/[id]/characters/[userId]/[characterId]', error, {
+      status: 500,
+    });
     return NextResponse.json({ error: 'Failed to load character' }, { status: 500 });
   }
 }

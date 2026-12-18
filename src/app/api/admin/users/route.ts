@@ -18,6 +18,7 @@ import {
   retryAfterSecondsFromReset,
   standardLimiter,
 } from '@/lib/rate-limit';
+import { reportServerError } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -68,14 +69,7 @@ export async function GET(request: NextRequest) {
     const { data: profiles, error: profilesError } = await query.range(offset, offset + limit - 1);
 
     if (profilesError) {
-      const code =
-        typeof profilesError === 'object' &&
-        profilesError !== null &&
-        'code' in profilesError &&
-        typeof profilesError.code === 'string'
-          ? profilesError.code
-          : 'unknown';
-      console.error('[API Error] GET /api/admin/users query failed:', code);
+      reportServerError('GET /api/admin/users query failed', profilesError, { status: 500 });
       return NextResponse.json(
         { error: 'Failed to list users' },
         { status: 500, headers: ADMIN_USERS_RESPONSE_HEADERS },
@@ -108,7 +102,7 @@ export async function GET(request: NextRequest) {
       { headers: ADMIN_USERS_RESPONSE_HEADERS },
     );
   } catch {
-    console.error('[API Error] GET /api/admin/users failed');
+    reportServerError('GET /api/admin/users failed', undefined, { status: 500 });
     return NextResponse.json(
       { error: 'Failed to list users' },
       { status: 500, headers: ADMIN_USERS_RESPONSE_HEADERS },

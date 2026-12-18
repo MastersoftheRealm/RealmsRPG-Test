@@ -3,9 +3,17 @@
  */
 
 import { revalidatePath, updateTag } from 'next/cache';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CODEX_API_CACHE_TAG, codexApiTableCacheTag } from '@/lib/codex/cache-tags';
 import { FakeSupabase } from '@/lib/codex/fake-supabase';
+
+const { captureException } = vi.hoisted(() => ({
+  captureException: vi.fn(),
+}));
+
+vi.mock('@sentry/nextjs', () => ({
+  captureException,
+}));
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
 vi.mock('@/lib/admin', () => ({
@@ -59,6 +67,12 @@ function seed(): void {
 
 beforeEach(() => {
   seed();
+  captureException.mockReset();
+  vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://example.ingest.sentry.io/1');
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 describe('admin sources membership actions', () => {
@@ -82,6 +96,33 @@ describe('admin sources membership actions', () => {
     expect(result.success).toBe(false);
     expect(result.error).toBe('Admin access required');
     expect(defined(defined(currentDb.tables.codex_feats)[0]).sources).toEqual(['Core']);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(captureException).not.toHaveBeenCalled();
+  });
+
+  it('rejects unauthenticated callers without reporting to Sentry', async () => {
+    const { requireLiveAdminSession } = await import('@/lib/admin');
+    vi.mocked(requireLiveAdminSession).mockResolvedValueOnce({
+      ok: false,
+      status: 401,
+      body: { error: 'Unauthorized' },
+    });
+
+    const result = await addAdminCodexSourceMembership(
+      {
+        table: 'codex_feats',
+        id: '1',
+        expectedUpdatedAt: '2026-10-17T12:00:00Z',
+      },
+      'Homebrew',
+    );
+
+    expect(result.success).toBe(false);
+    expect(result.error).toBe('Authentication required');
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(captureException).not.toHaveBeenCalled();
   });
 
   it('updates only the sources column with optimistic locking', async () => {

@@ -58,7 +58,7 @@ Kadin's manual merge gate applies only to **runtime blast radius**. A PR is **hi
 
 ## 6. Model Guidance & Post-Launch Incidents
 - **Models (tool-agnostic):** High-reasoning models (fast off) for investigation, planning, migrations, and Critic reviews; faster models only for fully spelled-out plans.
-- **Incidents:** (1) Confirm impact (Sentry/uptime/save-failure spike) → (2) Vercel Instant Rollback or withdraw the faulty RELEASED rules version, stopping new adoptions (no destructive DB restore without Kadin's OK) → (3) Report plainly to Kadin → (4) Fix forward or revert via PR + regression test → (5) Log root cause in ClickUp.
+- **Incidents:** (1) Confirm impact using Sentry issues (including handled API 5xxs), uptime checks (once M7 `1dfe8wf68ff` ships), and Vercel runtime-errors (`getRuntimeErrors`); Vercel Hobby runtime logs retain only ~30–60 min and have no log drains. Also watch save-failure spikes. → (2) Vercel Instant Rollback or withdraw the faulty RELEASED rules version, stopping new adoptions (no destructive DB restore without Kadin's OK) → (3) Report plainly to Kadin → (4) Fix forward or revert via PR + regression test → (5) Log root cause in ClickUp.
 
 ## 7. ClickUp statuses, order of work, done and testing
 - **Order of work:** Master Plan v3 sequence; ClickUp is the queue.

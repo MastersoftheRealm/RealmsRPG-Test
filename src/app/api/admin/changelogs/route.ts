@@ -14,6 +14,7 @@ import {
   retryAfterSecondsFromReset,
   standardLimiter,
 } from '@/lib/rate-limit';
+import { reportServerError } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -166,7 +167,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(payload);
   } catch (err) {
-    console.error('[API Error] GET /api/admin/changelogs:', err);
+    reportServerError('GET /api/admin/changelogs', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to load changelogs' }, { status: 500 });
   }
 }

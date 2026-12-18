@@ -17,6 +17,7 @@ import {
   PROFILE_PICTURES_BUCKET,
   profilePictureStorageObjectName,
 } from './profile-picture-storage';
+import { reportServerError } from '@/lib/observability';
 
 const BUCKET = PROFILE_PICTURES_BUCKET;
 
@@ -106,7 +107,7 @@ export async function DELETE(request: NextRequest) {
 
     return new NextResponse(null, { status: 204 });
   } catch (err) {
-    logApiError('DELETE /api/upload/profile-picture', err);
+    reportServerError('DELETE /api/upload/profile-picture', err, { status: 500 });
     return apiErrorResponse('Failed to remove profile picture', 500);
   }
 }
@@ -214,7 +215,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ url: publicUrl });
   } catch (err) {
-    logApiError('POST /api/upload/profile-picture', err);
+    reportServerError('POST /api/upload/profile-picture', err, { status: 500 });
     return apiErrorResponse('Upload failed', 500);
   }
 }

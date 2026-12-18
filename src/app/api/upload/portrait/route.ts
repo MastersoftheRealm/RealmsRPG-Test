@@ -13,6 +13,7 @@ import { readAcceptedImageFile } from '@/lib/validate-image';
 import { buildRateLimitKey, resolveClientIp, uploadLimiter } from '@/lib/rate-limit';
 import { apiErrorResponse, logApiError } from '@/lib/api-error';
 import { verifyMutationRequest } from '@/lib/api-validation';
+import { reportServerError } from '@/lib/observability';
 
 const BUCKET = 'portraits';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -108,7 +109,7 @@ export async function POST(request: NextRequest) {
     } = supabase.storage.from(BUCKET).getPublicUrl(path);
     return NextResponse.json({ url: publicUrl });
   } catch (err) {
-    logApiError('POST /api/upload/portrait', err);
+    reportServerError('POST /api/upload/portrait', err, { status: 500 });
     return apiErrorResponse('Upload failed', 500);
   }
 }

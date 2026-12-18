@@ -33,7 +33,7 @@ import {
   validateQuery,
   validateRouteParams,
 } from '@/lib/api-validation';
-import { apiErrorResponse, logApiError } from '@/lib/api-error';
+import { apiErrorResponse } from '@/lib/api-error';
 import {
   bodyToColumnar,
   toDbRow,
@@ -75,6 +75,7 @@ import {
   isRulesPublishGuardError,
   RULES_PUBLISH_GUARD_MESSAGE,
 } from '@/lib/rules-publish-guard-error';
+import { reportServerError } from '@/lib/observability';
 
 const SPECIES_TABLE = 'codex_species';
 
@@ -328,7 +329,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     });
     return jsonOfficialListResponse(items, cacheControl, table, type);
   } catch (err) {
-    logApiError('GET /api/official/[type]', err);
+    reportServerError('GET /api/official/[type]', err, { status: 500 });
     const response = apiErrorResponse('Failed to load items', 500);
     response.headers.set('Cache-Control', PRIVATE_NO_STORE_CACHE_CONTROL);
     return response;
@@ -524,7 +525,7 @@ export async function POST(
       return officialStageError(err, 'Failed to save item');
     }
   } catch (err) {
-    logApiError('POST /api/official/[type]', err);
+    reportServerError('POST /api/official/[type]', err, { status: 500 });
     return apiErrorResponse('Failed to save item', 500);
   }
 }
@@ -598,7 +599,7 @@ export async function PATCH(
       purgeOfficialLibraryPublicCachesBestEffort(table, 'PATCH /api/official/[type] cache purge');
     }
   } catch (err) {
-    logApiError('PATCH /api/official/[type]', err);
+    reportServerError('PATCH /api/official/[type]', err, { status: 500 });
     return apiErrorResponse('Failed to update listing', 500);
   }
 }
@@ -659,7 +660,7 @@ export async function DELETE(
       return officialStageError(err, 'Failed to delete item');
     }
   } catch (err) {
-    logApiError('DELETE /api/official/[type]', err);
+    reportServerError('DELETE /api/official/[type]', err, { status: 500 });
     return apiErrorResponse('Failed to delete item', 500);
   }
 }

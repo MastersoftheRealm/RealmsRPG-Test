@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireLiveAdminSession } from '@/lib/admin';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { REALMS_IMAGES_BUCKET, parseRealmsImageCategories } from '@/lib/realms-images';
-import { apiErrorResponse, logApiError } from '@/lib/api-error';
+import { apiErrorResponse } from '@/lib/api-error';
 import {
   parseValidatedJsonBody,
   realmsImagePatchSchema,
@@ -19,6 +19,7 @@ import {
 } from '@/lib/api-validation';
 import { clearRealmsImageRefs } from '@/lib/realms-image-consumers';
 import { fetchRealmsImageById, replaceImageCategories } from '@/lib/realms-images-server';
+import { reportServerError } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -96,7 +97,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       createdBy: existing.createdBy,
     });
   } catch (err) {
-    logApiError('PATCH /api/images/[id]', err);
+    reportServerError('PATCH /api/images/[id]', err, { status: 500 });
     return apiErrorResponse('Update failed', 500);
   }
 }
@@ -146,7 +147,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
 
     return NextResponse.json({ ok: true, cleared: cleared.cleared });
   } catch (err) {
-    logApiError('DELETE /api/images/[id]', err);
+    reportServerError('DELETE /api/images/[id]', err, { status: 500 });
     return apiErrorResponse('Delete failed', 500);
   }
 }

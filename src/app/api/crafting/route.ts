@@ -9,10 +9,11 @@ import { createClient } from '@/lib/supabase/server';
 import { getSession } from '@/lib/supabase/session';
 import { removeUndefined } from '@/lib/utils/object';
 import { validateJson, craftingSessionCreateSchema } from '@/lib/api-validation';
-import { apiErrorResponse, logApiError } from '@/lib/api-error';
+import { apiErrorResponse } from '@/lib/api-error';
 import { buildRateLimitKey, resolveClientIp, standardLimiter } from '@/lib/rate-limit';
 import { resolveRulesVersion, stripClientRulesVersion } from '@/rules/rules-version';
 import type { CraftingSessionSummary, CraftingSessionData } from '@/types/crafting';
+import { reportServerError } from '@/lib/observability';
 
 type Row = {
   id: string;
@@ -73,7 +74,7 @@ export async function GET() {
     const summaries: CraftingSessionSummary[] = (rows ?? []).map((r) => toSummary(r as Row));
     return NextResponse.json(summaries);
   } catch (err) {
-    logApiError('GET /api/crafting', err);
+    reportServerError('GET /api/crafting', err, { status: 500 });
     return apiErrorResponse('Failed to load crafting sessions', 500);
   }
 }
@@ -142,7 +143,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ id });
   } catch (err) {
-    logApiError('POST /api/crafting', err);
+    reportServerError('POST /api/crafting', err, { status: 500 });
     return apiErrorResponse('Failed to create crafting session', 500);
   }
 }

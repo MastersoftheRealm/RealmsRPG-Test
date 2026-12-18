@@ -15,7 +15,7 @@ import {
   resourceIdParamSchema,
   validateRouteParams,
 } from '@/lib/api-validation';
-import { apiErrorResponse, logApiError } from '@/lib/api-error';
+import { apiErrorResponse } from '@/lib/api-error';
 import { buildRateLimitKey, resolveClientIp, standardLimiter } from '@/lib/rate-limit';
 import {
   formatDuplicateCampaignCharacterMessage,
@@ -23,6 +23,7 @@ import {
 } from '@/lib/encounter/unique-campaign-characters';
 import { resolveRulesVersion, stripClientRulesVersion } from '@/rules/rules-version';
 import type { Encounter } from '@/types/encounter';
+import { reportServerError } from '@/lib/observability';
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -71,7 +72,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
     return NextResponse.json(encounter);
   } catch (err) {
-    logApiError('GET /api/encounters/[id]', err);
+    reportServerError('GET /api/encounters/[id]', err, { status: 500 });
     return apiErrorResponse('Failed to load encounter', 500);
   }
 }
@@ -153,7 +154,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     return new NextResponse(null, { status: 204 });
   } catch (err) {
-    logApiError('PATCH /api/encounters/[id]', err);
+    reportServerError('PATCH /api/encounters/[id]', err, { status: 500 });
     return apiErrorResponse('Failed to update encounter', 500);
   }
 }
@@ -221,7 +222,7 @@ export async function DELETE(
 
     return new NextResponse(null, { status: 204 });
   } catch (err) {
-    logApiError('DELETE /api/encounters/[id]', err);
+    reportServerError('DELETE /api/encounters/[id]', err, { status: 500 });
     return apiErrorResponse('Failed to delete encounter', 500);
   }
 }

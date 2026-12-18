@@ -6,12 +6,13 @@
 
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { apiErrorResponse, logApiError } from '@/lib/api-error';
+import { apiErrorResponse } from '@/lib/api-error';
 import {
   asLibraryCountsClient,
   fetchLibraryTabCounts,
   OFFICIAL_LIBRARY_COUNT_TABLES,
 } from '@/lib/library/fetch-library-tab-counts';
+import { reportServerError } from '@/lib/observability';
 
 const CACHE_CONTROL = 'private, max-age=0, must-revalidate';
 
@@ -26,7 +27,7 @@ export async function GET() {
     );
     return NextResponse.json(counts, { headers: { 'Cache-Control': CACHE_CONTROL } });
   } catch (err) {
-    logApiError('GET /api/official/counts', err);
+    reportServerError('GET /api/official/counts', err, { status: 500 });
     return apiErrorResponse('Failed to load library counts', 500);
   }
 }

@@ -36,6 +36,7 @@ import { isAdmin } from '@/lib/admin';
 import { stripClientRulesVersion } from '@/rules/rules-version';
 import { USER_LIBRARY_COLUMNAR_TABLES } from '@/lib/library-columnar-keys';
 import { escapeIlikePattern } from '@/lib/ilike-pattern';
+import { reportServerError } from '@/lib/observability';
 
 const isColumnar = (t: string): t is ColumnarLibraryType =>
   COLUMNAR_LIBRARY_TYPES.includes(t as ColumnarLibraryType);
@@ -119,7 +120,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     });
     return NextResponse.json(items);
   } catch (err) {
-    console.error('[API Error] GET /api/user/library/[type]:', err);
+    reportServerError('GET /api/user/library/[type]', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to load library items' }, { status: 500 });
   }
 }
@@ -318,7 +319,7 @@ export async function POST(
         : newId;
     return NextResponse.json({ id: insertedId });
   } catch (err) {
-    console.error('[API Error] POST /api/user/library/[type]:', err);
+    reportServerError('POST /api/user/library/[type]', err, { status: 500 });
     return NextResponse.json({ error: 'Failed to create library item' }, { status: 500 });
   }
 }
