@@ -49,7 +49,6 @@ import { LibraryCreaturesTab } from './LibraryCreaturesTab';
 import { LibraryEnhancedTab } from './LibraryEnhancedTab';
 import { LibraryPublicContent, type LibraryPublicTabId } from './LibraryPublicContent';
 import { LibraryGuestNotice } from './library-guest-notice';
-import { GUEST_MY_LIBRARY_EMPTY_MESSAGE } from '@/lib/guest-local/copy';
 
 type TabId = LibraryPageTabId;
 
@@ -269,9 +268,7 @@ function LibraryContent() {
         description={
           isPublic
             ? 'Official Realms content. Add items to My Library to use as-is or customize.'
-            : isGuest
-              ? GUEST_MY_LIBRARY_EMPTY_MESSAGE
-              : 'Your custom powers, techniques, armaments, and creatures'
+            : 'Your custom powers, techniques, armaments, and creatures'
         }
         actions={
           <div className="flex items-center gap-2">

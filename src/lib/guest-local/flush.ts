@@ -19,7 +19,11 @@ export function writeGuestFlushJournal(kind: GuestKind, document: GuestRecord): 
   if (typeof localStorage === 'undefined') return;
   if (!isGuestLocalId(document.id)) return;
   const payload: GuestFlushJournal = { kind, document };
-  localStorage.setItem(guestFlushKey(document.id), JSON.stringify(payload));
+  try {
+    localStorage.setItem(guestFlushKey(document.id), JSON.stringify(payload));
+  } catch {
+    // A full localStorage must not throw during pagehide.
+  }
 }
 
 export function readGuestFlushJournal(id: string): GuestFlushJournal | null {

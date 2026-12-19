@@ -7,6 +7,7 @@ import type { Encounter, EncounterSummary } from '@/types/encounter';
 import {
   BACKEND_WARNING_META_KEY,
   GUEST_STORAGE_BLOCKED_MESSAGE,
+  GUEST_TAB_BLOCKED_MESSAGE,
   type GuestKind,
   type GuestLocalBackend,
   type GuestRecord,
@@ -104,10 +105,16 @@ async function backend(): Promise<GuestLocalBackend> {
   }
   if (resolvedBackend) return resolvedBackend;
   if (!resolvePromise) {
-    resolvePromise = pickBackend().then((picked) => {
-      resolvedBackend = picked;
-      return picked;
-    });
+    resolvePromise = pickBackend().then(
+      (picked) => {
+        resolvedBackend = picked;
+        return picked;
+      },
+      (err) => {
+        resolvePromise = null;
+        throw err;
+      },
+    );
   }
   return resolvePromise;
 }
@@ -155,22 +162,29 @@ async function attachCharacterPortrait(character: Character): Promise<Character>
   return { ...character, portrait: url };
 }
 
+function stripPortraitField(character: Character): GuestRecord {
+  const { portrait: _portrait, ...rest } = character;
+  void _portrait;
+  return rest as unknown as GuestRecord;
+}
+
+function isExplicitPortraitClear(portrait: unknown): boolean {
+  return portrait === null || portrait === '';
+}
+
 async function persistCharacterPortrait(
   picked: GuestLocalBackend,
   character: Character,
 ): Promise<GuestRecord> {
-  const portrait = typeof character.portrait === 'string' ? character.portrait : undefined;
-  if (portrait && isBlobPortraitUrl(portrait)) {
-    const { portrait: _portrait, ...rest } = character;
-    void _portrait;
-    return rest as unknown as GuestRecord;
-  }
-  if (!portrait) {
+  const portrait = character.portrait as unknown;
+  if (isExplicitPortraitClear(portrait)) {
     await picked.removePortrait(character.id);
     revokePortraitUrl(character.id);
-    const { portrait: _portrait, ...rest } = character;
-    void _portrait;
-    return rest as unknown as GuestRecord;
+    return stripPortraitField(character);
+  }
+  // undefined / omitted portrait, or a hydrated blob: URL, must keep the stored Blob.
+  if (typeof portrait !== 'string' || isBlobPortraitUrl(portrait)) {
+    return stripPortraitField(character);
   }
   if (portrait.startsWith('data:')) {
     const blob = portraitBlobFromUnknown(portrait);
@@ -178,9 +192,7 @@ async function persistCharacterPortrait(
       await picked.putPortrait(character.id, blob);
       replacePortraitUrl(character.id, blob);
     }
-    const { portrait: _portrait, ...rest } = character;
-    void _portrait;
-    return rest as unknown as GuestRecord;
+    return stripPortraitField(character);
   }
   const { portrait: kept, ...rest } = character;
   return { ...(rest as unknown as GuestRecord), portrait: kept };
@@ -316,10 +328,17 @@ export async function saveGuestCharacterRecord(
 export async function duplicateGuestCharacterRecord(id: string): Promise<string> {
   const existing = await guestLocalGet<Character>('character', id);
   if (!existing) throw new Error('Character not found');
-  return createGuestCharacterRecord({
+  const picked = await ensureReady();
+  const sourcePortrait = await picked.getPortrait(id);
+  const newId = await createGuestCharacterRecord({
     ...existing,
     name: `${existing.name} (Copy)`,
   });
+  if (sourcePortrait) {
+    await picked.putPortrait(newId, sourcePortrait);
+    replacePortraitUrl(newId, sourcePortrait);
+  }
+  return newId;
 }
 
 export async function createGuestEncounterRecord(
@@ -373,10 +392,17 @@ export function flushCachedGuestLocalDocument(
 }
 
 export async function guestLocalStorageWarning(): Promise<string | null> {
-  const picked = await ensureReady();
-  const warning = await picked.getMeta(BACKEND_WARNING_META_KEY);
-  if (typeof warning === 'string' && warning) return warning;
-  return memoryFallback ? GUEST_STORAGE_BLOCKED_MESSAGE : null;
+  try {
+    const picked = await ensureReady();
+    const warning = await picked.getMeta(BACKEND_WARNING_META_KEY);
+    if (typeof warning === 'string' && warning) return warning;
+    return memoryFallback ? GUEST_STORAGE_BLOCKED_MESSAGE : null;
+  } catch (err) {
+    if (err instanceof Error && err.message === GUEST_TAB_BLOCKED_MESSAGE) {
+      return GUEST_TAB_BLOCKED_MESSAGE;
+    }
+    throw err;
+  }
 }
 
 export async function saveGuestLibraryDesign(

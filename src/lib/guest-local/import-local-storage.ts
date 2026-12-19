@@ -138,6 +138,15 @@ function stripPortrait(character: Character): GuestRecord {
   return rest as unknown as GuestRecord;
 }
 
+function tryLegacyPortraitBlob(portrait: unknown, characterId: string): Blob | null {
+  try {
+    return portraitBlobFromUnknown(portrait);
+  } catch (err) {
+    console.warn('Skipping malformed or oversized legacy guest portrait', characterId, err);
+    return null;
+  }
+}
+
 async function mergeImportedRow(
   backend: GuestLocalBackend,
   kind: 'character' | 'encounter',
@@ -170,13 +179,8 @@ export async function importLegacyGuestLocalStorage(backend: GuestLocalBackend):
           continue;
         }
         records.put(incoming, `character:${character.id}`);
-        try {
-          const blob = portraitBlobFromUnknown(character.portrait);
-          if (blob) portraits.put(blob, character.id);
-        } catch {
-          // oversized portraits fail the import write instead of silently dropping later
-          throw new Error('Imported portrait is too large');
-        }
+        const blob = tryLegacyPortraitBlob(character.portrait, character.id);
+        if (blob) portraits.put(blob, character.id);
       }
       for (const encounter of payload.encounters) {
         const incoming = encounter as unknown as GuestRecord;
@@ -194,7 +198,7 @@ export async function importLegacyGuestLocalStorage(backend: GuestLocalBackend):
 
   for (const character of payload.characters) {
     await mergeImportedRow(backend, 'character', stripPortrait(character));
-    const blob = portraitBlobFromUnknown(character.portrait);
+    const blob = tryLegacyPortraitBlob(character.portrait, character.id);
     if (blob) await backend.putPortrait(character.id, blob);
   }
   for (const encounter of payload.encounters) {

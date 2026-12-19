@@ -7,17 +7,20 @@ import {
 import {
   createGuestCharacterRecord,
   createGuestEncounterRecord,
+  duplicateGuestCharacterRecord,
   findGuestLibraryItemsByName,
+  flushCachedGuestLocalDocument,
   flushGuestLocalDocument,
   guestLocal,
   guestLocalGet,
   guestLocalRemove,
   listGuestCharacters,
+  saveGuestCharacterRecord,
   saveGuestLibraryDesign,
 } from './store';
 import { PORTRAIT_DRAFT_TOO_LARGE } from '@/lib/portrait';
 import { revokeAllPortraitUrls } from './portrait-urls';
-import { GUEST_FLUSH_PREFIX } from './backend';
+import { GUEST_FLUSH_PREFIX, IMPORT_COMPLETE_META_KEY } from './backend';
 import type { Character } from '@/types';
 import type { Encounter } from '@/types/encounter';
 
@@ -207,6 +210,142 @@ describe('guest-local MemoryBackend', () => {
     expect(await findGuestLibraryItemsByName('powers', 'Guest Bolt')).toEqual([{ id }]);
     const listed = await guestLocal.list('powers');
     expect(listed.map((row) => row.id)).toContain(id);
+  });
+
+  it('copies a stored portrait Blob when duplicating a guest character', async () => {
+    const backend = installGuestLocalMemoryBackend();
+    const id = await createGuestCharacterRecord({
+      name: 'Portrait source',
+      level: 1,
+      abilities: DEFAULT_ABILITIES,
+      portrait: TINY_PNG,
+    });
+    const copyId = await duplicateGuestCharacterRecord(id);
+    const copyBlob = await backend.getPortrait(copyId);
+    expect(copyBlob).toBeInstanceOf(Blob);
+    expect(copyBlob?.size).toBeGreaterThan(0);
+    const copy = await guestLocalGet<Character>('character', copyId);
+    expect(copy?.portrait?.startsWith('blob:')).toBe(true);
+
+    await guestLocalRemove('character', id);
+    expect(await backend.getPortrait(id)).toBeNull();
+    const copyAfterDelete = await guestLocalGet<Character>('character', copyId);
+    expect(copyAfterDelete?.portrait?.startsWith('blob:')).toBe(true);
+    expect(await backend.getPortrait(copyId)).toBeInstanceOf(Blob);
+  });
+
+  it('keeps a stored portrait when a flush journal omits portrait or carries a blob URL', async () => {
+    const backend = installGuestLocalMemoryBackend();
+    const id = await createGuestCharacterRecord({
+      name: 'Portrait flush',
+      level: 1,
+      abilities: DEFAULT_ABILITIES,
+      portrait: TINY_PNG,
+    });
+    const loaded = await guestLocalGet<Character>('character', id);
+    expect(loaded?.portrait?.startsWith('blob:')).toBe(true);
+    expect(await backend.getPortrait(id)).toBeInstanceOf(Blob);
+
+    flushCachedGuestLocalDocument('character', id, {
+      id,
+      name: 'Flushed without portrait',
+      updatedAt: '2099-01-01T00:00:00.000Z',
+    });
+    await vi.waitFor(async () => {
+      expect((await backend.get('character', id))?.name).toBe('Flushed without portrait');
+    });
+
+    await backend.put('character', {
+      id,
+      name: 'Portrait flush',
+      updatedAt: '2020-01-01T00:00:00.000Z',
+    });
+    localStorage.setItem(
+      `${GUEST_FLUSH_PREFIX}${id}`,
+      JSON.stringify({
+        kind: 'character',
+        document: {
+          id,
+          name: 'Replayed without portrait',
+          updatedAt: '2099-01-01T00:00:00.000Z',
+        },
+      }),
+    );
+    const replayed = await guestLocalGet<Character>('character', id);
+    expect(replayed?.name).toBe('Replayed without portrait');
+    expect(replayed?.portrait?.startsWith('blob:')).toBe(true);
+    expect(await backend.getPortrait(id)).toBeInstanceOf(Blob);
+
+    await saveGuestCharacterRecord(id, { portrait: replayed?.portrait, name: 'Saved blob URL' });
+    const afterBlobSave = await guestLocalGet<Character>('character', id);
+    expect(afterBlobSave?.name).toBe('Saved blob URL');
+    expect(afterBlobSave?.portrait?.startsWith('blob:')).toBe(true);
+    expect(await backend.getPortrait(id)).toBeInstanceOf(Blob);
+
+    localStorage.setItem(
+      `${GUEST_FLUSH_PREFIX}${id}`,
+      JSON.stringify({
+        kind: 'character',
+        document: {
+          id,
+          name: 'Replayed blob URL',
+          portrait: afterBlobSave?.portrait,
+          updatedAt: '2100-01-01T00:00:00.000Z',
+        },
+      }),
+    );
+    const blobReplay = await guestLocalGet<Character>('character', id);
+    expect(blobReplay?.name).toBe('Replayed blob URL');
+    expect(blobReplay?.portrait?.startsWith('blob:')).toBe(true);
+    expect(await backend.getPortrait(id)).toBeInstanceOf(Blob);
+  });
+
+  it('quarantines a malformed legacy portrait and still completes import', async () => {
+    const backend = installGuestLocalMemoryBackend();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const badId = 'local-bad-portrait';
+    const goodId = 'local-good-portrait';
+    localStorage.setItem(
+      'realms_guest_characters',
+      JSON.stringify([
+        { id: badId, name: 'Bad portrait', level: 1 },
+        { id: goodId, name: 'Good portrait', level: 1 },
+      ]),
+    );
+    localStorage.setItem(
+      `realms_character_${badId}`,
+      JSON.stringify({
+        id: badId,
+        name: 'Bad portrait',
+        level: 1,
+        abilities: DEFAULT_ABILITIES,
+        portrait: 'data:image/png',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      }),
+    );
+    localStorage.setItem(
+      `realms_character_${goodId}`,
+      JSON.stringify({
+        id: goodId,
+        name: 'Good portrait',
+        level: 1,
+        abilities: DEFAULT_ABILITIES,
+        portrait: TINY_PNG,
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      }),
+    );
+
+    const listed = await listGuestCharacters();
+    expect(listed.map((row) => row.id).sort()).toEqual([badId, goodId].sort());
+    expect(await backend.getMeta(IMPORT_COMPLETE_META_KEY)).toBe(true);
+    expect(await backend.getPortrait(badId)).toBeNull();
+    expect(await backend.getPortrait(goodId)).toBeInstanceOf(Blob);
+    expect((await guestLocalGet<Character>('character', badId))?.name).toBe('Bad portrait');
+    expect((await guestLocalGet<Character>('character', goodId))?.portrait?.startsWith('blob:')).toBe(
+      true,
+    );
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   it('lists leftover local encounters for later signed-in merge', async () => {

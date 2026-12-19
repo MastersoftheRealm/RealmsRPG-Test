@@ -51,6 +51,9 @@ describe('character-service guest local- ids', () => {
     expect(apiFetch).not.toHaveBeenCalled();
     expect((await getCharacter(id)).character?.currentHealth).toBe(3);
 
+    const missing = await saveCharacter('local-missing-character', { currentHealth: 1 });
+    expect(missing).toEqual({ ok: false });
+
     const retry = await saveCharacterWithConflictRetry(
       id,
       { notes: 'local' },

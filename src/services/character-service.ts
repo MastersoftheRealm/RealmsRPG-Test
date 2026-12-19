@@ -118,13 +118,16 @@ export async function saveCharacter(
     /** Autosave baseline for item-level inventory CAS. Required when dirty includes equipment. */
     inventorySaveBaseline?: Record<string, unknown> | null | undefined;
   } = {},
-): Promise<{
-  ok: true;
-  updatedAt?: string | undefined;
-  inventoryPatchResult?: {
-    createdRows?: Array<{ inventoryRowId: string; bucket: string; position: number }>;
-  };
-}> {
+): Promise<
+  | { ok: false }
+  | {
+      ok: true;
+      updatedAt?: string | undefined;
+      inventoryPatchResult?: {
+        createdRows?: Array<{ inventoryRowId: string; bucket: string; position: number }>;
+      };
+    }
+> {
   if (!characterId?.trim()) {
     throw new Error('Invalid character ID');
   }
@@ -132,8 +135,9 @@ export async function saveCharacter(
   const id = characterId.trim();
   if (isGuestCharacterId(id)) {
     const saved = await saveGuestCharacterRecord(id, data);
+    if (!saved) return { ok: false };
     const updatedAt =
-      typeof saved?.updatedAt === 'string' ? saved.updatedAt : new Date().toISOString();
+      typeof saved.updatedAt === 'string' ? saved.updatedAt : new Date().toISOString();
     rememberCharacterLockToken(id, updatedAt);
     return { ok: true as const, updatedAt };
   }
@@ -216,6 +220,7 @@ export async function saveCharacterWithConflictRetry(
         enqueue: false,
         inventorySaveBaseline: options.inventorySaveBaseline,
       });
+      if (!result.ok) throw new Error('Character not found');
       return {
         updatedAt: result.updatedAt,
         applied,
@@ -242,6 +247,7 @@ export async function saveCharacterWithConflictRetry(
         inventorySaveBaseline:
           next.inventorySaveBaseline ?? (remote as unknown as Record<string, unknown>),
       });
+      if (!retried.ok) throw new Error('Character not found');
       return {
         updatedAt: retried.updatedAt,
         applied,
