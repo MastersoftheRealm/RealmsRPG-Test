@@ -8,6 +8,7 @@ export {
   getGuestCharacterPortraitDataUrl,
   guestLocal,
   guestLocalGet,
+  guestLocalPut,
   guestLocalRemove,
   guestLocalStorageWarning,
   listGuestCharacters,

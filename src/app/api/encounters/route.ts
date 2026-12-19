@@ -19,6 +19,22 @@ import { resolveRulesVersion, stripClientRulesVersion } from '@/rules/rules-vers
 import type { EncounterSummary } from '@/types/encounter';
 import { reportServerError } from '@/lib/observability';
 
+type EncounterClient = Awaited<ReturnType<typeof createClient>>;
+
+async function findOwnedEncounterId(
+  supabase: EncounterClient,
+  userId: string,
+  id: string,
+): Promise<string | null> {
+  const { data } = await supabase
+    .from('encounters')
+    .select('id')
+    .eq('id', id)
+    .eq('user_id', userId)
+    .maybeSingle();
+  return (data?.id as string | undefined) ?? null;
+}
+
 type Row = {
   id: string;
   data: unknown;
@@ -99,7 +115,8 @@ export async function POST(request: NextRequest) {
 
     const validation = await validateJson(request, encounterCreateSchema);
     if (!validation.success) return validation.error;
-    const data = stripClientRulesVersion(validation.data as Record<string, unknown>);
+    const { clientRequestId, ...createFields } = validation.data;
+    const data = stripClientRulesVersion(createFields as Record<string, unknown>);
     const duplicateReport = getDuplicateCampaignCharactersByScope(data);
     const duplicateMessage = formatDuplicateCampaignCharacterMessage(duplicateReport);
     if (duplicateMessage) {
@@ -114,9 +131,14 @@ export async function POST(request: NextRequest) {
         updatedAt: now,
       } as Record<string, unknown>),
     );
+    delete cleaned.clientRequestId;
 
     const supabase = await createClient();
-    const id = crypto.randomUUID();
+    const id = clientRequestId ?? crypto.randomUUID();
+    if (clientRequestId) {
+      const replayed = await findOwnedEncounterId(supabase, user.uid, clientRequestId);
+      if (replayed) return NextResponse.json({ id: replayed });
+    }
     // Build row with id first so the primary key is never omitted (encounters table has no default for id)
     const row = {
       id: id as string,
@@ -130,6 +152,11 @@ export async function POST(request: NextRequest) {
     };
     const { error: insertErr } = await supabase.from('encounters').insert(row);
     if (insertErr) {
+      if (insertErr.code === '23505' && clientRequestId) {
+        const owned = await findOwnedEncounterId(supabase, user.uid, clientRequestId);
+        if (owned) return NextResponse.json({ id: owned });
+        return NextResponse.json({ error: 'Conflict' }, { status: 409 });
+      }
       return apiErrorResponse(
         'Failed to create encounter',
         500,

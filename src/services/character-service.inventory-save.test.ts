@@ -159,6 +159,8 @@ describe('character-service inventory CAS save', () => {
       }),
     });
 
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error('expected save');
     expect((result.applied as Record<string, unknown>).inventoryPatch).toBeDefined();
     expect(
       ((result.applied as Record<string, unknown>).inventoryPatch as { ops: unknown[] }).ops.some(

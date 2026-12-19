@@ -446,6 +446,9 @@ export function useCharacterSheetPageData(id: string) {
           };
         },
       });
+      if (result.ok === false) {
+        throw new Error('Character not found');
+      }
       savedCleanRef.current = advanceAutosaveBaselineFromSaveResult(savedCleanRef.current, {
         applied: result.applied as Record<string, unknown>,
         updatedAt: result.updatedAt,

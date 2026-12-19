@@ -370,6 +370,7 @@ describe('library inventory + sheet autosave baseline (hook)', () => {
           })),
       }).then((result) => {
         characterMocks.lastSaveResult = result as unknown as Record<string, unknown>;
+        if (result.ok === false) return;
         queryClient.setQueryData(
           ['characters', 'detail', characterViewerId('user'), vars.id],
           (prev: unknown) => mergeCharacterSaveResultIntoDetailQuery(prev as never, result),

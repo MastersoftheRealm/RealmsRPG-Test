@@ -255,7 +255,7 @@ export async function guestLocalGet<T>(kind: GuestKind, id: string): Promise<T |
   return replayed as T;
 }
 
-async function guestLocalPut(kind: GuestKind, record: GuestRecord): Promise<void> {
+export async function guestLocalPut(kind: GuestKind, record: GuestRecord): Promise<void> {
   if (typeof record.id !== 'string' || !record.id) {
     throw new Error('Guest record is missing id');
   }

@@ -1,4 +1,7 @@
-const AUTH_ONLY_PATHS = ['/login', '/register', '/forgot-password'];
+const AUTH_ONLY_PATHS = ['/login', '/register', '/forgot-password', '/reset-password'];
+const GUEST_TRANSFER_SUPPRESSED_PATHS = [...AUTH_ONLY_PATHS, '/auth/confirm'];
+/** Email confirm may land on reset-password; post-login returnTo still cannot. */
+const AUTH_EMAIL_NEXT_BLOCKED_PATHS = ['/login', '/register', '/forgot-password'];
 
 /**
  * Sanitize a post-auth redirect path. Allows same-origin relative paths only.
@@ -6,7 +9,11 @@ const AUTH_ONLY_PATHS = ['/login', '/register', '/forgot-password'];
  */
 const CONTROL_CHAR_RE = /[\u0000-\u001F\u007F]/;
 
-export function sanitizeRedirectPath(path: string | null | undefined, fallback = '/'): string {
+function sanitizeRelativePath(
+  path: string | null | undefined,
+  fallback: string,
+  blockedPaths: readonly string[],
+): string {
   if (path == null || typeof path !== 'string') return fallback;
 
   const trimmed = path.trim();
@@ -24,7 +31,7 @@ export function sanitizeRedirectPath(path: string | null | undefined, fallback =
   if (trimmed.includes('://')) return fallback;
 
   const pathOnly = trimmed.split('?')[0]?.split('#')[0] ?? trimmed;
-  if (AUTH_ONLY_PATHS.includes(pathOnly)) return fallback;
+  if (blockedPaths.includes(pathOnly)) return fallback;
 
   const siteOrigin = (() => {
     try {
@@ -41,6 +48,22 @@ export function sanitizeRedirectPath(path: string | null | undefined, fallback =
   }
 
   return trimmed;
+}
+
+export function sanitizeRedirectPath(path: string | null | undefined, fallback = '/'): string {
+  return sanitizeRelativePath(path, fallback, AUTH_ONLY_PATHS);
+}
+
+/** Safe `next` for `/auth/confirm`, including the password-recovery landing page. */
+export function sanitizeAuthConfirmNext(path: string | null | undefined, fallback = '/'): string {
+  return sanitizeRelativePath(path, fallback, AUTH_EMAIL_NEXT_BLOCKED_PATHS);
+}
+
+/** Auth and recovery screens must stay usable; do not cover them with the transfer dialog. */
+export function isGuestTransferSuppressedPath(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  const pathOnly = pathname.split('?')[0]?.split('#')[0] ?? pathname;
+  return GUEST_TRANSFER_SUPPRESSED_PATHS.includes(pathOnly);
 }
 
 /** Safe `/login` URL with optional post-auth `returnTo` (allowlisted via {@link sanitizeRedirectPath}). */

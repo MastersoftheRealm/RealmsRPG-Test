@@ -448,6 +448,8 @@ export const encounterCreateSchema = z
     campaignId: z.string().uuid().optional().nullable(),
     rulesVersion: z.string().optional(),
     rules_version: z.string().optional(),
+    /** Idempotency key: when present, POST uses this uuid as `encounters.id`. */
+    clientRequestId: z.string().uuid().optional(),
   })
   .strict();
 

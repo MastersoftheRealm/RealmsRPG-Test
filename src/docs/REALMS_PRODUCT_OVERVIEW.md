@@ -45,7 +45,7 @@ Realms is a tabletop role-playing game (TTRPG) built for ultimate creative freed
   - **Guided by default, full system always reachable** — the three-layer model in Section 3.
   - **Learn once, use everywhere** — the same selection grammar across the character creator, standalone creators, library, codex, and crafting.
   - **Official content first-class** — Realms Codex and Realms Library are "what's in the game," not "pre-made" or "public."
-  - **Account at value, not at door** — guests can browse the Codex, read the Realms Library, and build a character; an account is required to keep a character across devices and campaigns (browser-local sheets are allowed — ADR-0026).
+  - **Account at value, not at door** — guests can browse the Codex, read the Realms Library, and build a character; an account is required to keep a character across devices and campaigns (browser-local sheets are allowed — ADR-0026). Sign-in does not auto-upload local work; the player chooses which rows to copy.
 
 ### Primary emotional goal
 
@@ -1063,7 +1063,7 @@ Everything else stays on current UI until each phase validates the pattern.
 | Path L1 strictness | Continue when step is complete | That label is not in tsx | — |
 | Tooltips | `InfoTippy` first-exposure (Section 2.6) | Creator, navbar, campaigns wired (TASK-376 ✅); Floating UI engine (TASK-392 ✅); **power creator advanced** (TASK-408 ✅) | Extend to remaining standalone creators; guided power L1 deferred (TASK-410–414) |
 | Campaign CTA | “Start a campaign” post-save | Create (RM) vs join (invite code + character) are different flows | Single CTA oversimplifies player vs RM jobs |
-| Guest → save | Account at value, not at door | Full guest build → `LoginPromptModal` at finalize; **Continue without signing in** writes a local sheet (ADR-0026 / TASK-904) | Cloud keep + campaigns still need an account |
+| Guest → save | Account at value, not at door | Full guest build → `LoginPromptModal` at finalize; **Continue without signing in** writes a local sheet (ADR-0026 / TASK-904). After sign-in, selective transfer copies only checked local rows | Cloud keep + campaigns still need an account |
 | Landing secondary CTAs | Power / item creators (Layer 1) | Creators are **Layer 3 today** | Linking from landing before L1 ships = conversion leak |
 
 ---

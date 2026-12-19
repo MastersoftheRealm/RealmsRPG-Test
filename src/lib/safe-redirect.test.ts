@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   buildLoginRedirectUrl,
   buildRegisterRedirectUrl,
+  isGuestTransferSuppressedPath,
+  sanitizeAuthConfirmNext,
   sanitizeRedirectPath,
 } from '@/lib/safe-redirect';
 
@@ -30,6 +32,32 @@ describe('sanitizeRedirectPath', () => {
   it('rejects auth-only paths', () => {
     expect(sanitizeRedirectPath('/login')).toBe('/');
     expect(sanitizeRedirectPath('/register')).toBe('/');
+    expect(sanitizeRedirectPath('/forgot-password')).toBe('/');
+    expect(sanitizeRedirectPath('/reset-password')).toBe('/');
+    expect(sanitizeRedirectPath('/reset-password?returnTo=%2Fcampaigns')).toBe('/');
+  });
+});
+
+describe('isGuestTransferSuppressedPath', () => {
+  it('covers auth-only and confirm paths', () => {
+    expect(isGuestTransferSuppressedPath('/reset-password')).toBe(true);
+    expect(isGuestTransferSuppressedPath('/login')).toBe(true);
+    expect(isGuestTransferSuppressedPath('/auth/confirm')).toBe(true);
+    expect(isGuestTransferSuppressedPath('/encounters')).toBe(false);
+  });
+});
+
+describe('sanitizeAuthConfirmNext', () => {
+  it('allows the password-recovery landing page and keeps returnTo', () => {
+    expect(sanitizeAuthConfirmNext('/reset-password')).toBe('/reset-password');
+    expect(
+      sanitizeAuthConfirmNext('/reset-password?returnTo=%2Fcampaigns%3Ftab%3Djoin%26code%3DABCD1234'),
+    ).toBe('/reset-password?returnTo=%2Fcampaigns%3Ftab%3Djoin%26code%3DABCD1234');
+  });
+
+  it('still rejects open redirects and login loops', () => {
+    expect(sanitizeAuthConfirmNext('//evil.example/path')).toBe('/');
+    expect(sanitizeAuthConfirmNext('/login')).toBe('/');
   });
 });
 

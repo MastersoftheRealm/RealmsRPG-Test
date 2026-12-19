@@ -59,8 +59,16 @@ describe('character-service guest local- ids', () => {
       { notes: 'local' },
       { mergeOnConflict: () => ({ dirty: {} }) },
     );
-    expect(retry.applied).toEqual({ notes: 'local' });
+    expect(retry.ok).toBe(true);
+    if (retry.ok) expect(retry.applied).toEqual({ notes: 'local' });
     expect(apiFetch).not.toHaveBeenCalled();
+
+    const missingRetry = await saveCharacterWithConflictRetry(
+      'local-missing-character',
+      { notes: 'gone' },
+      { mergeOnConflict: () => ({ dirty: {} }) },
+    );
+    expect(missingRetry).toEqual({ ok: false });
 
     const copyId = await duplicateCharacter(id);
     expect(isGuestCharacterId(copyId)).toBe(true);

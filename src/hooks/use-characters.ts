@@ -232,6 +232,7 @@ export function useSaveCharacter() {
           })),
       }),
     onSuccess: (result, { id }) => {
+      if (result.ok === false) return;
       queryClient.setQueryData<GetCharacterResult>(characterKeys.detail(userId, id), (prev) =>
         mergeCharacterSaveResultIntoDetailQuery(prev, result),
       );

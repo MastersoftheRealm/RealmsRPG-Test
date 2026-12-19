@@ -122,6 +122,7 @@ export function useCharacterSheetPageUi({
           }),
         },
       );
+      if (result.ok === false) return;
       if (result.updatedAt) {
         setCharacter((prev) =>
           prev ? { ...prev, visibility: v, updatedAt: result.updatedAt } : null,
@@ -148,6 +149,7 @@ export function useCharacterSheetPageUi({
           updatedAt: remote.updatedAt,
         }),
       });
+      if (result.ok === false) return;
       if (result.updatedAt) {
         setCharacter((prev) =>
           prev ? { ...prev, ...updates, updatedAt: result.updatedAt } : null,

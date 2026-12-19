@@ -4,6 +4,7 @@
  * Client-side API calls for encounter data. Uses /api/encounters (Supabase).
  */
 
+import { apiFetch } from '@/lib/api-client';
 import { isGuestEncounterId } from '@/lib/guest-local/ids';
 import { guestLocalGet, guestLocalRemove, saveGuestEncounterRecord } from '@/lib/guest-local';
 import type { Encounter, EncounterSummary } from '@/types/encounter';
@@ -28,9 +29,17 @@ export const getEncounter = (encounterId: string): Promise<Encounter | null> => 
 };
 
 /** Create a new encounter. Returns the new encounter ID. */
-export const createEncounter = (
+export async function createEncounter(
   data: Omit<Encounter, 'id' | 'createdAt' | 'updatedAt'>,
-): Promise<string> => client.create(data);
+  options: { clientRequestId?: string | undefined } = {},
+): Promise<string> {
+  if (!options.clientRequestId) return client.create(data);
+  const result = await apiFetch<{ id: string }>('/api/encounters', {
+    method: 'POST',
+    body: JSON.stringify({ ...data, clientRequestId: options.clientRequestId }),
+  });
+  return result.id;
+}
 
 /** Body the encounter pages already send. `id` and `createdAt` stay off the PATCH. */
 export function encounterAutosaveBody(

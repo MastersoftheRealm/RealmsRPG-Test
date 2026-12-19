@@ -10,7 +10,7 @@ import type { EmailOtpType, User } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import { createUserProfileAction } from '@/app/(auth)/actions';
 import { buildAuthRedirectUrl } from '@/lib/auth-redirect';
-import { sanitizeRedirectPath } from '@/lib/safe-redirect';
+import { sanitizeAuthConfirmNext } from '@/lib/safe-redirect';
 import { createClient } from '@/lib/supabase/server';
 
 const ALLOWED_EMAIL_OTP_TYPES = new Set<EmailOtpType>([
@@ -46,7 +46,7 @@ export async function GET(request: Request) {
   const tokenHash = searchParams.get('token_hash');
   const type = searchParams.get('type') as EmailOtpType | null;
   const code = searchParams.get('code');
-  const redirectTo = sanitizeRedirectPath(searchParams.get('next'));
+  const redirectTo = sanitizeAuthConfirmNext(searchParams.get('next'));
   const failureRedirect = NextResponse.redirect(
     buildAuthRedirectUrl(request, '/login?error=confirm', { sanitizeUserRedirect: false }),
   );
@@ -62,7 +62,9 @@ export async function GET(request: Request) {
     return failureRedirect;
   }
 
-  const successRedirect = NextResponse.redirect(buildAuthRedirectUrl(request, redirectTo));
+  const successRedirect = NextResponse.redirect(
+    buildAuthRedirectUrl(request, redirectTo, { sanitizeUserRedirect: false }),
+  );
   const supabase = await createClient({ response: successRedirect });
 
   if (code) {

@@ -143,6 +143,10 @@ export function useAddToCharacterFromLibrary(kind: LibraryToCharacterKind, chara
       },
       {
         onSuccess: (result) => {
+          if (result.ok === false) {
+            showToast('Failed to add to character', 'error');
+            return;
+          }
           advanceSheetAutosaveBaseline(character.id, {
             applied: result.applied as Record<string, unknown>,
             updatedAt: result.updatedAt,

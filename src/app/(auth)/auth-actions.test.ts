@@ -244,4 +244,16 @@ describe('auth-actions rate limits', () => {
     });
     expect(mockResetPasswordForEmail).not.toHaveBeenCalled();
   });
+
+  it('requestPasswordResetAction carries sanitized returnTo onto the reset next URL', async () => {
+    const { requestPasswordResetAction } = await import('./auth-actions');
+    const returnTo = '/campaigns?tab=join&code=ABCD1234';
+    const result = await requestPasswordResetAction('user@example.com', null, returnTo);
+    expect(result).toEqual({ success: true });
+    expect(mockResetPasswordForEmail).toHaveBeenCalledTimes(1);
+    const redirectTo = mockResetPasswordForEmail.mock.calls[0]?.[1]?.redirectTo as string;
+    expect(redirectTo).toContain(
+      encodeURIComponent(`/reset-password?returnTo=${encodeURIComponent(returnTo)}`),
+    );
+  });
 });

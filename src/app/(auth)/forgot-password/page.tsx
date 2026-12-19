@@ -6,18 +6,23 @@
 
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { requestPasswordResetAction } from '@/app/(auth)/auth-actions';
 import { forgotPasswordSchema, type ForgotPasswordFormData } from '@/lib/validation';
 import { getAuthErrorMessage } from '@/lib/auth-errors';
+import { sanitizeRedirectPath } from '@/lib/safe-redirect';
 import { AuthCard, AuthTurnstile, FormInput } from '@/components/auth';
 import { Button, Alert } from '@/components/ui';
 import { useAuthCaptcha } from '@/hooks/use-auth-captcha';
 
-export default function ForgotPasswordPage() {
+function ForgotPasswordContent() {
+  const searchParams = useSearchParams();
+  const returnTo = sanitizeRedirectPath(searchParams.get('returnTo'), '');
+  const loginHref = returnTo ? `/login?returnTo=${encodeURIComponent(returnTo)}` : '/login';
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -52,6 +57,7 @@ export default function ForgotPasswordPage() {
       const result = await requestPasswordResetAction(
         data.email,
         captchaOptions.captchaToken ?? null,
+        returnTo || null,
       );
       if (!result.success) {
         resetCaptcha();
@@ -85,7 +91,7 @@ export default function ForgotPasswordPage() {
             </Button>
           </p>
           <Link
-            href="/login"
+            href={loginHref}
             className="inline-block font-medium text-primary-link-fg transition-colors hover:text-primary-fg-hover"
           >
             Back to Sign In
@@ -123,13 +129,27 @@ export default function ForgotPasswordPage() {
       <p className="mt-6 text-center text-text-secondary">
         Remember your password?{' '}
         <Link
-          href="/login"
+          href={loginHref}
           className="font-medium text-primary-link-fg transition-colors hover:text-primary-fg-hover"
         >
           Sign in
         </Link>
       </p>
     </AuthCard>
+  );
+}
+
+export default function ForgotPasswordPage() {
+  return (
+    <Suspense
+      fallback={
+        <AuthCard title="Reset Password" subtitle="Enter your email to receive reset instructions">
+          <p className="text-center text-text-secondary">Loading...</p>
+        </AuthCard>
+      }
+    >
+      <ForgotPasswordContent />
+    </Suspense>
   );
 }
 
