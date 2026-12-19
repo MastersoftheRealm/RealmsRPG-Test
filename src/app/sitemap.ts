@@ -8,6 +8,7 @@ const STATIC_SITEMAP_PATHS = [
   '/about',
   '/codex',
   '/resources',
+  '/help',
   '/privacy',
   '/terms',
   '/library',

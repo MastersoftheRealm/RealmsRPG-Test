@@ -10,3 +10,11 @@ describe('footer Create column (86e3jyh5d)', () => {
     expect(FOOTER_COPY.groups.create.links.some((l) => l.href === '/species-creator')).toBe(true);
   });
 });
+
+describe('footer Learn column (1dfe8wf68ep)', () => {
+  it('lists Help at /help', () => {
+    expect(
+      FOOTER_COPY.groups.learn.links.some((l) => l.href === '/help' && l.label === 'Help'),
+    ).toBe(true);
+  });
+});

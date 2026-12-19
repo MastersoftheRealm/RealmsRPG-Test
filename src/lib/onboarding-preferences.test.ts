@@ -1,15 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
-  PLAY_TOGETHER_KEY,
   SHEET_TOUR_KEY,
   TUTORIALS_ENABLED_KEY,
   TUTORIAL_MILESTONES_KEY,
   areTutorialsEnabled,
   characterSheetUrlWithTourOffer,
   getSheetTourStatus,
-  hasSeenPlayTogether,
   hasSeenTutorialMilestone,
-  markPlayTogetherSeen,
   markTutorialMilestone,
   setSheetTourStatus,
   setTutorialsEnabled,
@@ -51,13 +48,6 @@ describe('onboarding-preferences', () => {
 
   afterEach(() => {
     localStorage.clear();
-  });
-
-  it('tracks play-together dismiss', () => {
-    expect(hasSeenPlayTogether()).toBe(false);
-    markPlayTogetherSeen();
-    expect(hasSeenPlayTogether()).toBe(true);
-    expect(localStorage.getItem(PLAY_TOGETHER_KEY)).toBe('1');
   });
 
   it('defaults tutorials on and persists off', () => {

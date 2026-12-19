@@ -7,6 +7,7 @@
  * (the only sanctioned repeat).
  */
 
+import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
 import { LANDING_COPY } from '@/lib/constants/site-copy';
 import { MarketingLinkButton } from './marketing-button';
@@ -40,6 +41,20 @@ export function HowItWorksSection() {
           ))}
         </ol>
 
+        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+          {copy.entries.map((entry) => (
+            <MarketingLinkButton
+              key={entry.href}
+              href={entry.href}
+              variant="outline"
+              size="lg"
+              className="w-full sm:w-auto"
+            >
+              {entry.label}
+            </MarketingLinkButton>
+          ))}
+        </div>
+
         <div className="mt-12 flex justify-center">
           <MarketingLinkButton href="/characters/new" size="xl" className="w-full sm:w-auto">
             <Sparkles className="h-5 w-5 shrink-0" />
@@ -57,18 +72,27 @@ function HowItWorksStepBody({ step }: { step: (typeof LANDING_COPY.howItWorks.st
   if (href && linkLabel) {
     const idx = step.body.indexOf(linkLabel);
     if (idx >= 0) {
+      const external = href.startsWith('http');
+      const linkClass =
+        'font-medium text-primary-link-fg underline-offset-4 hover:text-primary-fg-hover hover:underline';
       return (
         <>
           {step.body.slice(0, idx)}
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Join the Discord (opens in a new tab)"
-            className="font-medium text-primary-link-fg underline-offset-4 hover:text-primary-fg-hover hover:underline"
-          >
-            {linkLabel}
-          </a>
+          {external ? (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Join the Discord (opens in a new tab)"
+              className={linkClass}
+            >
+              {linkLabel}
+            </a>
+          ) : (
+            <Link href={href} className={linkClass}>
+              {linkLabel}
+            </Link>
+          )}
           {step.body.slice(idx + linkLabel.length)}
         </>
       );

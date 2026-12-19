@@ -1203,11 +1203,6 @@
     },
     {
       "file": "src/lib/onboarding-preferences.ts",
-      "name": "PLAY_TOGETHER_KEY",
-      "kind": "export"
-    },
-    {
-      "file": "src/lib/onboarding-preferences.ts",
       "name": "SHEET_TOUR_KEY",
       "kind": "export"
     },
