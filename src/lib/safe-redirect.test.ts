@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { buildLoginRedirectUrl, sanitizeRedirectPath } from '@/lib/safe-redirect';
+import {
+  buildLoginRedirectUrl,
+  buildRegisterRedirectUrl,
+  sanitizeRedirectPath,
+} from '@/lib/safe-redirect';
 
 describe('sanitizeRedirectPath', () => {
   it('allows same-origin relative paths', () => {
@@ -41,5 +45,35 @@ describe('buildLoginRedirectUrl', () => {
     expect(buildLoginRedirectUrl('/campaigns/abc?tab=rolls')).toBe(
       '/login?returnTo=%2Fcampaigns%2Fabc%3Ftab%3Drolls',
     );
+    expect(buildLoginRedirectUrl('/campaigns?tab=join&code=ABCD1234')).toBe(
+      '/login?returnTo=%2Fcampaigns%3Ftab%3Djoin%26code%3DABCD1234',
+    );
+  });
+
+  it('blocks open redirects and auth-loop destinations', () => {
+    expect(buildLoginRedirectUrl('//evil.example')).toBe('/login');
+    expect(buildLoginRedirectUrl('/login')).toBe('/login');
+    expect(buildLoginRedirectUrl('/register')).toBe('/login');
+  });
+});
+
+describe('buildRegisterRedirectUrl', () => {
+  it('builds bare register when destination is empty, home, or unsafe', () => {
+    expect(buildRegisterRedirectUrl(null)).toBe('/register');
+    expect(buildRegisterRedirectUrl('/')).toBe('/register');
+    expect(buildRegisterRedirectUrl('//evil.example')).toBe('/register');
+  });
+
+  it('encodes an allowlisted returnTo path', () => {
+    expect(buildRegisterRedirectUrl('/my-account')).toBe('/register?returnTo=%2Fmy-account');
+    expect(buildRegisterRedirectUrl('/campaigns?tab=join&code=ABCD1234')).toBe(
+      '/register?returnTo=%2Fcampaigns%3Ftab%3Djoin%26code%3DABCD1234',
+    );
+  });
+
+  it('blocks open redirects and auth-loop destinations', () => {
+    expect(buildRegisterRedirectUrl('//evil.example')).toBe('/register');
+    expect(buildRegisterRedirectUrl('/login')).toBe('/register');
+    expect(buildRegisterRedirectUrl('/register')).toBe('/register');
   });
 });

@@ -45,7 +45,14 @@ export function sanitizeRedirectPath(path: string | null | undefined, fallback =
 
 /** Safe `/login` URL with optional post-auth `returnTo` (allowlisted via {@link sanitizeRedirectPath}). */
 export function buildLoginRedirectUrl(destinationPath?: string | null): string {
-  const safe = sanitizeRedirectPath(destinationPath, '');
-  if (!safe || safe === '/') return '/login';
+  const safe = sanitizeRedirectPath(destinationPath, '/');
+  if (safe === '/') return '/login';
   return `/login?returnTo=${encodeURIComponent(safe)}`;
+}
+
+/** Safe `/register` URL with optional post-auth `returnTo` (allowlisted via {@link sanitizeRedirectPath}). */
+export function buildRegisterRedirectUrl(destinationPath?: string | null): string {
+  const safe = sanitizeRedirectPath(destinationPath, '/');
+  if (safe === '/') return '/register';
+  return `/register?returnTo=${encodeURIComponent(safe)}`;
 }
