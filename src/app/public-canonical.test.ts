@@ -6,6 +6,7 @@ import { metadata as homeMetadata } from '@/app/(main)/page';
 import { metadata as aboutMetadata } from '@/app/(main)/about/page';
 import { metadata as codexMetadata } from '@/app/(main)/codex/layout';
 import { metadata as resourcesMetadata } from '@/app/(main)/resources/page';
+import { metadata as helpMetadata } from '@/app/(main)/help/page';
 import { metadata as privacyMetadata } from '@/app/(main)/privacy/page';
 import { metadata as termsMetadata } from '@/app/(main)/terms/page';
 import { metadata as libraryMetadata } from '@/app/(main)/library/layout';
@@ -35,6 +36,7 @@ const STATIC_CANONICALS: Record<string, Metadata> = {
   '/about': aboutMetadata,
   '/codex': codexMetadata,
   '/resources': resourcesMetadata,
+  '/help': helpMetadata,
   '/privacy': privacyMetadata,
   '/terms': termsMetadata,
   '/library': libraryMetadata,

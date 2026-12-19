@@ -14,6 +14,7 @@ vi.mock('@/hooks', () => ({
   useCampaigns: () => ({ data: [], isLoading: false }),
   useCharacters: () => ({ data: [], isLoading: false }),
   useInvalidateCampaigns: () => () => undefined,
+  useIsClient: () => true,
 }));
 
 describe('CampaignsPage guest sign-in wiring (1dfe8wf68ep)', () => {

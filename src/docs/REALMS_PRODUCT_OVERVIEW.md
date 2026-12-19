@@ -846,17 +846,11 @@ When a character **levels up for the first time**, and again when a level introd
 flowchart TD
   Save[CharacterSaved]
   Sheet[CharacterSheet]
-  PlayTogether[PlayTogetherPrompt]
-  Discord[JoinDiscord]
-  Campaign[CreateCampaignInvite]
   SheetTour[OptionalSheetTour]
   LevelUp[LevelUpModal]
   Contextual[ContextualMilestoneTour]
 
   Save --> Sheet
-  Sheet --> PlayTogether
-  PlayTogether --> Discord
-  PlayTogether --> Campaign
   Sheet --> SheetTour
   LevelUp --> Contextual
 ```
@@ -1064,7 +1058,7 @@ Everything else stays on current UI until each phase validates the pattern.
 
 | Topic | This doc (target) | Codebase today | Planning risk |
 |-------|-------------------|----------------|---------------|
-| Post-save flow | Play-together prompt on sheet | `reveal-step.tsx` opens `PlayTogetherModal` (TASK-388). No `finalize-step.tsx` | Shipped (TASK-388) |
+| Post-save flow | Open the sheet directly and offer a short orientation | `reveal-step.tsx` routes first save to `/characters/{id}?offerTour=1` unless `returnTo` is set. No `finalize-step.tsx` | Shipped (RM-01) |
 | Path as default | Path-first from landing | No `archetype-step.tsx`. Custom archetype is `guided-path-custom-archetype.tsx`. `/characters/new/advanced` redirects in `next.config.ts` | §5.0 |
 | Path L1 strictness | Continue when step is complete | That label is not in tsx | — |
 | Tooltips | `InfoTippy` first-exposure (Section 2.6) | Creator, navbar, campaigns wired (TASK-376 ✅); Floating UI engine (TASK-392 ✅); **power creator advanced** (TASK-408 ✅) | Extend to remaining standalone creators; guided power L1 deferred (TASK-410–414) |

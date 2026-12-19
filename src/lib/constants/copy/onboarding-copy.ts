@@ -3,16 +3,6 @@
  */
 
 export const ONBOARDING_COPY = {
-  playTogether: {
-    title: "You're ready to play!",
-    description: 'Your character is saved. See your sheet now, or find a party below.',
-    viewCharacter: 'See my character',
-    secondaryHeading: 'Find your party',
-    discord: 'Join Discord',
-    campaigns: 'Join campaign',
-    runGames: 'Run games as RM',
-    dontShowAgain: "Don't show this again",
-  },
   sheetTourOffer: {
     title: 'Learn your sheet?',
     description:

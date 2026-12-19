@@ -3,7 +3,6 @@
  * localStorage — no schema migration. Survives refresh; per-browser.
  */
 
-export const PLAY_TOGETHER_KEY = 'realms_seen_play_together_prompt';
 export const TUTORIALS_ENABLED_KEY = 'realms_tutorials_enabled';
 export const SHEET_TOUR_KEY = 'realms_sheet_tour_status';
 export const TUTORIAL_MILESTONES_KEY = 'realms_tutorial_milestones';
@@ -16,16 +15,6 @@ type TutorialMilestones = Partial<Record<TutorialMilestoneId, true>>;
 
 function canUseStorage(): boolean {
   return typeof window !== 'undefined' && typeof localStorage !== 'undefined';
-}
-
-export function hasSeenPlayTogether(): boolean {
-  if (!canUseStorage()) return false;
-  return localStorage.getItem(PLAY_TOGETHER_KEY) === '1';
-}
-
-export function markPlayTogetherSeen(): void {
-  if (!canUseStorage()) return;
-  localStorage.setItem(PLAY_TOGETHER_KEY, '1');
 }
 
 /** Default on. Stored as '0' when user disables tutorials. */

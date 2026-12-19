@@ -58,6 +58,10 @@ export const LANDING_COPY = {
         body: 'Bring your character to the table and start your adventure.',
       },
     ],
+    entries: [
+      { href: '/campaigns?tab=join', label: 'Join Campaign' },
+      { href: '/campaigns', label: 'Campaigns' },
+    ],
   },
   secondaryDiscovery: {
     heading: 'Want to Build Something Custom?',

@@ -3,7 +3,7 @@
  * Import from here or from `@/lib/constants/site-copy` (backward-compatible barrel).
  */
 
-export { DISCORD_URL, ROOT_META_DESCRIPTION } from './shared-copy';
+export { DISCORD_URL, ROOT_META_DESCRIPTION, SITE_CONTACT_EMAIL } from './shared-copy';
 export { LANDING_COPY } from './landing-copy';
 export { AUTH_COPY } from './auth-copy';
 export {

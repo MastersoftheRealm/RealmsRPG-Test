@@ -18,9 +18,10 @@ import { LandingDiceDecor } from './landing-dice-decor';
 import { MarketingLinkButton } from './marketing-button';
 
 export function HeroSection() {
-  const { user } = useAuth();
-  const { data: characters } = useCharacters({ enabled: !!user });
-  const isReturning = !!user && (characters?.length ?? 0) > 0;
+  const { loading: authLoading } = useAuth();
+  const { data: characters } = useCharacters({ enabled: !authLoading });
+  const isReturning = !authLoading && (characters?.length ?? 0) > 0;
+  const heroReady = !authLoading && characters !== undefined;
 
   const copy = LANDING_COPY.hero;
 
@@ -76,7 +77,7 @@ export function HeroSection() {
           />
         </div>
 
-        {isReturning ? (
+        {!heroReady ? null : isReturning ? (
           <>
             <h1 className={headlineClass}>{copy.returning.headline}</h1>
             <p className={returningSublineClass}>{copy.returning.subline}</p>

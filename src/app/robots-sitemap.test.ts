@@ -19,6 +19,7 @@ describe('robots / sitemap (TASK-771)', () => {
     expect(SITEMAP_PATHS).toContain('/rules/playing-the-game');
     expect(SITEMAP_PATHS).not.toContain('/rules/welcome-to-realms');
     expect(SITEMAP_PATHS).toContain('/library');
+    expect(SITEMAP_PATHS).toContain('/help');
     expect(SITEMAP_PATHS).toContain('/characters/new');
     expect(SITEMAP_PATHS).not.toContain('/dev/styleguide');
     expect(SITEMAP_PATHS).not.toContain('/login');
