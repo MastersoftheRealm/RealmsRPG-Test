@@ -11,6 +11,9 @@ import {
 } from '@/components/ui';
 import { useAuth, useEncounter, useAutoSave, useCampaignsFull, useSaveEncounter } from '@/hooks';
 import { encounterAutosaveBody, persistEncounterSave } from '@/services/encounter-service';
+import { isGuestEncounterId } from '@/lib/guest-local/ids';
+import { flushGuestLocalDocument } from '@/lib/guest-local';
+import type { GuestRecord } from '@/lib/guest-local/backend';
 import type { Encounter } from '@/types/encounter';
 import type { Campaign } from '@/types/campaign';
 
@@ -128,6 +131,9 @@ export function useEncounterPlayPage({
       if (!data || !encounterId) return;
       const body = encounterAutosaveBody(data);
       if (flush?.unload) {
+        if (isGuestEncounterId(encounterId)) {
+          flushGuestLocalDocument('encounter', data as unknown as GuestRecord);
+        }
         await persistEncounterSave(encounterId, body, { signedIn, keepalive: true });
         return;
       }

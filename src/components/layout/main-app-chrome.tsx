@@ -6,6 +6,7 @@ import { Header, Footer } from '@/components/layout';
 import { MainContentBoundary } from '@/components/layout/main-content-boundary';
 import { isMinimalChromeRoute } from '@/lib/routes/funnel-chrome';
 import { CharacterAutosaveBaselineProvider } from '@/lib/character/character-autosave-baseline-context';
+import { GuestStorageAlert } from '@/components/layout/guest-storage-alert';
 
 export function MainAppChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -17,18 +18,20 @@ export function MainAppChrome({ children }: { children: ReactNode }) {
     return (
       <div className="flex min-h-screen min-w-0 flex-col overflow-x-clip bg-background">
         <main id="main-content" className="min-w-0 flex-1">
-        <MainContentBoundary>
-          <CharacterAutosaveBaselineProvider>{children}</CharacterAutosaveBaselineProvider>
-        </MainContentBoundary>
-      </main>
-    </div>
-  );
-}
+          <GuestStorageAlert />
+          <MainContentBoundary>
+            <CharacterAutosaveBaselineProvider>{children}</CharacterAutosaveBaselineProvider>
+          </MainContentBoundary>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen min-w-0 flex-col overflow-x-clip bg-background">
       <Header />
       <main id="main-content" className="min-w-0 flex-1">
+        <GuestStorageAlert />
         <MainContentBoundary>
           <CharacterAutosaveBaselineProvider>{children}</CharacterAutosaveBaselineProvider>
         </MainContentBoundary>

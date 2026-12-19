@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Encounter } from '@/types/encounter';
 import {
-  createGuestEncounter,
-  getGuestEncounter,
-  getGuestEncountersList,
-} from './guest-encounter-storage';
+  installGuestLocalMemoryBackend,
+  uninstallGuestLocalMemoryBackend,
+} from '@/test-helpers/guest-local-memory';
+import { createGuestEncounterRecord, guestLocalGet, listGuestEncounters } from '@/lib/guest-local';
 
 const createEncounter = vi.hoisted(() => vi.fn());
 
@@ -17,40 +17,6 @@ vi.mock('@/lib/api-client', () => ({
 }));
 
 import { migrateGuestEncountersOnSignIn } from './guest-encounter-migration';
-
-function installMemoryStorage() {
-  const local = new Map<string, string>();
-  const session = new Map<string, string>();
-  const make = (store: Map<string, string>): Storage => ({
-    get length() {
-      return store.size;
-    },
-    clear: () => store.clear(),
-    getItem: (key) => (store.has(key) ? store.get(key)! : null),
-    key: (index) => Array.from(store.keys())[index] ?? null,
-    removeItem: (key) => {
-      store.delete(key);
-    },
-    setItem: (key, value) => {
-      store.set(key, String(value));
-    },
-  });
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: make(local),
-    configurable: true,
-    writable: true,
-  });
-  Object.defineProperty(globalThis, 'sessionStorage', {
-    value: make(session),
-    configurable: true,
-    writable: true,
-  });
-  Object.defineProperty(globalThis, 'window', {
-    value: globalThis,
-    configurable: true,
-    writable: true,
-  });
-}
 
 function guestEncounter(name: string): Omit<Encounter, 'id' | 'createdAt' | 'updatedAt'> {
   const combatant = (id: string, combatantName: string) => ({
@@ -85,12 +51,16 @@ function guestEncounter(name: string): Omit<Encounter, 'id' | 'createdAt' | 'upd
 
 describe('guest encounter sign-in migration (86e3jmw1m)', () => {
   beforeEach(() => {
-    installMemoryStorage();
+    installGuestLocalMemoryBackend();
     createEncounter.mockReset();
   });
 
+  afterEach(() => {
+    uninstallGuestLocalMemoryBackend();
+  });
+
   it('imports one guest encounter once when sign-in starts many migrations together', async () => {
-    const localId = createGuestEncounter(guestEncounter('S6 Guest Encounter'));
+    const localId = await createGuestEncounterRecord(guestEncounter('S6 Guest Encounter'));
     let resolveCreate: (id: string) => void = () => {};
     createEncounter.mockImplementation(
       () =>
@@ -101,7 +71,7 @@ describe('guest encounter sign-in migration (86e3jmw1m)', () => {
 
     const pending = Promise.all(Array.from({ length: 10 }, () => migrateGuestEncountersOnSignIn()));
 
-    expect(createEncounter).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(createEncounter).toHaveBeenCalledTimes(1));
     expect(createEncounter).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'S6 Guest Encounter',
@@ -117,8 +87,8 @@ describe('guest encounter sign-in migration (86e3jmw1m)', () => {
 
     expect(createEncounter).toHaveBeenCalledTimes(1);
     expect(counts).toEqual(Array.from({ length: 10 }, () => 1));
-    expect(getGuestEncountersList()).toHaveLength(0);
-    expect(getGuestEncounter(localId)).toBeNull();
+    expect(await listGuestEncounters()).toHaveLength(0);
+    expect(await guestLocalGet('encounter', localId)).toBeNull();
 
     createEncounter.mockClear();
     await expect(migrateGuestEncountersOnSignIn()).resolves.toBe(0);

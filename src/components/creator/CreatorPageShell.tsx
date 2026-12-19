@@ -155,28 +155,18 @@ export function CreatorPageShell({
   const requireAuthToLoad = auth.requireAuthToLoad !== false;
 
   const handleSave = useCallback(() => {
-    if (!user) {
-      setLoginReason('save');
-      setShowLoginPrompt(true);
-      return;
-    }
     void onSave();
-  }, [user, onSave]);
+  }, [onSave]);
 
   const handleSaveAsCopy = useCallback(() => {
     if (!onSaveAsCopy) return;
-    if (!user) {
-      setLoginReason('save');
-      setShowLoginPrompt(true);
-      return;
-    }
     void onSaveAsCopy();
-  }, [user, onSaveAsCopy]);
+  }, [onSaveAsCopy]);
 
   const handleLoad = useCallback(() => {
     const loadAction = creatorToolbarLoadAction({
       unsavedDirty,
-      needsLogin: requireAuthToLoad && !user,
+      needsLogin: false,
     });
     if (loadAction === 'login') {
       setLoginReason('load');
@@ -188,7 +178,7 @@ export function CreatorPageShell({
       return;
     }
     onLoad();
-  }, [requireAuthToLoad, user, onLoad, unsavedDirty]);
+  }, [onLoad, unsavedDirty]);
 
   const handleReset = useCallback(() => {
     if (unsavedDirty && !resetConfirm) {

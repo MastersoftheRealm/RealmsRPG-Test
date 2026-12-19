@@ -45,6 +45,7 @@ function SkillEncounterContent({ params }: { params: Promise<{ id: string }> }) 
     <RollProvider>
       <PageContainer size="full">
         <EncounterPageHeader
+          encounterId={encounterId}
           encounterType="Skill"
           name={encounter.name}
           description={encounter.description}

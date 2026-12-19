@@ -1,16 +1,13 @@
 /**
  * Guest Encounter Migration
  * ==========================
- * Moves localStorage guest encounters to the authenticated user's account on sign-in.
+ * Moves on-device guest encounters to the authenticated user's account on sign-in.
+ * PR 3 deletes this migrator together with its call sites.
  */
 
 import { logClientError } from '@/lib/api-client';
 import { createEncounter } from '@/services/encounter-service';
-import {
-  getGuestEncountersList,
-  getGuestEncounter,
-  deleteGuestEncounter,
-} from '@/lib/guest-encounter-storage';
+import { guestLocalGet, guestLocalRemove, listGuestEncounters } from '@/lib/guest-local';
 import { beginSingleFlight } from '@/lib/guest-migration-lock';
 import type { Encounter } from '@/types/encounter';
 
@@ -18,9 +15,10 @@ const MIGRATION_FLAG = 'realms_guest_encounters_migrated';
 
 const migrationSlot: { current: Promise<number> | null } = { current: null };
 
-export function hasGuestEncountersToMigrate(): boolean {
+export async function hasGuestEncountersToMigrate(): Promise<boolean> {
   if (typeof window === 'undefined') return false;
-  return getGuestEncountersList().length > 0;
+  const list = await listGuestEncounters();
+  return list.length > 0;
 }
 
 /**
@@ -35,20 +33,20 @@ export function migrateGuestEncountersOnSignIn(): Promise<number> {
 }
 
 async function migrateGuestEncountersOnce(): Promise<number> {
-  const summaries = getGuestEncountersList();
+  const summaries = await listGuestEncounters();
   if (summaries.length === 0) return 0;
 
   let migrated = 0;
   for (const summary of summaries) {
-    const guest = getGuestEncounter(summary.id);
+    const guest = await guestLocalGet<Encounter>('encounter', summary.id);
     if (!guest) {
-      deleteGuestEncounter(summary.id);
+      await guestLocalRemove('encounter', summary.id);
       continue;
     }
     try {
       const payload = guestEncounterToCreatePayload(guest);
       await createEncounter(payload);
-      deleteGuestEncounter(summary.id);
+      await guestLocalRemove('encounter', summary.id);
       migrated += 1;
     } catch (err) {
       // Best-effort background migrate on sign-in; user is not notified.
@@ -56,7 +54,7 @@ async function migrateGuestEncountersOnce(): Promise<number> {
     }
   }
 
-  if (migrated > 0 || getGuestEncountersList().length === 0) {
+  if (migrated > 0 || (await listGuestEncounters()).length === 0) {
     sessionStorage.setItem(MIGRATION_FLAG, '1');
   }
   return migrated;

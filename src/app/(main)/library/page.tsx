@@ -3,7 +3,7 @@
  * =============
  * My Library: user's personal library (powers, techniques, armaments, creatures).
  * Realms Library: official game content; browse and add items to your library (use as-is or customize).
- * Guests can browse Realms Library read-only; sign in for My Library and to add items.
+ * Guests can save designs on this device and browse Realms Library.
  */
 
 'use client';
@@ -49,6 +49,7 @@ import { LibraryCreaturesTab } from './LibraryCreaturesTab';
 import { LibraryEnhancedTab } from './LibraryEnhancedTab';
 import { LibraryPublicContent, type LibraryPublicTabId } from './LibraryPublicContent';
 import { LibraryGuestNotice } from './library-guest-notice';
+import { GUEST_MY_LIBRARY_EMPTY_MESSAGE } from '@/lib/guest-local/copy';
 
 type TabId = LibraryPageTabId;
 
@@ -146,21 +147,21 @@ function LibraryContent() {
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
   if (authInitialized && libraryMode === null) {
-    setLibraryMode(viewParam === 'realms' ? 'public' : user ? 'my' : 'public');
+    setLibraryMode(viewParam === 'realms' ? 'public' : 'my');
   }
 
-  // Guests always browse Realms (even if signed-out without remount after viewing My Library).
-  // Signed-in users keep the one-time lock / SegmentedControl choice.
-  const resolvedLibraryMode: LibraryMode = !user ? 'public' : (libraryMode ?? 'public');
+  const resolvedLibraryMode: LibraryMode = libraryMode ?? 'public';
 
   // Enhanced exists only in My Library — clamp state and derive display so content never blanks.
-  if (resolvedLibraryMode === 'public' && activeTab === 'enhanced') {
+  if ((resolvedLibraryMode === 'public' || isGuest) && activeTab === 'enhanced') {
     setActiveTab('powers');
   }
   const displayTab: TabId =
-    resolvedLibraryMode === 'public' && activeTab === 'enhanced' ? 'powers' : activeTab;
+    (resolvedLibraryMode === 'public' || isGuest) && activeTab === 'enhanced'
+      ? 'powers'
+      : activeTab;
 
-  const fetchMyLibrary = resolvedLibraryMode === 'my' && !!user;
+  const fetchMyLibrary = resolvedLibraryMode === 'my';
   const fetchPublicLibrary = resolvedLibraryMode === 'public';
 
   const { data: myCounts } = useUserLibraryCounts({ enabled: fetchMyLibrary });
@@ -179,6 +180,7 @@ function LibraryContent() {
   const powerCount = myCounts?.powers ?? 0;
   const powerQuotaMessage =
     fetchMyLibrary &&
+    !!user &&
     displayTab === 'powers' &&
     isAtRoleQuota(powerCount, maxPowers) &&
     maxPowers != null
@@ -232,7 +234,7 @@ function LibraryContent() {
   };
 
   const tabsWithCounts = (
-    resolvedLibraryMode === 'public' ? TABS.filter((t) => t.id !== 'enhanced') : TABS
+    resolvedLibraryMode === 'public' || isGuest ? TABS.filter((t) => t.id !== 'enhanced') : TABS
   ).map((tab) => ({
     id: tab.id,
     label: tab.label,
@@ -261,17 +263,19 @@ function LibraryContent() {
 
   return (
     <PageContainer size="xl">
-      {isGuest && <LibraryGuestNotice />}
+      {isGuest && isPublic && <LibraryGuestNotice />}
       <PageHeader
         title={isPublic ? 'Realms Library' : 'My Library'}
         description={
           isPublic
             ? 'Official Realms content. Add items to My Library to use as-is or customize.'
-            : 'Your custom powers, techniques, armaments, and creatures'
+            : isGuest
+              ? GUEST_MY_LIBRARY_EMPTY_MESSAGE
+              : 'Your custom powers, techniques, armaments, and creatures'
         }
         actions={
           <div className="flex items-center gap-2">
-            {!isPublic && !isGuest ? (
+            {!isPublic ? (
               powerQuotaMessage ? (
                 <Button variant="primary" disabled title={powerQuotaMessage}>
                   <Plus className="h-4 w-4" />
@@ -301,18 +305,16 @@ function LibraryContent() {
       ) : null}
 
       <div className="mb-4 flex min-w-0 flex-wrap items-center gap-4">
-        {!isGuest && (
-          <SegmentedControl
-            value={resolvedLibraryMode}
-            onChange={setLibraryMode}
-            options={[
-              { value: 'my', label: 'My Library' },
-              { value: 'public', label: 'Realms Library' },
-            ]}
-            aria-label="Library scope"
-            className="flex-shrink-0"
-          />
-        )}
+        <SegmentedControl
+          value={resolvedLibraryMode}
+          onChange={setLibraryMode}
+          options={[
+            { value: 'my', label: 'My Library' },
+            { value: 'public', label: 'Realms Library' },
+          ]}
+          aria-label="Library scope"
+          className="flex-shrink-0"
+        />
       </div>
 
       <div className="mb-6 min-w-0">

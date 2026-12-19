@@ -15,13 +15,13 @@ import {
   rememberCharacterLockToken,
   resolveCharacterLockToken,
 } from '@/lib/character/save-lock';
+import { isGuestCharacterId } from '@/lib/guest-local/ids';
 import {
-  deleteGuestCharacter,
-  duplicateGuestCharacter,
-  getGuestCharacter,
-  isGuestCharacterId,
-  saveGuestCharacter,
-} from '@/lib/guest-character-storage';
+  duplicateGuestCharacterRecord,
+  guestLocalGet,
+  guestLocalRemove,
+  saveGuestCharacterRecord,
+} from '@/lib/guest-local';
 
 const API_BASE = '/api/characters';
 
@@ -68,7 +68,7 @@ export async function getCharacter(characterId: string): Promise<GetCharacterRes
   }
 
   if (isGuestCharacterId(characterId)) {
-    const guest = getGuestCharacter(characterId.trim());
+    const guest = await guestLocalGet<Character>('character', characterId.trim());
     return { character: guest ? wrapCharacterSheetArmorObject(guest) : guest };
   }
 
@@ -131,8 +131,9 @@ export async function saveCharacter(
 
   const id = characterId.trim();
   if (isGuestCharacterId(id)) {
-    saveGuestCharacter(id, data);
-    const updatedAt = new Date().toISOString();
+    const saved = await saveGuestCharacterRecord(id, data);
+    const updatedAt =
+      typeof saved?.updatedAt === 'string' ? saved.updatedAt : new Date().toISOString();
     rememberCharacterLockToken(id, updatedAt);
     return { ok: true as const, updatedAt };
   }
@@ -189,8 +190,9 @@ export async function saveCharacterWithConflictRetry(
 }> {
   const id = characterId.trim();
   if (isGuestCharacterId(id)) {
-    saveGuestCharacter(id, dirty);
-    const updatedAt = new Date().toISOString();
+    const saved = await saveGuestCharacterRecord(id, dirty);
+    const updatedAt =
+      typeof saved?.updatedAt === 'string' ? saved.updatedAt : new Date().toISOString();
     rememberCharacterLockToken(id, updatedAt);
     return { updatedAt, applied: dirty, conflictRetried: false };
   }
@@ -282,7 +284,7 @@ export async function deleteCharacter(characterId: string): Promise<void> {
   }
 
   if (isGuestCharacterId(characterId)) {
-    deleteGuestCharacter(characterId.trim());
+    await guestLocalRemove('character', characterId.trim());
     return;
   }
 
@@ -301,7 +303,7 @@ export async function duplicateCharacter(characterId: string): Promise<string> {
   }
 
   if (isGuestCharacterId(characterId)) {
-    return duplicateGuestCharacter(characterId.trim());
+    return duplicateGuestCharacterRecord(characterId.trim());
   }
 
   const result = await apiFetch<{ id: string }>(API_BASE, {

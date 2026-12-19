@@ -69,7 +69,9 @@ import { useCharacterSheetDerived } from '@/components/character-sheet';
 import { useToast } from '@/components/ui';
 import { createClient } from '@/lib/supabase/client';
 import { shouldSuppressRemoteResourceMerge } from '@/lib/encounter/character-resource-sync';
-import { isGuestCharacterId } from '@/lib/guest-character-storage';
+import { isGuestCharacterId } from '@/lib/guest-local/ids';
+import { flushGuestLocalDocument } from '@/lib/guest-local';
+import type { GuestRecord } from '@/lib/guest-local/backend';
 import type { Character } from '@/types';
 
 export function useCharacterSheetPageData(id: string) {
@@ -370,8 +372,11 @@ export function useCharacterSheetPageData(id: string) {
   const { hasUnsavedChanges, saveNow, syncBlockedByNetwork } = useAutoSave({
     data: character,
     areEqual: (a, b) => characterAutosaveDocumentsEqual(a, b),
-    onSave: async (data) => {
+    onSave: async (data, flush) => {
       if (!data) return;
+      if (flush?.unload && isGuestCharacterId(data.id)) {
+        flushGuestLocalDocument('character', data as unknown as GuestRecord);
+      }
       const rawCleaned = cleanForSave(data, rules) as Record<string, unknown>;
       prepareInventoryPatchForAutosave(savedCleanRef.current, rawCleaned);
       const mirroredEquipment = mirrorInventoryRowIdsOntoSheetEquipment(

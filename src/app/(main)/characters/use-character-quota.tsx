@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { useAccountProfile } from '@/hooks/use-profile';
 import { useAuth, useCharacters } from '@/hooks';
-import { isGuestCharacterId } from '@/lib/guest-character-storage';
+import { isGuestCharacterId } from '@/lib/guest-local/ids';
 import { cn } from '@/lib/utils';
 import { formatRoleQuotaExceededMessage, isAtRoleQuota } from '@/lib/role-quota-messages';
 

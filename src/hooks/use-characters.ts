@@ -19,7 +19,8 @@ import {
 } from '@/services/character-service';
 import { useAuthStore } from '@/stores/auth-store';
 import type { Character, CharacterSummary } from '@/types';
-import { getGuestCharactersList, isGuestCharacterId } from '@/lib/guest-character-storage';
+import { isGuestCharacterId } from '@/lib/guest-local/ids';
+import { listGuestCharacters } from '@/lib/guest-local';
 import { isOutOfOrderSaveResponse } from '@/lib/character/dirty-patch';
 import {
   applyInventoryPatchToEquipment,
@@ -155,9 +156,9 @@ export function useCharacters(options?: UseCharactersOptions) {
   return useQuery({
     queryKey: characterKeys.list(userId),
     queryFn: async (): Promise<CharacterSummary[]> => {
-      if (!user) return getGuestCharactersList();
+      if (!user) return listGuestCharacters();
       const cloud = await getCharacters();
-      const leftover = getGuestCharactersList();
+      const leftover = await listGuestCharacters();
       return leftover.length > 0 ? [...leftover, ...cloud] : cloud;
     },
     enabled,

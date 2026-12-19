@@ -8,14 +8,14 @@
 
 Guests can finish Guided / Legacy create, but **Continue Without Saving** only dismissed `LoginPromptModal`. Drafts stayed in the wizard; `/characters` stayed empty; the sheet never opened. Product need: try the game / try a character without an account.
 
-In-repo analog: guest **encounters** (`guest-encounter-storage.ts`, `local-` ids, hook/service branch, `migrateGuestEncountersOnSignIn`). Character sheets are larger (autosave, dirty PATCH, realtime, public GET) so a second guest UI would fork the retention surface.
+In-repo analog: guest **encounters** (`src/lib/guest-local/`, `local-` ids, hook/service branch, `migrateGuestEncountersOnSignIn`). Character sheets are larger (autosave, dirty PATCH, realtime, public GET) so a second guest UI would fork the retention surface.
 
 ## Decision
 
 Clone the encounter pattern for **finished** characters (not a new zustand store):
 
-- `guest-character-storage.ts` + `guest-character-migration.ts`; ids `local-` + UUID.
-- Cap **3** per browser. Oversized portrait data-URLs are omitted (same ~700KB draft cap).
+- `src/lib/guest-local/` + `guest-character-migration.ts`; ids `local-` + UUID.
+- Cap **3** per browser. Oversized portrait data-URLs are rejected instead of silently dropped (same ~700KB draft cap).
 - `getCharacter` / `saveCharacter` / `deleteCharacter` / `duplicateCharacter` never call `/api/characters` for `local-` ids (IDOR hygiene).
 - Finalize tertiary: **Continue without signing in** → persist lean payload → `/characters/local-…` on the existing sheet. Log In / Create Account stay primary.
 - Guest is **owner** on that sheet (play + local autosave). Campaigns, public share, and portrait Storage upload stay account-gated.

@@ -1,9 +1,9 @@
 /**
- * Persist a finished creator payload to the account API or guest localStorage (ADR-0026).
+ * Persist a finished creator payload to the account API or the on-device guest store (ADR-0026).
  */
 
 import { createCharacter, saveCharacter } from '@/services/character-service';
-import { createGuestCharacter } from '@/lib/guest-character-storage';
+import { createGuestCharacterRecord } from '@/lib/guest-local';
 import { PORTRAIT_SAVE_UPLOAD_FALLBACK, uploadCharacterPortraitFromDataUrl } from '@/lib/portrait';
 import { getErrorMessage } from '@/lib/api-client';
 import type { Character } from '@/types';
@@ -26,7 +26,7 @@ export async function persistFinishedCharacter(input: {
       : null;
 
   if (!input.userId) {
-    const id = createGuestCharacter({
+    const id = await createGuestCharacterRecord({
       ...input.lean,
       ...(portraitDataUrl ? { portrait: portraitDataUrl } : {}),
       visibility: 'private',

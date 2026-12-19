@@ -39,6 +39,8 @@ import {
   type Species,
   type Trait,
 } from '@/hooks';
+import { useAuthStore } from '@/stores/auth-store';
+import { GUEST_MY_LIBRARY_EMPTY_MESSAGE } from '@/lib/guest-local/copy';
 import { buildSkillIdToName } from '@/lib/codex/skill-list';
 import { resolveSpeciesListRowThumbnail } from '@/lib/list-row-image';
 
@@ -232,6 +234,7 @@ export function CodexSpeciesTab({
 }) {
   const isPublic = codexMode === 'public';
   const isMy = codexMode === 'my';
+  const { user } = useAuthStore();
   const router = useRouter();
   const {
     data: codexSpecies = [],
@@ -413,7 +416,12 @@ export function CodexSpeciesTab({
     isLoading,
     isEmpty: filteredSpecies.length === 0,
     emptyTitle: codexMode === 'my' ? 'No custom species yet' : 'No species match your filters.',
-    emptyMessage: codexMode === 'my' ? 'Create one in the Species Creator.' : undefined,
+    emptyMessage:
+      codexMode === 'my'
+        ? user
+          ? 'Create one in the Species Creator.'
+          : GUEST_MY_LIBRARY_EMPTY_MESSAGE
+        : undefined,
   };
 
   return (

@@ -6,7 +6,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CharacterCard, AddCharacterCard } from '@/components/character';
 import {
@@ -19,7 +19,8 @@ import {
 import { Alert } from '@/components/ui/alert';
 import { DeleteConfirmModal, ErrorDisplay } from '@/components/patterns';
 import { useCharacters, useDeleteCharacter, useDuplicateCharacter, useAuth } from '@/hooks';
-import { isGuestCharacterId } from '@/lib/guest-character-storage';
+import { isGuestCharacterId } from '@/lib/guest-local/ids';
+import { revokeAllPortraitUrls } from '@/lib/guest-local';
 import { UserPlus } from 'lucide-react';
 import { formatCharacterQuotaCount } from '@/lib/role-limits';
 import { useCharacterQuota } from './use-character-quota';
@@ -47,6 +48,7 @@ function CharactersContent() {
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const { atQuota, message: quotaMessage, currentCount, maxAllowed } = useCharacterQuota();
+  useEffect(() => () => revokeAllPortraitUrls(), []);
   const quotaDescription =
     maxAllowed != null && Number.isFinite(maxAllowed)
       ? formatCharacterQuotaCount(currentCount, maxAllowed)

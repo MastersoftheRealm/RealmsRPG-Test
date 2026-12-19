@@ -23,7 +23,7 @@ import {
   updateCampaignAction,
 } from '@/app/(main)/campaigns/actions';
 import { MAX_CAMPAIGN_CHARACTERS, OWNER_MAX_CHARACTERS } from '@/app/(main)/campaigns/constants';
-import { isGuestCharacterId } from '@/lib/guest-character-storage';
+import { isGuestCharacterId } from '@/lib/guest-local/ids';
 import type { CampaignCharacter } from '@/types/campaign';
 import type { AddableCampaignCharacter } from './add-character-modal';
 
