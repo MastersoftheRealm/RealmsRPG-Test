@@ -131,8 +131,9 @@ function LoginContent() {
       if (hasGuestCharactersToMigrate()) {
         await migrateGuestCharactersOnSignIn();
       }
+      const redirectPath = getRedirectPath();
       clearLoginRedirectSession(typeof window !== 'undefined' ? sessionStorage : null);
-      router.push(getRedirectPath());
+      router.push(redirectPath);
     } catch (err) {
       resetCaptcha();
       setShowResendConfirmation(false);
