@@ -10,3 +10,5 @@ export const GUEST_TRANSFER_DEPENDENCY_HINT = 'Uses designs still on this device
 export const GUEST_TRANSFER_BUTTON = 'Transfer';
 export const GUEST_KEEP_ON_DEVICE_BUTTON = 'Keep on this device';
 export const GUEST_TRANSFER_RETRY_BUTTON = 'Retry';
+export const GUEST_STORAGE_UNEXPECTED_MESSAGE =
+  "Couldn't save changes on this device. Try again.";

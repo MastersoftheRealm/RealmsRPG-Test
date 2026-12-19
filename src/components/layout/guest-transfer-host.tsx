@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { guestLocalGet } from '@/lib/guest-local';
+import { isGuestTransferSuppressedPath } from '@/lib/safe-redirect';
 import {
   characterUsesUntickedLocalDesigns,
   listGuestTransferItems,
@@ -17,6 +19,8 @@ const DISMISS_KEY_PREFIX = 'realms_guest_transfer_kept:';
 
 export function GuestTransferHost() {
   const { user, initialized } = useAuth();
+  const pathname = usePathname();
+  const suppressTransfer = isGuestTransferSuppressedPath(pathname);
   const [items, setItems] = useState<GuestTransferItem[]>([]);
   const [open, setOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -27,7 +31,7 @@ export function GuestTransferHost() {
   const dismissKey = user?.uid ? `${DISMISS_KEY_PREFIX}${user.uid}` : null;
 
   const refresh = useCallback(async () => {
-    if (!user?.uid) {
+    if (!user?.uid || suppressTransfer) {
       setItems([]);
       setOpen(false);
       return;
@@ -45,13 +49,13 @@ export function GuestTransferHost() {
         ? sessionStorage.getItem(dismissKey) === '1'
         : false;
     setOpen(listed.length > 0 && !dismissed);
-  }, [dismissKey, user?.uid]);
+  }, [dismissKey, suppressTransfer, user?.uid]);
 
   useEffect(() => {
     if (!initialized) return;
     let cancelled = false;
     void (async () => {
-      if (!user?.uid) {
+      if (!user?.uid || suppressTransfer) {
         if (!cancelled) {
           setItems([]);
           setOpen(false);
@@ -77,7 +81,7 @@ export function GuestTransferHost() {
     return () => {
       cancelled = true;
     };
-  }, [dismissKey, initialized, user?.uid]);
+  }, [dismissKey, initialized, suppressTransfer, user?.uid]);
 
   const localDesignIds = useMemo(() => {
     return new Set(
@@ -146,7 +150,7 @@ export function GuestTransferHost() {
     }
   };
 
-  if (!open || items.length === 0) return null;
+  if (suppressTransfer || !open || items.length === 0) return null;
 
   return (
     <GuestTransferModal

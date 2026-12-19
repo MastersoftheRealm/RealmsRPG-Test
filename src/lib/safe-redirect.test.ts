@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildLoginRedirectUrl,
   buildRegisterRedirectUrl,
+  isGuestTransferSuppressedPath,
   sanitizeAuthConfirmNext,
   sanitizeRedirectPath,
 } from '@/lib/safe-redirect';
@@ -34,6 +35,15 @@ describe('sanitizeRedirectPath', () => {
     expect(sanitizeRedirectPath('/forgot-password')).toBe('/');
     expect(sanitizeRedirectPath('/reset-password')).toBe('/');
     expect(sanitizeRedirectPath('/reset-password?returnTo=%2Fcampaigns')).toBe('/');
+  });
+});
+
+describe('isGuestTransferSuppressedPath', () => {
+  it('covers auth-only and confirm paths', () => {
+    expect(isGuestTransferSuppressedPath('/reset-password')).toBe(true);
+    expect(isGuestTransferSuppressedPath('/login')).toBe(true);
+    expect(isGuestTransferSuppressedPath('/auth/confirm')).toBe(true);
+    expect(isGuestTransferSuppressedPath('/encounters')).toBe(false);
   });
 });
 
