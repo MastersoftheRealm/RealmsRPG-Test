@@ -6,7 +6,8 @@
  */
 
 import Link from 'next/link';
-import { ChevronLeft, Cloud, CloudOff, HardDrive } from 'lucide-react';
+import { ChevronLeft, CloudOff } from 'lucide-react';
+import { StorageLocationBadge } from '@/components/patterns';
 import { PageHeader } from '@/components/ui';
 import { useAuth } from '@/hooks';
 import type { ReactNode } from 'react';
@@ -95,16 +96,8 @@ export function EncounterPageHeader({
                 <CloudOff className="h-3 w-3" aria-hidden />
                 Unsaved changes
               </span>
-            ) : !initialized ? null : usesLocalPersistence ? (
-              <span className="flex items-center gap-1 text-success-fg">
-                <HardDrive className="h-3 w-3" aria-hidden />
-                Saved locally
-              </span>
-            ) : (
-              <span className="flex items-center gap-1 text-success-fg">
-                <Cloud className="h-3 w-3" aria-hidden />
-                Saved to cloud
-              </span>
+            ) : !initialized ? null : (
+              <StorageLocationBadge location={usesLocalPersistence ? 'device' : 'account'} />
             )}
           </p>
         )}

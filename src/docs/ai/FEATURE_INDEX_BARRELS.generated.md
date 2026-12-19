@@ -2,7 +2,7 @@
 
 > **Do not edit by hand.** Run `npm run tasks:generate-index` after changing barrel exports.
 
-Generated: 2026-12-18
+Generated: 2026-12-19
 
 ## `src/components/patterns/index.ts`
 
@@ -85,6 +85,7 @@ Generated: 2026-12-18
 - SkillsAllocationPage
 - SourceFilter
 - sourceFilterSummary
+- StorageLocationBadge
 - stripRedundantPathHelpLead
 - SummaryChipList
 - SummaryItem

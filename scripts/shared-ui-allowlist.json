@@ -16,6 +16,7 @@
     "src/components/patterns/chrome/section-cost-badge.tsx",
     "src/components/patterns/chrome/section-header.tsx",
     "src/components/patterns/chrome/segmented-control.tsx",
+    "src/components/patterns/chrome/storage-location-badge.tsx",
     "src/components/patterns/chrome/tab-summary-section.tsx",
     "src/components/patterns/chrome/temp-modifier-toggle.tsx",
     "src/components/patterns/chrome/theme-toggle.tsx",

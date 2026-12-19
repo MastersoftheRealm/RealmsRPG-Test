@@ -1,6 +1,6 @@
 {
   "unusedExports": 0,
-  "unusedTypes": 0,
+  "unusedTypes": 1,
   "production": [
     {
       "file": "src/app/(main)/admin/codex/admin-creature-feat-edit-modal.tsx",
@@ -371,6 +371,11 @@
       "file": "src/components/patterns/chrome/roll-button.tsx",
       "name": "rollButtonVariants",
       "kind": "export"
+    },
+    {
+      "file": "src/components/patterns/index.ts",
+      "name": "StorageLocationBadgeProps",
+      "kind": "type"
     },
     {
       "file": "src/components/patterns/list/creature-stat-block.tsx",
