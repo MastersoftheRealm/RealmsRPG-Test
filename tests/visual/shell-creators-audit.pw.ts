@@ -1,6 +1,6 @@
 /**
  * TASK-380 / TASK-431 — Standalone creator chrome screenshot + smoke audit.
- * Covers the six CreatorPageShell routes: full page, collapse, load / login modals,
+ * Covers the six CreatorPageShell routes: full page, collapse, load modal,
  * reset confirm (creature), and mobile viewport smoke.
  */
 
@@ -17,8 +17,6 @@ type CreatorDef = {
   h1: string;
   /** Section whose expand control we exercise */
   collapseTitle: string;
-  /** Signed-out Load opens login (true) vs load modal (false = species) */
-  loadRequiresAuth: boolean;
   hasResetConfirm?: boolean;
 };
 
@@ -28,42 +26,36 @@ const CREATORS: CreatorDef[] = [
     path: '/power-creator',
     h1: 'Power Creator',
     collapseTitle: 'Range',
-    loadRequiresAuth: true,
   },
   {
     slug: 'technique',
     path: '/technique-creator',
     h1: 'Technique Creator',
     collapseTitle: 'Combat Configuration',
-    loadRequiresAuth: true,
   },
   {
     slug: 'empowered',
     path: '/empowered-technique-creator',
     h1: 'Empowered Technique Creator',
     collapseTitle: 'Shared Action Profile',
-    loadRequiresAuth: true,
   },
   {
     slug: 'item',
     path: '/item-creator',
     h1: 'Armament Creator',
     collapseTitle: 'Ability Requirement',
-    loadRequiresAuth: true,
   },
   {
     slug: 'species',
     path: '/species-creator',
     h1: 'Species Creator',
     collapseTitle: 'Basics',
-    loadRequiresAuth: false,
   },
   {
     slug: 'creature',
     path: '/creature-creator',
     h1: 'Creature Creator',
     collapseTitle: 'Feats',
-    loadRequiresAuth: true,
     hasResetConfirm: true,
   },
 ];
@@ -83,7 +75,7 @@ async function waitForCreatorReady(page: Page, h1: string) {
     timeout: 60_000,
   });
   await expect(
-    page.getByRole('button', { name: /Load from library|Log in to load from library/ }),
+    page.getByRole('button', { name: 'Load from library' }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Reset creator form' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
@@ -224,49 +216,21 @@ test.describe('CreatorPageShell audit (TASK-380/431)', () => {
       // Toggle back so page ends expanded-ish
       await expand.click();
 
-      // Load behavior (signed out)
-      await page
-        .getByRole('button', { name: /Load from library|Log in to load from library/ })
-        .click();
+      // Signed-out Load opens the on-device library dialog, not a login prompt.
+      await expect(page.getByRole('button', { name: 'Load from library' })).toBeVisible();
+      await page.getByRole('button', { name: 'Load from library' }).click();
       await page.waitForTimeout(500);
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await expect(page.getByText(/Login Required to Load/i)).toHaveCount(0);
+      await snap(page, `${creator.slug}-03-load-modal`, false);
+      await page.keyboard.press('Escape');
 
-      if (creator.loadRequiresAuth) {
-        await expect(page.getByRole('heading', { name: /Login Required to Load/i })).toBeVisible();
-        // Gated creators should advertise login on the Load control when signed out
-        await expect(
-          page.getByRole('button', { name: 'Log in to load from library' }),
-        ).toBeVisible();
-        await snap(page, `${creator.slug}-03-load-login-prompt`, false);
-        await page.keyboard.press('Escape');
-      } else {
-        await expect(page.getByRole('dialog')).toBeVisible();
-        await expect(page.getByText(/Login Required to Load/i)).toHaveCount(0);
-        await expect(page.getByRole('button', { name: 'Load from library' })).toBeVisible();
-        await snap(page, `${creator.slug}-03-load-modal`, false);
-        await page.keyboard.press('Escape');
-      }
-
-      // Save → login prompt when signed out
+      // Guest Save writes to the on-device store; it must not open a login prompt.
       const saveBtn = page.getByRole('button', { name: 'Save' });
       if (await saveBtn.isEnabled()) {
         await saveBtn.click();
         await page.waitForTimeout(400);
-        // Species Save may stay disabled until form is ready — only assert if prompt opens
-      } else {
-        // Force click via evaluate path is brittle; click Load already covered auth for gated pages.
-        // For disabled Save, click Save after filling is out of scope; still open by triggering handleSave only when enabled.
-      }
-
-      // When Save is disabled (species/creature incomplete), use a soft gate check on power/tech/item only:
-      if (creator.loadRequiresAuth && creator.slug !== 'creature') {
-        // Re-open save login if Save happened to be enabled; otherwise open via Load login already covered.
-        if (await saveBtn.isEnabled()) {
-          await expect(
-            page.getByRole('heading', { name: /Login Required to Save/i }),
-          ).toBeVisible();
-          await snap(page, `${creator.slug}-04-save-login-prompt`, false);
-          await page.keyboard.press('Escape');
-        }
+        await expect(page.getByRole('heading', { name: /Login Required to Save/i })).toHaveCount(0);
       }
 
       if (creator.hasResetConfirm) {
