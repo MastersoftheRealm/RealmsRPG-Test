@@ -49,7 +49,6 @@ export { LoginPromptModal } from './chrome/login-prompt-modal';
 export type { LoginPromptReason } from './chrome/login-prompt-modal';
 export { CloudSyncOfflineBanner } from './chrome/cloud-sync-offline-banner';
 export { StorageLocationBadge } from './chrome/storage-location-badge';
-export type { StorageLocationBadgeProps } from './chrome/storage-location-badge';
 export { DeleteConfirmModal } from './chrome/delete-confirm-modal';
 export { ConfirmActionModal } from './chrome/confirm-action-modal';
 
