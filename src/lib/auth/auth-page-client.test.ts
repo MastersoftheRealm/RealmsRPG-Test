@@ -21,6 +21,17 @@ describe('auth-page-client', () => {
     expect(storage.getItem).toHaveBeenCalledWith(LOGIN_REDIRECT_SESSION_KEY);
   });
 
+  it('prefers URL returnTo over a stale sessionStorage redirect path', () => {
+    const storage = {
+      getItem: vi.fn(() => '/encounters'),
+    } as unknown as Storage;
+    const params = new URLSearchParams(
+      `returnTo=${encodeURIComponent('/campaigns?tab=join&code=ABCD1234')}`,
+    );
+    expect(resolvePostAuthRedirectPath(params, storage)).toBe('/campaigns?tab=join&code=ABCD1234');
+    expect(resolvePostAuthRedirectPath(params, storage)).not.toBe('/encounters');
+  });
+
   it('rejects unsafe redirect targets', () => {
     const params = new URLSearchParams(`returnTo=${encodeURIComponent('//evil.example')}`);
     expect(resolvePostAuthRedirectPath(params, null)).toBe('/');

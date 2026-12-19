@@ -27,6 +27,7 @@ import { IconButton } from '@/components/ui';
 import { navbarCodex, navbarLibrary } from '@/lib/tooltips/tooltip-text';
 import { NAV_COPY, type NavLink } from '@/lib/constants/site-copy';
 import { LOGIN_REDIRECT_SESSION_KEY } from '@/lib/auth/auth-page-client';
+import { loginRedirectSessionDestination } from '@/lib/auth/sign-in-guard';
 
 const navLinks: NavLink[] = NAV_COPY.links;
 
@@ -239,7 +240,11 @@ export function Header() {
       if (!(target instanceof Element)) return;
       const anchor = target.closest('a');
       if (!anchor || anchor.getAttribute('data-login-link') !== 'header') return;
-      sessionStorage.setItem(LOGIN_REDIRECT_SESSION_KEY, pathname ?? window.location.pathname);
+      const path = pathname ?? window.location.pathname;
+      sessionStorage.setItem(
+        LOGIN_REDIRECT_SESSION_KEY,
+        loginRedirectSessionDestination(path, window.location.search),
+      );
     };
     window.addEventListener('click', rememberLoginRedirect, true);
     return () => window.removeEventListener('click', rememberLoginRedirect, true);

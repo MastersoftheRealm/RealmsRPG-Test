@@ -43,6 +43,7 @@ import {
 import { Spinner } from '@/components/ui';
 import { Button, Alert } from '@/components/ui';
 import { useAuthCaptcha } from '@/hooks/use-auth-captcha';
+import { buildRegisterRedirectUrl } from '@/lib/safe-redirect';
 
 function LoginContent() {
   const router = useRouter();
@@ -272,7 +273,7 @@ function LoginContent() {
       <p className="mt-6 text-center text-text-secondary">
         Don&apos;t have an account?{' '}
         <Link
-          href="/register"
+          href={buildRegisterRedirectUrl(getRedirectPath())}
           className="font-medium text-primary-link-fg transition-colors hover:text-primary-fg-hover"
         >
           Create one
