@@ -188,9 +188,15 @@ describe('GET /auth/confirm', () => {
     createUserProfileAction.mockResolvedValue({ success: false, error: 'Not authenticated' });
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    const response = await GET(confirmRequest('?code=pkce-code&next=%2Freset-password'));
+    const response = await GET(
+      confirmRequest(
+        '?code=pkce-code&next=%2Freset-password%3FreturnTo%3D%252Fcampaigns%253Ftab%253Djoin%2526code%253DABCD1234',
+      ),
+    );
 
-    expect(response.headers.get('location')).toBe('http://localhost/reset-password');
+    expect(response.headers.get('location')).toBe(
+      'http://localhost/reset-password?returnTo=%2Fcampaigns%3Ftab%3Djoin%26code%3DABCD1234',
+    );
     expect(errorSpy).toHaveBeenCalledWith('Auth confirm profile error:', 'Not authenticated');
     errorSpy.mockRestore();
   });

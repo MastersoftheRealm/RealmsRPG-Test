@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildLoginRedirectUrl,
   buildRegisterRedirectUrl,
+  sanitizeAuthConfirmNext,
   sanitizeRedirectPath,
 } from '@/lib/safe-redirect';
 
@@ -33,6 +34,20 @@ describe('sanitizeRedirectPath', () => {
     expect(sanitizeRedirectPath('/forgot-password')).toBe('/');
     expect(sanitizeRedirectPath('/reset-password')).toBe('/');
     expect(sanitizeRedirectPath('/reset-password?returnTo=%2Fcampaigns')).toBe('/');
+  });
+});
+
+describe('sanitizeAuthConfirmNext', () => {
+  it('allows the password-recovery landing page and keeps returnTo', () => {
+    expect(sanitizeAuthConfirmNext('/reset-password')).toBe('/reset-password');
+    expect(
+      sanitizeAuthConfirmNext('/reset-password?returnTo=%2Fcampaigns%3Ftab%3Djoin%26code%3DABCD1234'),
+    ).toBe('/reset-password?returnTo=%2Fcampaigns%3Ftab%3Djoin%26code%3DABCD1234');
+  });
+
+  it('still rejects open redirects and login loops', () => {
+    expect(sanitizeAuthConfirmNext('//evil.example/path')).toBe('/');
+    expect(sanitizeAuthConfirmNext('/login')).toBe('/');
   });
 });
 
