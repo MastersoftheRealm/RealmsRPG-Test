@@ -1,7 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_ABILITIES } from '@/types/abilities';
-import { isGuestCharacterId } from '@/lib/guest-character-storage';
+import { isGuestCharacterId } from '@/lib/guest-local/ids';
 import { persistFinishedCharacter } from './persist-finished-character';
+import {
+  installGuestLocalMemoryBackend,
+  uninstallGuestLocalMemoryBackend,
+} from '@/test-helpers/guest-local-memory';
 
 const createCharacter = vi.hoisted(() => vi.fn());
 const saveCharacter = vi.hoisted(() => vi.fn());
@@ -42,8 +46,13 @@ function installMemoryStorage() {
 describe('persistFinishedCharacter', () => {
   beforeEach(() => {
     installMemoryStorage();
+    installGuestLocalMemoryBackend();
     createCharacter.mockReset();
     saveCharacter.mockReset();
+  });
+
+  afterEach(() => {
+    uninstallGuestLocalMemoryBackend();
   });
 
   it('writes a local- id without calling the characters API when unsigned', async () => {

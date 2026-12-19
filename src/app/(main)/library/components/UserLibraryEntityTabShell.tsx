@@ -15,6 +15,8 @@ import {
   type SortState,
 } from '@/components/patterns';
 import { Button, EmptyState, IconButton, LoadingState } from '@/components/ui';
+import { useAuth } from '@/hooks';
+import { GUEST_MY_LIBRARY_EMPTY_MESSAGE } from '@/lib/guest-local/copy';
 import type {
   LibraryEntityTabBasicLabels,
   LibraryEntityTabLabels,
@@ -89,6 +91,7 @@ function isSyncMode(
  * Default = sync + duplicate; `enableSync={false}` = list chrome only (no sync-all, no duplicate).
  */
 export function UserLibraryEntityTabShell(props: UserLibraryEntityTabShellProps) {
+  const { user } = useAuth();
   const {
     labels,
     isLoading,
@@ -129,7 +132,7 @@ export function UserLibraryEntityTabShell(props: UserLibraryEntityTabShellProps)
       <EmptyState
         icon={emptyIcon}
         title={labels.emptyTitle}
-        message={labels.emptyMessage}
+        message={!user ? GUEST_MY_LIBRARY_EMPTY_MESSAGE : labels.emptyMessage}
         action={
           <Button asChild>
             <Link href={labels.createHref}>

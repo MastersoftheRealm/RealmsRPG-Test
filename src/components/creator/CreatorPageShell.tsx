@@ -3,7 +3,7 @@
 /**
  * CreatorPageShell — Shared auth / load / save chrome for standalone creators
  * ==========================================================================
- * Composes CreatorLayout + CreatorSaveToolbar + standard modals (login, load,
+ * Composes CreatorLayout + CreatorSaveToolbar + standard modals (load,
  * publish). Domain editor sections stay in each page as children.
  *
  * Collapsible sections: use CollapsibleSection from this package only
@@ -32,8 +32,7 @@ type CreatorPageAuthConfig = {
   /** LoginPromptModal content type label */
   contentType?: string | undefined;
   /**
-   * When true (default), Load requires auth and opens LoginPromptModal if logged out.
-   * Species creator keeps Load ungated — set false.
+   * Kept for callers. Guest Load is ungated so on-device library rows can reopen.
    */
   requireAuthToLoad?: boolean | undefined;
 };
@@ -84,11 +83,11 @@ type CreatorPageShellProps = {
   saveDisabled?: boolean | undefined;
   /** Shown beside Save and linked with aria-describedby while Save is disabled. */
   saveDisabledReason?: string | undefined;
-  /** Unauthenticated save handler — shell gates login */
+  /** Save handler. Guest saves stay on this device. */
   onSave: () => void | Promise<void>;
   onSaveAsCopy?: (() => void | Promise<void>) | undefined;
   onReset: () => void;
-  /** Opens the load modal (or custom load flow) — shell may gate auth */
+  /** Opens the load modal (or custom load flow). Guest Load is ungated. */
   onLoad: () => void;
   /** When true, reload, leave, Back, Load, and Reset ask before discarding edits. */
   unsavedDirty?: boolean | undefined;
@@ -152,31 +151,21 @@ export function CreatorPageShell({
   const [loginReason, setLoginReason] = useState<LoginPromptReason>('save');
   const [discardAction, setDiscardAction] = useState<'load' | 'reset' | null>(null);
   const leaveBlocker = useCreatorLeaveBlocker(unsavedDirty);
-  const requireAuthToLoad = auth.requireAuthToLoad !== false;
+  const requireAuthToLoad = false;
 
   const handleSave = useCallback(() => {
-    if (!user) {
-      setLoginReason('save');
-      setShowLoginPrompt(true);
-      return;
-    }
     void onSave();
-  }, [user, onSave]);
+  }, [onSave]);
 
   const handleSaveAsCopy = useCallback(() => {
     if (!onSaveAsCopy) return;
-    if (!user) {
-      setLoginReason('save');
-      setShowLoginPrompt(true);
-      return;
-    }
     void onSaveAsCopy();
-  }, [user, onSaveAsCopy]);
+  }, [onSaveAsCopy]);
 
   const handleLoad = useCallback(() => {
     const loadAction = creatorToolbarLoadAction({
       unsavedDirty,
-      needsLogin: requireAuthToLoad && !user,
+      needsLogin: false,
     });
     if (loadAction === 'login') {
       setLoginReason('load');
@@ -188,7 +177,7 @@ export function CreatorPageShell({
       return;
     }
     onLoad();
-  }, [requireAuthToLoad, user, onLoad, unsavedDirty]);
+  }, [onLoad, unsavedDirty]);
 
   const handleReset = useCallback(() => {
     if (unsavedDirty && !resetConfirm) {

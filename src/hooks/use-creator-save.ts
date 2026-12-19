@@ -39,6 +39,9 @@ import {
 import { officialLibraryKeys } from '@/hooks/use-official-library';
 import { invalidateUserLibraryAfterMutation } from '@/hooks/use-user-library';
 import { useAuthStore } from '@/stores/auth-store';
+import { isGuestLocalId } from '@/lib/guest-local/ids';
+import { findGuestLibraryItemsByName, saveGuestLibraryDesign } from '@/lib/guest-local';
+import { GUEST_LOCAL_SAVE_TOAST } from '@/lib/guest-local/copy';
 import { useAdmin } from '@/hooks/use-admin';
 import {
   isOfficialSaveTarget,
@@ -305,17 +308,24 @@ export function useCreatorSave(options: UseCreatorSaveOptions): UseCreatorSaveRe
             text: target === 'admin' ? adminSuccessMessage : publicSuccessMessage,
           });
         } else {
-          const savedId = await saveToLibrary(
-            type,
-            payload,
-            existingId ? { existingId } : undefined,
-          );
+          const saveLocally =
+            !user || isGuestLocalId(existingId) || isGuestLocalId(loadedLibraryId);
+          const savedId = saveLocally
+            ? await saveGuestLibraryDesign(
+                type,
+                { ...payload, name: trimmedName },
+                asCopy ? undefined : existingId,
+              )
+            : await saveToLibrary(type, payload, existingId ? { existingId } : undefined);
           setLoadedLibraryId(savedId);
-          const uid = user?.uid;
+          const uid = user?.uid || (saveLocally ? 'guest' : '');
           if (uid) {
             await invalidateUserLibraryAfterMutation(queryClient, type, uid);
           }
-          setSaveMessage({ type: 'success', text: successMessage });
+          setSaveMessage({
+            type: 'success',
+            text: saveLocally ? GUEST_LOCAL_SAVE_TOAST : successMessage,
+          });
         }
         if (!asCopy && onSaveSuccess) {
           forgetLoadedLibraryItem();
@@ -355,6 +365,7 @@ export function useCreatorSave(options: UseCreatorSaveOptions): UseCreatorSaveRe
       user,
       forgetLoadedLibraryItem,
       loadedOfficialDraftRevision,
+      loadedLibraryId,
     ],
   );
 
@@ -409,9 +420,12 @@ export function useCreatorSave(options: UseCreatorSaveOptions): UseCreatorSaveRe
       return;
     }
     if (!isOfficialSaveTarget(saveTarget)) {
-      const lookup = await readPrivateLibraryNameMatches(() =>
-        findLibraryItemsByName(type, trimmedName),
-      );
+      const lookup = await readPrivateLibraryNameMatches(async () => {
+        const local = await findGuestLibraryItemsByName(type, trimmedName);
+        if (!user) return local;
+        const cloud = await findLibraryItemsByName(type, trimmedName);
+        return local.length > 0 ? [...local, ...cloud] : cloud;
+      });
       if ('networkFailure' in lookup) {
         setSaveSyncBlocked(true);
         setSaveMessage(null);
@@ -444,6 +458,7 @@ export function useCreatorSave(options: UseCreatorSaveOptions): UseCreatorSaveRe
     runSaveWithHollowGuard,
     loadedLibraryId,
     loadedOfficialId,
+    user,
   ]);
 
   const confirmPublish = useCallback(async () => {

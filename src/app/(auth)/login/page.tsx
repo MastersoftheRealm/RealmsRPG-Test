@@ -125,10 +125,10 @@ function LoginContent() {
         setShowResendConfirmation(presented.showResendConfirmation);
         return;
       }
-      if (hasGuestEncountersToMigrate()) {
+      if (await hasGuestEncountersToMigrate()) {
         await migrateGuestEncountersOnSignIn();
       }
-      if (hasGuestCharactersToMigrate()) {
+      if (await hasGuestCharactersToMigrate()) {
         await migrateGuestCharactersOnSignIn();
       }
       const redirectPath = getRedirectPath();

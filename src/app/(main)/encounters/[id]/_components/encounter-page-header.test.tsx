@@ -22,6 +22,7 @@ vi.mock('next/link', () => ({
 }));
 
 const baseProps = {
+  encounterId: 'local-encounter-1',
   encounterType: 'Combat' as const,
   name: 'Test encounter',
   isEditingName: false,
@@ -52,8 +53,18 @@ describe('EncounterPageHeader guest save status (86e3jrra6)', () => {
     authState.user = { id: 'user-1' };
     authState.initialized = true;
 
-    render(<EncounterPageHeader {...baseProps} />);
+    render(<EncounterPageHeader {...baseProps} encounterId="cloud-encounter-1" />);
 
     expect(screen.getByText('Saved to cloud')).toBeTruthy();
+  });
+
+  it('shows Saved locally for a signed-in leftover local- encounter', () => {
+    authState.user = { id: 'user-1' };
+    authState.initialized = true;
+
+    render(<EncounterPageHeader {...baseProps} encounterId="local-leftover-1" />);
+
+    expect(screen.getByText('Saved locally')).toBeTruthy();
+    expect(screen.queryByText('Saved to cloud')).toBeNull();
   });
 });

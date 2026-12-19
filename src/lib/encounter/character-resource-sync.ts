@@ -3,6 +3,9 @@
  */
 
 import { saveCharacter } from '@/services/character-service';
+import { isGuestCharacterId } from '@/lib/guest-local/ids';
+import { flushCachedGuestLocalDocument } from '@/lib/guest-local';
+import type { GuestRecord } from '@/lib/guest-local/backend';
 import type { Character } from '@/types';
 import type { TrackedCombatant } from '@/types/encounter';
 
@@ -14,7 +17,34 @@ export type CharacterResourcePatch = Pick<
 const DEBOUNCE_MS = 400;
 const REMOTE_SUPPRESS_MS = DEBOUNCE_MS + 1200;
 const pendingTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const pendingPatches = new Map<string, CharacterResourcePatch>();
 const lastLocalResourceEditAt = new Map<string, number>();
+let guestFlushBound = false;
+
+function bindGuestResourceFlush(): void {
+  if (guestFlushBound || typeof window === 'undefined') return;
+  if (typeof window.addEventListener !== 'function') return;
+  guestFlushBound = true;
+  const flushPending = () => {
+    for (const [characterId, patch] of pendingPatches) {
+      const timer = pendingTimers.get(characterId);
+      if (timer) clearTimeout(timer);
+      pendingTimers.delete(characterId);
+      pendingPatches.delete(characterId);
+      if (isGuestCharacterId(characterId)) {
+        flushCachedGuestLocalDocument('character', characterId, {
+          id: characterId,
+          ...patch,
+        } as GuestRecord);
+      }
+      void saveCharacter(characterId, patch, { skipLock: true }).catch(() => {});
+    }
+  };
+  window.addEventListener('pagehide', flushPending);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushPending();
+  });
+}
 
 /** Mark that HP/EN/AP were edited locally — suppress stale realtime echoes briefly. */
 export function notifyLocalResourceEdit(characterId: string): void {
@@ -181,14 +211,17 @@ export function scheduleCharacterResourceSync(
   characterId: string,
   patch: CharacterResourcePatch,
 ): void {
+  bindGuestResourceFlush();
   notifyLocalResourceEdit(characterId);
   const existing = pendingTimers.get(characterId);
   if (existing) clearTimeout(existing);
+  pendingPatches.set(characterId, patch);
 
   pendingTimers.set(
     characterId,
     setTimeout(() => {
       pendingTimers.delete(characterId);
+      pendingPatches.delete(characterId);
       void saveCharacter(characterId, patch, { skipLock: true }).catch(() => {});
     }, DEBOUNCE_MS),
   );

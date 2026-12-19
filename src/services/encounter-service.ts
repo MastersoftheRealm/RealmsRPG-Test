@@ -4,7 +4,8 @@
  * Client-side API calls for encounter data. Uses /api/encounters (Supabase).
  */
 
-import { isGuestEncounterId, saveGuestEncounter } from '@/lib/guest-encounter-storage';
+import { isGuestEncounterId } from '@/lib/guest-local/ids';
+import { guestLocalGet, guestLocalRemove, saveGuestEncounterRecord } from '@/lib/guest-local';
 import type { Encounter, EncounterSummary } from '@/types/encounter';
 import { createResourceClient } from './resource-client';
 
@@ -18,9 +19,13 @@ const client = createResourceClient<
 /** Get all encounters for the current user. */
 export const getEncounters = (): Promise<EncounterSummary[]> => client.list();
 
-/** Get a single encounter by ID. */
-export const getEncounter = (encounterId: string): Promise<Encounter | null> =>
-  client.get(encounterId);
+/** Get a single encounter by ID. local- ids stay on this device, including leftover rows after sign-in. */
+export const getEncounter = (encounterId: string): Promise<Encounter | null> => {
+  if (isGuestEncounterId(encounterId)) {
+    return guestLocalGet<Encounter>('encounter', encounterId);
+  }
+  return client.get(encounterId);
+};
 
 /** Create a new encounter. Returns the new encounter ID. */
 export const createEncounter = (
@@ -53,12 +58,17 @@ export function persistEncounterSave(
   data: Partial<Omit<Encounter, 'id' | 'createdAt'>>,
   options?: { signedIn?: boolean; keepalive?: boolean },
 ): Promise<void> {
-  if (options?.signedIn || !isGuestEncounterId(encounterId)) {
-    return saveEncounter(encounterId, data, options?.keepalive ? { keepalive: true } : undefined);
+  if (isGuestEncounterId(encounterId)) {
+    return saveGuestEncounterRecord(encounterId, data);
   }
-  saveGuestEncounter(encounterId, data);
-  return Promise.resolve();
+  return saveEncounter(encounterId, data, options?.keepalive ? { keepalive: true } : undefined);
 }
 
-/** Delete an encounter. */
-export const deleteEncounter = (encounterId: string): Promise<void> => client.remove(encounterId);
+/** Delete an encounter. local- ids never hit the API. */
+export const deleteEncounter = async (encounterId: string): Promise<void> => {
+  if (isGuestEncounterId(encounterId)) {
+    await guestLocalRemove('encounter', encounterId);
+    return;
+  }
+  await client.remove(encounterId);
+};

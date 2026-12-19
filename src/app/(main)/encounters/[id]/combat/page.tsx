@@ -41,6 +41,7 @@ function CombatEncounterContent({ params }: { params: Promise<{ id: string }> })
     <RollProvider>
       <PageContainer size="full" className={PAGE_FILLS_VIEWPORT_CLASSNAME}>
         <EncounterPageHeader
+          encounterId={encounterId}
           encounterType="Combat"
           name={encounter.name}
           description={encounter.description}

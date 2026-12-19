@@ -2,7 +2,7 @@
  * useEncounters Hook
  * ===================
  * React Query hooks for encounter data (Supabase persistence).
- * When user is not signed in, encounters use localStorage (guest mode).
+ * local- ids always use the on-device guest store, including leftover rows after sign-in.
  */
 
 'use client';
@@ -15,13 +15,13 @@ import {
   persistEncounterSave,
   deleteEncounter,
 } from '@/services/encounter-service';
+import { isGuestEncounterId } from '@/lib/guest-local/ids';
 import {
-  getGuestEncountersList,
-  getGuestEncounter,
-  createGuestEncounter,
-  deleteGuestEncounter,
-  isGuestEncounterId,
-} from '@/lib/guest-encounter-storage';
+  createGuestEncounterRecord,
+  guestLocalGet,
+  guestLocalRemove,
+  listGuestEncounters,
+} from '@/lib/guest-local';
 import { useAuth } from './use-auth';
 import type { Encounter, EncounterSummary } from '@/types/encounter';
 
@@ -33,26 +33,32 @@ const encounterKeys = {
   detail: (id: string) => [...encounterKeys.details(), id] as const,
 };
 
-/** List all encounters for current user (or guest list from localStorage) */
+/** List all encounters for current user, merging leftover local- rows when signed in. */
 export function useEncounters() {
   const { user, initialized } = useAuth();
   return useQuery<EncounterSummary[], Error>({
     queryKey: [...encounterKeys.list(), user?.id ?? 'guest'],
-    queryFn: () => (user ? getEncounters() : Promise.resolve(getGuestEncountersList())),
+    queryFn: async () => {
+      const local = await listGuestEncounters();
+      if (!user) return local;
+      const cloud = await getEncounters();
+      return local.length > 0 ? [...local, ...cloud] : cloud;
+    },
     // Wait until auth resolves so a signed-in visit does not load the guest list first.
     enabled: initialized,
   });
 }
 
-/** Get a single encounter by ID (API or guest localStorage) */
+/** Get a single encounter by ID (API or leftover local- guest store) */
 export function useEncounter(encounterId: string | undefined) {
-  const { user, initialized } = useAuth();
+  const { initialized } = useAuth();
   return useQuery<Encounter | null, Error>({
     queryKey: encounterKeys.detail(encounterId || ''),
-    queryFn: () => {
-      if (!encounterId) return Promise.resolve(null);
-      if (user) return getEncounter(encounterId);
-      if (isGuestEncounterId(encounterId)) return Promise.resolve(getGuestEncounter(encounterId));
+    queryFn: async () => {
+      if (!encounterId) return null;
+      if (isGuestEncounterId(encounterId)) {
+        return guestLocalGet<Encounter>('encounter', encounterId);
+      }
       return getEncounter(encounterId);
     },
     // Same gate as the list: do not fetch the guest copy before auth resolves.
@@ -60,21 +66,20 @@ export function useEncounter(encounterId: string | undefined) {
   });
 }
 
-/** Create a new encounter (API or guest localStorage) */
+/** Create a new encounter (API or guest local store) */
 export function useCreateEncounter() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
   return useMutation<string, Error, Omit<Encounter, 'id' | 'createdAt' | 'updatedAt'>>({
-    mutationFn: (data) =>
-      user ? createEncounter(data) : Promise.resolve(createGuestEncounter(data)),
+    mutationFn: (data) => (user ? createEncounter(data) : createGuestEncounterRecord(data)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: encounterKeys.lists() });
     },
   });
 }
 
-/** Save/update an existing encounter (API or guest localStorage) */
+/** Save/update an existing encounter (API or guest local store) */
 export function useSaveEncounter() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -92,16 +97,17 @@ export function useSaveEncounter() {
   });
 }
 
-/** Delete an encounter (API or guest localStorage) */
+/** Delete an encounter (API or guest local store). local- ids never hit the API. */
 export function useDeleteEncounter() {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
 
   return useMutation<void, Error, string>({
-    mutationFn: (id) => {
-      if (user || !isGuestEncounterId(id)) return deleteEncounter(id);
-      deleteGuestEncounter(id);
-      return Promise.resolve();
+    mutationFn: async (id) => {
+      if (isGuestEncounterId(id)) {
+        await guestLocalRemove('encounter', id);
+        return;
+      }
+      await deleteEncounter(id);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: encounterKeys.lists() });

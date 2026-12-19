@@ -10,11 +10,13 @@ import { ChevronLeft, CloudOff } from 'lucide-react';
 import { StorageLocationBadge } from '@/components/patterns';
 import { PageHeader } from '@/components/ui';
 import { useAuth } from '@/hooks';
+import { isGuestEncounterId } from '@/lib/guest-local/ids';
 import type { ReactNode } from 'react';
 
 type EncounterTypeLabel = 'Combat' | 'Skill' | 'Mixed';
 
 interface EncounterPageHeaderProps {
+  encounterId: string;
   encounterType: EncounterTypeLabel;
   name: string;
   description?: string | undefined;
@@ -33,6 +35,7 @@ const TITLE_INPUT_CLASS =
   'text-3xl font-bold text-text-primary bg-transparent border-b-2 border-primary-outline-border outline-none w-full max-w-md';
 
 export function EncounterPageHeader({
+  encounterId,
   encounterType,
   name,
   description,
@@ -46,8 +49,8 @@ export function EncounterPageHeader({
   hasUnsavedChanges,
   actions,
 }: EncounterPageHeaderProps) {
-  const { user, initialized } = useAuth();
-  const usesLocalPersistence = !user;
+  const { initialized } = useAuth();
+  const usesLocalPersistence = isGuestEncounterId(encounterId);
   const typeLine = `${encounterType} Encounter${description ? ` \u2014 ${description}` : ''}`;
 
   return (

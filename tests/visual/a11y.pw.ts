@@ -38,3 +38,136 @@ test.describe('accessibility', () => {
     }
   }
 });
+
+const TINY_PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+async function seedLegacyGuestCharacter(
+  page: import('@playwright/test').Page,
+  character: { id: string; name: string; portrait?: string },
+) {
+  await page.addInitScript(({ id, name, portrait }) => {
+    const now = '2026-12-01T00:00:00.000Z';
+    localStorage.setItem(
+      'realms_guest_characters',
+      JSON.stringify([{ id, name, level: 1, updatedAt: now }]),
+    );
+    localStorage.setItem(
+      `realms_character_${id}`,
+      JSON.stringify({
+        id,
+        name,
+        level: 1,
+        abilities: {
+          strength: 0,
+          vitality: 0,
+          agility: 0,
+          acuity: 0,
+          intelligence: 0,
+          charisma: 0,
+        },
+        visibility: 'private',
+        createdAt: now,
+        updatedAt: now,
+        ...(portrait ? { portrait } : {}),
+      }),
+    );
+  }, character);
+}
+
+test.describe('guest-local IndexedDB', () => {
+  test('imports a guest character, survives reload, and stores records in realms-guest', async ({
+    page,
+  }) => {
+    const id = 'local-idb-reload-1';
+    await seedLegacyGuestCharacter(page, { id, name: 'IDB Reload Hero' });
+    await page.goto('/characters', { waitUntil: 'load' });
+    await expect(page.getByText('IDB Reload Hero')).toBeVisible();
+
+    const imported = await page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('realms-guest', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const row = await new Promise<unknown>((resolve, reject) => {
+        const tx = db.transaction('records', 'readonly');
+        const request = tx.objectStore('records').get('character:local-idb-reload-1');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      return row as { name?: string } | undefined;
+    });
+    expect(imported?.name).toBe('IDB Reload Hero');
+
+    await page.reload({ waitUntil: 'load' });
+    await expect(page.getByText('IDB Reload Hero')).toBeVisible();
+  });
+
+  test('revokes a portrait object URL when the guest character is deleted', async ({ page }) => {
+    const id = 'local-idb-portrait-1';
+    await seedLegacyGuestCharacter(page, {
+      id,
+      name: 'IDB Portrait Hero',
+      portrait: TINY_PNG,
+    });
+    await page.goto('/characters', { waitUntil: 'load' });
+    await expect(page.getByText('IDB Portrait Hero')).toBeVisible();
+
+    const blobUrl = await page.evaluate(() => {
+      const image = document.querySelector('img[src^="blob:"]');
+      return image?.getAttribute('src') ?? null;
+    });
+    expect(blobUrl).toMatch(/^blob:/);
+
+    await page.getByRole('button', { name: 'Delete IDB Portrait Hero' }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(page.getByText('IDB Portrait Hero')).toHaveCount(0);
+
+    const revoked = await page.evaluate(async (url) => {
+      try {
+        const response = await fetch(url);
+        return !response.ok;
+      } catch {
+        return true;
+      }
+    }, blobUrl);
+    expect(revoked).toBe(true);
+  });
+
+  test('replays a pagehide journal that is newer than the IndexedDB row', async ({ page }) => {
+    const id = 'local-idb-journal-1';
+    await seedLegacyGuestCharacter(page, { id, name: 'IDB Journal Hero' });
+    await page.goto('/characters', { waitUntil: 'load' });
+    await expect(page.getByText('IDB Journal Hero')).toBeVisible();
+
+    await page.evaluate((characterId) => {
+      localStorage.setItem(
+        `realms_guest_flush:${characterId}`,
+        JSON.stringify({
+          kind: 'character',
+          document: {
+            id: characterId,
+            name: 'IDB Journal Replay',
+            level: 1,
+            abilities: {
+              strength: 0,
+              vitality: 0,
+              agility: 0,
+              acuity: 0,
+              intelligence: 0,
+              charisma: 0,
+            },
+            visibility: 'private',
+            createdAt: '2026-12-01T00:00:00.000Z',
+            updatedAt: '2099-01-01T00:00:00.000Z',
+          },
+        }),
+      );
+    }, id);
+
+    await page.reload({ waitUntil: 'load' });
+    await expect(page.getByText('IDB Journal Replay')).toBeVisible();
+  });
+});

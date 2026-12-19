@@ -29,7 +29,7 @@ import {
 import { InfoTippy } from '@/components/patterns';
 import { campaignsHelp } from '@/lib/tooltips/tooltip-text';
 import { cn } from '@/lib/utils';
-import { isGuestCharacterId } from '@/lib/guest-character-storage';
+import { isGuestCharacterId } from '@/lib/guest-local/ids';
 import { PortraitThumb } from '@/components/character/portrait-thumb';
 import { useCampaigns, useCharacters, useInvalidateCampaigns, useAuth, useIsClient } from '@/hooks';
 import { createCampaignAction, joinCampaignAction } from './actions';

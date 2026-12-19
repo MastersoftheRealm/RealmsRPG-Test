@@ -297,7 +297,7 @@ export function useAutoSave<T>({
         retryTimeoutRef.current = null;
       }
       if (shouldFlush) {
-        void performSaveRef.current(currentDataRef.current);
+        void performSaveRef.current(currentDataRef.current, { unload: true });
       }
     };
   }, [documentsEqual]);

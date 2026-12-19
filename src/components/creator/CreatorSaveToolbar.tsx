@@ -32,8 +32,8 @@ export interface CreatorSaveToolbarProps {
   showSaveTarget?: boolean | undefined;
   user: unknown;
   /**
-   * When false, Load is usable while logged out (species creator).
-   * Affects Load button aria/tooltip only — shell still owns the auth gate.
+   * When false, Load is usable while logged out.
+   * Affects Load button aria/tooltip only.
    */
   requireAuthToLoad?: boolean | undefined;
   className?: string | undefined;

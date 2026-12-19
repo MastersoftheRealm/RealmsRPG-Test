@@ -25,16 +25,22 @@ import { logClientError } from '@/lib/api-client';
 import { useIsClient } from './use-is-client';
 
 function migrateGuestDataOnSignIn(): void {
-  if (hasGuestEncountersToMigrate()) {
-    migrateGuestEncountersOnSignIn().catch((err) => {
+  void hasGuestEncountersToMigrate()
+    .then((hasEncounters) => {
+      if (!hasEncounters) return;
+      return migrateGuestEncountersOnSignIn();
+    })
+    .catch((err) => {
       logClientError('use-auth: guest encounter migration failed', err);
     });
-  }
-  if (hasGuestCharactersToMigrate()) {
-    migrateGuestCharactersOnSignIn().catch((err) => {
+  void hasGuestCharactersToMigrate()
+    .then((hasCharacters) => {
+      if (!hasCharacters) return;
+      return migrateGuestCharactersOnSignIn();
+    })
+    .catch((err) => {
       logClientError('use-auth: guest character migration failed', err);
     });
-  }
 }
 
 function toAuthUser(

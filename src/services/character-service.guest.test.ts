@@ -1,6 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_ABILITIES } from '@/types/abilities';
-import { createGuestCharacter, isGuestCharacterId } from '@/lib/guest-character-storage';
+import { isGuestCharacterId } from '@/lib/guest-local/ids';
+import { createGuestCharacterRecord } from '@/lib/guest-local';
+import {
+  installGuestLocalMemoryBackend,
+  uninstallGuestLocalMemoryBackend,
+} from '@/test-helpers/guest-local-memory';
 import {
   deleteCharacter,
   duplicateCharacter,
@@ -18,43 +23,19 @@ vi.mock('@/lib/api-client', () => ({
   isConflictError: () => false,
 }));
 
-function installMemoryStorage() {
-  const store = new Map<string, string>();
-  const memory: Storage = {
-    get length() {
-      return store.size;
-    },
-    clear: () => store.clear(),
-    getItem: (key) => (store.has(key) ? store.get(key)! : null),
-    key: (index) => Array.from(store.keys())[index] ?? null,
-    removeItem: (key) => {
-      store.delete(key);
-    },
-    setItem: (key, value) => {
-      store.set(key, String(value));
-    },
-  };
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: memory,
-    configurable: true,
-    writable: true,
-  });
-  Object.defineProperty(globalThis, 'window', {
-    value: globalThis,
-    configurable: true,
-    writable: true,
-  });
-}
-
 describe('character-service guest local- ids', () => {
   beforeEach(() => {
-    installMemoryStorage();
+    installGuestLocalMemoryBackend();
     apiFetch.mockReset();
     apiFetchOrNull.mockReset();
   });
 
+  afterEach(() => {
+    uninstallGuestLocalMemoryBackend();
+  });
+
   it('loads, patches, and duplicates without hitting the characters API', async () => {
-    const id = createGuestCharacter({
+    const id = await createGuestCharacterRecord({
       name: 'Aerin',
       level: 1,
       abilities: DEFAULT_ABILITIES,
@@ -69,6 +50,9 @@ describe('character-service guest local- ids', () => {
     await saveCharacter(id, { currentHealth: 3 });
     expect(apiFetch).not.toHaveBeenCalled();
     expect((await getCharacter(id)).character?.currentHealth).toBe(3);
+
+    const missing = await saveCharacter('local-missing-character', { currentHealth: 1 });
+    expect(missing).toEqual({ ok: false });
 
     const retry = await saveCharacterWithConflictRetry(
       id,

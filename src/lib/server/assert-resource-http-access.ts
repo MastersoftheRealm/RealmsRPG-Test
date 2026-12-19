@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
-import { isGuestCharacterId } from '@/lib/guest-character-storage';
+import { isGuestCharacterId } from '@/lib/guest-local/ids';
 import { fetchInternalApi } from '@/lib/server/internal-api-fetch';
 import { ResourceAccessUnavailableError } from '@/lib/server/resource-access-unavailable';
 

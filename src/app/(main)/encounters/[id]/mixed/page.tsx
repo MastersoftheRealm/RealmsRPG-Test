@@ -75,6 +75,7 @@ function MixedEncounterContent({ params }: { params: Promise<{ id: string }> }) 
     <RollProvider>
       <PageContainer size="full">
         <EncounterPageHeader
+          encounterId={encounterId}
           encounterType="Mixed"
           name={encounter.name}
           description={encounter.description}

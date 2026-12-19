@@ -32,7 +32,7 @@ describe('useAutoSave unmount flush', () => {
       await Promise.resolve();
     });
     expect(onSave).toHaveBeenCalledTimes(1);
-    expect(onSave).toHaveBeenCalledWith({ n: 2 }, undefined);
+    expect(onSave).toHaveBeenCalledWith({ n: 2 }, { unload: true });
   });
 
   it('does not save on unmount after the debounced save has finished', async () => {
@@ -110,13 +110,13 @@ describe('useAutoSave unmount flush', () => {
     expect(onSave).toHaveBeenCalledTimes(1);
     rerender({ data: { n: 3 } });
     unmount();
-    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave).toHaveBeenCalledTimes(2);
+    expect(onSave).toHaveBeenLastCalledWith({ n: 3 }, { unload: true });
     await act(async () => {
       release();
       await Promise.resolve();
       await Promise.resolve();
     });
     expect(onSave).toHaveBeenCalledTimes(2);
-    expect(onSave).toHaveBeenLastCalledWith({ n: 3 }, undefined);
   });
 });
