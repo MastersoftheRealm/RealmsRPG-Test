@@ -21,6 +21,7 @@ export const FOOTER_COPY = {
         { href: '/about', label: 'About' },
         { href: '/rules', label: 'Core Rulebook' },
         { href: '/resources', label: 'Resources' },
+        { href: '/help', label: 'Help' },
       ],
     },
     create: {

@@ -27,7 +27,6 @@ import {
   invalidateCharacterLists,
 } from '@/hooks';
 import { LoginPromptModal } from '@/components/patterns';
-import { PlayTogetherModal } from '@/components/onboarding';
 import {
   GUIDED_CHAPTERS,
   GUIDED_SUBSTEP_ORDER,
@@ -62,12 +61,8 @@ import { persistFinishedCharacter } from '@/services/persist-finished-character'
 import { formatCharacterCreateFailureMessage, resolveClientRequestId } from '@/lib/character-save';
 import { sanitizeRedirectPath } from '@/lib/safe-redirect';
 import { GUIDED_CREATOR_COPY } from '@/lib/constants/site-copy';
-import { navigateThenResetCreator, scheduleCreatorReset } from '@/lib/creator-save-handoff';
-import {
-  characterSheetUrlWithTourOffer,
-  hasSeenPlayTogether,
-  shouldOfferSheetTour,
-} from '@/lib/onboarding-preferences';
+import { navigateThenResetCreator } from '@/lib/creator-save-handoff';
+import { characterSheetUrlWithTourOffer } from '@/lib/onboarding-preferences';
 
 const stepCopy = GUIDED_CREATOR_COPY.steps.reveal;
 
@@ -104,7 +99,6 @@ export function RevealStep() {
   const [saving, setSaving] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [showReview, setShowReview] = useState(false);
-  const [showPlayTogether, setShowPlayTogether] = useState(false);
   const [savedCharacterId, setSavedCharacterId] = useState<string | null>(null);
   /** `saving` state lands a render late — a ref latch closes the same-tick double submit. */
   const saveInFlight = useRef(false);
@@ -230,15 +224,13 @@ export function RevealStep() {
     jumpToSubStep(blocker.subStep);
   };
 
-  /** Navigate only after a confirmed create; clear draft as we leave. Honors ?returnTo= like custom finalize. */
-  const goAfterSave = (characterId: string, offerTour = false) => {
+  /** Navigate only after a confirmed create; clear draft as we leave. Honors ?returnTo= first. */
+  const goAfterSave = (characterId: string) => {
     navigateThenResetCreator(() => {
       if (postSaveReturnTo) {
         router.push(postSaveReturnTo);
-      } else if (offerTour && shouldOfferSheetTour()) {
-        router.push(characterSheetUrlWithTourOffer(characterId));
       } else {
-        router.push(`/characters/${characterId}`);
+        router.push(characterSheetUrlWithTourOffer(characterId));
       }
     }, resetCreator);
   };
@@ -300,11 +292,7 @@ export function RevealStep() {
       setSaving(false);
       setShowLogin(false);
       showToast('Your character is ready!', 'success');
-      if (!postSaveReturnTo && !hasSeenPlayTogether()) {
-        setShowPlayTogether(true);
-      } else {
-        goAfterSave(result.id, !postSaveReturnTo);
-      }
+      goAfterSave(result.id);
     } catch (err) {
       showToast(formatCharacterCreateFailureMessage(err, stepCopy), 'error');
       saveInFlight.current = false;
@@ -322,16 +310,6 @@ export function RevealStep() {
       return;
     }
     await persistRevealCharacter(false);
-  };
-
-  const dismissPlayTogether = (goSheet: boolean) => {
-    setShowPlayTogether(false);
-    if (goSheet && savedCharacterId) {
-      goAfterSave(savedCharacterId, true);
-      return;
-    }
-    // Character already created — clear the wizard even if the user leaves via another CTA.
-    scheduleCreatorReset(resetCreator);
   };
 
   return (
@@ -480,12 +458,6 @@ export function RevealStep() {
         returnPath={creatorReturnPath}
         contentType="character"
         onContinueWithoutSigningIn={() => persistRevealCharacter(true)}
-      />
-
-      <PlayTogetherModal
-        isOpen={showPlayTogether}
-        onViewCharacter={() => dismissPlayTogether(true)}
-        onLeaveElsewhere={() => dismissPlayTogether(false)}
       />
     </>
   );

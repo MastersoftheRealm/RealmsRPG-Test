@@ -11,7 +11,7 @@
 import { useState, Suspense } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Users, PlusCircle, LogIn, Crown, UserPlus, ChevronRight } from 'lucide-react';
+import { Users, PlusCircle, LogIn, Crown, UserPlus, ChevronRight, Check, Copy } from 'lucide-react';
 import {
   PageContainer,
   PageHeader,
@@ -31,9 +31,14 @@ import { campaignsHelp } from '@/lib/tooltips/tooltip-text';
 import { cn } from '@/lib/utils';
 import { isGuestCharacterId } from '@/lib/guest-character-storage';
 import { PortraitThumb } from '@/components/character/portrait-thumb';
-import { useCampaigns, useCharacters, useInvalidateCampaigns, useAuth } from '@/hooks';
+import { useCampaigns, useCharacters, useInvalidateCampaigns, useAuth, useIsClient } from '@/hooks';
 import { createCampaignAction, joinCampaignAction } from './actions';
-import { isValidInviteCodeFormat } from '@/lib/campaign-invite';
+import {
+  buildCampaignInviteJoinPath,
+  buildCampaignInviteJoinUrl,
+  isValidInviteCodeFormat,
+  sanitizeInviteCodeField,
+} from '@/lib/campaign-invite';
 import type { CampaignSummary } from '@/types/campaign';
 import { buildProtectedRouteLoginUrl } from '@/lib/auth/sign-in-guard';
 
@@ -313,6 +318,9 @@ function CreateCampaignTab({ onSuccess }: { onSuccess: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [createdInviteCode, setCreatedInviteCode] = useState<string | null>(null);
   const [createdCampaignId, setCreatedCampaignId] = useState<string | null>(null);
+  const isClient = useIsClient();
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -345,17 +353,52 @@ function CreateCampaignTab({ onSuccess }: { onSuccess: () => void }) {
   };
 
   if (createdInviteCode) {
+    const inviteLink = isClient
+      ? buildCampaignInviteJoinUrl(window.location.origin, createdInviteCode)
+      : '';
+    const copyCode = () => {
+      void navigator.clipboard.writeText(createdInviteCode);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2000);
+    };
+    const copyLink = () => {
+      if (!inviteLink) return;
+      void navigator.clipboard.writeText(inviteLink);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    };
     return (
       <div className="max-w-lg rounded-xl border border-success-200 bg-success-50 p-6">
         <h2 className="text-lg font-bold text-success-fg">Campaign created!</h2>
         <p className="mt-2 text-success-fg">
           Share this invite code with players so they can join:
         </p>
-        <div className="mt-4 rounded-lg border border-success-200 bg-surface p-4">
+        <div className="mt-4 flex flex-col gap-3 rounded-lg border border-success-200 bg-surface p-4 sm:flex-row sm:items-center">
           <code className="font-mono text-2xl font-bold tracking-widest text-primary-subtle-fg">
             {createdInviteCode}
           </code>
+          <Button variant="secondary" size="sm" onClick={copyCode}>
+            {copiedCode ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {copiedCode ? 'Copied!' : 'Copy'}
+          </Button>
+          <span className="sr-only" aria-live="polite">
+            {copiedCode ? 'Copied!' : ''}
+          </span>
         </div>
+        {inviteLink ? (
+          <div className="mt-3 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
+            <code className="min-w-0 flex-1 truncate rounded-lg border border-success-200 bg-surface px-4 py-2 font-mono text-sm text-primary-subtle-fg">
+              {inviteLink}
+            </code>
+            <Button variant="secondary" size="sm" onClick={copyLink}>
+              {copiedLink ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {copiedLink ? 'Copied!' : 'Copy'}
+            </Button>
+            <span className="sr-only" aria-live="polite">
+              {copiedLink ? 'Copied!' : ''}
+            </span>
+          </div>
+        ) : null}
         <Button className="mt-4" onClick={handleViewCampaign}>
           View Campaign
         </Button>
@@ -415,8 +458,11 @@ function JoinCampaignTab({
   onSuccess: () => void;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { showToast } = useToast();
-  const [inviteCode, setInviteCode] = useState('');
+  const [inviteCode, setInviteCode] = useState(() =>
+    sanitizeInviteCodeField(searchParams.get('code') ?? ''),
+  );
   const [selectedCharacterId, setSelectedCharacterId] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -478,8 +524,12 @@ function JoinCampaignTab({
         description="Create a character first, then you can join a campaign with them."
         action={{
           label: 'Create Character',
-          onClick: () =>
-            router.push('/characters/new?returnTo=' + encodeURIComponent('/campaigns?tab=join')),
+          onClick: () => {
+            const returnTo = inviteCode
+              ? buildCampaignInviteJoinPath(inviteCode)
+              : '/campaigns?tab=join';
+            router.push('/characters/new?returnTo=' + encodeURIComponent(returnTo));
+          },
         }}
       />
     );
@@ -494,12 +544,7 @@ function JoinCampaignTab({
         <Input
           value={inviteCode}
           onChange={(e) => {
-            const v = e.target.value
-              .toUpperCase()
-              .replace(/[\s-]/g, '')
-              .replace(/[^ABCDEFGHJKLMNPQRSTUVWXYZ23456789]/g, '')
-              .slice(0, 8);
-            setInviteCode(v);
+            setInviteCode(sanitizeInviteCodeField(e.target.value));
           }}
           placeholder="Enter 8-character code"
           required

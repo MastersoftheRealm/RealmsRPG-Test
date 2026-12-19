@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { navigateThenResetCreator, scheduleCreatorReset } from './creator-save-handoff';
+import { navigateThenResetCreator } from './creator-save-handoff';
 
 describe('creator-save-handoff', () => {
   beforeEach(() => {
@@ -23,13 +23,5 @@ describe('creator-save-handoff', () => {
     expect(order).toEqual(['nav']);
     vi.runAllTimers();
     expect(order).toEqual(['nav', 'reset']);
-  });
-
-  it('defers scheduleCreatorReset one macrotask', () => {
-    const reset = vi.fn();
-    scheduleCreatorReset(reset);
-    expect(reset).not.toHaveBeenCalled();
-    vi.runAllTimers();
-    expect(reset).toHaveBeenCalledOnce();
   });
 });
