@@ -44,16 +44,6 @@ vi.mock('@/app/(auth)/auth-actions', () => ({
   resendConfirmationAction: vi.fn(),
 }));
 
-vi.mock('@/lib/guest-encounter-migration', () => ({
-  hasGuestEncountersToMigrate: () => false,
-  migrateGuestEncountersOnSignIn: vi.fn(),
-}));
-
-vi.mock('@/lib/guest-character-migration', () => ({
-  hasGuestCharactersToMigrate: () => false,
-  migrateGuestCharactersOnSignIn: vi.fn(),
-}));
-
 describe('LoginPage returnTo wiring (1dfe8wf68ep)', () => {
   const sessionStore = new Map<string, string>();
   let setItemSpy: ReturnType<typeof vi.fn<(key: string, value: string) => void>>;
@@ -95,6 +85,11 @@ describe('LoginPage returnTo wiring (1dfe8wf68ep)', () => {
       (call) => call[0] === LOGIN_REDIRECT_SESSION_KEY,
     );
     expect(loginRedirectWrites).toHaveLength(0);
+
+    const forgot = screen.getByRole('link', { name: /forgot password/i });
+    expect(forgot.getAttribute('href')).toBe(
+      `/forgot-password?returnTo=${encodeURIComponent(urlReturnTo)}`,
+    );
   });
 });
 

@@ -341,11 +341,30 @@ describe('guest-local MemoryBackend', () => {
     expect(await backend.getPortrait(badId)).toBeNull();
     expect(await backend.getPortrait(goodId)).toBeInstanceOf(Blob);
     expect((await guestLocalGet<Character>('character', badId))?.name).toBe('Bad portrait');
-    expect((await guestLocalGet<Character>('character', goodId))?.portrait?.startsWith('blob:')).toBe(
-      true,
-    );
+    expect(
+      (await guestLocalGet<Character>('character', goodId))?.portrait?.startsWith('blob:'),
+    ).toBe(true);
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
+  });
+
+  it('deletes the stored portrait Blob when portrait is explicitly null or empty', async () => {
+    const backend = installGuestLocalMemoryBackend();
+    const id = await createGuestCharacterRecord({
+      name: 'Clear portrait',
+      level: 1,
+      abilities: DEFAULT_ABILITIES,
+      portrait: TINY_PNG,
+    });
+    expect(await backend.getPortrait(id)).toBeInstanceOf(Blob);
+
+    await saveGuestCharacterRecord(id, { portrait: null as unknown as string });
+    expect(await backend.getPortrait(id)).toBeNull();
+
+    await saveGuestCharacterRecord(id, { portrait: TINY_PNG });
+    expect(await backend.getPortrait(id)).toBeInstanceOf(Blob);
+    await saveGuestCharacterRecord(id, { portrait: '' });
+    expect(await backend.getPortrait(id)).toBeNull();
   });
 
   it('lists leftover local encounters for later signed-in merge', async () => {

@@ -55,7 +55,7 @@ Future **Archetypes** (ready-to-play character builds) will live in Realms Libra
 
 ### 2.2 Character creator
 
-- **Guest flow:** Full wizard with localStorage drafts; login to save to the account. Finalize tertiary **Continue without signing in** writes a finished character locally (`local-` id, cap 3) and opens the real sheet (ADR-0026). Sign-in migrates those characters onto the account.
+- **Guest flow:** Full wizard with localStorage drafts; login to save to the account. Finalize tertiary **Continue without signing in** writes a finished character locally (`local-` id) and opens the real sheet (ADR-0026). After sign-in, a prompt lists on-device work; nothing moves until the player asks.
 - **Defaults:** In steps that use official content (Species, Feats, Powers, Techniques, Equipment), source filter defaults to **Realms Library** / Codex so “From Realms Library” / “From Codex” is first; “Create your own” is secondary. No “pre-made” label.
 - **Finalize step:** When not logged in, prompt to save to the account, with **Continue without signing in** to play the sheet in this browser.
 - **Step progress:** The guided creator uses the chapter rail (`guided-creator-shell.tsx`).

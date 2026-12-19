@@ -17,7 +17,7 @@ export type LibraryType = LibraryItemType;
 export async function saveToLibrary(
   type: LibraryType,
   data: LibrarySaveBody,
-  options?: { existingId?: string | undefined },
+  options?: { existingId?: string | undefined; clientRequestId?: string | undefined },
 ): Promise<string> {
   if (options?.existingId) {
     await apiFetch<void>(`${API_BASE}/${type}/${encodeURIComponent(options.existingId)}`, {
@@ -29,7 +29,9 @@ export async function saveToLibrary(
 
   const result = await apiFetch<{ id: string }>(`${API_BASE}/${type}`, {
     method: 'POST',
-    body: JSON.stringify(data),
+    body: JSON.stringify(
+      options?.clientRequestId ? { ...data, clientRequestId: options.clientRequestId } : data,
+    ),
   });
   return result.id;
 }

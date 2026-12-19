@@ -37,9 +37,35 @@ import { stripClientRulesVersion } from '@/rules/rules-version';
 import { USER_LIBRARY_COLUMNAR_TABLES } from '@/lib/library-columnar-keys';
 import { escapeIlikePattern } from '@/lib/ilike-pattern';
 import { reportServerError } from '@/lib/observability';
+import { isClientRequestId } from '@/lib/character-save';
 
 const isColumnar = (t: string): t is ColumnarLibraryType =>
   COLUMNAR_LIBRARY_TYPES.includes(t as ColumnarLibraryType);
+
+type LibraryClient = Awaited<ReturnType<typeof createClient>>;
+
+function libraryTableForType(type: string): string {
+  return isColumnar(type) ? USER_LIBRARY_COLUMNAR_TABLES[type] : 'user_species';
+}
+
+async function findOwnedLibraryRowId(
+  supabase: LibraryClient,
+  type: string,
+  userId: string,
+  id: string,
+): Promise<string | null> {
+  const { data } = await supabase
+    .from(libraryTableForType(type))
+    .select('id')
+    .eq('id', id)
+    .eq('user_id', userId)
+    .maybeSingle();
+  return (data?.id as string | undefined) ?? null;
+}
+
+function isUniqueViolation(error: { code?: string } | null | undefined): boolean {
+  return error?.code === '23505';
+}
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ type: string }> }) {
   try {
@@ -151,7 +177,15 @@ export async function POST(
 
     const validation = await validateJson(request, libraryItemCreateSchema);
     if (!validation.success) return validation.error;
-    const body = stripClientRulesVersion(validation.data as Record<string, unknown>);
+    const rawBody = stripClientRulesVersion(validation.data as Record<string, unknown>);
+    const requestedId = rawBody.clientRequestId;
+    const { clientRequestId: _clientRequestId, ...bodyWithoutRequestId } = rawBody;
+    void _clientRequestId;
+    const body = bodyWithoutRequestId;
+    if (requestedId !== undefined && !isClientRequestId(requestedId)) {
+      return NextResponse.json({ error: 'Invalid clientRequestId' }, { status: 400 });
+    }
+    const clientRequestId = isClientRequestId(requestedId) ? requestedId : undefined;
     const allowImageUrl = await isAdmin(user.uid);
     const writeValidation = validateUserLibraryWriteBody(type, body, { allowImageUrl });
     if (writeValidation) return writeValidation;
@@ -159,6 +193,11 @@ export async function POST(
 
     const supabase = await createClient();
     await ensureUserProfile(supabase, user.uid);
+
+    if (clientRequestId && !duplicateOf) {
+      const replayed = await findOwnedLibraryRowId(supabase, type, user.uid, clientRequestId);
+      if (replayed) return NextResponse.json({ id: replayed });
+    }
 
     if (isColumnar(type)) {
       const now = new Date();
@@ -214,7 +253,7 @@ export async function POST(
       }
 
       const { scalars, payload } = bodyToColumnar(type, { ...body, updatedAt: now });
-      const newId = crypto.randomUUID();
+      const newId = clientRequestId ?? crypto.randomUUID();
       const row = toDbRow({
         id: newId,
         userId: user.uid,
@@ -233,6 +272,11 @@ export async function POST(
       if (insertErr) {
         const quota = parseRoleQuotaExceededDbError(insertErr);
         if (quota) return NextResponse.json(quota, { status: 403 });
+        if (isUniqueViolation(insertErr) && clientRequestId) {
+          const owned = await findOwnedLibraryRowId(supabase, type, user.uid, clientRequestId);
+          if (owned) return NextResponse.json({ id: owned });
+          return NextResponse.json({ error: 'Conflict' }, { status: 409 });
+        }
         throw insertErr;
       }
       const insertedId =
@@ -293,7 +337,7 @@ export async function POST(
     }
 
     const { scalars, payload } = bodyToColumnarSpecies({ ...body, updatedAt: now });
-    const newId = crypto.randomUUID();
+    const newId = clientRequestId ?? crypto.randomUUID();
     const row = toDbRowSpecies({
       id: newId,
       user_id: user.uid,
@@ -309,7 +353,14 @@ export async function POST(
         p_row: asDbJson(row),
       },
     );
-    if (insertErr) throw insertErr;
+    if (insertErr) {
+      if (isUniqueViolation(insertErr) && clientRequestId) {
+        const owned = await findOwnedLibraryRowId(supabase, type, user.uid, clientRequestId);
+        if (owned) return NextResponse.json({ id: owned });
+        return NextResponse.json({ error: 'Conflict' }, { status: 409 });
+      }
+      throw insertErr;
+    }
     const insertedId =
       inserted &&
       typeof inserted === 'object' &&

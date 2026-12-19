@@ -1,4 +1,4 @@
-const AUTH_ONLY_PATHS = ['/login', '/register', '/forgot-password'];
+const AUTH_ONLY_PATHS = ['/login', '/register', '/forgot-password', '/reset-password'];
 
 /**
  * Sanitize a post-auth redirect path. Allows same-origin relative paths only.

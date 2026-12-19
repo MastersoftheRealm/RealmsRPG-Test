@@ -13,14 +13,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createClient } from '@/lib/supabase/client';
 import { loginWithPasswordAction, setAuthRememberMeAction } from '@/app/(auth)/auth-actions';
-import {
-  hasGuestEncountersToMigrate,
-  migrateGuestEncountersOnSignIn,
-} from '@/lib/guest-encounter-migration';
-import {
-  hasGuestCharactersToMigrate,
-  migrateGuestCharactersOnSignIn,
-} from '@/lib/guest-character-migration';
 
 import { loginSchema, type LoginFormData } from '@/lib/validation';
 import { getAuthErrorMessage } from '@/lib/auth-errors';
@@ -125,12 +117,6 @@ function LoginContent() {
         setShowResendConfirmation(presented.showResendConfirmation);
         return;
       }
-      if (await hasGuestEncountersToMigrate()) {
-        await migrateGuestEncountersOnSignIn();
-      }
-      if (await hasGuestCharactersToMigrate()) {
-        await migrateGuestCharactersOnSignIn();
-      }
       const redirectPath = getRedirectPath();
       clearLoginRedirectSession(typeof window !== 'undefined' ? sessionStorage : null);
       router.push(redirectPath);
@@ -222,7 +208,11 @@ function LoginContent() {
             Remember me
           </label>
           <Link
-            href="/forgot-password"
+            href={
+              getRedirectPath() === '/'
+                ? '/forgot-password'
+                : `/forgot-password?returnTo=${encodeURIComponent(getRedirectPath())}`
+            }
             className="text-sm text-primary-link-fg transition-colors hover:text-primary-fg-hover"
           >
             Forgot password?

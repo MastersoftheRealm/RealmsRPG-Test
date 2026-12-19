@@ -13,35 +13,7 @@ import { shouldClearQueryCacheOnAuthEvent } from '@/lib/auth/should-clear-query-
 import { shouldIgnoreNullAuthSession } from '@/lib/auth/should-ignore-null-auth-session';
 import { useAuthStore } from '@/stores/auth-store';
 import type { AuthUser } from '@/types/auth';
-import {
-  migrateGuestEncountersOnSignIn,
-  hasGuestEncountersToMigrate,
-} from '@/lib/guest-encounter-migration';
-import {
-  migrateGuestCharactersOnSignIn,
-  hasGuestCharactersToMigrate,
-} from '@/lib/guest-character-migration';
-import { logClientError } from '@/lib/api-client';
 import { useIsClient } from './use-is-client';
-
-function migrateGuestDataOnSignIn(): void {
-  void hasGuestEncountersToMigrate()
-    .then((hasEncounters) => {
-      if (!hasEncounters) return;
-      return migrateGuestEncountersOnSignIn();
-    })
-    .catch((err) => {
-      logClientError('use-auth: guest encounter migration failed', err);
-    });
-  void hasGuestCharactersToMigrate()
-    .then((hasCharacters) => {
-      if (!hasCharacters) return;
-      return migrateGuestCharactersOnSignIn();
-    })
-    .catch((err) => {
-      logClientError('use-auth: guest character migration failed', err);
-    });
-}
 
 function toAuthUser(
   user: {
@@ -138,11 +110,6 @@ export function useAuth() {
         })
       ) {
         queryClient.clear();
-      }
-      if (event === 'SIGNED_IN' && session?.user) {
-        // Every mounted useAuth listener fires this. Migration claims one
-        // in-flight promise before its first request (86e3jmw1m).
-        migrateGuestDataOnSignIn();
       }
     });
 

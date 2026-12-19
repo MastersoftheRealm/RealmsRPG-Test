@@ -6,14 +6,15 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/client';
 import { getAuthErrorMessage } from '@/lib/auth-errors';
+import { sanitizeRedirectPath } from '@/lib/safe-redirect';
 import { AuthCard, PasswordInput } from '@/components/auth';
 import { Button, Alert } from '@/components/ui';
 
@@ -29,8 +30,10 @@ const resetPasswordSchema = z
 
 type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 
-export default function ResetPasswordPage() {
+function ResetPasswordContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnTo = sanitizeRedirectPath(searchParams.get('returnTo'), '');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sessionReady, setSessionReady] = useState<boolean | null>(null);
@@ -64,7 +67,9 @@ export default function ResetPasswordPage() {
         password: data.password,
       });
       if (updateError) throw updateError;
-      router.push('/login?message=password_updated');
+      const loginParams = new URLSearchParams({ message: 'password_updated' });
+      if (returnTo) loginParams.set('returnTo', returnTo);
+      router.push(`/login?${loginParams.toString()}`);
     } catch (err) {
       setError(getAuthErrorMessage(err, 'reset-password'));
     } finally {
@@ -126,5 +131,19 @@ export default function ResetPasswordPage() {
         </Button>
       </form>
     </AuthCard>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <Suspense
+      fallback={
+        <AuthCard title="Set New Password" subtitle="Loading...">
+          <p className="text-center text-text-secondary">Verifying your reset link...</p>
+        </AuthCard>
+      }
+    >
+      <ResetPasswordContent />
+    </Suspense>
   );
 }

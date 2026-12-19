@@ -20,6 +20,7 @@ const characterMocks = vi.hoisted(() => ({
   getCharacter: vi.fn(),
   saveCharacter: vi.fn(async () => ({ ok: true as const, updatedAt: '2026-11-10T12:00:01.000Z' })),
   saveCharacterWithConflictRetry: vi.fn(async (_id: string, dirty: Record<string, unknown>) => ({
+    ok: true as const,
     applied: dirty,
     updatedAt: '2026-11-10T12:00:02.000Z',
   })),

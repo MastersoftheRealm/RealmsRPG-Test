@@ -29,7 +29,7 @@ export function GuestStorageAlert() {
           setMessage(GUEST_STORAGE_BLOCKED_MESSAGE);
           return;
         }
-        setMessage(null);
+        setMessage(text || GUEST_STORAGE_BLOCKED_MESSAGE);
       });
     return () => {
       cancelled = true;

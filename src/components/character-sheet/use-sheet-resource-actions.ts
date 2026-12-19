@@ -182,6 +182,7 @@ export function useSheetResourceActions({
               }),
             },
           );
+          if (result.ok === false) return;
           if (result.updatedAt) {
             setCharacter((prev) =>
               prev ? { ...prev, portrait: dataUrl, updatedAt: result.updatedAt } : null,
@@ -210,6 +211,7 @@ export function useSheetResourceActions({
             }),
           },
         );
+        if (result.ok === false) return;
         if (result.updatedAt) {
           setCharacter((prev) =>
             prev ? { ...prev, portrait: url, updatedAt: result.updatedAt } : null,
@@ -243,6 +245,7 @@ export function useSheetResourceActions({
             }),
           },
         );
+        if (result.ok === false) return;
         if (result.updatedAt) {
           setCharacter((prev) =>
             prev ? { ...prev, portrait: url, updatedAt: result.updatedAt } : null,

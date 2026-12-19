@@ -175,6 +175,7 @@ export async function signUpAction(
 export async function requestPasswordResetAction(
   email: string,
   captchaToken?: string | null,
+  returnTo?: string | null,
 ): Promise<
   { success: true } | { success: false; error: string; rateLimited?: boolean | undefined }
 > {
@@ -190,7 +191,11 @@ export async function requestPasswordResetAction(
 
   const origin = resolveAuthEmailSiteOrigin();
   const supabase = await createClient();
-  const redirectTo = `${origin}/auth/confirm?next=${encodeURIComponent('/reset-password')}`;
+  const safeReturnTo = sanitizeRedirectPath(returnTo, '');
+  const resetNext = safeReturnTo
+    ? `/reset-password?returnTo=${encodeURIComponent(safeReturnTo)}`
+    : '/reset-password';
+  const redirectTo = `${origin}/auth/confirm?next=${encodeURIComponent(resetNext)}`;
   const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
     redirectTo,
     ...buildAuthCaptchaOptions(captchaToken ?? null),

@@ -10,6 +10,7 @@ import { Analytics } from '@vercel/analytics/next';
 import { AuthProvider, QueryProvider, ThemeProvider } from '@/components/providers';
 import { ToastProvider } from '@/components/ui';
 import { SelectionGuard } from '@/components/layout';
+import { GuestTransferHost } from '@/components/layout/guest-transfer-host';
 import { ROOT_META_DESCRIPTION } from '@/lib/constants/site-copy';
 import { getCanonicalSiteUrlObject, isProductionIndexingEnabled } from '@/lib/site-url';
 import './globals.css';
@@ -83,11 +84,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${nunito.variable} ${novaFlat.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${nunito.variable} ${novaFlat.variable}`} suppressHydrationWarning>
       <body className="min-h-screen bg-surface font-sans text-text-primary antialiased">
         {/* Skip-to-content link for keyboard/screen-reader accessibility */}
         <a
@@ -101,6 +98,7 @@ export default function RootLayout({
             <AuthProvider>
               <ToastProvider>
                 <SelectionGuard />
+                <GuestTransferHost />
                 {children}
               </ToastProvider>
             </AuthProvider>

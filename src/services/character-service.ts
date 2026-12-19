@@ -184,21 +184,26 @@ export async function saveCharacterWithConflictRetry(
       inventorySaveBaseline?: Record<string, unknown> | null | undefined;
     };
   },
-): Promise<{
-  updatedAt?: string | undefined;
-  applied: Partial<Character>;
-  conflictRetried?: boolean | undefined;
-  inventoryPatchResult?: {
-    createdRows?: Array<{ inventoryRowId: string; bucket: string; position: number }>;
-  };
-}> {
+): Promise<
+  | { ok: false }
+  | {
+      ok: true;
+      updatedAt?: string | undefined;
+      applied: Partial<Character>;
+      conflictRetried?: boolean | undefined;
+      inventoryPatchResult?: {
+        createdRows?: Array<{ inventoryRowId: string; bucket: string; position: number }>;
+      };
+    }
+> {
   const id = characterId.trim();
   if (isGuestCharacterId(id)) {
     const saved = await saveGuestCharacterRecord(id, dirty);
+    if (!saved) return { ok: false };
     const updatedAt =
-      typeof saved?.updatedAt === 'string' ? saved.updatedAt : new Date().toISOString();
+      typeof saved.updatedAt === 'string' ? saved.updatedAt : new Date().toISOString();
     rememberCharacterLockToken(id, updatedAt);
-    return { updatedAt, applied: dirty, conflictRetried: false };
+    return { ok: true, updatedAt, applied: dirty, conflictRetried: false };
   }
   return enqueueCharacterSave(id, async () => {
     const buildPersistedApplied = (
@@ -222,6 +227,7 @@ export async function saveCharacterWithConflictRetry(
       });
       if (!result.ok) throw new Error('Character not found');
       return {
+        ok: true as const,
         updatedAt: result.updatedAt,
         applied,
         conflictRetried: false,
@@ -235,7 +241,11 @@ export async function saveCharacterWithConflictRetry(
       if (!remote) throw err;
       const next = options.mergeOnConflict(remote);
       if (Object.keys(next.dirty).length === 0) {
-        return { updatedAt: characterLockToken(remote.updatedAt), applied: {} };
+        return {
+          ok: true as const,
+          updatedAt: characterLockToken(remote.updatedAt),
+          applied: {},
+        };
       }
       const applied = buildPersistedApplied(
         next.dirty as Record<string, unknown>,
@@ -249,6 +259,7 @@ export async function saveCharacterWithConflictRetry(
       });
       if (!retried.ok) throw new Error('Character not found');
       return {
+        ok: true as const,
         updatedAt: retried.updatedAt,
         applied,
         conflictRetried: true,
