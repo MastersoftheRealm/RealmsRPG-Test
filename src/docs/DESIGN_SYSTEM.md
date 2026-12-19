@@ -18,6 +18,10 @@ Dark mode overrides **only** the canonical `--color-*` tokens inside `.dark { �
 
 > **Rule:** New styles reference canonical tokens (`bg-surface`, `text-text-secondary`, `border-border`). Never reintroduce a bare legacy variable, and never hardcode a hex/`gray-*` value outside the auth pages.
 
+**M5 baseline (1dfe8wf68ev):** `src/app/globals.css` (`@theme` and `.dark`) is the single source of truth; current site colors and fonts remain the M5 baseline.
+Figma **Realms Pages** (`ZaCCHz2P0YKv10EOxSvHnE`) and Katy Brooksby's Drive **Realms Graphics** are inspiration and utility-asset sources only—not competing token definitions.
+Any token value change or new Katy utility asset requires Kadin's explicit approval before implementation.
+
 ### Theme-aware semantic foreground tokens
 
 Status and archetype body/icon text **is** `text-success-fg`, `text-danger-fg`, `text-warning-fg`, `text-info-fg`, `text-power-fg`, `text-martial-fg` (plus `bg-primary-button` / `text-primary-fg`). Validated by `scripts/check-contrast.mjs`. Numbered ramps and `power-dark` / `martial-dark` stay as fills, borders, and CSS internals — see Status Colors and Game-Specific Colors.
