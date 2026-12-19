@@ -99,17 +99,20 @@ export function CreatorSaveToolbar({
           {CREATOR_SAVE_AS_COPY_LABEL}
         </Button>
       ) : null}
-      <Button
-        onClick={onSave}
-        disabled={saving || saveDisabled}
-        className={saveDisabledClass}
-        isLoading={saving}
-        aria-label={saving ? 'Saving' : 'Save'}
-        aria-describedby={showReason ? reasonId : undefined}
-        title={showReason ? saveDisabledReason : undefined}
-      >
-        {saving ? 'Saving...' : 'Save'}
-      </Button>
+      {/* Below md the primary Save lives on the creator dock; Save as copy stays here. */}
+      <span className="max-md:hidden">
+        <Button
+          onClick={onSave}
+          disabled={saving || saveDisabled}
+          className={saveDisabledClass}
+          isLoading={saving}
+          aria-label={saving ? 'Saving' : 'Save'}
+          aria-describedby={showReason ? reasonId : undefined}
+          title={showReason ? saveDisabledReason : undefined}
+        >
+          {saving ? 'Saving...' : 'Save'}
+        </Button>
+      </span>
       {showReason ? (
         <p id={reasonId} className="basis-full text-sm text-warning-fg" role="status">
           {saveDisabledReason}

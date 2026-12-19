@@ -5,8 +5,10 @@
  * Expand control is a dedicated <button> (full-header hit target via overlay).
  * titleAddon, optional Remove, and rightSlot sit above it with pointer-events (no nested interactives).
  * The chevron is always the last column. Optional Remove sits immediately before it.
- * rightSlot (cost badges, trait actions) sits before that column. actionsOnOwnRow still
- * wraps those actions under the title below lg (order-last) without moving the chevron.
+ * rightSlot (cost badges, trait actions) sits before that column. Below sm, rightSlot
+ * wraps onto its own full-width row so the title and collapsedSummary keep the header
+ * width. actionsOnOwnRow still wraps those actions under the title below lg
+ * (order-last) without moving the chevron.
  * Header stays put on expand (stable expand toggle — content opens below).
  * When expanded, do not reserve an empty summary line (TASK-764) — title size/padding
  * stay the same as collapsed.
@@ -148,6 +150,7 @@ export function CollapsibleSection({
         <div
           className={cn(
             'pointer-events-none relative z-10 flex items-start gap-2',
+            (rightSlot || actionsOnOwnRow) && 'max-sm:flex-wrap',
             actionsOnOwnRow && 'flex-wrap',
           )}
         >
@@ -173,6 +176,7 @@ export function CollapsibleSection({
             <div
               className={cn(
                 'pointer-events-auto flex items-center gap-2',
+                'max-sm:order-last max-sm:w-full max-sm:basis-full max-sm:flex-wrap max-sm:pt-1',
                 actionsOnOwnRow
                   ? 'min-w-0 basis-full flex-wrap max-lg:order-last max-lg:w-full lg:flex-shrink-0 lg:basis-auto'
                   : 'flex-shrink-0 self-center',
@@ -185,8 +189,9 @@ export function CollapsibleSection({
             className={cn(
               'flex flex-shrink-0 items-center self-start pt-0.5',
               !rightSlot && 'ml-auto',
+              rightSlot && 'max-sm:ml-auto',
               actionsOnOwnRow && 'max-lg:ml-auto',
-              optional ? 'gap-6' : 'min-w-[5.75rem] justify-end',
+              optional ? 'gap-6' : 'justify-end sm:min-w-[5.75rem]',
             )}
           >
             {optional ? (

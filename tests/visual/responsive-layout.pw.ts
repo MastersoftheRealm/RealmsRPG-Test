@@ -36,13 +36,18 @@ export const RESPONSIVE_PAGES = [
   '/power-creator',
   '/item-creator',
   '/creature-creator',
+  '/technique-creator',
   '/codex',
+  '/library',
+  '/rules',
+  '/rules/playing-the-game',
 ] as const;
 
 const METRICS: ResponsiveMetric[] = [
   'horizontalPageScroll',
   'overflowRight',
   'textClippedNoEllipsis',
+  'placeholderClipped',
   'fixedOverlaps',
 ];
 
@@ -58,6 +63,7 @@ async function probe(page: Page): Promise<ResponsiveCounts> {
 
     let overflowRight = 0;
     let textClippedNoEllipsis = 0;
+    let placeholderClipped = 0;
     for (const el of all) {
       const r = el.getBoundingClientRect();
       if (!vis(el, r)) continue;
@@ -86,6 +92,30 @@ async function probe(page: Page): Promise<ResponsiveCounts> {
       }
     }
 
+    const placeholderCanvas = document.createElement('canvas');
+    const placeholderCtx = placeholderCanvas.getContext('2d');
+    for (const input of Array.from(document.querySelectorAll('input'))) {
+      if (input.closest('nextjs-portal')) continue;
+      const placeholder = input.getAttribute('placeholder');
+      if (!placeholder) continue;
+      const r = input.getBoundingClientRect();
+      if (!vis(input, r)) continue;
+      const cs = getComputedStyle(input);
+      if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+      const pad =
+        (parseFloat(cs.paddingLeft) || 0) +
+        (parseFloat(cs.paddingRight) || 0) +
+        (parseFloat(cs.borderLeftWidth) || 0) +
+        (parseFloat(cs.borderRightWidth) || 0);
+      const contentWidth = input.clientWidth - pad;
+      let textWidth = 0;
+      if (placeholderCtx) {
+        placeholderCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        textWidth = placeholderCtx.measureText(placeholder).width;
+      }
+      if (contentWidth > 0 && textWidth > contentWidth + 1) placeholderClipped += 1;
+    }
+
     const fixed = all.filter((e) => {
       const cs = getComputedStyle(e);
       if (cs.position !== 'fixed') return false;
@@ -110,6 +140,7 @@ async function probe(page: Page): Promise<ResponsiveCounts> {
       horizontalPageScroll: document.documentElement.scrollWidth > vw + SLACK ? 1 : 0,
       overflowRight,
       textClippedNoEllipsis,
+      placeholderClipped,
       fixedOverlaps,
     };
   });

@@ -32,6 +32,11 @@ export interface CreatorLayoutProps {
   headerClassName?: string | undefined;
   /** Full-width band above the grid (above the summary on mobile), e.g. power variants. */
   aboveGrid?: ReactNode | undefined;
+  /**
+   * Standalone creators with the phone dock: editor first below md, sidebar
+   * only from md up (full summary opens from the dock). Crafting leaves this off.
+   */
+  hasMobileDock?: boolean | undefined;
 }
 
 export function CreatorLayout({
@@ -45,6 +50,7 @@ export function CreatorLayout({
   size = 'xl',
   headerClassName = 'mb-6',
   aboveGrid,
+  hasMobileDock = false,
 }: CreatorLayoutProps) {
   return (
     <PageContainer size={size} data-creator-page>
@@ -58,8 +64,24 @@ export function CreatorLayout({
       {modals}
       {aboveGrid}
       <div className="grid w-full gap-6 md:grid-cols-3">
-        <div className="order-2 w-full min-w-0 space-y-6 md:order-1 md:col-span-2">{children}</div>
-        <div className="order-1 w-full min-w-0 md:order-2">{sidebar}</div>
+        <div
+          className={
+            hasMobileDock
+              ? 'order-1 w-full min-w-0 space-y-6 md:col-span-2'
+              : 'order-2 w-full min-w-0 space-y-6 md:order-1 md:col-span-2'
+          }
+        >
+          {children}
+        </div>
+        <div
+          className={
+            hasMobileDock
+              ? 'hidden w-full min-w-0 md:order-2 md:block'
+              : 'order-1 w-full min-w-0 md:order-2'
+          }
+        >
+          {sidebar}
+        </div>
       </div>
     </PageContainer>
   );

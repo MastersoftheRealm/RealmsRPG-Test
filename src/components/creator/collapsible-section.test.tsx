@@ -53,6 +53,42 @@ describe('CollapsibleSection subtitle and collapsedSummary contract', () => {
     expect(screen.queryByText('Special abilities and traits')).toBeNull();
   });
 
+  it('wraps rightSlot onto its own row below sm so the title column is not crushed', () => {
+    const { container } = render(
+      <CollapsibleSection
+        title="Power Parts (1)"
+        collapsedSummary="True Sonic Damage"
+        rightSlot={
+          <>
+            <span>3 EN</span>
+            <button type="button">Add Part</button>
+          </>
+        }
+      >
+        Body
+      </CollapsibleSection>,
+    );
+
+    const header = container.querySelector('.relative.z-10');
+    expect(header?.className).toContain('max-sm:flex-wrap');
+
+    const rightSlot = Array.from(container.querySelectorAll('div')).find((el) =>
+      el.className.includes('max-sm:basis-full'),
+    );
+    expect(rightSlot).toBeTruthy();
+    expect(rightSlot?.className).toContain('max-sm:order-last');
+    expect(rightSlot?.className).toContain('max-sm:w-full');
+    expect(rightSlot?.className).toContain('max-sm:flex-wrap');
+    expect(rightSlot?.className).toContain('max-sm:pt-1');
+
+    const chevronCol = Array.from(container.querySelectorAll('div')).find((el) =>
+      el.className.includes('sm:min-w-[5.75rem]'),
+    );
+    expect(chevronCol).toBeTruthy();
+    expect(chevronCol?.className).toContain('max-sm:ml-auto');
+    expect(chevronCol?.className.split(/\s+/).includes('min-w-[5.75rem]')).toBe(false);
+  });
+
   it('wraps a long collapsed Power Parts summary instead of truncating it', () => {
     const { container } = render(
       <div style={{ width: 390 }}>
