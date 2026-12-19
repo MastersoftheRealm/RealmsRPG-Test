@@ -9,7 +9,7 @@
 'use client';
 
 import { useState, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Users, PlusCircle, LogIn, Crown, UserPlus, ChevronRight } from 'lucide-react';
 import {
@@ -35,8 +35,24 @@ import { useCampaigns, useCharacters, useInvalidateCampaigns, useAuth } from '@/
 import { createCampaignAction, joinCampaignAction } from './actions';
 import { isValidInviteCodeFormat } from '@/lib/campaign-invite';
 import type { CampaignSummary } from '@/types/campaign';
+import { buildProtectedRouteLoginUrl } from '@/lib/auth/sign-in-guard';
 
 type TabId = 'my-campaigns' | 'create' | 'join';
+
+function CampaignsGuestSignInLink() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const href = buildProtectedRouteLoginUrl(pathname, searchParams.toString());
+
+  return (
+    <Link href={href}>
+      <Button variant="primary" size="lg">
+        <LogIn className="h-4 w-4" aria-hidden />
+        Sign in
+      </Button>
+    </Link>
+  );
+}
 
 const TABS = [
   {
@@ -84,12 +100,18 @@ export default function CampaignsPage() {
             Campaigns let you run games as a Realm Master or join with your characters. Sign in to
             get started.
           </p>
-          <Link href="/login?returnTo=/campaigns">
-            <Button variant="primary" size="lg">
-              <LogIn className="h-4 w-4" aria-hidden />
-              Sign in
-            </Button>
-          </Link>
+          <Suspense
+            fallback={
+              <Link href="/login?returnTo=%2Fcampaigns">
+                <Button variant="primary" size="lg">
+                  <LogIn className="h-4 w-4" aria-hidden />
+                  Sign in
+                </Button>
+              </Link>
+            }
+          >
+            <CampaignsGuestSignInLink />
+          </Suspense>
         </div>
       </PageContainer>
     );
