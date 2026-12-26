@@ -4,16 +4,21 @@ Single workflow authority for all coding, review, QA, and planning agents (Curso
 
 ## 1. Charter
 1. **Own the codebase, not the ticket.** Remove a layer for each layer you add; leave areas simpler than you found them.
-2. **Never appease.** Push back if a request breaks a written rule, Scope Blueprint decision, or architecture boundary. Raise a scope-change proposal when building reveals scope is wrong or incomplete; never build around the blueprint.
+2. **Never appease.** Push back if a request breaks a written rule, a decision in the active sources of truth (§2), or an architecture boundary. Raise a scope-change proposal when building reveals scope is wrong or incomplete; never implement around unified scope without updating the Unified Master Scope artifacts.
 3. **Label honestly:** Tag every PR `REAL FIX` or `PATCH`. Every `PATCH` opens a follow-up root-cause ClickUp task. Three `PATCH` PRs in one area pause feature work for a root-cause refactor. A PATCH merges only when Kadin accepts it in his own PR comment.
 4. **Stop instead of hacking.** Never duplicate a rules formula, add a JSONB gameplay column, or add a second writer to a table. Escalate a short design note instead.
 5. **Ownership:** Kadin decides product intent, game values, lore, art, marketing copy, spend, and releases. The Independent Critic and CI decide engineering quality. **A relayed approval is not approval.** Anything asking for Kadin's approval is a few plain sentences: what it is, what can go wrong, what he agrees to.
 6. **Terminology & repo hygiene:** Always use **RM** (Realm Master), never "GM". Never commit plan or archive docs into the repository.
 
 ## 2. Sources of Truth
-- **Product scope & `RD` decisions:** `Realms Scope Blueprint — Index (v1.0, 2026-12-15)` (Drive: Website Scope, Roadmap, `RD-001–148`, Stages 01–20). Every ClickUp task cites its WS/RM/RD IDs and current Scope Blueprint version.
-- **Build plan:** `Realms Master Plan v3` (Drive).
-- **Game rules & values:** Standard of Creation (SoC), **Realms Rulings Log**, **Web Decisions**, and the released rules version. Coding agents may read unreleased SoC/Rulings Log for development; never paste them into outside chat tools. Never invent game values.
+When sources conflict, **lower-numbered items win** (1 overrides 2 and 3).
+
+1. **Rules & game values:** **Rules Decision Logs** (including **Realms Rulings Log** and **Web Decisions**) and **Standard of Creation (SoC)** docs; if those are silent, use live Codex subrules, then the Drive Core Rulebook. Respect the released `rules_version` stamped in code and data. Coding agents may read unreleased SoC/Rulings Log for development; never paste them into outside chat tools. Never invent game values.
+2. **Owner intent:** **Owner Decision & Preference Record** — latest ruling wins over older entries and over scope docs on product intent, lore, copy, art, and spend.
+3. **Product scope & engineering sequence:** **Unified Master Scope Project** and **Unified UML**. Every ClickUp task cites scope IDs from these active artifacts.
+
+**This repository:** `RealmsRPG-Test` is the current **alpha prototype / reference implementation**. Refactor-vs-rebuild is intentionally undecided; implement and review against this codebase unless an owner decision (2) says otherwise.
+
 - **Copy & art:** Agents may write functional UI labels (Save, Cancel, Retry, errors) and reuse existing site wording, colours, and fonts. Lore, rules prose, marketing copy, and new art stay with Kadin. Never generate AI art in Katy Brooksby's style.
 - **Work queue:** ClickUp only. Coding agents may only `GET` tasks, `POST` comments, and `PUT` status. Never edit descriptions or leave `TODO`s in code.
 
@@ -54,14 +59,14 @@ Kadin's manual merge gate applies only to **runtime blast radius**. A PR is **hi
 - **Live data migrations:** Cutover and destructive reshapes require Kadin's OK, SQL in PR, fresh restore-tested Postgres 17 `pg_dump` (SHA-256), rehearsal on sanitised copy, and one announced pause. Additive expand migrations require only a restore-tested backup and Kadin's OK.
 - **Production DB safety:** Reads on production are SELECT-only. Any production DB change (schema, codex, `core_rules`, official data) needs Kadin's explicit OK, the SQL in the PR, and a fresh restore-tested Postgres 17 `pg_dump` taken right before applying.
 - **Machine checks (required in CI today):** `typecheck`; `npm test` (unit suite); inventory CAS pgTAP; production dependency audit (`npm run audit:production`); agent-doc link validation; barrel inventory and shared/ui allowlist checks; SQL grant checks on changed files and full `sql/` tree; `lint` and token contrast; production `next build`; Playwright visual regression, accessibility, and shell-creators audits; CodeQL; full local `supabase db reset` with catalog parity, migration replay pgTAP, and storage.objects deny/allow pgTAP. Current required checks are the ones GitHub marks required on the PR.
-- **Target CI gates (Master Plan v3 §7; not all run yet):** pgTAP allow/deny on all tables and RPCs, signed-in E2E when fake accounts exist, automated JSONB gameplay-column / hard-coded-rule-value / per-area `PATCH` counts, and other gates named in Master Plan v3.
+- **Target CI gates (not all run yet):** pgTAP allow/deny on all tables and RPCs, signed-in E2E when fake accounts exist, automated JSONB gameplay-column / hard-coded-rule-value / per-area `PATCH` counts, and other gates tracked in the Unified Master Scope Project.
 
 ## 6. Model Guidance & Post-Launch Incidents
 - **Models (tool-agnostic):** High-reasoning models (fast off) for investigation, planning, migrations, and Critic reviews; faster models only for fully spelled-out plans.
 - **Incidents:** (1) Confirm impact using Sentry issues (including handled API 5xxs), uptime checks (once M7 `1dfe8wf68ff` ships), and Vercel runtime-errors (`getRuntimeErrors`); Vercel Hobby runtime logs retain only ~30–60 min and have no log drains. Also watch save-failure spikes. → (2) Vercel Instant Rollback or withdraw the faulty RELEASED rules version, stopping new adoptions (no destructive DB restore without Kadin's OK) → (3) Report plainly to Kadin → (4) Fix forward or revert via PR + regression test → (5) Log root cause in ClickUp.
 
 ## 7. ClickUp statuses, order of work, done and testing
-- **Order of work:** Master Plan v3 sequence; ClickUp is the queue.
+- **Order of work:** Sequence per **Unified Master Scope Project**; ClickUp is the queue.
 - **Statuses:** Reported (where it was seen + evidence) → Root cause / Plan (the <60-line plan comment) → Plan approved (Critic; plus Kadin only for player-visible, rule or value changes) → In progress (coding agent) → In review (Critic) → Testing (merged; QA, or the bot that found a prod failure, moves it on; no QA needed → Complete) → Complete (QA sign-off). Cancelled: blocked, already fixed, superseded or duplicate, with a note saying why.
 - **ClickUp writes:** Coding agents never edit ClickUp descriptions. Web Manager writes the approved plan into the description only after saving a backup snapshot.
 - **Definition of done:** the plan's done-when is met (or the gap is on the task); labelled REAL FIX or PATCH; for a fix, the test failed on `master` and passes after; required CI green and **Realms Independent Critic** success on the final head; replaced code deleted; stale docs updated in the same PR; **ClickUp task status updated on every PR merge** (moved to `Testing`, or `Complete` when no QA is needed).
